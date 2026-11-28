@@ -13,6 +13,7 @@ import {
   emptyValues,
   periodRange,
   reportDate,
+  scopeLabel,
   statusesFor,
   useReportSettings,
   useSavedReports,
@@ -111,7 +112,9 @@ function NewReport({
   error,
   onClose,
   onCreate,
+  itemOptions = [],
 }: {
+  itemOptions?: [string, string][]
   archive: boolean
   busy: boolean
   error: string
@@ -131,6 +134,7 @@ function NewReport({
   const [title, setTitle] = useState('')
   const [query, setQuery] = useState('')
   const [reason, setReason] = useState('')
+  const [item, setItem] = useState('')
 
   const allModules = module === 'الكل'
   const withPayment = module === 'الالتزامات الشخصية' || module === 'الالتزامات المشتركة'
@@ -154,7 +158,7 @@ function NewReport({
     values.paymentMethod = withPayment ? payment || null : null
     values.personName = allModules ? '' : person
     values.placeName = allModules ? '' : place
-    onCreate({ module, values, query: query.trim() }, title.trim(), reason.trim())
+    onCreate({ module, values, query: query.trim(), item: item.trim() }, title.trim(), reason.trim())
   }
 
   return (
@@ -213,6 +217,25 @@ function NewReport({
         <p className="mt-1 text-[13px] font-extrabold text-title">{t(archive ? 'بيانات الأرشيف' : 'بيانات التقرير')}</p>
         <TextInput label={archive ? 'عنوان الأرشيف (اختياري)' : 'عنوان التقرير (اختياري)'} value={title} onChange={setTitle} />
         {/* «كلمة بحث داخل البيانات» في البحث في الأرشيف وحده (حُذفت من إنشاء التقرير). */}
+        {/* تقرير على عنصر محدد (عقار، شخص، التزام...). */}
+        <label className="flex flex-col gap-1">
+          <span className="text-[12px] font-bold text-sub">{t('عنصر محدد (اختياري)')}</span>
+          <input
+            list="report-item-options"
+            data-testid="report-item"
+            value={item}
+            onChange={(e) => setItem(e.target.value)}
+            placeholder={t('كل العناصر')}
+            className="h-12 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title outline-none focus:border-gold"
+          />
+          <datalist id="report-item-options">
+            {itemOptions.map(([title, scope]) => (
+              <option key={title} value={title}>
+                {t(scope)}
+              </option>
+            ))}
+          </datalist>
+        </label>
         {archive && <TextInput label="كلمة بحث داخل البيانات (اختياري)" value={query} onChange={setQuery} />}
         {archive && <TextInput label="سبب الأرشفة (اختياري)" value={reason} onChange={setReason} />}
         {error && <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
@@ -533,7 +556,16 @@ export default function Reports() {
       )}
       <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">{t('التقارير وملفات الأرشيف تُحفظ في حسابك وتظهر في التطبيق، وتُبنى عند فتحها من بياناتك الحالية بمعاييرها المحفوظة.')}</p>
 
-      {creating && <NewReport archive={tab === 'archived'} busy={busy} error={error} onClose={() => setCreating(false)} onCreate={create} />}
+      {creating && (
+        <NewReport
+          archive={tab === 'archived'}
+          busy={busy}
+          error={error}
+          onClose={() => setCreating(false)}
+          onCreate={create}
+          itemOptions={[...new Map(items.filter((i) => i.title.trim()).map((i) => [i.title.trim(), scopeLabel(i.scope)] as [string, string])).entries()]}
+        />
+      )}
       {archiving && (
         <ArchiveReason
           busy={busy}

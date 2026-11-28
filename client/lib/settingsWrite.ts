@@ -224,9 +224,9 @@ export const PAGE_CATALOG: Record<string, PageCategory[]> = {
   ],
 }
 export const PAGE_TITLES: Record<string, string> = {
-  personal: 'الالتزامات الشخصية',
+  personal: 'أنا',
   shared: 'الالتزامات المشتركة',
-  people: 'الأفراد / الجهات',
+  people: 'الأشخاص',
   assets: 'العقارات / الأنشطة التجارية / المركبات ووسائل النقل',
 }
 export const itemKey = (category: string, item: string) => `${category} › ${item}`

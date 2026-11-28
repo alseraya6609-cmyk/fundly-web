@@ -503,6 +503,13 @@ function EntryDetails({
     .map((key) => [key, newestFirst(parseRows(entry.details?.[key]), rowMoment, key !== 'سجل دفعات الالتزام')] as const)
     .filter(([, rows]) => rows.length > 0)
   const x = extrasQ.data
+  // حقول نموذج هذا النوع التي لم تُسجَّل: «—» وقلم للإضافة (كالتطبيق).
+  const missing =
+    page === 'personal' && FORMS[entry.entry_type]
+      ? FORMS[entry.entry_type].fields.filter(
+          (f) => !['header', 'toggle'].includes(f.kind) && !f.hidden && !f.isTitle && !f.isAmount && !String(entry.details?.[f.label] ?? '').trim(),
+        )
+      : []
 
   return (
     <div>
@@ -779,6 +786,15 @@ function EntryDetails({
         }}
       />
       <div className="mt-4">
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <span className="text-[14px] font-extrabold text-title">{t('الملخص')}</span>
+          {editable && onEdit && (
+            <button type="button" data-testid="summary-add" onClick={onEdit} className="flex h-8 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold text-white" style={{ background: color }}>
+              <Plus className="size-4" />
+              {t('إضافة')}
+            </button>
+          )}
+        </div>
         {Number(entry.amount) > 0 && <InfoRow label="المبلغ" value={money(entry.amount, t(currencyOf(entry.details, currency)))} />}
         {(money$.pay || money$.increase) && <InfoRow label="المتبقي" value={money(remainingOf(entry), t(ownCurrency))} />}
         <InfoRow label="التاريخ" value={date(entry.due_date)} />
@@ -796,6 +812,21 @@ function EntryDetails({
                   : String(value)
             }
           />
+        ))}
+        {missing.map((f) => (
+          <button
+            key={`missing-${f.label}`}
+            type="button"
+            data-testid="summary-missing"
+            disabled={!editable || !onEdit}
+            onClick={onEdit}
+            className="flex w-full items-center justify-between gap-4 border-b border-line py-3 text-start disabled:cursor-default"
+          >
+            <span className="shrink-0 text-[13px] text-muted">{t(f.display || f.label)}</span>
+            <span className="flex items-center gap-2 text-[14px] font-semibold text-muted">
+              —{editable && onEdit && <Pencil className="size-4" style={{ color }} />}
+            </span>
+          </button>
         ))}
         <InfoRow label="تاريخ الإضافة" value={date(entry.created_at)} />
         <InfoRow label="آخر تحديث" value={date(entry.updated_at)} />

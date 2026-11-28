@@ -321,7 +321,8 @@ export type FilterValues = {
   placeName: string
 }
 
-export type ReportFilter = { module: string; values: FilterValues; query: string }
+/** item: تقرير على عنصر محدد (عقار، شخص، التزام...) باسمه. */
+export type ReportFilter = { module: string; values: FilterValues; query: string; item?: string }
 
 export const emptyValues = (): FilterValues => ({
   mainCategory: 'الكل',
@@ -424,6 +425,7 @@ export function describeFilter(f: ReportFilter): [string, string][] {
   if (v.paymentMethod) out.push(['طريقة الدفع', v.paymentMethod])
   if (v.personName.trim()) out.push(['الشخص / الجهة', v.personName.trim()])
   if (v.placeName.trim()) out.push(['المكان', v.placeName.trim()])
+  if (f.item?.trim()) out.push(['العنصر', f.item.trim()])
   if (f.query.trim()) out.push(['كلمة البحث', f.query.trim()])
   return out
 }
@@ -533,7 +535,10 @@ function matchesDate(v: FilterValues, d: Date | null) {
 export function applyReportFilter(items: SummaryItem[], filter: ReportFilter): SummaryItem[] {
   const v = filter.values
   const scope = scopeOfModule(filter.module)
+  const picked = (filter.item ?? '').trim()
   const out = items.filter((item) => {
+    // عنصر محدد: هو نفسه، أو ما يخصه (اسمه في الوصف أو الطرف).
+    if (picked && item.title.trim() !== picked && !item.subtitle.includes(picked) && item.person.trim() !== picked) return false
     if (scope === null) {
       if (item.scope === SCOPE.delegations) return false
     } else if (item.scope !== scope) return false
@@ -606,6 +611,7 @@ function parseReport(map: Record<string, unknown>): SavedReport {
               ? valuesFromMap((rawFilter as Record<string, Record<string, unknown>>)['values'])
               : emptyValues(),
           query: str((rawFilter as Record<string, unknown>)['query']),
+          item: str((rawFilter as Record<string, unknown>)['item']),
         }
       : null
   return {

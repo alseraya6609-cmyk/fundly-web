@@ -389,6 +389,27 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
     }
     current.details = details
     current.lastUpdate = today()
+    // «تم التعديل من تعديل البيانات» في سجل الشخص بما تغيّر (كالتطبيق).
+    const labels: [keyof PersonForm, string][] = [
+      ['name', entity ? 'اسم الجهة' : 'الاسم'],
+      ['typeKey', entity ? 'نوع الجهة' : 'النوع'],
+      ['customType', entity ? 'نوع الجهة' : 'النوع'],
+      ['phone', 'رقم الهاتف'],
+      ['email', 'البريد الإلكتروني'],
+      ['birthday', entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'],
+      ['nationality', 'الجنسية'],
+      ['address', 'العنوان'],
+      ['location', 'الموقع على الخريطة'],
+      ['extra', 'معلومات إضافية'],
+      ['notes', 'الملاحظات'],
+      ['docs', 'المستندات'],
+      ['otherFiles', 'المستندات'],
+    ]
+    const fields = [...new Set(labels.filter(([k]) => changed(k)).map(([, l]) => l))]
+    if (fields.length) {
+      const log = Array.isArray(current.activityLog) ? (current.activityLog as unknown[]).map(String) : []
+      current.activityLog = [...log, `تم التعديل من «تعديل البيانات» · عُدِّل: ${fields.join('، ')} · ${today()}`]
+    }
     const next = [...list]
     next[index] = current
     return next

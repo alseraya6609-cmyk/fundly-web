@@ -42,6 +42,7 @@ function filterToMap(f: ReportFilter): Raw {
   const v = f.values
   return {
     module: f.module,
+    ...(f.item?.trim() ? { item: f.item.trim() } : {}),
     values: {
       mainCategory: v.mainCategory,
       subCategory: v.subCategory,
@@ -75,7 +76,7 @@ export function defaultReportTitle(filter: ReportFilter, archive: boolean) {
   const kind = archive ? 'أرشيف' : 'تقرير'
   const v = filter.values
   const category = v.mainCategory !== 'الكل' && v.mainCategory !== filter.module ? ` · ${v.mainCategory}` : ''
-  return `${kind} ${filter.module === 'الكل' ? 'شامل' : filter.module}${category}`
+  return `${kind} ${filter.module === 'الكل' ? 'شامل' : filter.module}${category}${filter.item?.trim() ? ` — ${filter.item.trim()}` : ''}`
 }
 
 /** إنشاء تقرير (أو نتيجة بحث في الأرشيف) وحفظه أول القائمة. يعيد معرّفه. */

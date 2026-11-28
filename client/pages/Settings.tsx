@@ -544,19 +544,21 @@ function PagesSettings() {
       <p className="mb-3 text-[12px] text-muted">{t('اختر الصفحة التي تريد تخصيصها: أخفِ ما لا تستخدمه من فئات، ويعود كل شيء متى أظهرته.')}</p>
       <div className="flex flex-col gap-2">
         <LinkRow to="/settings/pages/home" icon={HomeIcon} title="تخصيص الصفحة الرئيسية" subtitle="إخفاء الأقسام التي لا تستخدمها وترتيبها" />
-        {Object.keys(PAGE_CATALOG)
-          .filter((page) => !moduleHidden(adminHidden, page))
+        {/* «أنا» داخل «الأشخاص»: بعدها مباشرة بإزاحة (كالتطبيق). */}
+        {['people', 'personal', 'shared', 'assets']
+          .filter((page) => page in PAGE_CATALOG && !moduleHidden(adminHidden, page))
           .map((page) => {
             const count = validHidden(page, store.data?.[`page_custom_hidden_v1_${page}`]).length
             return (
-              <LinkRow
-                key={page}
-                to={`/settings/pages/${page}`}
-                icon={PAGE_LOOK[page][0]}
-                color={PAGE_LOOK[page][1]}
-                title={`${t('تخصيص صفحة')} ${t(PAGE_TITLES[page])}`}
-                subtitle={count === 0 ? 'كل الفئات والعناصر ظاهرة' : `${t('المخفي:')} ${count}`}
-              />
+              <div key={page} className={page === 'personal' ? 'ms-6' : ''}>
+                <LinkRow
+                  to={`/settings/pages/${page}`}
+                  icon={PAGE_LOOK[page][0]}
+                  color={PAGE_LOOK[page][1]}
+                  title={page === 'personal' ? `${t('تخصيص «أنا» (داخل الأشخاص)')}` : `${t('تخصيص صفحة')} ${t(PAGE_TITLES[page])}`}
+                  subtitle={count === 0 ? 'كل الفئات والعناصر ظاهرة' : `${t('المخفي:')} ${count}`}
+                />
+              </div>
             )
           })}
       </div>
