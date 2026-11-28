@@ -206,6 +206,11 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
             ))}
           </select>
         </Field>
+        {f.typeKey.endsWith('_other') && (
+          <Field label={entity ? 'اكتب نوع الجهة' : 'اكتب النوع'}>
+            <input dir="auto" data-testid="person-custom-type" value={f.customType} onChange={(e) => set('customType', e.target.value)} className={inputClass} />
+          </Field>
+        )}
         <Field label={entity ? 'اسم الجهة' : 'الاسم'} required>
           <input dir="auto" value={f.name} onChange={(e) => set('name', e.target.value)} className={inputClass} />
         </Field>

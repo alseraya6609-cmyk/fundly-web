@@ -204,6 +204,25 @@ export const VEHICLE_CONTRACT_FIELDS: FieldSpec[] = [
   { key: END_TIME_KEY, label: 'إلى الساعة', time: true },
 ]
 
+/** الإيجار بالساعات: تنبيه عند الانتهاء أو قبله (لا يُطبع في العقد). */
+export const HOURLY_END_ALERT_KEY = 'تنبيه انتهاء الإيجار'
+export const HOURLY_END_ALERT_OPTIONS = ['بدون تنبيه', 'عند الانتهاء', 'قبل 15 دقيقة', 'قبل 30 دقيقة', 'قبل ساعة', 'قبل ساعتين']
+export const hourlyEndAlertMinutes = (v: string | undefined) =>
+  ({ 'عند الانتهاء': 0, 'قبل 15 دقيقة': 15, 'قبل 30 دقيقة': 30, 'قبل ساعة': 60, 'قبل ساعتين': 120 } as Record<string, number>)[(v ?? '').trim()] ?? null
+
+/** marineTermsFields: المحتويات والتسليم والاستلام والإعادة والقيود ورخصة المشغّل. */
+export const MARINE_TERMS_FIELDS: FieldSpec[] = [
+  { key: 'محتويات المركبة', label: 'محتويات المركبة', multiline: true },
+  { key: 'الحالة عند التسليم', label: 'الحالة عند التسليم', multiline: true },
+  { key: 'تاريخ الاستلام', label: 'تاريخ الاستلام', date: true },
+  { key: 'مكان الاستلام', label: 'مكان الاستلام' },
+  { key: 'تاريخ الإعادة', label: 'تاريخ الإعادة', date: true },
+  { key: 'مكان الإعادة', label: 'مكان الإعادة' },
+  { key: 'لا يجوز استخدام المركبة في هذه الأماكن', label: 'لا يجوز استخدام المركبة في هذه الأماكن', multiline: true },
+  { key: 'لا يجوز استخدام المركبة في هذه الأوقات', label: 'لا يجوز استخدام المركبة في هذه الأوقات', multiline: true },
+  { key: 'رخصة المشغّل أو شهادة قيادة المركبة', label: 'رخصة المشغّل أو شهادة قيادة المركبة' },
+]
+
 /** vehicleTermsFields: شروط التأجير في بيانات العقد نفسه. */
 export const VEHICLE_TERMS_FIELDS: FieldSpec[] = [
   { key: 'موقع التأجير', label: 'موقع التأجير / المشروع' },
@@ -874,6 +893,31 @@ export async function leaseReminders(l: Lease, subject: string, tenantName: stri
   await changeReminders(upserts, removes).catch(() => {})
 }
 
+/** _registerHourlyEndReminder: تنبيه انتهاء الإيجار بالساعات عند الساعة أو قبلها. */
+async function hourlyEndReminder(l: Lease, contractId: string, subject: string, tenantName: string) {
+  const id = `vehicle_hourly_end_${contractId}`
+  const c = l.contract
+  const lead = hourlyEndAlertMinutes(c[HOURLY_END_ALERT_KEY])
+  const day = parseDay(c[K.endDate])
+  const clock = /^(\d{1,2}):(\d{2})/.exec((c[END_TIME_KEY] ?? '').trim())
+  if (!isVehicleLease(l) || (c[K.termMode] ?? '').trim() !== 'بالساعات' || lead === null || !day || !clock) {
+    await changeReminders([], [id]).catch(() => {})
+    return
+  }
+  const time = `${clock[1].padStart(2, '0')}:${clock[2]}`
+  await changeReminders([
+    {
+      id,
+      title: ['انتهاء الإيجار بالساعات', subject.trim(), tenantName].filter(Boolean).join(' — '),
+      module: 'المركبات ووسائل النقل',
+      expiryDate: `${isoDay(day)}T${time}:00.000`,
+      remindBeforeDays: 0,
+      time,
+      ...(lead > 0 ? { leadMinutes: lead } : {}),
+    },
+  ]).catch(() => {})
+}
+
 /** _syncPeopleDirectory: المؤجر والمستأجر (أو جهة إن كان له رخصة) والممثل. */
 export async function syncLeasePeople(l: Lease, source: string) {
   const without = (m: Row, key: string) => {
@@ -977,6 +1021,7 @@ export async function saveUnitLease(args: {
   }
   if (!saved.id) throw new AssetError('تعذّر حفظ العقد')
   await leaseReminders(lease, unitName || propertyTitle, tenantName)
+  await hourlyEndReminder(lease, String(saved.id), unitName || propertyTitle, tenantName)
   let paymentsIssue: string | undefined
   try {
     await syncLeasePayments(saved)

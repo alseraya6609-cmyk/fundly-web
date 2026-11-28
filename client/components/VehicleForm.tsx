@@ -45,6 +45,8 @@ export function VehicleTypePicker({ onClose, onPick }: { onClose: () => void; on
   const { t } = useI18n()
   const { hidden } = useSession()
   const [group, setGroup] = useState<string | null>(null)
+  // «أخرى»: خانة يكتب فيها المستخدم نوع المركبة (فارغة = «أخرى»).
+  const [other, setOther] = useState<string | null>(null)
   const shown = (item: string) => !hidden.has(`item:assets:${VEHICLES_TITLE}:${item}`)
   return (
     <Sheet open onClose={onClose}>
@@ -70,14 +72,31 @@ export function VehicleTypePicker({ onClose, onPick }: { onClose: () => void; on
                     <button
                       key={type}
                       type="button"
-                      onClick={() => onPick(group, type)}
+                      onClick={() => (type === 'أخرى' ? setOther('') : onPick(group, type))}
                       className="flex h-12 items-center justify-center rounded-inner border border-line bg-white px-2 text-[13px] font-bold text-ink hover:border-brand hover:text-brand"
                     >
                       {t(type)}
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={() => setGroup(null)} className="mt-1 text-[12.5px] font-bold text-brand">
+                {other !== null && (
+                  <div className="flex gap-2">
+                    <input
+                      dir="auto"
+                      autoFocus
+                      data-testid="vehicle-other-type"
+                      value={other}
+                      placeholder={`${t('اكتب')} ${t('نوع المركبة')}`}
+                      onChange={(e) => setOther(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && onPick(group, other.trim() || 'أخرى')}
+                      className={inputClass}
+                    />
+                    <button type="button" onClick={() => onPick(group, other.trim() || 'أخرى')} className="h-12 shrink-0 rounded-field bg-brand px-4 text-[13px] font-extrabold text-white">
+                      {t('تم')}
+                    </button>
+                  </div>
+                )}
+                <button type="button" onClick={() => (setOther(null), setGroup(null))} className="mt-1 text-[12.5px] font-bold text-brand">
                   {t('رجوع')}
                 </button>
               </>

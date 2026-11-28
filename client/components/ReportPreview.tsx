@@ -1,6 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { Printer, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { BadgeCheck, PenLine, Printer, X } from 'lucide-react'
+import { cn } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
+import { useStore } from '@/lib/data'
+import { signatureStrokes } from '@/lib/lease'
+import { signatureSvg } from '@/lib/leasePdf'
 import { buildReportHtml, useReportSettings, type ReportDocument } from '@/lib/reports'
 
 /**
@@ -10,7 +14,13 @@ import { buildReportHtml, useReportSettings, type ReportDocument } from '@/lib/r
 export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; onClose: () => void }) {
   const { t, lang, dir } = useI18n()
   const settings = useReportSettings()
+  const store = useStore()
   const frame = useRef<HTMLIFrameElement>(null)
+  // خيارات الملف (كالتطبيق): اسم Fundly، وتوقيعي المحفوظ.
+  const [showBrand, setShowBrand] = useState(true)
+  const [signed, setSigned] = useState(false)
+  const [notice, setNotice] = useState('')
+  const mySignature = useMemo(() => signatureSvg(signatureStrokes(store.data?.['user_signature_strokes_v1'])), [store.data])
 
   const html = useMemo(
     () =>
@@ -23,9 +33,11 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
             hideAmounts: settings.hideAmounts,
             userLogo: settings.userLogo,
             origin: window.location.origin,
+            showBrand,
+            signatureSvg: signed ? mySignature : '',
           })
         : '',
-    [doc, t, lang, dir, settings],
+    [doc, t, lang, dir, settings, showBrand, signed, mySignature],
   )
 
   useEffect(() => {
@@ -75,6 +87,37 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
           <Printer className="size-4" />
           <span>{t('طباعة / حفظ PDF')}</span>
         </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-white px-4 py-2">
+        {(
+          [
+            ['report-show-brand', 'اسم Fundly على التقرير', BadgeCheck, showBrand, () => setShowBrand((v) => !v)],
+            [
+              'report-signed',
+              'توقيعي',
+              PenLine,
+              signed,
+              () => {
+                if (!signed && !mySignature) return setNotice(t('لا يوجد توقيع محفوظ. أضفه من الإعدادات ← التوقيع والختم.'))
+                setNotice('')
+                setSigned((v) => !v)
+              },
+            ],
+          ] as const
+        ).map(([id, label, Icon, on, toggle]) => (
+          <button
+            key={id}
+            type="button"
+            data-testid={id}
+            aria-pressed={on}
+            onClick={toggle}
+            className={cn('flex h-9 items-center gap-1.5 rounded-full border border-brand px-3 text-[12.5px] font-extrabold', on ? 'bg-brand text-white' : 'bg-white text-brand')}
+          >
+            <Icon className="size-4" />
+            {t(label)}
+          </button>
+        ))}
+        {notice && <span className="text-[12px] font-bold text-danger">{notice}</span>}
       </div>
       <iframe ref={frame} title={doc.title} srcDoc={html} className="min-h-0 w-full flex-1 border-0 bg-[#E9EEED]" />
     </div>

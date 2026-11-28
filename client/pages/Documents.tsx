@@ -46,6 +46,9 @@ function ExpiryBadge({ doc }: { doc: AppDocument }) {
   return <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">{t('ساري')}</span>
 }
 
+const PERSONAL = 'الالتزامات الشخصية'
+const PEOPLE = 'الأفراد والجهات'
+
 export default function Documents() {
   const { t } = useI18n()
   const { hidden } = useSession()
@@ -57,12 +60,16 @@ export default function Documents() {
 
   const visibleModules = DOC_MODULES.filter((m) => !moduleHidden(hidden, MODULE_LOOK[m].page))
   const visibleDocs = docs.filter((d) => visibleModules.includes(d.module as (typeof DOC_MODULES)[number]))
+  // «أنا» (الالتزامات الشخصية) قسم داخل «الأشخاص» بدل مربع مستقل.
+  const meInPeople = visibleModules.includes(PEOPLE) && visibleModules.includes(PERSONAL)
+  const inModule = (d: AppDocument, m: string) => d.module === m || (meInPeople && m === PEOPLE && d.module === PERSONAL)
+  const tiles = visibleModules.filter((m) => !(meInPeople && m === PERSONAL))
   const followups = visibleDocs.filter(needsFollowup).length
 
   const list = useMemo(
     () =>
       visibleDocs
-        .filter((d) => (!module || d.module === module) && (!onlyFollowup || needsFollowup(d)))
+        .filter((d) => (!module || inModule(d, module)) && (!onlyFollowup || needsFollowup(d)))
         .filter((d) => matches(search, d.title, d.owner, d.group, d.number, d.section))
         .sort((a, b) => (a.expiry?.getTime() ?? Infinity) - (b.expiry?.getTime() ?? Infinity)),
     [visibleDocs, module, onlyFollowup, search],
@@ -71,10 +78,11 @@ export default function Documents() {
   const sections = useMemo(() => {
     const map = new Map<string, AppDocument[]>()
     for (const d of list) {
-      const key = module ? d.section : d.module
+      const key = module ? (module === PEOPLE && d.module === PERSONAL ? 'أنا' : d.section) : d.module
       map.set(key, [...(map.get(key) ?? []), d])
     }
-    return [...map.entries()]
+    // «أنا» أولًا داخل «الأشخاص».
+    return [...map.entries()].sort(([a], [b]) => Number(b === 'أنا') - Number(a === 'أنا'))
   }, [list, module])
 
   const browsing = !module && !search.trim() && !onlyFollowup
@@ -109,10 +117,10 @@ export default function Documents() {
         <>
           <SectionTitle>{t('الأقسام')}</SectionTitle>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {visibleModules.map((m) => {
+            {tiles.map((m) => {
               const look = MODULE_LOOK[m]
-              const n = visibleDocs.filter((d) => d.module === m).length
-              const late = visibleDocs.filter((d) => d.module === m && needsFollowup(d)).length
+              const n = visibleDocs.filter((d) => inModule(d, m)).length
+              const late = visibleDocs.filter((d) => inModule(d, m) && needsFollowup(d)).length
               return (
                 <button key={m} type="button" onClick={() => setModule(m)} className="card flex items-center gap-3 p-4 text-start hover:bg-line/70">
                   <IconBadge icon={look.icon} color={look.color} size={42} />

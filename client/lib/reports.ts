@@ -732,6 +732,10 @@ export type HtmlOptions = {
   hideAmounts: boolean
   userLogo: string | null
   origin: string
+  /** اسم Fundly وشعاره في الرأس والتذييل (افتراضيًا نعم). */
+  showBrand?: boolean
+  /** توقيع المستخدم المحفوظ (SVG) في خانة «توقيع المُعِدّ». */
+  signatureSvg?: string
 }
 
 /** buildReportHtml — نفس الصفحة ونفس التنسيق (A4) في التطبيق. */
@@ -797,8 +801,10 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
   // ---------- الرأس ----------
   h.push(
     '<header class="head"><div class="brand">',
-    `<img class="logo" src="${o.origin}/img/logo.png" alt="">`,
-    `<div class="brand-text"><div class="app">Fundly</div><div class="app-sub">${T('إدارة الالتزامات والأصول')}</div></div></div><div class="doc-id">`,
+    o.showBrand === false
+      ? ''
+      : `<img class="logo" src="${o.origin}/img/logo.png" alt=""><div class="brand-text"><div class="app">Fundly</div><div class="app-sub">${T('إدارة الالتزامات والأصول')}</div></div>`,
+    '</div><div class="doc-id">',
     `<span class="kind ${doc.archive ? 'kind-archive' : ''}">${T(doc.archive ? 'أرشيف' : 'تقرير')}</span>`,
     `<div class="ref">${T('رقم المرجع')}: <b>${esc(doc.reference)}</b></div>`,
     `<div class="ref">${T('تاريخ الإصدار')}: <b>${reportDate(doc.createdAt)}</b></div>`,
@@ -853,38 +859,53 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
     h.push('</tbody></table></section>')
 
     // ---------- التفاصيل ----------
-    h.push(
-      `<section class="block"><div class="sec-title">${T('التفاصيل')} <small>(${items.length})</small></div>`,
-      `<table class="details"><thead><tr><th class="idx">#</th><th>${T('العنوان')}</th><th>${T(showScope ? 'القسم / التصنيف' : 'التصنيف')}</th>`,
-      `<th>${T('الشخص / الجهة')}</th><th class="d">${T('التاريخ')}</th><th class="s">${T('الحالة')}</th><th class="n">${T('المبلغ')}</th></tr></thead><tbody>`,
-    )
-    items.forEach((item, i) => {
+    const head = (withScope: boolean) =>
+      `<table class="details"><thead><tr><th class="idx">#</th><th>${T('العنوان')}</th><th>${T(withScope ? 'القسم / التصنيف' : 'التصنيف')}</th>` +
+      `<th>${T('الشخص / الجهة')}</th><th class="d">${T('التاريخ')}</th><th class="s">${T('الحالة')}</th><th class="n">${T('المبلغ')}</th></tr></thead><tbody>`
+    const row = (n: number, i: number, withScope: boolean) => {
+      const item = items[i]
       const [badgeClass, badgeLabel] = BADGES[states[i]]
       const rawStatus = item.status.trim()
-      const category = [showScope ? scopeLabel(item.scope) : '', item.type.trim() && item.type.trim() !== item.scope ? item.type.trim() : '']
+      const category = [withScope ? scopeLabel(item.scope) : '', item.type.trim() && item.type.trim() !== item.scope ? item.type.trim() : '']
         .filter(Boolean)
         .map((s) => esc(o.t(s)))
         .join(' › ')
       const d = item.date ?? item.createdAt
       h.push(
-        `<tr><td class="idx">${i + 1}</td><td><b>${esc(item.title || '—')}</b>`,
+        `<tr><td class="idx">${n}</td><td><b>${esc(item.title || '—')}</b>`,
         !item.subtitle.trim() || item.subtitle === item.type ? '' : `<div class="sub">${esc(o.t(item.subtitle))}</div>`,
         `</td><td>${category || '—'}</td><td>${item.person.trim() ? esc(item.person) : '—'}</td>`,
         `<td class="d">${d ? reportDate(d) : '—'}</td><td class="s"><span class="badge ${badgeClass}">${T(badgeLabel)}</span>`,
         !rawStatus || rawStatus === badgeLabel ? '' : `<div class="sub">${T(rawStatus)}</div>`,
         `</td><td class="n">${item.amount === 0 ? '—' : amount(item.amount)}</td></tr>`,
       )
-    })
-    h.push(
-      `</tbody><tfoot><tr><td colspan="6">${T('الإجمالي')}</td><td class="n">${amount(total)} ${currency}</td></tr></tfoot></table></section>`,
-    )
+    }
+    if (showScope) {
+      // «الكل»: كل قسم بعنوانه وجدوله ومجموعه، مفصولة عن بعضها (كالتطبيق).
+      h.push(`<section class="block"><div class="sec-title">${T('التفاصيل')} <small>(${items.length})</small></div></section>`)
+      const scopes = [...new Set(items.map((i) => i.scope))].sort((a, b) => rankIn(REPORT_MODULES, scopeLabel(a)) - rankIn(REPORT_MODULES, scopeLabel(b)))
+      for (const scope of scopes) {
+        const idx = items.map((it, i) => (it.scope === scope ? i : -1)).filter((i) => i >= 0)
+        const subtotal = idx.reduce((s, i) => s + items[i].amount, 0)
+        h.push(`<section class="block group"><div class="group-title">${T(scopeLabel(scope))} <small>(${idx.length})</small></div>`, head(false))
+        idx.forEach((i, n) => row(n + 1, i, false))
+        h.push(`</tbody><tfoot><tr><td colspan="6">${T('الإجمالي')}</td><td class="n">${amount(subtotal)} ${currency}</td></tr></tfoot></table></section>`)
+      }
+    } else {
+      h.push(`<section class="block"><div class="sec-title">${T('التفاصيل')} <small>(${items.length})</small></div>`, head(false))
+      items.forEach((_, i) => row(i + 1, i, false))
+      h.push(
+        `</tbody><tfoot><tr><td colspan="6">${T('الإجمالي')}</td><td class="n">${amount(total)} ${currency}</td></tr></tfoot></table></section>`,
+      )
+    }
   }
+  const signature = o.signatureSvg ? `<img class="sig" alt="" src="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(o.signatureSvg)))}">` : '<i></i>'
 
   // ---------- التوقيعات والتذييل ----------
   h.push(
-    `<section class="signs"><div class="sign"><span>${T('توقيع المُعِدّ')}</span><i></i><b>${esc(doc.createdBy)}</b></div>`,
+    `<section class="signs"><div class="sign"><span>${T('توقيع المُعِدّ')}</span>${signature}<b>${esc(doc.createdBy)}</b></div>`,
     `<div class="sign"><span>${T('الاعتماد')}</span><i></i><b>&nbsp;</b></div></section>`,
-    `<footer class="foot"><span>${T('صدر من تطبيق')} Fundly</span><span>${reportDate(new Date())} · ${esc(doc.reference)}</span></footer>`,
+    `<footer class="foot"><span>${o.showBrand === false ? '' : `${T('صدر من تطبيق')} Fundly`}</span><span>${reportDate(new Date())} · ${esc(doc.reference)}</span></footer>`,
     '</body></html>',
   )
   return h.join('')
@@ -996,6 +1017,10 @@ color:#8C9A97;font-weight:700;margin-bottom:14px;}
 .sign span{font-size:10px;color:#5C6B68;font-weight:700;}
 .sign i{display:block;border-bottom:1.5px dashed #B9C7C4;height:34px;margin:2px 0 4px;}
 .sign b{font-size:10.5px;color:#022E2A;}
+.sign img.sig{display:block;height:40px;max-width:160px;object-fit:contain;margin:2px 0 4px;}
+.group{margin-top:14px;padding-top:10px;border-top:2px solid #E4EAE8;page-break-inside:auto;}
+.group-title{font-size:12.5px;font-weight:800;color:#0A5A50;margin:0 0 6px;padding:6px 10px;background:#E9F4F1;border-radius:8px;}
+.group-title small{color:#5C6B68;font-weight:700;}
 .foot{display:flex;justify-content:space-between;margin-top:16px;padding-top:8px;
 border-top:1px solid #E6EEEC;font-size:9px;color:#8C9A97;font-weight:600;}
 `

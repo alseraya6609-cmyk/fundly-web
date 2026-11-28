@@ -477,8 +477,20 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
       const expiry = r.expiryDate ? new Date(r.expiryDate) : null
       if (!expiry || Number.isNaN(expiry.getTime())) continue
       const day = new Date(expiry.getFullYear(), expiry.getMonth(), expiry.getDate())
-      if (assetModules.has(r.module) && !r.id.includes('payment') && day <= in30) assetsDocs += 1
-      cal.push(item({ title: r.title, module: r.module, date: day, sourceId: r.id, entryType: savedReminderKind(r.id, r.title), remindBeforeDays: Number(r.remindBeforeDays ?? 0) || 0 }))
+      if (assetModules.has(r.module) && !r.id.includes('payment') && !r.id.startsWith('vehicle_hourly_end_') && day <= in30) assetsDocs += 1
+      cal.push(
+        item({
+          title: r.title,
+          module: r.module,
+          date: day,
+          sourceId: r.id,
+          entryType: savedReminderKind(r.id, r.title),
+          remindBeforeDays: Number(r.remindBeforeDays ?? 0) || 0,
+          // الإيجار بالساعات: ساعة الانتهاء والتنبيه قبلها بالدقائق.
+          ...(r.time ? { time: String(r.time) } : {}),
+          ...(Number(r.leadMinutes) > 0 ? { leadMinutes: Number(r.leadMinutes) } : {}),
+        }),
+      )
     }
 
     // ---- التفويضات: انتهاؤها.

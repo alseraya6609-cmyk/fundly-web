@@ -74,6 +74,8 @@ const today = () => {
 
 export type PersonForm = {
   typeKey: string
+  /** «أخرى» / «جهات أخرى»: النوع الذي يكتبه المستخدم (يصير الدور الظاهر). */
+  customType: string
   additional: string[]
   name: string
   phone: string
@@ -89,6 +91,11 @@ export type PersonForm = {
   otherFiles: string[]
 }
 
+/** الدور الظاهر: ما كُتب في «أخرى»، وإلا اسم النوع (كالتطبيق). */
+function roleOf(type: { key: string; label: string }, f: PersonForm) {
+  return type.key.endsWith('_other') && f.customType.trim() ? f.customType.trim() : type.label
+}
+
 /** قيم النموذج من سجل (التعديل) أو فارغة (الإضافة). */
 export function formOf(p?: Person, entity = false): PersonForm {
   const d = (p?.details ?? {}) as Record<string, string>
@@ -96,6 +103,10 @@ export function formOf(p?: Person, entity = false): PersonForm {
   const isEntity = p ? isEntityKey(String(p.typeKey ?? '')) : entity
   return {
     typeKey: p ? String(p.typeKey ?? '') : '',
+    customType:
+      p && String(p.typeKey ?? '').endsWith('_other') && String(p.roleTitle ?? '').trim() !== String(p.categoryName ?? '').trim()
+        ? String(p.roleTitle ?? '').trim()
+        : '',
     additional: p ? [...(p.additionalCategoryNames ?? [])] : [],
     name: p?.fullName ?? '',
     phone: v('رقم الهاتف'),
@@ -307,7 +318,7 @@ export async function createPerson(f: PersonForm, linkDetails?: Record<string, s
     const person: Item = {
       fullName: name,
       nickName: entity ? 'جهة جديدة' : 'جديد',
-      roleTitle: type.label,
+      roleTitle: roleOf(type, f),
       badge: 'جديد',
       badgeColor: colorValue(type.color),
       statusNote: entity ? 'تم إنشاء ملف الجهة' : 'تم إنشاء ملف الشخص',
@@ -361,9 +372,9 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
     if (changed('name')) current.fullName = name
     if (changed('typeKey')) {
       current.typeKey = type.key
-      current.roleTitle = type.label
+      current.roleTitle = roleOf(type, f)
       current.categoryName = type.label
-    }
+    } else if (changed('customType')) current.roleTitle = roleOf(type, f)
     if (changed('additional') || changed('typeKey')) current.additionalCategoryNames = f.additional.filter((a) => a !== type.label)
     // مسح الملاحظة في التعديل يمسحها فعلًا.
     if (changed('notes')) current.extraNote = f.notes.trim()

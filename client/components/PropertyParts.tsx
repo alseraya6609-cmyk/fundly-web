@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Building, Building2, Car, DoorOpen, Home, Landmark, Layers, Plus, Store, Warehouse, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
+import { OtherSelect } from '@/components/OtherSelect'
 import {
   AREA_UNIT_KEY,
   AREA_UNITS,
@@ -126,7 +127,6 @@ export function Field({
 }
 
 export function SelectField({ label, value, options, onChange, required = false, blank = true }: { label: string; value: string; options: string[]; onChange: (v: string) => void; required?: boolean; blank?: boolean }) {
-  const { t } = useI18n()
   return (
     <label className="mb-3 flex flex-col gap-1">
       {label && (
@@ -135,14 +135,7 @@ export function SelectField({ label, value, options, onChange, required = false,
           {required && <span className="text-danger"> *</span>}
         </span>
       )}
-      <select value={options.includes(value) ? value : ''} onChange={(e) => onChange(e.target.value)} className={inputClass}>
-        {blank && <option value="">—</option>}
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {t(o)}
-          </option>
-        ))}
-      </select>
+      <OtherSelect value={value} options={options} onChange={onChange} className={inputClass} label={label} blank={blank} />
     </label>
   )
 }

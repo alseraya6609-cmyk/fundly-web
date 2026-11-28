@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Printer, Calculator, Car, CheckSquare, Edit3, FileText, Landmark, Loader2, Pencil, Plus, Shield, Square, Trash2, User, Users, Wand2, X, ListChecks } from 'lucide-react'
+import { Ship, Printer, Calculator, Car, CheckSquare, Edit3, FileText, Landmark, Loader2, Pencil, Plus, Shield, Square, Trash2, User, Users, Wand2, X, ListChecks } from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
+import { OtherSelect } from '@/components/OtherSelect'
 import { useCurrency, usePeopleAll, useStore, type Asset, type UnitContract } from '@/lib/data'
 import { usePageContracts } from '@/lib/delegatedAssets'
 import { ACTIVITY_UNIT_KEY, activityMetaFromLease, activityReminders, createActivityAsset, createBranchAsset, mergeActivityMeta } from '@/lib/activityWrite'
@@ -20,6 +21,9 @@ import {
   VEHICLE_CONTRACT_FIELDS,
   VEHICLE_REQUIRED,
   VEHICLE_TERMS_FIELDS,
+  MARINE_TERMS_FIELDS,
+  HOURLY_END_ALERT_KEY,
+  HOURLY_END_ALERT_OPTIONS,
   LEGAL_FORMS,
   LICENSE_CLASSES,
   PURPOSES,
@@ -313,14 +317,7 @@ export function LeaseForm({
       return (
         <label className="flex flex-col gap-1">
           {label}
-          <select value={spec.options.includes(s[spec.key] ?? '') ? s[spec.key] : ''} onChange={(e) => set(e.target.value)} className={inputClass}>
-            <option value="">—</option>
-            {spec.options.map((o) => (
-              <option key={o} value={o}>
-                {t(o)}
-              </option>
-            ))}
-          </select>
+          <OtherSelect value={s[spec.key] ?? ''} options={spec.options} onChange={set} className={inputClass} label={spec.label} />
         </label>
       )
     }
@@ -856,7 +853,11 @@ export function LeaseForm({
                 'بيانات عقد الإيجار',
                 FileText,
                 <div className="grid grid-cols-2 gap-2.5">
-                  {VEHICLE_CONTRACT_FIELDS.map((spec) => (
+                  {[
+                    ...VEHICLE_CONTRACT_FIELDS,
+                    // الإيجار بالساعات: تنبيه عند الانتهاء أو قبله.
+                    ...((lease.contract[K.termMode] ?? '').trim() === 'بالساعات' ? [{ key: HOURLY_END_ALERT_KEY, label: 'تنبيه انتهاء الإيجار', options: HOURLY_END_ALERT_OPTIONS }] : []),
+                  ].map((spec) => (
                     <div key={spec.key} className={spec.key === K.termMode ? 'col-span-2' : ''}>
                       {fieldInput('contract', spec)}
                     </div>
@@ -889,6 +890,7 @@ export function LeaseForm({
           {section('بيانات المستأجر', User, 'tenant', TENANT_FIELDS, K.name)}
           {!activity && !vehicle && section('بيانات ممثل المستأجر', User, 'rep', REP_FIELDS, K.repName)}
           {vehicle && section('شروط التأجير', ListChecks, 'contract', VEHICLE_TERMS_FIELDS)}
+          {vehicle?.vehicleClass === 'مركبات بحرية' && section('بيانات تأجير المركبة البحرية', Ship, 'contract', MARINE_TERMS_FIELDS)}
           {/* مستندات العقار/المركبة (شروطك مثلًا) تُختار وتُرفق بالعقد. */}
           {asset && (
             <ContractDocsBox
@@ -1248,14 +1250,7 @@ export function RowEditor({ list, initial, number, onClose, onSave }: { list: 'd
             <label key={f.key} className="flex flex-col gap-1">
               <span className="text-[12px] font-bold text-sub">{label}</span>
               {f.options ? (
-                <select value={f.options.includes(row[f.key] ?? '') ? row[f.key] : ''} onChange={(e) => set(f.key, e.target.value)} className={inputClass}>
-                  <option value="">—</option>
-                  {f.options.map((o) => (
-                    <option key={o} value={o}>
-                      {t(o)}
-                    </option>
-                  ))}
-                </select>
+                <OtherSelect value={row[f.key] ?? ''} options={f.options} onChange={(v) => set(f.key, v)} className={inputClass} label={f.label} />
               ) : f.date ? (
                 <input type="date" value={(row[f.key] ?? '').slice(0, 10)} onChange={(e) => set(f.key, e.target.value)} className={inputClass} />
               ) : f.multiline ? (

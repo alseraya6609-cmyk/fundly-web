@@ -2,6 +2,7 @@ import {
   CONTRACT_FIELDS,
   K,
   VEHICLE_CONTRACT_FIELDS,
+  HOURLY_END_ALERT_KEY,
   isVehicleLease,
   LESSOR_FIELDS,
   METER_GROUPS,
@@ -50,6 +51,7 @@ export const ACTIVITY_CONTRACT_FIELDS: FieldSpec[] = [
 /** _leaseInternal: مفاتيح لا تُطبع. */
 const INTERNAL = new Set<string>([
   K.subject,
+  HOURLY_END_ALERT_KEY,
   K.paymentsNote,
   K.taxRate,
   K.rentTaxable,

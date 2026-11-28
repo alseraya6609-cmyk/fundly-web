@@ -8,7 +8,17 @@ import { supabase } from './supabase'
 
 const KEY = 'app_expiry_reminders_v1'
 
-export type Reminder = { id: string; title: string; module: string; expiryDate: string; remindBeforeDays: number }
+export type Reminder = {
+  id: string
+  title: string
+  module: string
+  expiryDate: string
+  remindBeforeDays: number
+  /** ساعة الموعد «HH:MM» (الإيجار بالساعات). */
+  time?: string
+  /** تنبيه قبل الموعد بالدقائق. */
+  leadMinutes?: number
+}
 
 /** reminderDaysFromLabel */
 export const reminderDays = (label: string) => ({ 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 })[label] ?? 0

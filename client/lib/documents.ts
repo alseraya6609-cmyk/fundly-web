@@ -282,7 +282,8 @@ function sharedDocs(rows: Entry[]): AppDocument[] {
 function peopleDocs(people: Person[]): AppDocument[] {
   const out: AppDocument[] = []
   people.forEach((person) => {
-    const section = String(person.typeKey ?? '').startsWith('entity_') ? 'الجهات' : 'الأفراد'
+    // الأفراد والجهات في قسم واحد «الأشخاص» (و«أنا» بجانبه، كالتطبيق).
+    const section = 'الأشخاص'
     const name = str(person.fullName)
     const details = Object.fromEntries(Object.entries(person.details ?? {}).map(([k, v]) => [k, str(v)]))
     const names = new Set<string>()
