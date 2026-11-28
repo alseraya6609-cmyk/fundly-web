@@ -137,3 +137,24 @@
     display: none;
   }
 }
+
+/* «سياسة الخصوصية وشروط الاستخدام» (pages/Legal.tsx): نص الصفحتين العامتين بتنسيقهما. */
+.legal article {
+  background: #fff;
+  border: 1px solid #d6e2e0;
+  border-radius: 16px;
+  padding: 22px 22px 8px;
+  line-height: 1.9;
+  color: #46534f;
+}
+.legal h1 { font-size: 22px; font-weight: 800; color: #0f1f1c; margin: 0 0 4px; line-height: 1.4; }
+.legal h2 { font-size: 17px; font-weight: 800; color: #04413b; margin: 24px 0 8px; line-height: 1.5; }
+.legal h3 { font-size: 15px; font-weight: 800; color: #0a5a50; margin: 18px 0 6px; }
+.legal p { margin: 0 0 12px; }
+.legal ul, .legal ol { margin: 0 0 12px; padding-inline-start: 22px; list-style: disc; }
+.legal ol { list-style: decimal; }
+.legal li { margin-bottom: 4px; }
+.legal .updated { color: #6f7d79; font-size: 13px; }
+.legal .intro { font-weight: 700; color: #0f1f1c; }
+.legal .note { background: #e9f4f1; border-radius: 12px; padding: 10px 14px; font-size: 14px; color: #04413b; font-weight: 700; }
+.legal a { color: #0a5a50; text-decoration: underline; }

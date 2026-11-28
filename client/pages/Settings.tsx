@@ -201,8 +201,7 @@ function SettingsHub() {
         <LinkRow to="/settings/signature" icon={PenLine} title="التوقيع الإلكتروني والختم الإلكتروني" subtitle="إدارة التوقيع والختم المستخدمَين في المستندات" />
         <LinkRow to="/templates" icon={FileText} title="قوالب المستندات والايصالات" subtitle="العقود والإيصالات والفواتير الجاهزة" />
         <LinkRow to="/settings/about" icon={Info} title="حول التطبيق" subtitle={`${t('الإصدار')} ${WEB_VERSION}`} />
-        <LinkRow href={`${SITE}/privacy.html${q}`} icon={ShieldCheck} title="سياسة الخصوصية" subtitle="بياناتك وحقوقك" />
-        <LinkRow href={`${SITE}/terms.html${q}`} icon={FileText} title="شروط الاستخدام" subtitle="شروط الخدمة واستخدام التطبيق" />
+        <LinkRow to="/legal" icon={ShieldCheck} title="سياسة الخصوصية وشروط الاستخدام" subtitle="بياناتك وحقوقك وشروط الخدمة" />
         <LinkRow to="/support" icon={LifeBuoy} title="تواصل معنا" subtitle="إرسال ملاحظة أو طلب دعم" />
         {(faq.data?.length ?? 0) > 0 && <LinkRow to="/settings/faq" icon={CircleHelp} title="الأسئلة الشائعة" subtitle="إجابات سريعة عن استخدام فَندلي" />}
         <LinkRow icon={Trash2} danger title="حذف الحساب" subtitle="حذف حسابك وكل بياناته نهائيًا" onClick={() => setDeleting(true)} />
@@ -242,7 +241,6 @@ function ProfileSettings() {
   }, [store.data, form, profile])
   if (store.isLoading || !form) return <Loading />
   const set = (patch: Partial<ProfileInput>) => setForm((f) => (f ? { ...f, ...patch } : f))
-  const shown = publicNameFor(form.mode, form.given, form.family, form.nickname)
   async function save() {
     if (!form) return
     setBusy(true)
@@ -305,28 +303,7 @@ function ProfileSettings() {
           <Field label="القبيلة / العائلة (اختياري)">
             <input dir="auto" value={form.family} placeholder={t('اسم القبيلة أو العائلة')} onChange={(e) => set({ family: e.target.value })} className={inputClass} />
           </Field>
-          <div>
-            <p className="mb-1 ps-1 text-[12px] font-bold text-sub">{t('اسمي الظاهر للآخرين عند المشاركة')}</p>
-            <div className="flex flex-wrap gap-2">
-              {SHARED_NAME_MODES.map((m) => (
-                <button key={m} type="button" onClick={() => set({ mode: m })} className={cn('h-10 rounded-inner border px-3 text-[13px] font-bold', form.mode === m ? 'border-brand bg-brand text-white' : 'border-line bg-white text-body')}>
-                  {t(m)}
-                </button>
-              ))}
-            </div>
-          </div>
-          {form.mode === SHARED_NAME_NICK && (
-            <Field label="الاسم المستعار">
-              <input dir="auto" value={form.nickname} placeholder={t('مثل: أم محمد')} onChange={(e) => set({ nickname: e.target.value })} className={inputClass} />
-            </Field>
-          )}
-          <div className="flex items-center gap-3 rounded-field border border-brand/35 bg-brand-soft px-4 py-3">
-            <Eye className="size-5 text-brand" />
-            <div>
-              <p className="text-[11.5px] font-bold text-sub">{t('يظهر للآخرين')}</p>
-              <p dir="auto" className="text-[16px] font-extrabold text-brand">{shown || '—'}</p>
-            </div>
-          </div>
+          {/* «اسمي الظاهر للآخرين» حُذف كما في التطبيق: مرسل الطلب يحدد الاسم. */}
           <Field label="البريد الإلكتروني">
             <input dir="ltr" type="email" value={form.email} placeholder="username@example.com" onChange={(e) => set({ email: e.target.value })} className={inputClass} />
           </Field>

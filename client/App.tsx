@@ -24,6 +24,7 @@ import NotFound from '@/pages/NotFound'
 import Landing from '@/pages/Landing'
 import Settings from '@/pages/Settings'
 import Templates from '@/pages/Templates'
+import Legal from '@/pages/Legal'
 import { Maintenance, PolicyConsent, Splash, Suspended } from '@/pages/Gates'
 
 const queryClient = new QueryClient({
@@ -84,6 +85,7 @@ export default function App() {
                 <Route path="support" element={<Support />} />
                 <Route path="more" element={<More />} />
                 <Route path="templates" element={<Templates />} />
+                <Route path="legal" element={<Legal />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="settings/:section" element={<Settings />} />
                 <Route path="settings/:section/:page" element={<Settings />} />

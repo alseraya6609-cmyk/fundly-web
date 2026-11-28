@@ -524,6 +524,7 @@ const rows: Row[] = [
   ['ينتهي:', 'Expires:', 'Expire :', 'ختم ہوتا ہے:', '到期：'],
   ['اختر صورة', 'Choose an image', 'Choisissez une image', 'تصویر منتخب کریں', '请选择图片'],
   ['تعذّر فتح الصورة', 'Couldn’t open the image', 'Impossible d’ouvrir l’image', 'تصویر نہیں کھل سکی', '无法打开图片'],
+  ['تعذّر تحميل الصفحة', 'Couldn’t load the page', 'Impossible de charger la page', 'صفحہ لوڈ نہیں ہو سکا', '无法加载页面'],
   ['نعمل على تحسين الخدمة، وسنعود قريبًا.', 'We are improving the service and will be back soon.', 'Nous améliorons le service et serons bientôt de retour.', 'ہم سروس بہتر بنا رہے ہیں اور جلد واپس آئیں گے۔', '我们正在改进服务，很快回来。'],
   ['استُعيدت', 'Restored', 'Restaurée', 'بحال ہو گئی', '已恢复'],
   ['إلى أرشيف الوحدات', 'to the units archive', 'dans l\'archive des unités', 'یونٹس کے آرکائیو میں', '到单元归档'],

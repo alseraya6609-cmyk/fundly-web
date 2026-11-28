@@ -78,7 +78,6 @@ export type ProfileInput = {
 export function profileProblem(p: ProfileInput): string | null {
   if (!p.given.trim()) return 'أدخل الاسم أولًا'
   if (!isValidNameParts(p.given)) return 'اكتب اسمك'
-  if (p.mode === SHARED_NAME_NICK && p.nickname.trim().length < 2) return 'اكتب الاسم المستعار'
   const missing = [!p.birthday.trim() && 'تاريخ الميلاد', !p.phone.trim() && 'رقم الهاتف', !p.city.trim() && 'المدينة'].filter(Boolean) as string[]
   if (missing.length) return `أكمل الحقول الإلزامية: ${missing.join('، ')}`
   const email = p.email.trim()

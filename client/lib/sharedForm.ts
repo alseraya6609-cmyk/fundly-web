@@ -52,7 +52,7 @@ export const SHARED_FORMS: Record<string, SharedFormDef> = {
     subtitle: 'مصروفات مشتركة مع الآخرين',
     fields: [
       { label: 'اسم المشاركة', kind: 'text', required: true, isTitle: true, isPrimary: true },
-      { label: 'التصنيف', kind: 'select', required: true, options: ['مشاركة أكثر من يوم', 'لقاء قصير (يوم واحد)'] },
+      // «التصنيف» (يوم واحد / أكثر من يوم) حُذف كما في التطبيق؛ القديم يبقى بقيمته.
       { label: 'تاريخ البداية', kind: 'date', required: true, isPrimary: true, half: true },
       { label: 'تاريخ النهاية', kind: 'date', half: true },
       { label: 'المكان', kind: 'text', required: true, isPrimary: true },

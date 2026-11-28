@@ -41,6 +41,58 @@ const I18nContext = createContext<Ctx>({
   t: (text) => text,
 })
 
+/*
+  أسماء الأقسام الجديدة كما في التطبيق (AppTr._renamed) — العرض وحده؛ القيم
+  المخزّنة والمقارنات كما هي: «الأفراد والجهات» ← «الأشخاص»،
+  «المركبات ووسائل النقل» ← «المركبات»، «الرحلة / السفر» ← «الرحلة»، وترجماتها.
+  لا تُمس فقرات السياسة الطويلة ولا عناوينها المرقّمة.
+*/
+const RENAMES: Record<Lang, [string, string][]> = {
+  ar: [
+    ['الأفراد والجهات', 'الأشخاص'],
+    ['المركبات ووسائل النقل', 'المركبات'],
+    ['الرحلة / السفر', 'الرحلة'],
+  ],
+  en: [
+    ['People & Entities', 'People'],
+    ['People & entities', 'People'],
+    ['people & entities', 'people'],
+    ['people and entities', 'people'],
+    ['Vehicles & Transport', 'Vehicles'],
+    ['Vehicles & transport', 'Vehicles'],
+    ['vehicles & transport', 'vehicles'],
+    ['Trip / Travel', 'Trip'],
+  ],
+  fr: [
+    ['Personnes et entités', 'Personnes'],
+    ['personnes et entités', 'personnes'],
+    ['Véhicules et moyens de transport', 'Véhicules'],
+    ['véhicules et moyens de transport', 'véhicules'],
+    ['Véhicules et transport', 'Véhicules'],
+    ['Voyage / Déplacement', 'Voyage'],
+  ],
+  ur: [
+    ['افراد و ادارے', 'افراد'],
+    ['افراد و اداروں', 'افراد'],
+    ['افراد اور اداروں', 'افراد'],
+    ['گاڑیاں اور نقل و حمل', 'گاڑیاں'],
+    ['گاڑیوں اور نقل و حمل', 'گاڑیوں'],
+  ],
+  zh: [
+    ['人员与机构', '人员'],
+    ['车辆与交通工具', '车辆'],
+    ['行程 / 旅行', '行程'],
+  ],
+}
+const NUMBERED_HEADING = /^\s*\d+(\.\d+)*\.?\s/
+
+export function renamed(text: string, lang: Lang): string {
+  if (text.length > 150 || NUMBERED_HEADING.test(text)) return text
+  let out = text
+  for (const [from, to] of RENAMES[lang]) if (out.includes(from)) out = out.split(from).join(to)
+  return out
+}
+
 function initialLang(): Lang {
   try {
     const saved = localStorage.getItem(STORAGE_KEY) as Lang | null
@@ -83,8 +135,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (text: string) => {
-      if (lang === 'ar' || !text) return text
-      return dict[text] ?? extra[lang]?.[text] ?? text
+      if (!text) return text
+      if (lang === 'ar') return renamed(text, lang)
+      return renamed(dict[text] ?? extra[lang]?.[text] ?? text, lang)
     },
     [lang, dict],
   )

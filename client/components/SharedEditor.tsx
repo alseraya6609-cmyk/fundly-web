@@ -184,12 +184,15 @@ export function MemberPicker({
   )
 }
 
+/** تحديد الأدوار: «المساهمة» (المفتاح المحفوظ «إجمالي المساهمة» كما هو). */
+const FIELD_DISPLAY: Record<string, string> = { 'إجمالي المساهمة': 'المساهمة' }
+
 function Label({ field, children, wide }: { field: SharedField; children: React.ReactNode; wide?: boolean }) {
   const { t } = useI18n()
   return (
     <label className={cn('flex flex-col gap-1', (wide || !field.half) && 'col-span-2')}>
       <span className="text-[12px] font-bold text-sub">
-        {t(field.label)}
+        {t(FIELD_DISPLAY[field.label] ?? field.label)}
         {field.required && <span className="text-danger"> *</span>}
       </span>
       {children}
@@ -453,7 +456,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             type="button"
             onClick={() => {
               if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
-              if (needsTotal) return setError('أدخل إجمالي المساهمة أولًا')
+              if (needsTotal) return setError('أدخل المساهمة أولًا')
               setError('')
               setPicking(true)
             }}

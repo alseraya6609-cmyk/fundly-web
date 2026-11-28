@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, CalendarDays, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2, UserRound } from 'lucide-react'
+import { Bell, CalendarDays, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
 import { LANGS, useI18n, type Lang } from '@/lib/i18n'
 import { WEB_VERSION, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
@@ -75,8 +75,7 @@ export default function More() {
   }
 
   const links = [
-    { icon: ShieldCheck, label: 'سياسة الخصوصية', href: `${SITE}/privacy.html${q}` },
-    { icon: FileText, label: 'شروط الاستخدام', href: `${SITE}/terms.html${q}` },
+    { icon: ShieldCheck, label: 'سياسة الخصوصية وشروط الاستخدام', to: '/legal' },
     { icon: LifeBuoy, label: 'الدعم الفني', href: 'mailto:support@fundlyglobal.com' },
   ]
 
@@ -86,13 +85,10 @@ export default function More() {
 
       <div className="card p-5">
         <div className="flex items-center gap-3">
-          <Link to="/settings/profile" aria-label={t('البيانات الشخصية')} className="shrink-0">
-            {photo ? <img src={imageSrc(photo)} alt="" className="size-14 rounded-full object-cover" /> : <IconBadge icon={UserRound} color="#0A5A50" size={56} solid />}
-          </Link>
+          {/* بلا الاسم: الاسم في الملف الشخصي وحده (كما في التطبيق). */}
+          <IconBadge icon={QrCode} color="#0A5A50" size={48} />
           <div className="min-w-0 flex-1">
-            <Link to="/settings/profile" className="block truncate text-[18px] font-extrabold text-title hover:text-brand">
-              {name || t('صاحب الحساب')}
-            </Link>
+            <p className="text-[12px] font-bold text-sub">{t('الرقم التعريفي')}</p>
             {profile?.fnd_id && (
               <button type="button" onClick={copyId} className="mt-0.5 flex items-center gap-1.5 text-[13px] font-bold text-gold-dark">
                 <span className="ltr">{profile.fnd_id}</span>
@@ -144,12 +140,19 @@ export default function More() {
 
       <SectionTitle>{t('روابط')}</SectionTitle>
       <div className="card divide-y divide-line overflow-hidden">
-        {links.map((l) => (
-          <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-4 py-4 hover:bg-line/60">
-            <l.icon className="size-5 text-brand" />
-            <span className="flex-1 text-[14px] font-bold text-ink">{t(l.label)}</span>
-          </a>
-        ))}
+        {links.map((l) =>
+          'to' in l && l.to ? (
+            <Link key={l.label} to={l.to} className="flex items-center gap-3 px-4 py-4 hover:bg-line/60">
+              <l.icon className="size-5 text-brand" />
+              <span className="flex-1 text-[14px] font-bold text-ink">{t(l.label)}</span>
+            </Link>
+          ) : (
+            <a key={l.label} href={'href' in l ? l.href : undefined} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-4 py-4 hover:bg-line/60">
+              <l.icon className="size-5 text-brand" />
+              <span className="flex-1 text-[14px] font-bold text-ink">{t(l.label)}</span>
+            </a>
+          ),
+        )}
       </div>
 
       <SectionTitle>{t('التطبيق')}</SectionTitle>

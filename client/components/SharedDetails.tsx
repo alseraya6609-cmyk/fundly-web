@@ -461,7 +461,7 @@ export function SettleForm({
             })}
           </div>
           <div className="mt-4">
-            <ReceiptPicker file={file} onChange={setFile} label="إرفاق إيصال" />
+            <ReceiptPicker file={file} onChange={setFile} label="فواتير تسديد الحساب إن وُجدت" />
           </div>
           {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
           <button

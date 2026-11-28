@@ -212,7 +212,8 @@ function NewReport({
         )}
         <p className="mt-1 text-[13px] font-extrabold text-title">{t(archive ? 'بيانات الأرشيف' : 'بيانات التقرير')}</p>
         <TextInput label={archive ? 'عنوان الأرشيف (اختياري)' : 'عنوان التقرير (اختياري)'} value={title} onChange={setTitle} />
-        <TextInput label="كلمة بحث داخل البيانات (اختياري)" value={query} onChange={setQuery} />
+        {/* «كلمة بحث داخل البيانات» في البحث في الأرشيف وحده (حُذفت من إنشاء التقرير). */}
+        {archive && <TextInput label="كلمة بحث داخل البيانات (اختياري)" value={query} onChange={setQuery} />}
         {archive && <TextInput label="سبب الأرشفة (اختياري)" value={reason} onChange={setReason} />}
         {error && <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
         <button
