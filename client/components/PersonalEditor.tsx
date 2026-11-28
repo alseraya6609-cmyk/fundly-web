@@ -166,7 +166,7 @@ function FieldInput({
             <input
               className={cn(inputClass, 'mt-2')}
               value={value === ADD_OTHER ? '' : value}
-              placeholder={t('التصنيف — القيمة الجديدة')}
+              placeholder={t('التصنيف')}
               onChange={(e) => set(field.label, e.target.value || ADD_OTHER)}
             />
           )}
@@ -194,7 +194,7 @@ function FieldInput({
               <input
                 className={cn(inputClass, 'mt-2')}
                 value={sub === ADD_OTHER ? '' : sub}
-                placeholder={t('التصنيف — القيمة الجديدة')}
+                placeholder={t('التصنيف')}
                 onChange={(e) => set('التصنيف الفرعي', e.target.value || ADD_OTHER)}
               />
             )}
@@ -206,10 +206,10 @@ function FieldInput({
 
   if (field.kind === 'select') {
     const options = optionsOf(field)
-    const needsCustom = [ADD_OTHER, CUSTOM, LEAD_HOURS, LEAD_DAYS].includes(value)
+    const needsCustom = [ADD_OTHER, CUSTOM, LEAD_HOURS, LEAD_DAYS, 'أخرى'].includes(value)
     const reminder = ['تذكيرات', 'تذكير', 'التذكيرات'].includes(field.label)
     const placeholder =
-      value === LEAD_HOURS ? 'كم ساعة قبل الموعد؟' : reminder || value === LEAD_DAYS ? 'كم يومًا قبل الموعد؟' : `${t(field.label)} — ${t('القيمة الجديدة')}`
+      value === LEAD_HOURS ? 'كم ساعة قبل الموعد؟' : reminder || value === LEAD_DAYS ? 'كم يومًا قبل الموعد؟' : value === 'أخرى' ? `${t('اكتب')} ${t(field.display || field.label)}` : t(field.display || field.label)
     return (
       <Label field={field}>
         <select value={options.includes(value) ? value : ''} onChange={(e) => set(field.label, e.target.value)} className={inputClass}>

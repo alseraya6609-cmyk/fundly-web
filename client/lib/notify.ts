@@ -114,7 +114,8 @@ export function reminderSettings(store: Record<string, unknown> | undefined): Re
   const bool = (k: string) => (typeof store?.[k] === 'boolean' ? (store[k] as boolean) : true)
   const options: Record<string, number> = { 'في نفس اليوم': 0, 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل شهر': 30 }
   const stored = Number(store?.['settings_default_lead_time_days'])
-  const leadDays = Object.values(options).includes(stored) ? stored : (options[String(store?.['settings_default_lead_time'] ?? '')] ?? 7)
+  // «مخصص»: أي عدد أيام من 0 إلى 365 (AppSettings.validLeadTime).
+  const leadDays = Number.isInteger(stored) && stored >= 0 && stored <= 365 ? stored : (options[String(store?.['settings_default_lead_time'] ?? '')] ?? 7)
   return { enabled: bool('settings_notifications_enabled'), expiry: bool('settings_expiry_notifications'), leadDays }
 }
 

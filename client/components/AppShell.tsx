@@ -39,7 +39,7 @@ export function AppShell() {
     <div className="min-h-screen bg-page lg:flex">
       <Notifier />
       {/* الشريط الجانبي — الشاشات الكبيرة */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-e border-line bg-white px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden print:!hidden h-screen w-64 shrink-0 flex-col border-e border-line bg-white px-4 py-6 lg:flex">
         <div className="mb-8 flex items-center gap-3 px-2">
           <img src="/img/logo.png" alt="" className="h-10 w-auto" />
           <span className="text-[22px] font-extrabold text-brand">{t('فوندلي')}</span>
@@ -91,7 +91,7 @@ export function AppShell() {
       </div>
 
       {/* الشريط السفلي — الجوال، بنفس شكل التطبيق */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 print:hidden border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         {/* الرئيسية والمستندات يمينًا، و«+ إضافة جديدة» في المنتصف تمامًا، والمزيد يسارًا. */}
         <div className="mx-auto flex max-w-xl items-end">
           {mobile.map((item, i) => (

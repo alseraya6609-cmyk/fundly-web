@@ -6,7 +6,7 @@ import { useI18n } from '@/lib/i18n'
 import { useCurrency, type Asset, type UnitContract, type UnitPayment } from '@/lib/data'
 import { usePageContracts, usePageEntries, usePagePayments } from '@/lib/delegatedAssets'
 import { contractClosed, contractEnded, isLeaseContract } from '@/lib/leaseActions'
-import { decodeLease, emptyLease, encodeLease, parseDay, pretty, type Row } from '@/lib/lease'
+import { END_TIME_KEY, K, START_TIME_KEY, decodeLease, emptyLease, encodeLease, parseDay, pretty, type Row } from '@/lib/lease'
 import { EQ, EQUIP_RENT_BASES, VEHICLE_LAND, VEHICLE_MARINE, VEHICLE_UNIT_KEY, equipContractExtra, equipRatePer, saveLegacyVehicleContract, splitLogs } from '@/lib/vehicleWrite'
 import { errorText } from '@/lib/supabase'
 import { usePeopleAll } from '@/lib/data'
@@ -227,6 +227,11 @@ export function VehicleLeaseBox({
                   const basis = extra.basis ?? contract.payment_cycle
                   return ['المبلغ المتفق عليه', rate > 0 ? `${money(rate, t(currency))} / ${t(equipRatePer(basis))}` : t(basis)]
                 })(),
+            // عقد بالساعات أو يومي: إيجار الساعة / اليوم من قيمة العقد ومدته.
+            ...(() => {
+              const unit = lease ? unitRent(contract) : null
+              return unit ? [[unit[0], money(unit[1], t(currency))]] : []
+            })(),
           ].map(([label, value]) => (
             <div key={label} className="rounded-inner bg-surface px-3 py-2">
               <p className="text-[11px] font-bold text-muted">{t(label)}</p>
@@ -468,4 +473,31 @@ function LegacyVehicleForm({ asset, contract, hasPayments, onClose, onDone }: { 
       </button>
     </Sheet>
   )
+}
+
+/** _equipUnitRent: (العنوان، إيجار الساعة أو اليوم) لعقد «بالساعات» أو «يومي». */
+function unitRent(contract: UnitContract): [string, number] | null {
+  const value = Number(contract.annual_rent) || 0
+  if (value <= 0 || !contract.start_date || !contract.end_date) return null
+  const data = decodeLease(contract.notes)
+  const mode = String(data.contract[K.termMode] ?? '').trim()
+  const day = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`)
+  const start = day(contract.start_date)
+  const end = day(contract.end_date)
+  if (mode === 'يومي') {
+    const days = Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1
+    return days > 0 ? ['الإيجار اليومي', value / days] : null
+  }
+  if (mode !== 'بالساعات') return null
+  const clock = (raw: string): [number, number] => {
+    const m = raw.match(/(\d{1,2})\s*[:٫.]\s*(\d{2})/)
+    if (!m) return [0, 0]
+    let h = parseInt(m[1], 10)
+    if ((raw.includes('م') || /pm/i.test(raw)) && h < 12) h += 12
+    return [h, parseInt(m[2], 10)]
+  }
+  const a = clock(String(data.contract[START_TIME_KEY] ?? ''))
+  const b = clock(String(data.contract[END_TIME_KEY] ?? ''))
+  const hours = (end.getTime() + (b[0] * 60 + b[1]) * 60_000 - (start.getTime() + (a[0] * 60 + a[1]) * 60_000)) / 3_600_000
+  return hours > 0 ? ['إيجار الساعة', value / hours] : null
 }

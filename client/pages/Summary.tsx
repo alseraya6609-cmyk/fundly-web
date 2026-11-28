@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Building2, HandCoins, LayoutDashboard, TrendingDown, TrendingUp, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { Building2, FileDown, HandCoins, LayoutDashboard, TrendingDown, TrendingUp, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { currencyOf, useAssets, useCurrency, usePeople, usePersonal, usePersonalAll, useShared, type Entry } from '@/lib/data'
@@ -53,6 +53,16 @@ export default function Summary() {
   return (
     <div>
       <PageHeader icon={LayoutDashboard} color="#0A5A50" title="الملخص الشامل" subtitle="عرض جميع بياناتك هنا" back={false} />
+      {/* تصدير الملخص PDF: نافذة الطباعة في المتصفح («حفظ بصيغة PDF»). */}
+      <button
+        type="button"
+        data-testid="summary-pdf"
+        onClick={() => window.print()}
+        className="mb-3 flex h-10 items-center gap-1.5 rounded-inner border border-brand bg-white px-4 text-[13px] font-extrabold text-brand hover:bg-brand-soft print:hidden"
+      >
+        <FileDown className="size-4" />
+        {t('تصدير PDF')}
+      </button>
       {loading ? (
         <Loading />
       ) : (

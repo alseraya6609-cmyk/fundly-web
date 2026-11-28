@@ -209,7 +209,8 @@ export function validatePerson(f: PersonForm, creating: boolean): string | null 
     !f.typeKey ? (entity ? 'نوع الجهة' : 'النوع') : '',
     !f.name.trim() ? (entity ? 'اسم الجهة' : 'الاسم') : '',
     creating && !f.phone.trim() ? 'رقم الهاتف' : '',
-    creating && !f.birthday.trim() ? (entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد') : '',
+    // تاريخ الميلاد اختياري؛ تاريخ التأسيس للجهة إلزامي.
+    creating && entity && !f.birthday.trim() ? 'تاريخ التأسيس' : '',
   ].filter(Boolean)
   if (missing.length) return `أكمل:| |${missing.join('|، |')}`
   if (entity) {

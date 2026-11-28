@@ -36,6 +36,8 @@ const TABLE = 'personal_entries'
 const BUCKET = 'personal-entry-attachments'
 export const STATUS_ACTIVE = 'نشطة'
 export const ADD_OTHER = '+ إضافة أخرى'
+/** «أخرى» في القوائم: تفتح خانة لكتابة القيمة (اختيارية؛ فارغة = «أخرى»). */
+export const OTHER = 'أخرى'
 export const CUSTOM = 'مخصص'
 export const LEAD_HOURS = 'مخصص بالساعات'
 export const LEAD_DAYS = 'مخصص بالأيام'
@@ -329,6 +331,10 @@ export function initialValues(form: EntryForm, entry?: Entry, defaultCurrency = 
         if (options.includes(CUSTOM)) {
           custom[field.label] = REMINDER_LABELS.has(field.label) ? (value.match(/\d+/)?.[0] ?? value) : value
           value = CUSTOM
+        } else if (options.includes(OTHER)) {
+          // «أخرى» بخانة كتابة: القيمة المكتوبة تعود إلى خانتها.
+          custom[field.label] = value
+          value = OTHER
         } else if (field.allowCustom) {
           custom[field.label] = value
           value = ADD_OTHER
@@ -420,7 +426,7 @@ function detailsFrom(form: EntryForm, values: Values, custom: Values, defaultCur
       else delete details[field.label]
       continue
     }
-    if (picked !== ADD_OTHER && picked !== CUSTOM) continue
+    if (picked !== ADD_OTHER && picked !== CUSTOM && picked !== OTHER) continue
     const typed = (custom[field.label] ?? '').trim()
     if (!typed) continue
     const days = parseInt(latin(typed), 10)

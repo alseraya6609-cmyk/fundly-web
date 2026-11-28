@@ -632,7 +632,7 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
             {text('link', 'الموقع أو الرابط', { required: true, hint: 'https://maps.google.com/…' })}
             {text('address', 'العنوان')}
             {select('category', 'التصنيف', [...PLACE_CATEGORIES, '+ إضافة أخرى'], true)}
-            {v.category === '+ إضافة أخرى' ? text('categoryCustom', 'التصنيف — القيمة الجديدة', { required: true, wide: false }) : <span />}
+            {v.category === '+ إضافة أخرى' ? text('categoryCustom', 'التصنيف', { required: true, wide: false }) : <span />}
             {text('notes', 'ملاحظات', { area: true })}
           </>
         )}

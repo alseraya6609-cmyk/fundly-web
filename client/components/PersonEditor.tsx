@@ -220,7 +220,7 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
             <input dir="auto" value={f.nationality} onChange={(e) => set('nationality', e.target.value)} className={inputClass} />
           </Field>
         )}
-        <Field label={entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'} required={!person} wide={entity}>
+        <Field label={entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'} required={!person && entity} wide={entity}>
           <input type="date" value={toInputDate(f.birthday)} onChange={(e) => set('birthday', fromInputDate(e.target.value))} className={inputClass} />
         </Field>
         <Field label="العنوان">

@@ -195,7 +195,7 @@ function SettingsHub() {
       </Link>
       <div className="flex flex-col gap-2">
         <LinkRow to="/settings/profile" icon={UserRound} title="البيانات الشخصية" subtitle="الاسم والصورة ووسائل التواصل" />
-        <LinkRow to="/settings/notifications" icon={Bell} title="التنبيهات والتذكير" subtitle={lead ? `${t('وقت التذكير الافتراضي')}: ${t(lead)}` : undefined} />
+        <LinkRow to="/settings/notifications" icon={Bell} title="التنبيهات والتذكير" subtitle={`${t('وقت التذكير الافتراضي')}: ${lead ? t(lead) : `${t('قبل')} ${reminderSettings(d).leadDays} ${t('يوم')}`}`} />
         <LinkRow to="/settings/language" icon={Globe} title="اللغة والعملة والتقويم" subtitle={[LANGS.find((l) => l.code === lang)?.label, suffix && t(suffix)].filter(Boolean).join(' · ')} />
         <LinkRow to="/settings/pages" icon={SlidersHorizontal} title="تخصيص الصفحات" subtitle="الصفحة الرئيسية وإخفاء الفئات والعناصر في كل صفحة" />
         <LinkRow to="/settings/signature" icon={PenLine} title="التوقيع الإلكتروني والختم الإلكتروني" subtitle="إدارة التوقيع والختم المستخدمَين في المستندات" />
@@ -426,12 +426,29 @@ function NotificationSettings() {
           <Switch on={settings.expiry} label={t('تنبيهات انتهاء المستندات والعقود')} onChange={(v) => run(() => setExpiryNotices(v))} />
         </div>
         <Field label="وقت التذكير الافتراضي">
-          <select value={settings.leadDays} onChange={(e) => run(() => setLeadDays(Number(e.target.value)))} className={inputClass}>
+          {/* الخيارات الجاهزة و«مخصص» بعدد أيام يكتبه المستخدم (كالتطبيق). */}
+          <select
+            value={settings.leadDays}
+            onChange={(e) => {
+              const v = Number(e.target.value)
+              if (v !== -1) return run(() => setLeadDays(v))
+              const typed = window.prompt(t('كم يومًا قبل الموعد؟'), '')
+              const days = parseInt(String(typed ?? '').trim(), 10)
+              if (Number.isInteger(days) && days >= 0 && days <= 365) run(() => setLeadDays(days))
+            }}
+            className={inputClass}
+          >
             {LEAD_TIMES.map(([label, days]) => (
               <option key={days} value={days}>
                 {t(label)}
               </option>
             ))}
+            {!LEAD_TIMES.some(([, n]) => n === settings.leadDays) && (
+              <option value={settings.leadDays}>
+                {t('مخصص')}: {t('قبل')} {settings.leadDays} {t('يوم')}
+              </option>
+            )}
+            <option value={-1}>{t('مخصص')}</option>
           </select>
           <span className="ps-1 text-[11.5px] text-muted">{t('يُستخدم للعناصر التي لم تُحدَّد لها مدة تذكير خاصة بها')}</span>
         </Field>
