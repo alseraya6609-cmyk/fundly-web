@@ -50,6 +50,7 @@ import {
   memberPaid,
   paidBy,
   parseMoney,
+  pendingInviteCount,
   memberNames,
   members,
   remaining,
@@ -143,7 +144,9 @@ export function SharedDetails({
   const fullName = String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name || ''
   const shownName = publicNameOf(store.data, profile?.display_name ?? '')
   const myNames = [fullName, shownName].filter(Boolean)
-  const writable = !!entry && !['مؤرشف', 'ملغاة', 'محذوف'].includes(entry.status)
+  // بانتظار موافقة الأعضاء: لا يُستعمل الالتزام (لا مصروفات ولا مساهمات) حتى يوافق الجميع.
+  const waiting = entry ? pendingInviteCount(details, entry.created_at, fnd) : 0
+  const writable = !!entry && !['مؤرشف', 'ملغاة', 'محذوف'].includes(entry.status) && waiting === 0
   const manager = writable && iAmManager(details, fnd, myNames)
   const [deciding, setDeciding] = useState<{ kind: 'expense' | 'contribution'; id: string; label: string; approve: boolean } | null>(null)
   const [budgetOpen, setBudgetOpen] = useState(false)
@@ -191,6 +194,11 @@ export function SharedDetails({
 
   return (
     <div>
+      {waiting > 0 && (
+        <p data-testid="shared-waiting" className="mb-3 rounded-inner bg-gold-soft px-4 py-3 text-[12.5px] font-bold text-gold-dark">
+          {t('بانتظار موافقة')} ({waiting}) — {t('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء')}
+        </p>
+      )}
       {list.length > 0 && (
         <Block
           title="الأعضاء"

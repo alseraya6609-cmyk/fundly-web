@@ -11,6 +11,7 @@ import People from '@/pages/People'
 import Assets from '@/pages/Assets'
 import Summary from '@/pages/Summary'
 import Requests from '@/pages/Requests'
+import Notifications from '@/pages/Notifications'
 import More from '@/pages/More'
 import Documents from '@/pages/Documents'
 import Calendar from '@/pages/Calendar'
@@ -80,6 +81,7 @@ export default function App() {
                 <Route path="trash" element={<Trash />} />
                 <Route path="reports" element={<Reports />} />
                 <Route path="requests" element={<Requests />} />
+                <Route path="notifications" element={<Notifications />} />
                 <Route path="salary" element={<Salary />} />
                 <Route path="delegations" element={<Delegations />} />
                 <Route path="support" element={<Support />} />

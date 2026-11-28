@@ -228,7 +228,8 @@ export function isVisible(field: FormField, values: Values): boolean {
     if (field.label === 'تواريخ مخصصة') return pattern === 'تواريخ مخصصة'
   }
   if (field.label === 'التذكير قبل الموعد' && 'تفعيل التذكيرات' in values) return values['تفعيل التذكيرات'] === 'نعم'
-  if ((field.label === 'التكرار' || field.label === 'وقت التذكير') && 'تفعيل تذكير' in values) return values['تفعيل تذكير'] === 'نعم'
+  if (field.label === 'كل كم' && 'الغفوة' in values && values['الغفوة'] !== 'نعم') return false
+  if (['التكرار', 'وقت التذكير', 'الغفوة', 'كل كم', 'نوع التنبيه'].includes(field.label) && 'تفعيل تذكير' in values) return values['تفعيل تذكير'] === 'نعم'
   if ((field.label === 'التكرار' || field.label === 'اليوم') && 'تفعيل عملية متكررة' in values)
     return values['تفعيل عملية متكررة'] === 'نعم'
   return true

@@ -6,7 +6,7 @@ import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { usePeople, useStore } from '@/lib/data'
 import { cn } from '@/lib/format'
-import { errorText } from '@/lib/supabase'
+import { errorText, supabase } from '@/lib/supabase'
 import { isValidFnd, nameForFnd, normalizeFnd } from '@/lib/personalWrite'
 import {
   DURATIONS,
@@ -333,6 +333,89 @@ function Row({ label, value }: { label: string; value: string }) {
   )
 }
 
+const SCOPE_ORDER = [
+  'كل الأقسام',
+  'الالتزامات الشخصية',
+  'الأفراد والجهات',
+  'الالتزامات المشتركة',
+  'العقارات والأنشطة والمركبات',
+  'المستندات',
+  'التقارير والأرشيف',
+  'التنبيهات والكلندر ومراكز المتابعة',
+  'الإعدادات والتفويضات',
+]
+
+/** اسم النطاق في القائمة كما في التطبيق. */
+function scopeShown(s: string, t: (x: string) => string) {
+  if (s === 'كل الأقسام') return t('الكل')
+  if (s === 'الالتزامات الشخصية') return `${t('الأشخاص')} — ${t('أنا')}`
+  if (s === 'الأفراد والجهات') return `${t('الأشخاص')} — ${t('أشخاص')}`
+  if (s === 'التنبيهات والكلندر ومراكز المتابعة') return t('التقويم والتنبيهات')
+  return t(s)
+}
+
+/**
+ * «سجل تعديلات المفوَّض» (_DelegateEditsLog): ما عدّله المفوَّض في سجلاتي ومتى
+ * — من إشعارات التعديل التي يرسلها الخادم للمالك، الأحدث أولًا.
+ */
+function DelegateEditsLog({ fnd, since }: { fnd: string; since: string | null }) {
+  const { t } = useI18n()
+  const { user } = useSession()
+  const q = useQuery({
+    queryKey: ['delegate-edits', user?.id, fnd, since],
+    enabled: !!user && !!fnd,
+    queryFn: async () => {
+      let query = supabase
+        .from('fundly_inbox')
+        .select('title, entry_type, note, created_at')
+        .eq('recipient_id', user!.id)
+        .eq('sender_fnd', fnd)
+        .eq('action', 'activity')
+        .order('created_at', { ascending: false })
+        .limit(100)
+      if (since) query = query.gte('created_at', new Date(`${since}T00:00:00`).toISOString())
+      const { data, error } = await query
+      if (error) throw error
+      const out: { at: Date; text: string }[] = []
+      for (const row of (data ?? []) as { title?: string; entry_type?: string; note?: string; created_at: string }[]) {
+        let note: Record<string, unknown> = {}
+        try {
+          note = JSON.parse(row.note ?? '') as Record<string, unknown>
+        } catch {
+          // ملاحظة ليست JSON: ليست من المفوَّض.
+        }
+        if (note.kind !== 'delegate') continue
+        const what = String(note.what ?? '').trim()
+        out.push({
+          at: new Date(row.created_at),
+          text: [t(what || 'عدّل السجل'), row.title ? `«${row.title}»` : '', row.entry_type ? `(${t(row.entry_type)})` : ''].filter(Boolean).join(' '),
+        })
+      }
+      return out
+    },
+  })
+  const two = (n: number) => String(n).padStart(2, '0')
+  return (
+    <>
+      <p className="mt-4 text-[13px] font-extrabold text-title">{t('سجل تعديلات المفوَّض')}</p>
+      {q.isLoading ? (
+        <p className="mt-1 text-[12px] text-muted">…</p>
+      ) : (q.data ?? []).length === 0 ? (
+        <p className="mt-1 text-[12px] text-muted">{t(q.error ? 'تعذّر تحميل السجل' : 'لم يعدّل المفوَّض شيئًا بعد')}</p>
+      ) : (
+        (q.data ?? []).map((x, i) => (
+          <p key={i} className="mt-1 flex items-start gap-1.5 text-[12px] text-ink">
+            <History className="mt-0.5 size-3.5 shrink-0 text-brand" />
+            <span dir="auto">
+              {x.text} — {two(x.at.getDate())}/{two(x.at.getMonth() + 1)}/{x.at.getFullYear()} {two(x.at.getHours())}:{two(x.at.getMinutes())}
+            </span>
+          </p>
+        ))
+      )}
+    </>
+  )
+}
+
 function DelegationDetails({ d }: { d: Delegation }) {
   const { t } = useI18n()
   const { user } = useSession()
@@ -379,6 +462,8 @@ function DelegationDetails({ d }: { d: Delegation }) {
           </p>
         ))
       )}
+      {/* ما عدّله المفوَّض ومتى: لتفويض أرسلتُه بالرقم التعريفي. */}
+      {!isReceived(d, user?.id ?? '') && fndOf(d.permissions) && <DelegateEditsLog fnd={fndOf(d.permissions)} since={d.start_date} />}
     </div>
   )
 }
@@ -885,9 +970,10 @@ function DelegationForm({ existing, preset, direction, onClose, onDone }: { exis
         }}
         className={input}
       >
-        {SCOPES.map((s) => (
+        {/* الترتيب والأسماء: الكل، الأشخاص (أنا / أشخاص)، المشتركة... والقيمة المحفوظة كما هي. */}
+        {[...SCOPE_ORDER.filter((s) => SCOPES.includes(s)), ...SCOPES.filter((s) => !SCOPE_ORDER.includes(s))].map((s) => (
           <option key={s} value={s}>
-            {t(s)}
+            {scopeShown(s, t)}
           </option>
         ))}
       </select>

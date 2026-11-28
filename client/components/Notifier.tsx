@@ -52,7 +52,7 @@ function ReminderNotifier({ userId }: { userId: string }) {
           navigate(p.to || '/calendar')
         })
         // منبّه المتابعة والتخطيط: الرنة المختارة لهذا المتصفح.
-        if (p.alarm) playAlarm(p.title)
+        if (p.alarm) playAlarm(p.title, p.tone ? { tone: p.tone } : undefined)
       }
     }
     tick()

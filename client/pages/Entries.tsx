@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlarmClock, Archive, Ban, CheckCircle2, ClipboardList, FileText, HandCoins, LayoutGrid, Pencil, Plus, Receipt, RotateCcw, Trash2, TrendingUp, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -23,11 +23,13 @@ import { AlarmSettingsBox } from '@/components/Notifier'
 import { cancelDebt, custodyRemaining, isOwnerView, needsSettlement, settleBeforeDelete, settleCustody, type SettleMode } from '@/lib/custodyWrite'
 import { EntryError, MEDICATION_ACTIONS, logMedication } from '@/lib/personalWrite'
 import { LEDGER_TYPES, archivedForMe, inHistoryForMe } from '@/lib/sharedWrite'
+import { pendingInviteCount } from '@/lib/shared'
 import { commitmentDoc } from '@/lib/sharedPdf'
 import { useRecordShare } from '@/components/RecordShare'
 import { SharedActions, SharedBanners, SharedListFooter } from '@/components/SharedLifecycle'
 import { ExpenseForm } from '@/components/ExpenseForm'
 import { SharedEditor } from '@/components/SharedEditor'
+import { ModuleLinks } from '@/components/ModuleLinks'
 import { SHARED_FORMS } from '@/lib/sharedForm'
 import { iAmManager } from '@/lib/shared'
 import { errorText } from '@/lib/supabase'
@@ -103,6 +105,8 @@ function EntriesPage({
   const badgeOf = (e: Entry) => {
     if (page === 'shared') {
       const creator = String(e.details?.['معرف المنشئ'] ?? '').trim()
+      const waiting = pendingInviteCount(e.details ?? {}, e.created_at, fnd)
+      if (waiting > 0) return `${t('بانتظار موافقة')} (${waiting})`
       return creator && fnd && creator !== fnd ? 'مشترك معك' : undefined
     }
     const pending = assignmentPendingLabel(e, fnd, t)
@@ -111,10 +115,13 @@ function EntriesPage({
   }
   const currency = useCurrency()
   const [params, setParams] = useSearchParams()
-  const [filter, setFilter] = useState('all')
+  // ?group= يفتح الصفحة على فئة (مثل «المنبّه» في الرئيسية ← المتابعة والتذكير).
+  const [filter, setFilter] = useState(() => params.get('group') || 'all')
   const [search, setSearch] = useState('')
   // الإضافة والتعديل في «أنا» وفي المشتركة.
   const [adding, setAdding] = useState(false)
+  // نوع المشتركة المختار من «+ إضافة جديدة» في الرئيسية (?add=النوع).
+  const [addType, setAddType] = useState<string | undefined>()
   const [sharedEditing, setSharedEditing] = useState<Entry | null>(null)
   const [editing, setEditing] = useState<Entry | null>(null)
   // «بدء عهدة جديدة» / «بدء كورس جديد»: نموذج السجل نفسه، والحالي إلى السجل.
@@ -142,6 +149,20 @@ function EntriesPage({
   )
   const open = all.find((e) => e.id === params.get('open'))
 
+  // «+ إضافة جديدة» في الرئيسية: ?add= يفتح نموذج الإضافة ثم يُحذف من الرابط.
+  useEffect(() => {
+    const add = params.get('add')
+    if (!add) return
+    if (page === 'personal' || page === 'shared') {
+      // «أنا»: ?add=1 يفتح اختيار النوع، و?add=مهمة يفتح نموذجها مباشرة.
+      setAddType(page === 'shared' || add !== '1' ? add : undefined)
+      setAdding(true)
+    }
+    const next = new URLSearchParams(params)
+    next.delete('add')
+    setParams(next, { replace: true })
+  }, [params, page, setParams])
+
   if (moduleHidden(hidden, page)) {
     return (
       <>
@@ -154,6 +175,7 @@ function EntriesPage({
   return (
     <div>
       <PageHeader icon={icon} color={color} title={title} subtitle={subtitle} />
+      <ModuleLinks />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
@@ -164,16 +186,7 @@ function EntriesPage({
         <div className="min-w-0 flex-1">
           <SearchField value={search} onChange={setSearch} placeholder="بحث" />
         </div>
-        {(page === 'personal' || page === 'shared') && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="flex h-14 shrink-0 items-center gap-2 rounded-field bg-brand px-4 text-[14px] font-extrabold text-white hover:bg-brand-dark"
-          >
-            <Plus className="size-5" />
-            <span className="hidden sm:inline">{t('إضافة')}</span>
-          </button>
-        )}
+        {/* بلا زر «+»: الإضافة من «+ إضافة جديدة» (الشريط السفلي والجانبي). */}
       </div>
 
       <SectionTitle>{t('الفئات')}</SectionTitle>
@@ -185,6 +198,31 @@ function EntriesPage({
           return <Chip key={g.key} active={filter === g.key} label={g.label} icon={g.icon} count={n} onClick={() => setFilter(g.key)} />
         })}
       </div>
+      {/* «المتابعة والتذكير»: إضافة مهمة أو تذكير من الصفحة نفسها. */}
+      {page === 'personal' && filter === 'organization' && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {(
+            [
+              ['مهمة', 'إضافة مهمة', ClipboardList],
+              ['تذكير', 'إضافة تذكير', AlarmClock],
+            ] as const
+          ).map(([type, label, Icon]) => (
+            <button
+              key={type}
+              type="button"
+              data-testid={`followup-add-${type}`}
+              onClick={() => {
+                setAddType(type)
+                setAdding(true)
+              }}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand-soft text-[13px] font-extrabold text-brand hover:bg-brand/15"
+            >
+              <Icon className="size-4" />
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      )}
       {/* رنة منبّه المهام والمواعيد من صفحتها نفسها (كما في التطبيق). */}
       {page === 'personal' && filter === 'organization' && (
         <button
@@ -247,7 +285,10 @@ function EntriesPage({
               setNewCourse(true)
               setEditing(open)
             }}
-            onAddExpense={() => setExpenseFor(open)}
+            onAddExpense={() =>
+              // لا يُستعمل الالتزام حتى يوافق كل الأعضاء.
+              pendingInviteCount(open.details ?? {}, open.created_at, fnd) > 0 ? flash('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء') : setExpenseFor(open)
+            }
             onEditShared={() => setSharedEditing(open)}
             onChanged={(message) => {
               setParams({})
@@ -272,12 +313,15 @@ function EntriesPage({
         <SharedEditor
           open={adding || !!sharedEditing}
           entry={sharedEditing ?? undefined}
+          initialType={addType}
           onClose={() => {
             setAdding(false)
+            setAddType(undefined)
             setSharedEditing(null)
           }}
           onSaved={(message) => {
             setAdding(false)
+            setAddType(undefined)
             setSharedEditing(null)
             setParams({})
             flash(message)
@@ -288,13 +332,16 @@ function EntriesPage({
         <PersonalEditor
           open={adding || !!editing}
           entry={editing ?? undefined}
+          startType={adding ? addType : undefined}
           newCourse={!!editing && newCourse}
           onClose={() => {
             setAdding(false)
+            setAddType(undefined)
             setEditing(null)
           }}
           onSaved={(message) => {
             setAdding(false)
+            setAddType(undefined)
             setEditing(null)
             if (newCourse) setParams({})
             flash(message)

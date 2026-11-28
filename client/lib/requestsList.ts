@@ -4,6 +4,7 @@ import { usePersonalAll, useShared } from './data'
 import { expenses, contributions, PENDING } from './shared'
 import { useSalaryReceipts, titleOf, PENDING as SALARY_PENDING } from './salary'
 import { DEBT_PENDING, debtRequestsOf, iAmDebtCreditor, debtOtherParty } from './personalWrite'
+import { answerOf, fndOf, isEnded, isReceived, useDelegations } from './delegations'
 
 /*
   ما ينتظر الرد في «الطلبات» من مصادره (RequestsData.load في التطبيق):
@@ -14,7 +15,8 @@ import { DEBT_PENDING, debtRequestsOf, iAmDebtCreditor, debtOtherParty } from '.
 */
 
 /** [label] يُترجم، و[value] كما هو: «بانتظار الموافقة من» + «زين». */
-export type RequestCardItem = { key: string; title: string; label: string; value: string; to: string; at: string }
+/** بطاقة الطلب الموحّدة: الفئة، من، إلى، المبلغ — كل واحد في سطر. */
+export type RequestCardItem = { key: string; title: string; label: string; value: string; to: string; at: string; kind?: string; from?: string; toName?: string; amount?: string }
 
 const str = (v: unknown) => String(v ?? '').trim()
 
@@ -27,12 +29,23 @@ function rowsOf(raw: unknown): Record<string, unknown>[] {
   }
 }
 
+/** المبلغ بعملة السجل (أو بلا عملة إن لم تُحفظ). */
+function moneyOf(e: { amount?: number | null; details?: Record<string, unknown> | null }) {
+  const n = Number(e.amount ?? 0)
+  if (!n) return ''
+  const currency = str((e.details ?? {})['العملة'])
+  return currency ? `${n} ${currency}` : String(n)
+}
+
 export function useRequestLists() {
   const { profile } = useSession()
   const me = profile?.fnd_id ?? ''
   const personal = usePersonalAll()
   const shared = useShared()
   const salary = useSalaryReceipts()
+  const delegations = useDelegations()
+  const { user } = useSession()
+  const uid = user?.id ?? ''
   return useMemo(() => {
     const approvals: RequestCardItem[] = []
     const sent: RequestCardItem[] = []
@@ -43,17 +56,17 @@ export function useRequestLists() {
       const state = str(d['عهدة_حالة_الإسناد'])
       const at = e.created_at ?? ''
       if (state === 'بانتظار القبول' && owner === me && holder) {
-        sent.push({ key: `p-${e.id}`, title: e.title || e.entry_type, label: 'بانتظار الموافقة من', value: str(d['عهدة_المسند_إليه_الاسم']) || holder, to: `/me?open=${e.id}`, at })
+        sent.push({ key: `p-${e.id}`, title: e.title || e.entry_type, label: 'بانتظار الموافقة من', value: str(d['عهدة_المسند_إليه_الاسم']) || holder, to: `/me?open=${e.id}`, at, kind: e.entry_type, from: 'أنت', toName: str(d['عهدة_المسند_إليه_الاسم']) || holder, amount: moneyOf(e) })
       }
       if (e.entry_type === 'عهدة مالية' && owner === me) {
         const n = rowsOf(d['سجل صرفيات العهدة']).filter((r) => str(r['حالة الاعتماد']) === 'بانتظار الاعتماد').length
-        if (n) approvals.push({ key: `c-${e.id}`, title: e.title, label: 'مصروفات بانتظار اعتمادك:', value: String(n), to: `/me?open=${e.id}`, at })
+        if (n) approvals.push({ key: `c-${e.id}`, title: e.title, label: 'مصروفات بانتظار اعتمادك:', value: String(n), to: `/me?open=${e.id}`, at, kind: e.entry_type, from: str(d['عهدة_المسند_إليه_الاسم']) || holder, toName: 'أنت', amount: moneyOf(e) })
       }
       if (e.entry_type === 'دين / قرض / سلفة' && state === 'مقبولة' && (owner === me || holder === me)) {
         const n = debtRequestsOf(d).filter((r) => r['الحالة'] === DEBT_PENDING).length
         if (n) {
-          if (iAmDebtCreditor(d, me)) approvals.push({ key: `d-${e.id}`, title: e.title, label: 'سداد بانتظار موافقتك:', value: String(n), to: `/me?open=${e.id}`, at })
-          else sent.push({ key: `d-${e.id}`, title: e.title, label: 'سداد بانتظار موافقة', value: `${debtOtherParty(d, me)}: ${n}`, to: `/me?open=${e.id}`, at })
+          if (iAmDebtCreditor(d, me)) approvals.push({ key: `d-${e.id}`, title: e.title, label: 'سداد بانتظار موافقتك:', value: String(n), to: `/me?open=${e.id}`, at, kind: e.entry_type, from: debtOtherParty(d, me), toName: 'أنت', amount: moneyOf(e) })
+          else sent.push({ key: `d-${e.id}`, title: e.title, label: 'سداد بانتظار موافقة', value: `${debtOtherParty(d, me)}: ${n}`, to: `/me?open=${e.id}`, at, kind: e.entry_type, from: 'أنت', toName: debtOtherParty(d, me), amount: moneyOf(e) })
         }
       }
     }
@@ -61,13 +74,22 @@ export function useRequestLists() {
       const d = e.details ?? {}
       if (str(d['معرف المنشئ']) !== me) continue
       const n = expenses(d).filter((x) => x.status === PENDING).length + contributions(d).filter((x) => x.status === PENDING).length
-      if (n) approvals.push({ key: `s-${e.id}`, title: e.title, label: 'طلبات بانتظار موافقتك:', value: String(n), to: `/shared?open=${e.id}`, at: e.created_at ?? '' })
+      if (n) approvals.push({ key: `s-${e.id}`, title: e.title, label: 'طلبات بانتظار موافقتك:', value: String(n), to: `/shared?open=${e.id}`, at: e.created_at ?? '', kind: e.entry_type, toName: 'أنت' })
     }
     for (const r of salary.data?.mine ?? []) {
       if (r.status !== SALARY_PENDING) continue
-      sent.push({ key: `r-${r.id}`, title: titleOf(r), label: 'بانتظار اعتماد', value: r.employee_name, to: `/salary?open=${r.id}`, at: r.created_at ?? '' })
+      sent.push({ key: `r-${r.id}`, title: titleOf(r), label: 'بانتظار اعتماد', value: r.employee_name, to: `/salary?open=${r.id}`, at: r.created_at ?? '', kind: 'سند قبض', from: 'أنت', toName: r.employee_name })
+    }
+    // تفويض أرسلتُه بالرقم التعريفي ولم يرد عليه المفوَّض بعد.
+    for (const d of delegations.data ?? []) {
+      if (!uid || isReceived(d, uid) || isEnded(d)) continue
+      const fnd = fndOf(d.permissions)
+      const answer = answerOf(d.permissions)
+      if (!fnd || (answer && answer !== 'pending')) continue
+      const name = d.delegate_name.trim() || fnd
+      sent.push({ key: `g-${d.id}`, title: d.scope, label: 'بانتظار قبول', value: name, to: '/delegations', at: d.start_date ?? '', kind: 'تفويض', from: 'أنت', toName: name })
     }
     const newest = (a: RequestCardItem, b: RequestCardItem) => (b.at || '').localeCompare(a.at || '')
     return { approvals: approvals.sort(newest), sent: sent.sort(newest) }
-  }, [personal.data, shared.data, salary.data, me])
+  }, [personal.data, shared.data, salary.data, delegations.data, me, uid])
 }

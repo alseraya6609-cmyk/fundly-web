@@ -1,5 +1,5 @@
 import { inboxText, type InboxItem } from './data'
-import { CLOSED_STATUSES, NO_REMINDER, nextOccurrence, type CalItem } from './metrics'
+import { CLOSED_STATUSES, NO_REMINDER, SNOOZE_REPEATS, nextOccurrence, type CalItem } from './metrics'
 
 /*
   إشعارات المتصفح — مثل FundlyNotifications وFundlyPush في التطبيق:
@@ -135,7 +135,7 @@ export function parseClock(raw: string): [number, number] | null {
   return [hour, minute]
 }
 
-export type PlannedNotice = { key: string; at: Date; title: string; body: string; to?: string; alarm?: boolean }
+export type PlannedNotice = { key: string; at: Date; title: string; body: string; to?: string; alarm?: boolean; tone?: string }
 
 /** FundlyNotifications._isAlarmItem: بنود «المتابعة والتخطيط» وتذكيرات التقويم التي أنشأها المستخدم. */
 export const isAlarmItem = (item: CalItem) => item.category === 'organization' || item.isUserCreated
@@ -174,7 +174,23 @@ export function planReminders(items: CalItem[], settings: ReminderSettings, now:
       body: item.isExpiry ? `${t('ينتهي اليوم')} (${dateText}) — ${what}` : `${t('موعده الآن')} ${timeText} — ${what}`,
       to: item.to,
       alarm: isAlarmItem(item),
+      tone: item.alarmTone,
     })
+    // «الغفوة»: يعود المنبّه بعد الموعد كل مدة، عدد مرات محدود.
+    const snooze = item.snoozeMinutes ?? 0
+    if (snooze > 0 && isAlarmItem(item)) {
+      for (let k = 1; k <= SNOOZE_REPEATS; k++) {
+        out.push({
+          key: `${item.module}|${item.sourceId}|snooze${k}`,
+          at: new Date(at.getTime() + snooze * k * 60_000),
+          title,
+          body: `${t('غفوة')} — ${t('موعده')} ${timeText} — ${what}`,
+          to: item.to,
+          alarm: true,
+          tone: item.alarmTone,
+        })
+      }
+    }
     if (item.leadMinutes > 0) {
       // «وقت التذكير»: قبل الموعد بساعة/12 ساعة/يوم أو مخصص.
       const m = item.leadMinutes
@@ -186,6 +202,7 @@ export function planReminders(items: CalItem[], settings: ReminderSettings, now:
         body: `${t('موعده بعد')} ${span} — ${dateText} ${timeText} — ${what}`,
         to: item.to,
         alarm: isAlarmItem(item),
+        tone: item.alarmTone,
       })
     } else if (lead > 0) {
       out.push({

@@ -959,12 +959,14 @@ export const FORMS: Record<string, EntryForm> = {
         "kind": "text",
         "required": true,
         "isPrimary": true,
-        "isTitle": true
+        "isTitle": true,
+        "display": "الموضوع"
       },
       {
         "label": "الوصف",
         "kind": "multiline",
         "isPrimary": true,
+        "hidden": true,
         "hint": "#auto"
       },
       {
@@ -996,7 +998,8 @@ export const FORMS: Record<string, EntryForm> = {
           "قبل ساعة",
           "مخصص بالساعات",
           "مخصص بالأيام"
-        ]
+        ],
+        "display": "التذكير قبل الموعد"
       },
       {
         "label": "التكرار",
@@ -1009,6 +1012,42 @@ export const FORMS: Record<string, EntryForm> = {
           "أسبوعي",
           "شهري",
           "مخصص"
+        ]
+      },
+      {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ]
+      },
+      {
+        "label": "كل كم",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "5 دقائق",
+          "10 دقائق",
+          "15 دقيقة",
+          "30 دقيقة"
+        ]
+      },
+      {
+        "label": "نوع التنبيه",
+        "kind": "select",
+        "isPrimary": true,
+        "options": [
+          "الرنة الافتراضية",
+          "جرس",
+          "رنين هادئ",
+          "منبّه رقمي",
+          "نبض سريع",
+          "لحن",
+          "صوت الإشعار المعتاد"
         ]
       },
       {
@@ -1026,12 +1065,14 @@ export const FORMS: Record<string, EntryForm> = {
         "kind": "text",
         "required": true,
         "isPrimary": true,
-        "isTitle": true
+        "isTitle": true,
+        "display": "الموضوع"
       },
       {
         "label": "الوصف",
         "kind": "multiline",
         "isPrimary": true,
+        "hidden": true,
         "hint": "#auto"
       },
       {
@@ -1063,7 +1104,8 @@ export const FORMS: Record<string, EntryForm> = {
           "قبل ساعة",
           "مخصص بالساعات",
           "مخصص بالأيام"
-        ]
+        ],
+        "display": "التذكير قبل الموعد"
       },
       {
         "label": "التكرار",
@@ -1076,6 +1118,42 @@ export const FORMS: Record<string, EntryForm> = {
           "أسبوعي",
           "شهري",
           "مخصص"
+        ]
+      },
+      {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ]
+      },
+      {
+        "label": "كل كم",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "5 دقائق",
+          "10 دقائق",
+          "15 دقيقة",
+          "30 دقيقة"
+        ]
+      },
+      {
+        "label": "نوع التنبيه",
+        "kind": "select",
+        "isPrimary": true,
+        "options": [
+          "الرنة الافتراضية",
+          "جرس",
+          "رنين هادئ",
+          "منبّه رقمي",
+          "نبض سريع",
+          "لحن",
+          "صوت الإشعار المعتاد"
         ]
       },
       {
@@ -1093,12 +1171,14 @@ export const FORMS: Record<string, EntryForm> = {
         "kind": "text",
         "required": true,
         "isPrimary": true,
-        "isTitle": true
+        "isTitle": true,
+        "display": "الموضوع"
       },
       {
         "label": "الوصف",
         "kind": "multiline",
         "isPrimary": true,
+        "hidden": true,
         "hint": "#auto"
       },
       {
@@ -1130,7 +1210,8 @@ export const FORMS: Record<string, EntryForm> = {
           "قبل ساعة",
           "مخصص بالساعات",
           "مخصص بالأيام"
-        ]
+        ],
+        "display": "التذكير قبل الموعد"
       },
       {
         "label": "التكرار",
@@ -1143,6 +1224,42 @@ export const FORMS: Record<string, EntryForm> = {
           "أسبوعي",
           "شهري",
           "مخصص"
+        ]
+      },
+      {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ]
+      },
+      {
+        "label": "كل كم",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "5 دقائق",
+          "10 دقائق",
+          "15 دقيقة",
+          "30 دقيقة"
+        ]
+      },
+      {
+        "label": "نوع التنبيه",
+        "kind": "select",
+        "isPrimary": true,
+        "options": [
+          "الرنة الافتراضية",
+          "جرس",
+          "رنين هادئ",
+          "منبّه رقمي",
+          "نبض سريع",
+          "لحن",
+          "صوت الإشعار المعتاد"
         ]
       },
       {
@@ -1160,12 +1277,14 @@ export const FORMS: Record<string, EntryForm> = {
         "kind": "text",
         "required": true,
         "isPrimary": true,
-        "isTitle": true
+        "isTitle": true,
+        "display": "الموضوع"
       },
       {
         "label": "الوصف",
         "kind": "multiline",
         "isPrimary": true,
+        "hidden": true,
         "hint": "#auto"
       },
       {
@@ -1197,7 +1316,8 @@ export const FORMS: Record<string, EntryForm> = {
           "قبل ساعة",
           "مخصص بالساعات",
           "مخصص بالأيام"
-        ]
+        ],
+        "display": "التذكير قبل الموعد"
       },
       {
         "label": "التكرار",
@@ -1210,6 +1330,42 @@ export const FORMS: Record<string, EntryForm> = {
           "أسبوعي",
           "شهري",
           "مخصص"
+        ]
+      },
+      {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ]
+      },
+      {
+        "label": "كل كم",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "5 دقائق",
+          "10 دقائق",
+          "15 دقيقة",
+          "30 دقيقة"
+        ]
+      },
+      {
+        "label": "نوع التنبيه",
+        "kind": "select",
+        "isPrimary": true,
+        "options": [
+          "الرنة الافتراضية",
+          "جرس",
+          "رنين هادئ",
+          "منبّه رقمي",
+          "نبض سريع",
+          "لحن",
+          "صوت الإشعار المعتاد"
         ]
       },
       {
@@ -1227,12 +1383,14 @@ export const FORMS: Record<string, EntryForm> = {
         "kind": "text",
         "required": true,
         "isPrimary": true,
-        "isTitle": true
+        "isTitle": true,
+        "display": "الموضوع"
       },
       {
         "label": "الوصف",
         "kind": "multiline",
         "isPrimary": true,
+        "hidden": true,
         "hint": "#auto"
       },
       {
@@ -1264,7 +1422,8 @@ export const FORMS: Record<string, EntryForm> = {
           "قبل ساعة",
           "مخصص بالساعات",
           "مخصص بالأيام"
-        ]
+        ],
+        "display": "التذكير قبل الموعد"
       },
       {
         "label": "التكرار",
@@ -1277,6 +1436,42 @@ export const FORMS: Record<string, EntryForm> = {
           "أسبوعي",
           "شهري",
           "مخصص"
+        ]
+      },
+      {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ]
+      },
+      {
+        "label": "كل كم",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "5 دقائق",
+          "10 دقائق",
+          "15 دقيقة",
+          "30 دقيقة"
+        ]
+      },
+      {
+        "label": "نوع التنبيه",
+        "kind": "select",
+        "isPrimary": true,
+        "options": [
+          "الرنة الافتراضية",
+          "جرس",
+          "رنين هادئ",
+          "منبّه رقمي",
+          "نبض سريع",
+          "لحن",
+          "صوت الإشعار المعتاد"
         ]
       },
       {

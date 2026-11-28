@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
-import { COLORS, GROUP_DUE, GROUP_EXPIRY, GROUP_FOLLOW, LEGEND, colorOf, groupOf, isOverdue, kindOf, sameDay, useCalendar, type CalItem } from '@/lib/calendar'
+import { COLORS, GROUP_FOLLOW, LEGEND, colorOf, groupOf, isOverdue, kindOf, sameDay, useCalendar, type CalItem } from '@/lib/calendar'
 import { cn, date } from '@/lib/format'
 import { Chevron, Chip, Empty, Loading, PageHeader, SectionTitle } from '@/components/ui'
 
@@ -34,7 +34,14 @@ const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربع�
 export default function Calendar() {
   const { t, dir } = useI18n()
   const navigate = useNavigate()
-  const { loading, items } = useCalendar()
+  const calendar = useCalendar()
+  const loading = calendar.loading
+  // المهام والتذكيرات وحدها («المتابعة والتذكير» وما أُضيف في الكلندر).
+  const items = useMemo(() => calendar.items.filter((i) => groupOf(i) === GROUP_FOLLOW), [calendar.items])
+  // «من يوم إلى يوم».
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const ranged = !!from && !!to
   const today = new Date()
   const [month, setMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1))
   const [selected, setSelected] = useState<Date | null>(new Date(today.getFullYear(), today.getMonth(), today.getDate()))
@@ -49,7 +56,17 @@ export default function Calendar() {
 
   const inMonth = items.filter((i) => i.date.getMonth() === month.getMonth() && i.date.getFullYear() === month.getFullYear())
   const filtered = (list: CalItem[]) => (group ? list.filter((i) => (group === 'متأخر' ? isOverdue(i) : groupOf(i) === group)) : list)
-  const dayItems = filtered(selected ? items.filter((i) => sameDay(i.date, selected)) : inMonth)
+  const dayOnly = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const inRange = (i: CalItem) => {
+    const a = new Date(`${from}T00:00:00`).getTime()
+    const b = new Date(`${to}T00:00:00`).getTime()
+    const d = dayOnly(i.date)
+    return d >= Math.min(a, b) && d <= Math.max(a, b)
+  }
+  // الأحدث أولًا: بالتاريخ ثم الوقت.
+  const dayItems = filtered(ranged ? items.filter(inRange) : selected ? items.filter((i) => sameDay(i.date, selected)) : inMonth).sort(
+    (a, b) => b.date.getTime() - a.date.getTime() || b.time.localeCompare(a.time),
+  )
 
   const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
   const Prev = dir === 'rtl' ? ChevronRight : ChevronLeft
@@ -57,7 +74,27 @@ export default function Calendar() {
 
   return (
     <div>
-      <PageHeader icon={CalendarDays} color="#0A5A50" title="الكلندر الذكي" subtitle="كل الاستحقاقات والمواعيد في تقويم واحد" back={false} />
+      <PageHeader icon={CalendarDays} color="#0A5A50" title="الكلندر الذكي" subtitle="المهام والتذكيرات في تقويم واحد" back={false} />
+      {/* «+»: إضافة مهمة أو تذكير بنموذج «المتابعة والتذكير». */}
+      <div className="mb-4 grid grid-cols-2 gap-2">
+        {(
+          [
+            ['مهمة', 'إضافة مهمة', ClipboardList],
+            ['تذكير', 'إضافة تذكير', AlarmClock],
+          ] as const
+        ).map(([type, label, Icon]) => (
+          <button
+            key={type}
+            type="button"
+            data-testid={`calendar-add-${type}`}
+            onClick={() => navigate(`/me?group=organization&add=${encodeURIComponent(type)}`)}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+          >
+            <Icon className="size-4" />
+            {t(label)}
+          </button>
+        ))}
+      </div>
       {loading ? (
         <Loading />
       ) : (
@@ -91,7 +128,11 @@ export default function Calendar() {
                     <button
                       key={day.toISOString()}
                       type="button"
-                      onClick={() => setSelected(isSel ? null : day)}
+                      onClick={() => {
+                        setFrom('')
+                        setTo('')
+                        setSelected(isSel ? null : day)
+                      }}
                       className={cn(
                         'flex h-12 flex-col items-center justify-center rounded-inner text-[13px] font-bold transition-colors',
                         !own && 'opacity-35',
@@ -111,7 +152,7 @@ export default function Calendar() {
               </div>
               <p className="mt-4 mb-2 text-[13px] font-extrabold text-title">{t('دليل الألوان')}</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-                {LEGEND.map(([label, color]) => (
+                {LEGEND.filter(([, c]) => c === COLORS.overdue || c === COLORS.high || c === COLORS.follow).map(([label, color]) => (
                   <span key={label} className="flex items-center gap-1.5 text-[11px] text-sub">
                     <span className="size-2 rounded-full" style={{ background: color }} />
                     {t(label)}
@@ -122,15 +163,28 @@ export default function Calendar() {
           </div>
 
           <div>
+            {/* اختيار فترة «من يوم إلى يوم». */}
+            <div className="card mb-3 flex flex-wrap items-end gap-2 p-3">
+              <label className="flex min-w-[130px] flex-1 flex-col gap-1 text-[12px] font-bold text-sub">
+                {t('من')}
+                <input type="date" data-testid="calendar-from" value={from} onChange={(e) => { setFrom(e.target.value); setSelected(null) }} className="h-10 rounded-inner border border-line bg-white px-2 text-[13px] text-title" />
+              </label>
+              <label className="flex min-w-[130px] flex-1 flex-col gap-1 text-[12px] font-bold text-sub">
+                {t('إلى')}
+                <input type="date" data-testid="calendar-to" value={to} onChange={(e) => { setTo(e.target.value); setSelected(null) }} className="h-10 rounded-inner border border-line bg-white px-2 text-[13px] text-title" />
+              </label>
+              {(from || to) && (
+                <button type="button" onClick={() => { setFrom(''); setTo('') }} aria-label={t('مسح الفترة')} className="grid size-10 place-items-center rounded-inner bg-surface text-body hover:bg-line">
+                  <X className="size-4" />
+                </button>
+              )}
+            </div>
             <div className="flex flex-wrap gap-2">
               <Chip active={!group} label="الكل" count={inMonth.length} onClick={() => setGroup(null)} />
-              {[GROUP_FOLLOW, GROUP_EXPIRY, GROUP_DUE].map((g) => (
-                <Chip key={g} active={group === g} label={g} count={inMonth.filter((i) => groupOf(i) === g).length} onClick={() => setGroup(g)} />
-              ))}
               <Chip active={group === 'متأخر'} label="متأخر" count={items.filter(isOverdue).length} onClick={() => setGroup('متأخر')} />
             </div>
             <SectionTitle count={dayItems.length}>
-              {selected ? date(selected) : `${t(MONTHS[month.getMonth()])} ${month.getFullYear()}`}
+              {ranged ? `${t('من')} ${date(new Date(`${from}T00:00:00`))} ${t('إلى')} ${date(new Date(`${to}T00:00:00`))}` : selected ? date(selected) : `${t(MONTHS[month.getMonth()])} ${month.getFullYear()}`}
             </SectionTitle>
             {dayItems.length === 0 ? (
               <Empty icon={CalendarDays} text="لا توجد عناصر في هذا اليوم" />
@@ -151,7 +205,7 @@ export default function Calendar() {
                       </p>
                       <p className="text-[11px] text-sub">
                         {t(kindOf(i) || 'موعد')} · {t(i.module)}
-                        {!selected && ` · ${date(i.date)}`}
+                        {(!selected || ranged) && ` · ${date(i.date)}`}
                         {i.time ? ` · ${i.time}` : ''}
                         {isOverdue(i) && <span className="font-bold" style={{ color: COLORS.overdue }}> · {t('متأخر')}</span>}
                       </p>

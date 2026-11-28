@@ -58,6 +58,10 @@ export type CalItem = {
   remindBeforeDays: number
   /** «وقت التذكير» بالدقائق قبل الموعد (التذكير المفعّل)، أو -1. */
   leadMinutes: number
+  /** «الغفوة»: يعود المنبّه بعد الموعد كل هذه الدقائق (0 = بلا غفوة). */
+  snoozeMinutes?: number
+  /** «نوع التنبيه» لهذا البند (معرّف الرنة)، و'' للرنة العامة. */
+  alarmTone?: string
   to?: string
 }
 
@@ -259,6 +263,28 @@ function leadMinutesOf(details: Record<string, unknown>) {
   return reminderLeadMinutes(str(details['وقت التذكير']))
 }
 
+/** snoozeMinutesOf (reminder_lead.dart): دقائق الغفوة، و0 إن لم تُفعَّل. */
+export const SNOOZE_REPEATS = 3
+function snoozeMinutesOf(details: Record<string, unknown>) {
+  if (str(details['تفعيل تذكير']) !== 'نعم' || str(details['الغفوة']) !== 'نعم') return 0
+  const m = latinDigits(str(details['كل كم'])).match(/(\d+)/)
+  const n = m ? parseInt(m[1], 10) : 0
+  return n > 0 ? n : 10
+}
+
+/** itemToneIdOf (alarm_tones.dart): معرّف رنة «نوع التنبيه». */
+const ITEM_TONES: Record<string, string> = {
+  'جرس': 'bell',
+  'رنين هادئ': 'chime',
+  'منبّه رقمي': 'digital',
+  'نبض سريع': 'pulse',
+  'لحن': 'melody',
+  'صوت الإشعار المعتاد': 'default',
+}
+function itemToneOf(details: Record<string, unknown>) {
+  return ITEM_TONES[str(details['نوع التنبيه'])] ?? ''
+}
+
 /** _reminderDaysOf: أيام التذكير من حقل التذكير في السجل. */
 function reminderDaysOf(details: Record<string, unknown>) {
   for (const key of ['التذكير قبل الانتهاء', 'تذكيرات', 'تذكير', 'التذكيرات']) {
@@ -407,6 +433,8 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
             repeat: recurring ? repeat : '',
             isExpiry: isDocument,
             leadMinutes: leadMinutesOf(d),
+            snoozeMinutes: snoozeMinutesOf(d),
+            alarmTone: itemToneOf(d),
             remindBeforeDays: (() => {
               const days = reminderDaysOf(d)
               const lead = leadMinutesOf(d)

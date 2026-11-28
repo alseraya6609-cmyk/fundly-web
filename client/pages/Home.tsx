@@ -1,17 +1,28 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Building2, CalendarDays, ClipboardList, FileText, Inbox, LayoutDashboard, UsersRound, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { AlarmClock, ArrowDownLeft, ArrowUpRight, Bell, Building2, CalendarDays, ClipboardList, FileText, FilterX, Inbox, LayoutDashboard, ListFilter, Plus, UsersRound, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { useAssets, useInbox, usePeople, usePersonal, useShared, useStore } from '@/lib/data'
 import { ASSET_GROUPS, MODULE_COLORS, assetGroup, personalGroup, PERSONAL_GROUPS, sharedLabel, SHARED_GROUPS } from '@/lib/catalog'
-import { matches } from '@/lib/format'
+import { cn, matches } from '@/lib/format'
 import { useMetrics } from '@/lib/metrics'
-import { Chevron, IconBadge, SearchField, SectionTitle } from '@/components/ui'
+import { useRequestLists } from '@/lib/requestsList'
+import { imageSrc } from '@/lib/settingsWrite'
+import { Chevron, IconBadge, SectionTitle } from '@/components/ui'
+import { QuickAccessSheet, PINS_KEY, parsePins } from '@/components/QuickAccess'
 
 // home_layout_store.dart: الترتيب الافتراضي ومفاتيح الحفظ.
 const DEFAULT_ORDER = ['people', 'shared', 'assets'] as const
 type ModuleId = (typeof DEFAULT_ORDER)[number]
+
+/** الاسم كما هو، وأول حرف من كل كلمة لاتينية كبير (_capitalizedName). */
+const capitalized = (name: string) =>
+  name
+    .trim()
+    .split(' ')
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
+    .join(' ')
 
 export default function Home() {
   const { t } = useI18n()
@@ -22,10 +33,26 @@ export default function Home() {
   const assets = useAssets()
   const people = usePeople()
   const inbox = useInbox()
+  const lists = useRequestLists()
   const [query, setQuery] = useState('')
+  // فلتر الرئيسية: قسم واحد أو الكل، وزر مسحه داخل شريط البحث.
+  const [moduleFilter, setModuleFilter] = useState<ModuleId | 'all'>('all')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
+  const filterRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!filterOpen) return
+    const close = (e: MouseEvent) => {
+      if (filterRef.current && !filterRef.current.contains(e.target as Node)) setFilterOpen(false)
+    }
+    window.addEventListener('mousedown', close)
+    return () => window.removeEventListener('mousedown', close)
+  }, [filterOpen])
 
   const name =
     String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name?.trim() || ''
+  const photo = String(store.data?.['settings_profile_photo'] ?? '')
+  const pins = parsePins(store.data?.[PINS_KEY])
 
   // ترتيب الأقسام وإخفاؤها كما اختارها المستخدم في التطبيق، ثم ما أخفته الإدارة.
   const order = useMemo<ModuleId[]>(() => {
@@ -40,9 +67,10 @@ export default function Home() {
     return result.filter((id) => !off.has(id) && !moduleHidden(hidden, id))
   }, [store.data, hidden])
 
-  const modules: Record<ModuleId, { title: string; icon: LucideIcon; color: string; to: string; count?: number }> = {
+  const modules: Record<ModuleId, { title: string; subtitle: string; icon: LucideIcon; color: string; to: string; count?: number }> = {
     people: {
-      title: 'الأفراد والجهات',
+      title: 'الأشخاص',
+      subtitle: 'تسجيل ومتابعة',
       icon: UserRound,
       color: MODULE_COLORS.people,
       to: '/people',
@@ -50,21 +78,26 @@ export default function Home() {
     },
     shared: {
       title: 'الالتزامات المشتركة',
+      subtitle: 'شارك الآخرين واحفظ حقوقك',
       icon: UsersRound,
       color: MODULE_COLORS.shared,
       to: '/shared',
       count: shared.data?.length,
     },
     assets: {
-      title: 'العقارات والأنشطة والمركبات',
+      title: 'العقارات والأنشطة التجارية والمركبات',
+      subtitle: 'تسجيل وإدارة الممتلكات',
       icon: Building2,
       color: MODULE_COLORS.assets,
       to: '/assets',
       count: assets.data?.length,
     },
   }
+  const shownOrder = moduleFilter === 'all' ? order : order.filter((id) => id === moduleFilter)
 
-  const requests = inbox.data?.length ?? 0
+  // الطلبات: الواردة (بانتظار ردك أو اعتمادك) والصادرة (ما أرسلته).
+  const incoming = (inbox.data?.length ?? 0) + lists.approvals.length
+  const outgoing = lists.sent.length
 
   // «مالية تحتاج متابعة» و«مستندات تحتاج متابعة» بحساب التطبيق نفسه (metrics.ts).
   const { metrics, loading: metricsLoading } = useMetrics()
@@ -74,35 +107,99 @@ export default function Home() {
     assets: [metrics.assetsMoney, metrics.assetsDocs],
   }
 
+  const headerIcon = 'grid size-10 place-items-center rounded-inner bg-white/15 text-white hover:bg-white/25'
+
   return (
     <div>
       {/* الترويسة الخضراء كما في رئيسية التطبيق */}
-      <section className="relative -mx-4 -mt-4 overflow-hidden rounded-b-[28px] bg-brand px-5 pb-6 pt-6 sm:-mx-6 sm:px-8 lg:mx-0 lg:mt-0 lg:rounded-card">
-        <div className="absolute -end-16 -top-16 size-56 rounded-full bg-white/5" />
-        <div className="absolute -bottom-20 start-10 size-44 rounded-full bg-white/5" />
-        <div className="relative flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-bold leading-relaxed text-white/90">
-              {t('أموالك، أصولك، التزاماتك وعلاقاتك في لوحة واحدة')}
-            </p>
-            {name && <p className="mt-2 text-[20px] font-extrabold text-white">{name}</p>}
-            {profile?.fnd_id && (
-              <p className="mt-0.5 text-[12px] font-bold text-gold-light">
-                <span className="ltr">{profile.fnd_id}</span>
-              </p>
-            )}
-          </div>
-          <div className="flex shrink-0 gap-2">
-            <Link to="/calendar" aria-label={t('الكلندر الذكي')} className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25">
-              <CalendarDays className="size-5" />
-            </Link>
-            <Link to="/more" aria-label={t('المزيد')} className="grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25">
-              <UserRound className="size-5" />
-            </Link>
-          </div>
+      <section className="relative -mx-4 -mt-4 rounded-b-[28px] bg-brand px-5 pb-6 pt-6 sm:-mx-6 sm:px-8 lg:mx-0 lg:mt-0 lg:rounded-card">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-[28px] lg:rounded-card">
+          <div className="absolute -end-16 -top-16 size-56 rounded-full bg-white/5" />
+          <div className="absolute -bottom-20 start-10 size-44 rounded-full bg-white/5" />
         </div>
-        <div className="relative mt-5">
-          <SearchField value={query} onChange={setQuery} placeholder="أبحث عن أي شيء" />
+        {/* السطر الأول: «الحياة أسهل بكثير» والتقويم والتنبيهات والمنبّه. */}
+        <div className="relative flex items-center gap-2">
+          <p className="min-w-0 flex-1 text-[16px] font-extrabold leading-relaxed text-white/90">{t('الحياة أسهل بكثير')}</p>
+          <Link to="/calendar" aria-label={t('التقويم الذكي')} title={t('التقويم')} className={headerIcon}>
+            <CalendarDays className="size-5" />
+          </Link>
+          <Link to="/notifications" aria-label={t('الإشعارات')} title={t('التنبيهات')} className={cn(headerIcon, 'relative')}>
+            <Bell className="size-5" />
+            {incoming > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full border border-white bg-danger" />}
+          </Link>
+          <Link to="/me?group=organization" aria-label={t('المتابعة والتذكير')} title={t('المنبّه')} data-testid="home-alarm" className={headerIcon}>
+            <AlarmClock className="size-5" />
+          </Link>
+        </div>
+        {/* الحساب: صورة أكبر والاسم كاملًا. */}
+        <Link to="/settings" className="relative mt-3 flex items-center gap-3">
+          {photo ? (
+            <img src={imageSrc(photo)} alt="" className="size-12 rounded-full border-2 border-white/60 object-cover" />
+          ) : (
+            <span className="grid size-12 place-items-center rounded-full border-2 border-white/60 bg-white/15 text-white">
+              <UserRound className="size-6" />
+            </span>
+          )}
+          <span className="min-w-0">
+            {name && <span className="block truncate text-[20px] font-extrabold text-white">{capitalized(name)}</span>}
+            {profile?.fnd_id && (
+              <span className="block text-[12px] font-bold text-gold-light">
+                <span className="ltr">{profile.fnd_id}</span>
+              </span>
+            )}
+          </span>
+        </Link>
+        {/* البحث، وداخله زر الفلتر (يسارًا) وزر مسحه. */}
+        <div ref={filterRef} className="relative mt-5">
+          <label className="flex h-14 items-center gap-3 rounded-field border border-line bg-white ps-4 focus-within:border-gold">
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('أبحث عن أي شيء')}
+              className="min-w-0 flex-1 bg-transparent text-[14px] text-title outline-none placeholder:text-muted"
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery('')} aria-label={t('مسح')} className="text-muted">
+                <X className="size-4" />
+              </button>
+            )}
+            {moduleFilter !== 'all' && (
+              <button type="button" data-testid="home-filter-clear" onClick={() => setModuleFilter('all')} aria-label={t('مسح الفلتر')} title={t('مسح الفلتر')} className="text-muted hover:text-danger">
+                <FilterX className="size-5" />
+              </button>
+            )}
+            <span className="h-6 w-px bg-line" />
+            <button
+              type="button"
+              data-testid="home-filter"
+              onClick={() => setFilterOpen((v) => !v)}
+              aria-label={t('الفلتر')}
+              className="relative grid h-14 w-13 place-items-center text-brand-mid"
+            >
+              <ListFilter className="size-6" />
+              {moduleFilter !== 'all' && <span className="absolute end-3 top-3.5 size-2.5 rounded-full border-2 border-white bg-gold" />}
+            </button>
+          </label>
+          {filterOpen && (
+            <div className="absolute end-0 top-16 z-30 w-64 rounded-inner border border-line bg-white p-2 shadow-xl">
+              {(['all', ...order] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setModuleFilter(id)
+                    setFilterOpen(false)
+                  }}
+                  className={cn(
+                    'flex w-full items-center rounded-inner px-3 py-2.5 text-start text-[13.5px] font-bold',
+                    moduleFilter === id ? 'bg-brand-soft text-brand' : 'text-body hover:bg-surface',
+                  )}
+                >
+                  {t(id === 'all' ? 'الكل' : modules[id].title)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -110,28 +207,64 @@ export default function Home() {
         <SearchResults query={query} />
       ) : (
         <>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <HomeCard
-              to="/summary"
-              icon={LayoutDashboard}
-              title="ملخص شامل"
-              subtitle="عرض البيانات"
-            />
-            <HomeCard
-              to="/requests"
-              icon={Inbox}
-              title="الطلبات"
-              subtitle={requests ? `${t('طلبات جديدة')}: ${requests}` : 'لا توجد طلبات الآن'}
-              tone={requests ? 'gold' : 'brand'}
-            />
+          {moduleFilter !== 'all' && (
+            <button
+              type="button"
+              onClick={() => setModuleFilter('all')}
+              className="mt-4 flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1.5 text-[12px] font-extrabold text-brand"
+            >
+              {t('الفلتر')}: {t(modules[moduleFilter].title)}
+              <X className="size-3.5" />
+            </button>
+          )}
+          {/* ثلاثة مستطيلات رمادية: ملخص شامل، الوصول السريع، الطلبات. */}
+          <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+            <Link to="/summary" data-testid="home-summary" className="flex min-h-[132px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
+              <IconBadge icon={LayoutDashboard} color="#0A5A50" size={46} solid />
+              <span className="text-[15px] font-extrabold leading-tight text-brand-dark">{t('ملخص شامل')}</span>
+              <span className="text-[11.5px] font-bold text-muted">{t('عرض البيانات')}</span>
+            </Link>
+            <button type="button" data-testid="home-quick" onClick={() => setQuickOpen(true)} className="flex min-h-[132px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
+              <span className="grid size-[46px] place-items-center rounded-inner border border-brand/30 bg-brand-soft text-brand-dark">
+                <Plus className="size-7" />
+              </span>
+              <span className="text-[15px] font-extrabold leading-tight text-brand-dark">{t('الوصول السريع')}</span>
+              <span className="text-[11.5px] font-bold text-muted">{pins.length ? `${t('المثبتة')}: ${pins.length}` : t('ثبّت ما تستخدمه كثيرًا')}</span>
+            </button>
+            <div data-testid="home-requests" className="flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-card bg-surface px-2 py-3 text-center">
+              <Link to="/requests" className="flex flex-col items-center gap-2">
+                <IconBadge icon={Inbox} color="#A6691A" size={46} />
+                <span className="text-[15px] font-extrabold leading-tight text-brand-dark">
+                  {t('الطلبات')} ({incoming + outgoing})
+                </span>
+              </Link>
+              <Link to="/requests?f=mine" className={cn('flex items-center gap-1 text-[11.5px] font-extrabold hover:underline', incoming ? 'text-danger' : 'text-muted')}>
+                <ArrowDownLeft className="size-3.5" />
+                {t('الواردة')}: {incoming}
+              </Link>
+              <Link to="/requests?f=others" className="flex items-center gap-1 text-[11.5px] font-extrabold text-muted hover:underline">
+                <ArrowUpRight className="size-3.5" />
+                {t('الصادرة')}: {outgoing}
+              </Link>
+            </div>
           </div>
+          {pins.length > 0 && (
+            <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1">
+              {pins.map((p) => (
+                <button key={p.id} type="button" onClick={() => setQuickOpen(true)} className="shrink-0 rounded-inner bg-surface px-3 py-2 text-[12.5px] font-extrabold text-title hover:bg-line">
+                  {p.title}
+                </button>
+              ))}
+            </div>
+          )}
+          <QuickAccessSheet open={quickOpen} onClose={() => setQuickOpen(false)} />
 
-          <SectionTitle>{t('إدارة أمورك باحترافية')}</SectionTitle>
+          <SectionTitle>{t('أدواتي')}</SectionTitle>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {/* قبل وصول إعدادات الحساب لا تُرسم الأقسام الافتراضية، وإلا ظهر المخفي منها ثم اختفى. */}
             {store.isPending &&
               DEFAULT_ORDER.map((id) => <div key={id} aria-hidden className="card h-[178px] animate-pulse bg-line/60" />)}
-            {!store.isPending && order.map((id) => {
+            {!store.isPending && shownOrder.map((id) => {
               const m = modules[id]
               return (
                 <Link key={id} to={m.to} className="card flex flex-col gap-3 p-4 transition-colors hover:bg-line/70">
@@ -139,7 +272,10 @@ export default function Home() {
                     <IconBadge icon={m.icon} color={m.color} size={46} solid />
                     <Chevron className="mt-1" />
                   </div>
-                  <p className="-mt-1 text-[15px] font-extrabold leading-snug text-title">{t(m.title)}</p>
+                  <div className="-mt-1">
+                    <p className="text-[15px] font-extrabold leading-snug text-title">{t(m.title)}</p>
+                    <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     {(
                       [
@@ -163,32 +299,6 @@ export default function Home() {
         </>
       )}
     </div>
-  )
-}
-
-function HomeCard({
-  to,
-  icon,
-  title,
-  subtitle,
-  tone = 'brand',
-}: {
-  to: string
-  icon: LucideIcon
-  title: string
-  subtitle: string
-  tone?: 'brand' | 'gold'
-}) {
-  const { t } = useI18n()
-  return (
-    <Link to={to} className="card flex items-center gap-3 p-4 transition-colors hover:bg-line/70">
-      <IconBadge icon={icon} color={tone === 'gold' ? '#CE8422' : '#0A5A50'} size={46} />
-      <div className="min-w-0 flex-1">
-        <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
-        <p className="text-[12px] text-sub">{t(subtitle)}</p>
-      </div>
-      <Chevron />
-    </Link>
   )
 }
 
@@ -220,7 +330,7 @@ function SearchResults({ query }: { query: string }) {
     }
     ;(people.data ?? []).forEach((p, i) => {
       if (!matches(query, p.fullName, p.nickName, p.roleTitle, p.categoryName)) return
-      out.push({ key: `h${i}`, icon: UserRound, color: MODULE_COLORS.people, title: p.fullName, sub: `${t('الأفراد والجهات')} · ${t(p.categoryName || p.roleTitle || '')}`, to: `/people?open=${i}` })
+      out.push({ key: `h${i}`, icon: UserRound, color: MODULE_COLORS.people, title: p.fullName, sub: `${t('الأشخاص')} · ${t(p.categoryName || p.roleTitle || '')}`, to: `/people?open=${i}` })
     })
     return out
   }, [query, personal.data, shared.data, assets.data, people.data, t])

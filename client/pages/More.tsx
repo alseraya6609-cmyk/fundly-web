@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, CalendarDays, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
+import { Archive, Bell, CalendarDays, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
 import { LANGS, useI18n, type Lang } from '@/lib/i18n'
 import { WEB_VERSION, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
@@ -95,6 +95,12 @@ export default function More() {
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
               </button>
             )}
+            {profile?.fnd_id && (
+              <button type="button" data-testid="copy-id-hint" onClick={copyId} className="mt-1 flex items-center gap-1 text-[11.5px] font-extrabold text-brand-mid hover:underline">
+                <Copy className="size-3" />
+                {t(copied ? 'نُسخ الرقم التعريفي' : 'انسخ رقمك التعريفي من هنا')}
+              </button>
+            )}
           </div>
           <Link to="/settings" className="flex shrink-0 items-center gap-1 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand hover:bg-brand/15">
             <Settings className="size-4" />
@@ -115,6 +121,7 @@ export default function More() {
             ['/requests', 'الطلبات', Bell],
             ['/summary', 'الملخص الشامل', LayoutDashboard],
             ['/reports', 'التقارير', FileBarChart],
+            ['/archive', 'الأرشيف', Archive],
             ['/salary', 'سندات القبض والرواتب', ReceiptText],
             ['/delegations', 'التفويضات', ShieldCheck],
             ['/trash', 'سلة المهملات', Trash2],

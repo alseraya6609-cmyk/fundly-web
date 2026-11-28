@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useRequestLists, type RequestCardItem } from '@/lib/requestsList'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, CheckCircle2, ChevronDown, ChevronLeft, FileCheck2, Inbox, Megaphone, Send, ReceiptText, Smartphone, UserRound, X } from 'lucide-react'
@@ -71,10 +71,36 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
         <IconBadge icon={admin ? Megaphone : UserRound} color={admin ? '#0A5A50' : '#CE8422'} size={42} />
         <div className="min-w-0 flex-1">
           {admin && <p className="mb-0.5 text-[12px] font-bold text-brand">{t('من إدارة فوندلي')}</p>}
+          {/* البطاقة الموحّدة: الفئة، من، إلى — كل واحد في سطر. */}
+          {!admin && item.entry_type && (
+            <p dir="auto" className="text-[13px] font-extrabold text-title">
+              {t(item.entry_type)}
+              {item.title && item.title !== item.entry_type ? ` — ${item.title}` : ''}
+            </p>
+          )}
           <p className="text-[14px] font-bold leading-relaxed text-ink">{inboxText(item, t)}</p>
           <p className="mt-1 text-[11px] text-muted">{date(item.created_at)}</p>
         </div>
       </div>
+      {/* صندوق الأطراف: مقدم الطلب، الطرف الآخر (أنت)، الرقم التعريفي — والقيم بالرمادي الفاتح. */}
+      {!admin && item.sender_name && (
+        <div data-testid="request-parties" className="mt-3 grid gap-1 rounded-inner bg-surface px-3 py-2 text-[12.5px]">
+          {(
+            [
+              ['مقدم الطلب', item.sender_name],
+              ['الطرف الآخر', publicName(store.data, profile?.display_name ?? '')],
+              ['الرقم التعريفي', item.sender_fnd],
+            ] as const
+          )
+            .filter(([, v]) => !!v)
+            .map(([k, v]) => (
+              <p key={k} className="flex gap-2">
+                <span className="w-24 shrink-0 font-extrabold text-title">{t(k)}</span>
+                <bdi className="min-w-0 break-words font-bold text-muted">{v}</bdi>
+              </p>
+            ))}
+        </div>
+      )}
 
       {details && (
         <div className="card-inner mt-3 px-3">
@@ -174,9 +200,23 @@ function LinkCard({ item, sent }: { item: RequestCardItem; sent: boolean }) {
     <Link to={item.to} className="card flex items-center gap-3 p-4 hover:ring-1 hover:ring-brand">
       <IconBadge icon={sent ? Send : FileCheck2} color={sent ? '#8C9A97' : '#0E7161'} size={42} />
       <div className="min-w-0 flex-1">
+        {/* البطاقة الموحّدة: الفئة، من، إلى، المبلغ — كل واحد في سطر. */}
         <p dir="auto" className="truncate text-[14px] font-extrabold text-ink">
-          {item.title}
+          {item.kind && item.kind !== item.title ? `${t(item.kind)} — ${item.title}` : item.title}
         </p>
+        {(
+          [
+            ['من', item.from],
+            ['إلى', item.toName],
+            ['المبلغ', item.amount],
+          ] as const
+        )
+          .filter(([, v]) => !!v)
+          .map(([k, v]) => (
+            <p key={k} className="text-[12px] font-bold text-body">
+              {t(k)}: <bdi>{t(v ?? '')}</bdi>
+            </p>
+          ))}
         <p className="mt-0.5 text-[12.5px] font-bold text-sub">
           {t(item.label)} <bdi>{item.value}</bdi>
         </p>
@@ -194,7 +234,12 @@ export default function Requests() {
   const [notice, setNotice] = useState('')
   const lists = useRequestLists()
   // تصنيف أعلى الصفحة: الكل، بانتظار قبولي (ما أرد عليه وما أعتمده)، بانتظار قبول الآخرين.
-  const [filter, setFilter] = useState<'all' | 'mine' | 'others'>('all')
+  // ?f=mine|others من مستطيل «الطلبات» في الرئيسية (الواردة / الصادرة).
+  const [params] = useSearchParams()
+  const [filter, setFilter] = useState<'all' | 'mine' | 'others'>(() => {
+    const f = params.get('f')
+    return f === 'mine' || f === 'others' ? f : 'all'
+  })
   const mineInbox = items.filter((i) => canRespond(i))
   const shownInbox = filter === 'all' ? items : filter === 'mine' ? mineInbox : []
   const mineCount = mineInbox.length + lists.approvals.length

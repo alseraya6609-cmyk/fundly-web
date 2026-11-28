@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Archive, Building, CheckCircle2, LayoutGrid, Pencil, Plus, ReceiptText, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -14,6 +14,7 @@ import { PersonEditor } from '@/components/PersonEditor'
 import { PersonalEditor } from '@/components/PersonalEditor'
 import { linkedAdds, recordLinkedTo, type LinkedAdd } from '@/lib/personalWrite'
 import { Confirm } from '@/components/Confirm'
+import { ModuleLinks } from '@/components/ModuleLinks'
 import { PeopleError, deletePerson, isFrozen, setPersonArchived } from '@/lib/peopleWrite'
 import { errorText } from '@/lib/supabase'
 
@@ -67,6 +68,14 @@ export default function People() {
     [all, filter, search, peopleOff, entitiesOff],
   )
   const openIndex = params.get('open')
+  // «+ إضافة جديدة» في الرئيسية: ?add=1 يفتح نموذج الإضافة ثم يُحذف من الرابط.
+  useEffect(() => {
+    if (!params.get('add')) return
+    setAdding(true)
+    const next = new URLSearchParams(params)
+    next.delete('add')
+    setParams(next, { replace: true })
+  }, [params, setParams])
   const open = openIndex !== null ? all[Number(openIndex)] : undefined
 
   async function runAction() {
@@ -99,6 +108,7 @@ export default function People() {
   return (
     <div>
       <PageHeader icon={Users} color={MODULE_COLORS.people} title="الأفراد والجهات" subtitle="سجل الأفراد والجهات ومستنداتهم والتزاماتهم" />
+      <ModuleLinks />
 
       {/* «أنا» داخل الأفراد والجهات كما في التطبيق */}
       {!moduleHidden(hidden, 'personal') && (
@@ -127,19 +137,8 @@ export default function People() {
           {t(notice)}
         </p>
       )}
-      <div className="flex gap-2">
-        <div className="min-w-0 flex-1">
-          <SearchField value={search} onChange={setSearch} placeholder="بحث" />
-        </div>
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="flex h-14 shrink-0 items-center gap-2 rounded-field bg-brand px-4 text-[14px] font-extrabold text-white hover:bg-brand-dark"
-        >
-          <Plus className="size-5" />
-          <span className="hidden sm:inline">{t('إضافة')}</span>
-        </button>
-      </div>
+      {/* بلا زر «+»: الإضافة من «+ إضافة جديدة» (الشريط السفلي والجانبي). */}
+      <SearchField value={search} onChange={setSearch} placeholder="بحث" />
 
       <SectionTitle>{t('الفئات')}</SectionTitle>
       <div className="flex flex-wrap gap-2">

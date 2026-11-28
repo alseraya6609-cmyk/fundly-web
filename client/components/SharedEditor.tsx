@@ -536,12 +536,25 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
 }
 
 /** إضافة: اختيار النوع ثم النموذج. تعديل: نموذج السجل مباشرة. */
-export function SharedEditor({ open, entry, onClose, onSaved }: { open: boolean; entry?: Entry; onClose: () => void; onSaved: (message: string) => void }) {
+export function SharedEditor({
+  open,
+  entry,
+  initialType,
+  onClose,
+  onSaved,
+}: {
+  open: boolean
+  entry?: Entry
+  /** نوع يُفتح نموذجه مباشرة (من «+ إضافة جديدة» في الرئيسية). */
+  initialType?: string
+  onClose: () => void
+  onSaved: (message: string) => void
+}) {
   const { t, dir } = useI18n()
   const [type, setType] = useState<string | null>(null)
   useEffect(() => {
-    if (open) setType(entry ? entry.entry_type : null)
-  }, [open, entry])
+    if (open) setType(entry ? entry.entry_type : initialType && SHARED_FORMS[initialType] ? initialType : null)
+  }, [open, entry, initialType])
   const form = type ? SHARED_FORMS[type] : null
   const Back = dir === 'rtl' ? ChevronRight : ChevronLeft
   return (

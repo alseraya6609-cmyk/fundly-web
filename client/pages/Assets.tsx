@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Archive, Ban, Building2, CheckCircle2, LayoutGrid, MoreVertical, Pencil, Plus, Snowflake, Trash2, UserCheck, UserCog, UserRoundCheck } from 'lucide-react'
@@ -7,6 +7,7 @@ import { moduleHidden, useSession } from '@/lib/session'
 import { ARCHIVED, assetMeta, assetUnits, useCurrency, type Asset, type AssetEntry, type UnitContract, type UnitPayment } from '@/lib/data'
 import { DELEGATED_LABEL, canAdd, canDelete, canEdit, canPay, canWrite, delegatedOf, usePageAssets, usePageContracts, usePageEntries, usePagePayments, type DelegatedAsset } from '@/lib/delegatedAssets'
 import { DelegationCard } from '@/components/DelegatedAsset'
+import { ModuleLinks } from '@/components/ModuleLinks'
 import {
   OUTGOING_LABEL,
   incomingOwnerName,
@@ -107,6 +108,19 @@ export default function Assets() {
   const [addingBranch, setAddingBranch] = useState<Asset | null>(null)
   const [vehicleLease, setVehicleLease] = useState<{ asset: Asset; existing?: UnitContract; renewal?: Renewal } | null>(null)
 
+  // «+ إضافة جديدة» في الرئيسية: ?add=property|activity|vehicle يفتح نموذج
+  // الإضافة ثم يُحذف من الرابط.
+  useEffect(() => {
+    const add = params.get('add')
+    if (!add) return
+    if (add === 'property' && canAddProperty) setAddingProperty(true)
+    if (add === 'activity' && canAddActivity) setAddingActivity(true)
+    if (add === 'vehicle' && canAddVehicle) setPicking(true)
+    const next = new URLSearchParams(params)
+    next.delete('add')
+    setParams(next, { replace: true })
+  }, [params, setParams, canAddProperty, canAddActivity, canAddVehicle])
+
   if (moduleHidden(hidden, 'assets')) {
     return (
       <>
@@ -124,6 +138,7 @@ export default function Assets() {
         title="العقارات / الأنشطة التجارية / المركبات ووسائل النقل"
         subtitle="إدارة ومتابعة كل ما يتعلق بالأصول والاستثمار"
       />
+      <ModuleLinks />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
@@ -134,24 +149,7 @@ export default function Assets() {
         <div className="min-w-[220px] flex-1">
           <SearchField value={search} onChange={setSearch} placeholder="بحث" />
         </div>
-        {canAddProperty && (
-          <button type="button" onClick={() => setAddingProperty(true)} className="mb-3 flex h-11 shrink-0 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark">
-            <Plus className="size-4" />
-            {t('إضافة عقار')}
-          </button>
-        )}
-        {canAddActivity && (
-          <button type="button" onClick={() => setAddingActivity(true)} className="mb-3 flex h-11 shrink-0 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark">
-            <Plus className="size-4" />
-            {t('إضافة نشاط')}
-          </button>
-        )}
-        {canAddVehicle && (
-          <button type="button" onClick={() => setPicking(true)} className="mb-3 flex h-11 shrink-0 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark">
-            <Plus className="size-4" />
-            {t('إضافة مركبة')}
-          </button>
-        )}
+        {/* بلا أزرار «+»: الإضافة من «+ إضافة جديدة» (الشريط السفلي والجانبي). */}
       </div>
 
       <SectionTitle>{t('الفئات')}</SectionTitle>

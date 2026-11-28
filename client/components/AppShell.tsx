@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Archive, Bell, CalendarDays, Ellipsis, FileBarChart, FileText, House, LayoutDashboard, type LucideIcon } from 'lucide-react'
+import { Archive, Bell, BellRing, CalendarDays, Ellipsis, FileBarChart, FileText, House, LayoutDashboard, Plus, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { useInbox } from '@/lib/data'
 import { Notifier } from './Notifier'
+import { AddNewSheet } from './AddNewSheet'
 
 type Item = { to: string; label: string; icon: LucideIcon; badge?: number }
 
@@ -16,16 +18,19 @@ export function AppShell() {
   const { t } = useI18n()
   const { account } = useSession()
   const inbox = useInbox()
-  // الشريط السفلي كالتطبيق: الرئيسية، الأرشيف، المستندات، المزيد. والكلندر
-  // والطلبات من الرئيسية كما في التطبيق. الشريط الجانبي فيه كل الصفحات.
+  const [adding, setAdding] = useState(false)
+  // الشريط السفلي كالتطبيق: الرئيسية، المستندات، «+ إضافة جديدة» في المنتصف،
+  // المزيد. الأرشيف والتقارير في «المزيد» وصفحات الأقسام. الشريط الجانبي فيه
+  // كل الصفحات و«إضافة جديدة» أعلاه.
   const items: (Item & { desktopOnly?: boolean })[] = [
     { to: '/', label: 'الرئيسية', icon: House },
     { to: '/summary', label: 'الملخص الشامل', icon: LayoutDashboard, desktopOnly: true },
-    { to: '/archive', label: 'الأرشيف', icon: Archive },
+    { to: '/archive', label: 'الأرشيف', icon: Archive, desktopOnly: true },
     { to: '/documents', label: 'المستندات', icon: FileText },
     { to: '/calendar', label: 'الكلندر الذكي', icon: CalendarDays, desktopOnly: true },
     { to: '/reports', label: 'التقارير', icon: FileBarChart, desktopOnly: true },
     { to: '/requests', label: 'الطلبات', icon: Bell, badge: inbox.data?.length ?? 0, desktopOnly: true },
+    { to: '/notifications', label: 'مركز التنبيهات', icon: BellRing, desktopOnly: true },
     { to: '/more', label: 'المزيد', icon: Ellipsis },
   ]
   const mobile = items.filter((item) => !item.desktopOnly)
@@ -39,6 +44,15 @@ export function AppShell() {
           <img src="/img/logo.png" alt="" className="h-10 w-auto" />
           <span className="text-[22px] font-extrabold text-brand">{t('فوندلي')}</span>
         </div>
+        <button
+          type="button"
+          data-testid="sidebar-add-new"
+          onClick={() => setAdding(true)}
+          className="mb-3 flex h-12 items-center justify-center gap-2 rounded-inner bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+        >
+          <Plus className="size-5" />
+          {t('إضافة جديدة')}
+        </button>
         <nav className="flex flex-col gap-1">
           {items.map((item) => (
             <NavLink
@@ -78,15 +92,22 @@ export function AppShell() {
 
       {/* الشريط السفلي — الجوال، بنفس شكل التطبيق */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <div className="mx-auto grid max-w-xl grid-cols-4">
-          {mobile.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === '/'} className="flex flex-col items-center gap-1 py-2">
+        {/* الرئيسية والمستندات يمينًا، و«+ إضافة جديدة» في المنتصف تمامًا، والمزيد يسارًا. */}
+        <div className="mx-auto flex max-w-xl items-end">
+          {mobile.map((item, i) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              style={{ order: i < 2 ? i : 3 }}
+              className={cn('flex flex-col items-center gap-1 py-2', i < 2 ? 'flex-1' : 'flex-[2]')}
+            >
               {({ isActive }) => (
                 <>
                   <span
                     className={cn(
-                      'relative grid h-8 w-14 place-items-center rounded-full transition-colors',
-                      isActive ? 'bg-brand-soft text-brand-dark' : 'text-muted',
+                      'relative grid h-8 w-12 place-items-center rounded-inner transition-colors',
+                      isActive ? 'bg-brand text-white' : 'text-muted',
                     )}
                   >
                     <item.icon className="size-5" strokeWidth={isActive ? 2.4 : 1.8} />
@@ -103,8 +124,21 @@ export function AppShell() {
               )}
             </NavLink>
           ))}
+          <button
+            type="button"
+            data-testid="nav-add-new"
+            onClick={() => setAdding(true)}
+            style={{ order: 2 }}
+            className="flex flex-col items-center gap-1 px-2 py-2"
+          >
+            <span className="grid h-9 w-13 place-items-center rounded-inner bg-gradient-to-br from-brand to-brand-dark text-white shadow-md">
+              <Plus className="size-6" strokeWidth={2.6} />
+            </span>
+            <span className="text-[11px] font-extrabold leading-tight text-brand-dark">{t('إضافة جديدة')}</span>
+          </button>
         </div>
       </nav>
+      <AddNewSheet open={adding} onClose={() => setAdding(false)} />
     </div>
   )
 }

@@ -52,6 +52,9 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['الأفراد والجهات', 'الأشخاص'],
     ['المركبات ووسائل النقل', 'المركبات'],
     ['الرحلة / السفر', 'الرحلة'],
+    ['المتابعة والتخطيط', 'المتابعة والتذكير'],
+    ['المتابعة\nوالتخطيط', 'المتابعة\nوالتذكير'],
+    ['متابعة وتخطيط', 'متابعة وتذكير'],
   ],
   en: [
     ['People & Entities', 'People'],
@@ -62,6 +65,8 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['Vehicles & transport', 'Vehicles'],
     ['vehicles & transport', 'vehicles'],
     ['Trip / Travel', 'Trip'],
+    ['Follow-up & Planning', 'Follow-up & Reminders'],
+    ['Follow-up\n& Planning', 'Follow-up\n& Reminders'],
   ],
   fr: [
     ['Personnes et entités', 'Personnes'],
@@ -70,6 +75,8 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['véhicules et moyens de transport', 'véhicules'],
     ['Véhicules et transport', 'Véhicules'],
     ['Voyage / Déplacement', 'Voyage'],
+    ['Suivi et planification', 'Suivi et rappels'],
+    ['Suivi\net planification', 'Suivi\net rappels'],
   ],
   ur: [
     ['افراد و ادارے', 'افراد'],
@@ -77,11 +84,16 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['افراد اور اداروں', 'افراد'],
     ['گاڑیاں اور نقل و حمل', 'گاڑیاں'],
     ['گاڑیوں اور نقل و حمل', 'گاڑیوں'],
+    ['پیروی اور منصوبہ بندی', 'پیروی اور یاد دہانی'],
+    ['پیروی\nاور منصوبہ بندی', 'پیروی\nاور یاد دہانی'],
+    ['فالو اپ اور منصوبہ بندی', 'فالو اپ اور یاد دہانی'],
   ],
   zh: [
     ['人员与机构', '人员'],
     ['车辆与交通工具', '车辆'],
     ['行程 / 旅行', '行程'],
+    ['跟进与计划', '跟进与提醒'],
+    ['跟进\n与计划', '跟进\n与提醒'],
   ],
 }
 const NUMBERED_HEADING = /^\s*\d+(\.\d+)*\.?\s/

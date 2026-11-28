@@ -69,6 +69,28 @@ export const fndIn = (text: string) => text.match(/FND-[A-Z2-9]{4}-[A-Z2-9]{4}/)
 export const withoutFnd = (text: string) => text.replace(/\s*\(FND-[A-Z2-9]{4}-[A-Z2-9]{4}\)/g, '').trim()
 
 /** sharedIAmManager */
+/**
+ * _awaitingLabel: عند منشئ الالتزام، عدد الأعضاء الذين لم يردوا بعد ودعوتهم
+ * سارية (24 ساعة من «وقت دعوة الأعضاء» أو الإنشاء). أكثر من صفر = «بانتظار
+ * موافقة (N)»، ولا يُستعمل الالتزام حتى يوافق الجميع.
+ */
+export function pendingInviteCount(details: D, createdAt: string | null | undefined, me: string): number {
+  if (!me || str(details['معرف المنشئ']) !== me) return 0
+  const replies = acceptances(details)
+  const times = mapOf(details['وقت دعوة الأعضاء'])
+  let n = 0
+  for (const m of members(details)) {
+    const id = m.name.match(/FND-[A-Z2-9]{4}-[A-Z2-9]{4}/)?.[0]
+    if (!id || id === me) continue
+    const state = String(replies[id]?.state ?? '')
+    if (state === 'accepted' || state === 'rejected' || state === 'cancelled') continue
+    const sent = new Date(String(times[id] ?? '') || createdAt || '')
+    if (!Number.isNaN(sent.getTime()) && Date.now() - sent.getTime() >= 24 * 3_600_000) continue
+    n++
+  }
+  return n
+}
+
 export function iAmManager(details: D, fnd: string, myNames: string[]): boolean {
   const creator = str(details['معرف المنشئ'])
   if (creator && creator === fnd) return true
