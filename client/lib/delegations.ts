@@ -141,6 +141,13 @@ export function decodeTarget(raw: string): Target | null {
 }
 export const targetsOf = (permissions: string[]) => permissions.map(decodeTarget).filter((t): t is Target => !!t)
 
+/** بند من «أنا» بعينه — «تفويض آخرين» من داخله (DelegationTargets.personal). */
+export function personalTarget(e: { id: string; category: string; entry_type: string; title: string }): Target | null {
+  const sub = e.entry_type === 'عهدة مالية' ? 'عهدة مالية' : Object.entries(PERSONAL_SLUGS).find(([, slug]) => slug === e.category)?.[0]
+  if (!e.id || !sub) return null
+  return { sub, kind: 'personal', id: e.id, label: e.title.trim() || e.entry_type }
+}
+
 const PERSONAL_SLUGS: Record<string, string> = {
   مالية: 'financial',
   مستند: 'document',

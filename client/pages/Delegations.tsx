@@ -51,6 +51,7 @@ import {
   supportsTargets,
   targetKey,
   targetsOf,
+  decodeTarget,
   trashDelegatedEntry,
   useDelegations,
   withLog,
@@ -95,7 +96,12 @@ export default function Delegations() {
   const [filter, setFilter] = useState<string>('all')
   const [params, setParams] = useSearchParams()
   // «تفويض» من تفاصيل فرد: النموذج مفتوح باسمه (presetDelegate).
-  const [form, setForm] = useState<{ existing?: Delegation; preset?: string } | null>(() => (params.get('new') ? { preset: params.get('new') ?? '' } : null))
+  // ?target=: «تفويض آخرين» من داخل بند — القسم والبند مختاران مسبقًا.
+  const presetTarget = useMemo(() => {
+    const raw = params.get('target')
+    return raw ? decodeTarget(`@target:${raw}`) : null
+  }, [params])
+  const [form, setForm] = useState<{ existing?: Delegation; preset?: string } | null>(() => (params.get('new') || params.get('target') ? { preset: params.get('new') ?? '' } : null))
   const [viewing, setViewing] = useState<Delegation | null>(null)
   const [incoming, setIncoming] = useState<Delegation | null>(null)
   const [menu, setMenu] = useState<Delegation | null>(null)
@@ -301,6 +307,7 @@ export default function Delegations() {
         <DelegationForm
           existing={form.existing}
           preset={form.preset}
+          presetTarget={form.existing ? null : presetTarget}
           direction={direction}
           onClose={() => {
             setForm(null)
@@ -754,7 +761,21 @@ function DelegatedEntry({ delegationId, row, canEdit, canAct, canDelete, onClose
 
 // ---------------- إنشاء التفويض وتعديله ----------------
 
-function DelegationForm({ existing, preset, direction, onClose, onDone }: { existing?: Delegation; preset?: string; direction: 'granted' | 'received'; onClose: () => void; onDone: (m: string, dir: 'granted' | 'received') => void }) {
+function DelegationForm({
+  existing,
+  preset,
+  presetTarget = null,
+  direction,
+  onClose,
+  onDone,
+}: {
+  existing?: Delegation
+  preset?: string
+  presetTarget?: Target | null
+  direction: 'granted' | 'received'
+  onClose: () => void
+  onDone: (m: string, dir: 'granted' | 'received') => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const { user, profile } = useSession()
@@ -776,13 +797,14 @@ function DelegationForm({ existing, preset, direction, onClose, onDone }: { exis
   const [checked, setChecked] = useState('')
   const [looking, setLooking] = useState(false)
   const [picking, setPicking] = useState(false)
-  const [main, setMain] = useState(mainScopeOf(existing?.scope ?? null))
-  const [subs, setSubs] = useState<string[]>(existing ? subScopesOf(existing.scope) : [])
+  const presetMain = presetTarget ? (presetTarget.kind === 'personal' ? 'الالتزامات الشخصية' : presetTarget.kind === 'shared' ? 'الالتزامات المشتركة' : 'العقارات والأنشطة والمركبات') : null
+  const [main, setMain] = useState(presetMain ?? mainScopeOf(existing?.scope ?? null))
+  const [subs, setSubs] = useState<string[]>(existing ? subScopesOf(existing.scope) : presetTarget ? [presetTarget.sub] : [])
   const [perms, setPerms] = useState<Set<string>>(() => {
     const initial = new Set(existing ? plainPermissions(existing.permissions) : ['عرض البيانات'])
     return applyLevel(initial, levelOf([...initial]))
   })
-  const [targets, setTargets] = useState<Target[]>(() => (existing ? targetsOf(existing.permissions) : []))
+  const [targets, setTargets] = useState<Target[]>(() => (existing ? targetsOf(existing.permissions) : presetTarget ? [presetTarget] : []))
   const [targetsFor, setTargetsFor] = useState<string | null>(null)
   const [limit, setLimit] = useState(() => {
     const l = existing ? limitOf(existing.permissions) : null

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, BadgeCheck, ChevronLeft, ChevronRight, Crown, Paperclip, Plus, Search, UserPlus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
+import { revealField } from '@/lib/reveal'
 import { cn, money } from '@/lib/format'
 import { errorText } from '@/lib/supabase'
 import { useSession } from '@/lib/session'
@@ -301,6 +302,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   function ask() {
     const problem = validateShared(form, v)
     setError(problem ?? '')
+    revealField(problem)
     if (!problem) {
       setSaveError('')
       setConfirming(true)

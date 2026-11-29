@@ -40,7 +40,10 @@ function useTickets() {
 }
 
 /** نافذة بعد الإرسال: إلى أين ذهب البلاغ، وأين يصل الرد، وبريد الدعم. */
-function SentNotice({ subject, onClose }: { subject: string; onClose: () => void }) {
+/** رقم البلاغ (كالتطبيق FundlySupport.numberOf): أول ثمانية أحرف من معرّفه. */
+const ticketNo = (id: string) => (id ? `#${id.replace(/-/g, '').slice(0, 8).toUpperCase()}` : '')
+
+function SentNotice({ subject, number, onClose }: { subject: string; number: string; onClose: () => void }) {
   const { t } = useI18n()
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" onClick={onClose}>
@@ -52,6 +55,14 @@ function SentNotice({ subject, onClose }: { subject: string; onClose: () => void
         <p className="mt-3 text-[13px] font-bold leading-relaxed text-title">
           {t('وصل بلاغك')} «<bdi>{subject}</bdi>» {t('إلى فريق الدعم الفني في فوندلي.')}
         </p>
+        {number && (
+          <p className="mt-2 text-[12.5px] text-muted">
+            {t('رقم البلاغ')}:{' '}
+            <b dir="ltr" data-testid="support-ticket-number" className="text-[14px] font-extrabold text-brand">
+              {number}
+            </b>
+          </p>
+        )}
         <p className="mt-2 text-[12.5px] leading-relaxed text-body">
           {t('سيصلك الرد في «الطلبات» مع إشعار، وتجد البلاغ وحالته في «بلاغاتي» أسفل هذه الصفحة.')}
         </p>
@@ -78,6 +89,7 @@ export default function Support() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState('')
+  const [sentNo, setSentNo] = useState('')
 
   async function send() {
     const s = subject.trim()
@@ -86,15 +98,16 @@ export default function Support() {
     setBusy(true)
     setError('')
     try {
-      const { error: e } = await supabase.from('fundly_support_tickets').insert({
+      const { data: created, error: e } = await supabase.from('fundly_support_tickets').insert({
         user_id: user!.id,
         category,
         subject: s,
         body: b,
         platform: 'web',
         app_version: `web ${WEB_VERSION}`,
-      })
+      }).select('id').single()
       if (e) throw e
+      setSentNo(ticketNo(String((created as { id?: string } | null)?.id ?? '')))
       setSubject('')
       setBody('')
       await qc.invalidateQueries({ queryKey: ['support'] })
@@ -166,6 +179,7 @@ export default function Support() {
               <div key={k.id} className="card p-4">
                 <div className="flex items-start justify-between gap-2">
                   <p dir="auto" className="min-w-0 flex-1 break-words text-[14px] font-extrabold text-title">
+                    <span dir="ltr" className="me-1.5 text-muted">{ticketNo(String(k.id ?? ''))}</span>
                     {k.subject}
                   </p>
                   <span
@@ -202,7 +216,7 @@ export default function Support() {
           {SUPPORT_EMAIL}
         </a>
       </p>
-      {sent && <SentNotice subject={sent} onClose={() => setSent('')} />}
+      {sent && <SentNotice subject={sent} number={sentNo} onClose={() => setSent('')} />}
     </div>
   )
 }

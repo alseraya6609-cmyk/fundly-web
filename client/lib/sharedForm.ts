@@ -3,6 +3,7 @@ import { docDisplayName, type Entry } from './data'
 import { FORMS } from './personalForms.gen'
 import { mergeDetails } from './personalWrite'
 import { stampInvites } from './requestsWrite'
+import { withEvent } from './sharedWrite'
 import { cycleDate, iAmManager, parseMoney, roscaParseDate } from './shared'
 
 /*
@@ -396,6 +397,15 @@ export async function updateShared(entry: Entry, form: SharedFormDef, v: SharedV
     if (!data) throw new SharedFormError('لم يعد هذا الالتزام موجودًا')
     const theirs = asStrings(data.details as Record<string, unknown>)
     const merged = stampInvites(mergeDetails(base, mine, theirs))
+    // «X عدّل من «تعديل البيانات»: الحقول» في سجل الأحداث (كالتطبيق).
+    const changed = [
+      ...form.fields.filter((f) => f.kind !== 'attachment' && (base[f.label] ?? '').trim() !== (mine[f.label] ?? '').trim()).map((f) => f.label),
+      ...((base['تقسيم الأعضاء'] ?? '') !== (mine['تقسيم الأعضاء'] ?? '') ? ['المساهمات'] : []),
+    ]
+    if (changed.length) {
+      const who = myNames.find((n) => n.trim()) ?? ''
+      merged['سجل الأحداث'] = withEvent(merged, `${who ? `${who} عدّل` : 'تم التعديل'} من «تعديل البيانات»: ${[...new Set(changed)].join('، ')}`)
+    }
     // ما لم يتغيّر يُكتب بقيمته الأصلية في الخادم كما هي.
     const raw = (data.details ?? {}) as Record<string, unknown>
     const finalDetails: Record<string, unknown> = {}

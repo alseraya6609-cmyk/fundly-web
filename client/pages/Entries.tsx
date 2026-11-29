@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AlarmClock, Archive, Ban, CheckCircle2, ClipboardList, FileText, HandCoins, LayoutGrid, Pencil, Plus, Receipt, RotateCcw, Trash2, TrendingUp, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useI18n } from '@/lib/i18n'
+import { encodeTarget, personalTarget } from '@/lib/delegations'
 import { moduleHidden, useSession } from '@/lib/session'
 import { assignmentPendingLabel, currencyOf, custodyRole, useCommitmentExtras, useCurrency, usePersonal, useShared, useStore, type Entry } from '@/lib/data'
 import { MODULE_COLORS, PERSONAL_GROUPS, personalGroup, SHARED_GROUPS, sharedLabel } from '@/lib/catalog'
@@ -559,6 +560,17 @@ function EntryDetails({
             </button>
           )}
         </div>
+      )}
+      {/* «تفويض آخرين» على هذا البند نفسه (قسمه والبند مختاران مسبقًا). */}
+      {editable && personalTarget(entry) && (
+        <Link
+          data-testid="entry-delegate"
+          to={`/delegations?target=${encodeURIComponent(encodeTarget(personalTarget(entry)!).slice(8))}`}
+          className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner border border-hairline bg-white text-[13px] font-extrabold text-body hover:bg-surface"
+        >
+          <UsersRound className="size-4" />
+          {t('تفويض آخرين')}
+        </Link>
       )}
       {newCourseKind && (
         <button

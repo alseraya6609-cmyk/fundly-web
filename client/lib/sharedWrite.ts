@@ -460,7 +460,7 @@ function enoughEnd(details: Record<string, string>): Record<string, string> {
   return { [END_KEY]: roscaDate(last) }
 }
 
-function withEvent(details: Record<string, string>, text: string): string {
+export function withEvent(details: Record<string, string>, text: string): string {
   const raw = (details[EVENTS_KEY] ?? '').trim()
   let list = '[]'
   if (raw) {

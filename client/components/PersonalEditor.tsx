@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, Loader2, Paperclip, Plus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
+import { revealField } from '@/lib/reveal'
 import { cn } from '@/lib/format'
 import { errorText } from '@/lib/supabase'
 import { useSession } from '@/lib/session'
@@ -533,6 +534,7 @@ function FormBody({
   function ask() {
     const problem = validate(form, values, custom, { me: me.fnd, installments: extras.installments })
     setError(problem ?? '')
+    revealField(problem)
     if (!problem) {
       setSaveError('')
       setConfirming(true)
@@ -793,6 +795,7 @@ function LegacyForm({ entry, onDone }: { entry: Entry; onDone: (message: string)
         onClick={() => {
           const problem = validateLegacy(v)
           setError(problem ?? '')
+          revealField(problem)
           if (!problem) {
             setSaveError('')
             setConfirming(true)
