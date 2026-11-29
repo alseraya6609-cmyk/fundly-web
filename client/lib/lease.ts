@@ -38,6 +38,9 @@ export type Lease = {
   /** التوقيع (خطوط JSON) والختم (base64) كما كانا عند التوقيع — داخل العقد فيظهران عند أي طرف. */
   signature?: string
   stamp?: string
+  /** «الشروط والأحكام» كما اعتُمدت عند إنشاء العقد (النص ورقم الإصدار). */
+  terms?: string
+  termsVersion?: string
 }
 
 export const K = {
@@ -418,6 +421,8 @@ export function decodeLease(raw: string | null | undefined): Lease {
       note: d.note == null ? '' : String(d.note),
       ...(typeof d.signature === 'string' && d.signature ? { signature: d.signature } : {}),
       ...(typeof d.stamp === 'string' && d.stamp ? { stamp: d.stamp } : {}),
+      ...(typeof d.terms === 'string' && d.terms ? { terms: d.terms } : {}),
+      ...(d.termsVersion != null && String(d.termsVersion) ? { termsVersion: String(d.termsVersion) } : {}),
     }
   } catch {
     return { ...emptyLease(), note: text }
@@ -440,6 +445,8 @@ export function encodeLease(l: Lease): string {
     note: l.note,
     ...(l.signature ? { signature: l.signature } : {}),
     ...(l.stamp ? { stamp: l.stamp } : {}),
+    ...(l.terms ? { terms: l.terms } : {}),
+    ...(l.termsVersion ? { termsVersion: l.termsVersion } : {}),
   })
 }
 
@@ -604,10 +611,11 @@ export function sequenceTitle(addLabel: string, n: number): { title: string; not
 }
 
 /** التوزيع التلقائي: دفعات متساوية والفرق على الأخيرة. */
-export const DISTRIBUTE_PERIODS: Record<string, number> = { شهري: 1, 'كل شهرين': 2, 'ربع سنوي': 3, 'نصف سنوي': 6, سنوي: 12 }
+/** «مخصص (بالسنوات)» = 0: كل عدد من السنوات يُكتب. */
+export const DISTRIBUTE_PERIODS: Record<string, number> = { شهري: 1, 'كل شهرين': 2, 'ربع سنوي': 3, 'نصف سنوي': 6, سنوي: 12, 'مخصص (بالسنوات)': 0 }
 const ORDINALS = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة']
-export function distribute(total: number, count: number, period: string, first: Date, method: string): Row[] {
-  const step = DISTRIBUTE_PERIODS[period] ?? 1
+export function distribute(total: number, count: number, period: string, first: Date, method: string, years = 1): Row[] {
+  const step = DISTRIBUTE_PERIODS[period] === 0 ? years * 12 : (DISTRIBUTE_PERIODS[period] ?? 1)
   const base = Math.floor((total / count) * 100) / 100
   const rows: Row[] = []
   for (let i = 0; i < count; i++) {
@@ -629,6 +637,28 @@ export function distribute(total: number, count: number, period: string, first: 
 }
 
 /** toShareText — النص الذي يُراجَع ويُشارك. */
+/** _leasePropertyForPrint / propertyForPrint: كل عداد في سطر «رقم عداد الكهرباء 1: 123 — على المستأجر»، و«على من» لا تظهر إلا إن اختيرت. */
+export function propertyForPrint(property: Row): Row {
+  const out: Row = { ...property }
+  delete out[K.areaUnit]
+  migrateMeters(out)
+  for (const [countKey, group] of Object.entries(METER_GROUPS)) {
+    const n = meterCountOf(out, countKey)
+    const numbers = meterLines(out[group[0]], n)
+    const payers = meterLines(out[group[1]], n)
+    delete out[group[0]]
+    delete out[group[1]]
+    for (let i = 0; i < n; i++) {
+      const value = [numbers[i], payers[i] ? `على ${payers[i]}` : ''].filter(Boolean).join(' — ')
+      if (value) out[`${group[2]} ${i + 1}`] = value
+    }
+  }
+  return out
+}
+
+/** أُضيف ممثل للمستأجر؟ (اسمه مكتوب). */
+export const hasRepresentative = (l: Lease) => !!(l.representative[K.repName] ?? '').trim()
+
 export function shareText(l: Lease): string {
   const out: string[] = []
   const section = (title: string, values: Row) => {
@@ -649,10 +679,10 @@ export function shareText(l: Lease): string {
   const license = { ...l.license }
   for (const key of [K.licenseReminder, K.licenseReminderDays, K.leaseReminder, K.leaseReminderDays]) delete license[key]
   section('بيانات الرخصة', license)
-  section('بيانات العقار', l.property)
+  section('بيانات العقار', propertyForPrint(l.property))
   section('بيانات المؤجر', l.lessor)
   section('بيانات المستأجر', l.tenant)
-  section('بيانات ممثل المستأجر', l.representative)
+  if (hasRepresentative(l)) section('بيانات ممثل المستأجر', l.representative)
   if (l.deposits.length) {
     out.push('— قيمة التأمين على العين —')
     for (const r of l.deposits) out.push(`${r[K.depositAmount] ?? ''} · ${r[K.collectMethod] ?? ''} · ${r['تاريخ تحصيل التأمين'] ?? ''} · إيصال ${r['رقم الإيصال'] ?? ''}`)

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useSession } from './session'
-import { custodyRole, hasMine, useAssets, useCurrency, usePeopleAll, usePersonalAll, useSharedAll, useStore } from './data'
+import { custodyRole, hasMine, useAssets, useCurrency, usePeopleAll, usePersonalAll, useSharedAll, useStore, useUnitContracts } from './data'
+import { contractNumberOf, contractSearchState } from './contractState'
 import {
   FINAL_STATUSES,
   TRANSACTION_TYPES,
@@ -159,7 +160,8 @@ export function useSummaryItems() {
   const shared = useSharedAll()
   const assets = useAssets()
   const people = usePeopleAll()
-  const loading = personal.isLoading || shared.isLoading || assets.isLoading || people.isLoading
+  const contracts = useUnitContracts()
+  const loading = personal.isLoading || shared.isLoading || assets.isLoading || people.isLoading || contracts.isLoading
 
   const items = useMemo<SummaryItem[]>(() => {
     const today = startOfToday()
@@ -240,6 +242,38 @@ export function useSummaryItems() {
       )
     }
 
+    // عقود الإيجار: بند لكل عقد في قسم أصله تحت «العقود» (متعدد الوحدات مرة واحدة).
+    const liveAssets = new Map((assets.data ?? []).filter((a) => a.status !== 'محذوف').map((a) => [a.id, a]))
+    const seenGroups = new Set<string>()
+    for (const c of contracts.data ?? []) {
+      const a = liveAssets.get(c.asset_id)
+      if (!a) continue
+      const group = (c.group_key ?? '').trim()
+      if (group) {
+        if (seenGroups.has(group)) continue
+        seenGroups.add(group)
+      }
+      const scope = a.category === 'real_estate' ? SCOPE.realEstate : a.category === 'business' || a.category === 'activity' ? SCOPE.activities : SCOPE.equipment
+      const number = contractNumberOf(c)
+      const unit = (c.unit_name ?? '').trim()
+      out.push(
+        summaryItem({
+          canBeOverdue: false,
+          scope,
+          section: 'العقود',
+          type: 'عقد إيجار',
+          title: [a.title, unit && c.unit_key !== 'activity' ? unit : ''].filter(Boolean).join(' · '),
+          amount: Math.round(Number(c.annual_rent) || 0),
+          date: parseDay(c.end_date),
+          status: contractSearchState(c),
+          person: c.tenant_name ?? '',
+          subtitle: number ? `رقم العقد: ${number}` : '',
+          createdAt: c.start_date ? isoDate(c.start_date) : undefined,
+          searchText: [number, c.tenant_name ?? '', c.tenant_phone ?? '', unit].join(' '),
+        }),
+      )
+    }
+
     for (const p of people.data ?? []) {
       const typeKey = str(p.typeKey)
       const isEntity = typeKey.startsWith('entity_')
@@ -263,7 +297,7 @@ export function useSummaryItems() {
       )
     }
     return out
-  }, [personal.data, shared.data, assets.data, people.data, fnd])
+  }, [personal.data, shared.data, assets.data, people.data, contracts.data, fnd])
 
   return { loading, items }
 }

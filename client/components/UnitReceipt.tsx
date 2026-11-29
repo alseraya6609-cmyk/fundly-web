@@ -141,7 +141,7 @@ export function ReceiptForm({ payment, contract, assetTitle, unitName, currency,
       )}
     </label>
   )
-  if (sharing) return <TextShareSheet title="سند قبض" text={text} onClose={() => setSharing(false)} />
+  if (sharing) return <TextShareSheet title="سند قبض" text={text} phone={contract.tenant_phone ?? ''} onClose={() => setSharing(false)} />
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('سند قبض')}</p>

@@ -363,7 +363,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         }
         side={side}
         footer={
-          // «اضغط هنا لإكمال عملية التسجيل» في الآخر فقط: بعد «التالي» وإضافة وحدة.
+          // زر الإكمال («التالي»، بلا «اضغط هنا لإكمال…») في الآخر فقط: بعد «التالي» وإضافة وحدة.
           dataDone && units.length > 0 ? (
           <div>
             {units.length > 0 && (
@@ -372,7 +372,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
               </p>
             )}
             <button type="button" onClick={goNext} className={`h-12 w-full rounded-field text-[14px] font-extrabold text-white ${units.length ? 'bg-brand hover:bg-brand-dark' : 'bg-[#9BA8A5]'}`}>
-              {t('اضغط هنا لإكمال عملية التسجيل')}
+              {t('التالي')}
             </button>
           </div>
           ) : undefined

@@ -206,7 +206,7 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
   const [docsOpen, setDocsOpen] = useState(() => !!person && shown.docs.some((d) => d.name.trim()))
   const [fndOwner, setFndOwner] = useState('')
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) => setF((x) => ({ ...x, [k]: v }))
-  const types = typesFor(entity, shown.typeKey)
+  const types = typesFor(entity, shown.typeKey, !!(linkDetails?.['الأصل المرتبط'] ?? '').trim())
   const typeLabel = types.find((x) => x.key === f.typeKey)?.label ?? ''
 
   function ask() {

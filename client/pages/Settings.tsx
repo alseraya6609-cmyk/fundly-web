@@ -36,6 +36,7 @@ import {
 import { LANGS, useI18n, type Lang } from '@/lib/i18n'
 import { WEB_VERSION, moduleHidden, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
+import { ContractTermsPage } from '@/components/ContractTerms'
 import { cn } from '@/lib/format'
 import { errorText, supabase } from '@/lib/supabase'
 import { cleanNickname, myNickname, nicknameProblem, setNickname } from '@/lib/nickname'
@@ -91,6 +92,7 @@ import { SITE } from './Gates'
   /settings/language         اللغة والعملة والتقويم
   /settings/pages            تخصيص الصفحات (+ /settings/pages/home و /settings/pages/<page>)
   /settings/signature        التوقيع الإلكتروني والختم والشعار
+  /settings/terms            الشروط والأحكام للعقود (بإصدارات)
   /settings/faq              الأسئلة الشائعة
   /settings/about            حول التطبيق
   قفل التطبيق وحجم النص والمزامنة خاصة بالجوال فلا تُنقل.
@@ -1151,6 +1153,7 @@ export default function Settings() {
   if (section === 'pages' && page) return <PageCategoriesSettings page={page} />
   if (section === 'pages') return <PagesSettings />
   if (section === 'signature') return <SignatureSettings />
+  if (section === 'terms') return <ContractTermsPage />
   if (section === 'faq') return <FaqSettings />
   if (section === 'about') return <AboutSettings />
   return <SettingsHub />

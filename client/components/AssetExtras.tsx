@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Building, CheckCircle2, Copy, Plus, Printer, Share2, UserRound } from 'lucide-react'
+import { Building, CheckCircle2, Copy, MessageCircle, Plus, Printer, Share2, UserRound } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { money } from '@/lib/format'
 import { errorText } from '@/lib/supabase'
@@ -213,7 +213,8 @@ export function vehicleDocumentText(asset: Asset, contract: UnitContract, paymen
 }
 
 /** عرض نص المستند مع «مشاركة» و«نسخ» و«طباعة» (بدل Share.share في الجوال). */
-export function TextShareSheet({ title, text, onClose }: { title: string; text: string; onClose: () => void }) {
+/** [phone]: رقم الطرف الآخر لزر «واتساب» (بدونه يختار المستخدم المحادثة). */
+export function TextShareSheet({ title, text, phone, onClose }: { title: string; text: string; phone?: string; onClose: () => void }) {
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
@@ -248,6 +249,16 @@ export function TextShareSheet({ title, text, onClose }: { title: string; text: 
           <Printer className="size-4" />
           {t('طباعة')}
         </button>
+        <a
+          data-testid="share-whatsapp"
+          href={`https://wa.me/${(phone ?? '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand"
+        >
+          <MessageCircle className="size-4" />
+          {t('واتساب')}
+        </a>
       </div>
     </Sheet>
   )

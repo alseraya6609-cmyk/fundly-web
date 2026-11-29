@@ -5,15 +5,13 @@ import {
   HOURLY_END_ALERT_KEY,
   isVehicleLease,
   LESSOR_FIELDS,
-  METER_GROUPS,
   PROPERTY_FIELDS,
   REP_FIELDS,
   TENANT_FIELDS,
   adminFeeTaxOf,
   includesAdminFees,
-  meterCountOf,
-  meterLines,
-  migrateMeters,
+  propertyForPrint,
+  hasRepresentative,
   num,
   paymentTaxOf,
   taxRate,
@@ -23,6 +21,7 @@ import {
   type Row,
 } from './lease'
 import { hijri } from './recordPrint'
+import { plainTerms } from './contractTerms'
 
 export { isVehicleLease }
 
@@ -192,25 +191,6 @@ function pairsOf(values: Row, specs: FieldSpec[]): [string, string][] {
   return out
 }
 
-/** _leasePropertyForPrint: كل عداد في سطر «رقم عداد الكهرباء 1: 123 — على المستأجر». */
-function propertyForPrint(property: Row): Row {
-  const out: Row = { ...property }
-  delete out[K.areaUnit]
-  migrateMeters(out)
-  for (const [countKey, group] of Object.entries(METER_GROUPS)) {
-    const n = meterCountOf(out, countKey)
-    const numbers = meterLines(out[group[0]], n)
-    const payers = meterLines(out[group[1]], n)
-    delete out[group[0]]
-    delete out[group[1]]
-    for (let i = 0; i < n; i++) {
-      const value = [numbers[i], payers[i] ? `على ${payers[i]}` : ''].filter(Boolean).join(' — ')
-      if (value) out[`${group[2]} ${i + 1}`] = value
-    }
-  }
-  return out
-}
-
 /** withAreaUnit: عنوان المساحة بوحدتها، و«وحدة المساحة» لا تُطبع. */
 function propertySpecs(property: Row): FieldSpec[] {
   const unit = (property[K.areaUnit] ?? '').trim() || 'م²'
@@ -273,7 +253,8 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
   sec('بيانات العقد', kv(pairsOf(c, vehicle ? VEHICLE_CONTRACT_FIELDS : activity ? ACTIVITY_CONTRACT_FIELDS : CONTRACT_FIELDS)))
   sec('الطرف الأول — المؤجر', kv(pairsOf(data.lessor, LESSOR_FIELDS)))
   sec('الطرف الثاني — المستأجر', kv(pairsOf(data.tenant, TENANT_FIELDS)))
-  if (!vehicle) sec('ممثل المستأجر', kv(pairsOf(data.representative, REP_FIELDS)))
+  // الممثل لا يظهر إلا إن كُتب اسمه.
+  if (!vehicle && hasRepresentative(data)) sec('ممثل المستأجر', kv(pairsOf(data.representative, REP_FIELDS)))
   if (activity) sec('بيانات الرخصة والنشاط', kv(pairsOf(data.license, [])))
   sec(vehicle ? 'بيانات المركبة' : activity ? 'بيانات المحل' : 'بيانات العين المؤجرة', kv(vehicle ? pairsOf(data.property, []) : pairsOf(propertyForPrint(data.property), propertySpecs(data.property))))
 
@@ -406,6 +387,15 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
         .map((text, i) => `<p class="clause"><b>${T('البند')} ${i < ORDINALS.length ? T(ORDINALS[i]) : i + 1}: </b>${esc(text)}</p>`)
         .join(''),
     )
+  }
+
+  // ---------- الشروط والأحكام (كما اعتُمدت عند إنشاء العقد) ----------
+  if ((data.terms ?? '').trim()) {
+    const lines = plainTerms(data.terms ?? '')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+    sec(data.termsVersion ? `${T('الشروط والأحكام')} (${T('الإصدار')} ${data.termsVersion})` : 'الشروط والأحكام', lines.map((l) => `<p class="clause">${esc(l)}</p>`).join(''))
   }
 
   // ---------- التوقيعات ----------

@@ -58,8 +58,10 @@ const AUTO_TYPES = [
 const typeOf = (key: string) => [...PERSON_TYPES, ...AUTO_TYPES].find((t) => t.key === key)
 
 export const isEntityKey = (key: string) => key.startsWith('entity_')
-export const typesFor = (entity: boolean, currentKey = '') => {
+/** [fromAsset]: الإضافة من صفحة عقار أو أصل — «مستأجر» و«مؤجر» يُختاران أيضًا. */
+export const typesFor = (entity: boolean, currentKey = '', fromAsset = false) => {
   const list = PERSON_TYPES.filter((t) => isEntityKey(t.key) === entity)
+  if (fromAsset && !entity) return [...AUTO_TYPES, ...list]
   const auto = AUTO_TYPES.find((t) => t.key === currentKey)
   return auto ? [auto, ...list] : list
 }
@@ -327,7 +329,9 @@ const nameOf = (x: Item) => String(x.fullName ?? '').trim()
 
 export async function createPerson(f: PersonForm, linkDetails?: Record<string, string>): Promise<void> {
   const entity = isEntityKey(f.typeKey)
-  const type = PERSON_TYPES.find((t) => t.key === (f.typeKey || 'person_other'))
+  // «مستأجر»/«مؤجر» تُقبل عند الإضافة من صفحة أصل (الأصل المرتبط).
+  const fromAsset = !!(linkDetails?.['الأصل المرتبط'] ?? '').trim()
+  const type = (fromAsset ? [...PERSON_TYPES, ...AUTO_TYPES] : PERSON_TYPES).find((t) => t.key === (f.typeKey || 'person_other'))
   if (!type) throw new PeopleError(entity ? 'اختر نوع الجهة' : 'اختر النوع')
   const name = f.name.trim()
   await mutate((list) => {

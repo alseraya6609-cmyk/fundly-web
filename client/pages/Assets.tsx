@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Archive, Ban, Building2, CheckCircle2, LayoutGrid, MoreVertical, Pencil, Plus, Snowflake, Trash2, UserCheck, UserCog, UserRoundCheck } from 'lucide-react'
+import { Archive, Ban, Building2, CheckCircle2, DoorOpen, FileSearch, LayoutGrid, MoreVertical, Pencil, Plus, Snowflake, Trash2, UserCheck, UserCog, UserRoundCheck } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { ARCHIVED, assetMeta, assetUnits, useCurrency, type Asset, type AssetEntry, type UnitContract, type UnitPayment } from '@/lib/data'
@@ -21,6 +21,7 @@ import {
 } from '@/lib/outgoing'
 import { ASSET_GROUPS, MODULE_COLORS, assetGroup } from '@/lib/catalog'
 import { date, matches, money } from '@/lib/format'
+import { contractNumberOf } from '@/lib/contractState'
 import { FileButton } from '@/components/FileButton'
 import { Chip, Empty, ErrorBox, InfoRow, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
 import { EntryCard } from '@/components/EntryCard'
@@ -139,6 +140,11 @@ export default function Assets() {
         subtitle="إدارة ومتابعة كل ما يتعلق بالأصول والاستثمار"
       />
       <ModuleLinks modules={['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']} />
+      {/* البحث في العقود: برقم العقد الفريد، وبالفترة، وبالحالة. */}
+      <Link to="/contracts" data-testid="contracts-search-open" className="mb-3 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-line bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+        <FileSearch className="size-4" />
+        {t('البحث في العقود')}
+      </Link>
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
@@ -760,6 +766,10 @@ function AssetUnits({
   const [leasing, setLeasing] = useState<{ unit?: PropertyUnit; existing?: UnitContract; renewal?: Renewal; multi?: { key: string; name: string }[] } | null>(null)
   const allContracts = usePageContracts()
   const [multiError, setMultiError] = useState('')
+  // بحث الوحدات (الاسم/الرقم/النوع/المستأجر/رقم العقد) وفلتر الحالة.
+  const [unitQuery, setUnitQuery] = useState('')
+  const [unitState, setUnitState] = useState('الكل')
+  const [pickingUnit, setPickingUnit] = useState(false)
   const property = asset.category === 'real_estate'
   const editable = property && !isCancelledAsset(asset) && asset.status !== ARCHIVED && canWrite(delegation)
   // إضافة وحدات ومرافق: لصاحب العقار، أو المفوَّض على العقار كاملًا بصلاحية الإضافة.
@@ -767,6 +777,21 @@ function AssetUnits({
   const annexes = Object.entries((asset.annexes ?? {}) as Record<string, unknown>).filter(([, v]) => Number(v) > 0)
   if (!units.length && !editable) return null
   const statuses = [...new Set(units.map((u) => u.status).filter(Boolean))]
+  const vacantUnits = units.filter((u) => !(allContracts.data ?? []).some((c) => c.asset_id === asset.id && c.unit_key === unitKey(u) && !contractClosed(c)) && !(u.status ?? '').includes('ملغ'))
+  // _openMultiUnitContractForm: الوحدات بلا عقد قائم.
+  const startMulti = () => {
+    setUnit(null)
+    if (vacantUnits.length < 2) setMultiError('يلزم وجود وحدتين شاغرتين على الأقل لإنشاء عقد متعدد الوحدات')
+    else (setMultiError(''), setLeasing({ multi: vacantUnits.map((u) => ({ key: unitKey(u), name: u.name })) }))
+  }
+  const contractOf = (u: PropertyUnit) => (allContracts.data ?? []).find((c) => c.asset_id === asset.id && c.unit_key === unitKey(u) && !contractClosed(c))
+  const shownUnits = units.filter((u) => {
+    const c = contractOf(u)
+    if (unitState === 'متعدد الوحدات') {
+      if (!(c?.group_key ?? '').trim()) return false
+    } else if (unitState !== 'الكل' && (unitState === 'ملغاة' ? !(u.status ?? '').includes('ملغ') : u.status !== unitState)) return false
+    return matches(unitQuery, u.name, u.unitNumber, u.type, u.status, c?.tenant_name ?? '', c ? contractNumberOf(c) : '')
+  })
   return (
     <div className="mt-5">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -782,11 +807,78 @@ function AssetUnits({
           </button>
         )}
       </div>
+      {/* أول صفحة البناية: «عقد وحدة واحدة» و«عقد متعدد الوحدات». */}
+      {editable && units.length > 1 && (
+        <div className="mb-3 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            data-testid="lease-single-unit"
+            onClick={() => {
+              setMultiError('')
+              setPickingUnit(true)
+            }}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand bg-white text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
+          >
+            <DoorOpen className="size-4" />
+            {t('عقد وحدة واحدة')}
+          </button>
+          <button
+            type="button"
+            data-testid="lease-multi-unit"
+            onClick={startMulti}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
+          >
+            <Building2 className="size-4" />
+            {t('عقد متعدد الوحدات')}
+          </button>
+        </div>
+      )}
+      <Sheet open={pickingUnit} onClose={() => setPickingUnit(false)}>
+        <p className="text-[17px] font-extrabold text-title">{t('اختر الوحدة')}</p>
+        {vacantUnits.length === 0 ? (
+          <p className="mt-3 text-[13px] font-bold text-muted">{t('لا توجد وحدة شاغرة لإنشاء عقد لها')}</p>
+        ) : (
+          <div className="mt-3 flex flex-col gap-2">
+            {vacantUnits.map((u) => (
+              <button
+                key={unitKey(u)}
+                type="button"
+                data-testid="pick-unit"
+                onClick={() => {
+                  setPickingUnit(false)
+                  setUnit(u)
+                }}
+                className="card-inner flex items-center gap-2 px-3 py-2.5 text-start hover:ring-1 hover:ring-brand"
+              >
+                <DoorOpen className="size-4 text-brand" />
+                <span dir="auto" className="flex-1 text-[13px] font-extrabold text-title">{u.name || u.unitNumber}</span>
+                <span className="text-[11px] text-muted">{t(u.type)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </Sheet>
       {multiError && <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(multiError)}</p>}
       {statuses.length > 1 && <p className="mb-2 text-[12px] text-sub">{statuses.map((st) => `${t(st)}: ${units.filter((u) => u.status === st).length}`).join(' · ')}</p>}
-      {units.length > 0 && (
+      {units.length > 1 && (
+        <div className="mb-2 flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <SearchField value={unitQuery} onChange={setUnitQuery} placeholder="ابحث عن وحدة" />
+          </div>
+          <select data-testid="units-state" value={unitState} onChange={(e) => setUnitState(e.target.value)} className="h-11 rounded-field border border-line bg-white px-2 text-[12.5px] font-extrabold text-brand">
+            {['الكل', 'شاغرة', 'مؤجرة', 'مسودة', 'ملغاة', 'متعدد الوحدات'].map((x) => (
+              <option key={x} value={x}>
+                {t(x)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {units.length > 0 && shownUnits.length === 0 && <p className="rounded-inner bg-surface px-3 py-3 text-center text-[12.5px] font-bold text-muted">{t('لا توجد وحدات مطابقة للبحث أو الفلتر.')}</p>}
+      {shownUnits.length > 0 && (
         <div className="grid grid-cols-2 gap-2 rounded-inner bg-surface p-2 sm:grid-cols-3">
-          {units.slice(0, 300).map((u, i) => {
+          {shownUnits.slice(0, 300).map((u) => {
+            const i = units.indexOf(u)
             const Icon = unitIcon(u.type)
             return (
               <button key={i} type="button" onClick={() => setUnit(u)} className="card-inner px-3 py-2 text-start hover:ring-1 hover:ring-brand">

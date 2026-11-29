@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Archive, Bell, CalendarDays, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
+import { Archive, Bell, CalendarDays, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Gavel, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
 import { LANGS, useI18n, type Lang } from '@/lib/i18n'
 import { WEB_VERSION, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
@@ -129,6 +129,7 @@ export default function More() {
             ['/settings', 'الإعدادات', Settings],
             ['/settings/pages', 'تخصيص الصفحات', SlidersHorizontal],
             ['/settings/signature', 'التوقيع والختم والشعار', PenLine],
+            ['/settings/terms', 'الشروط والأحكام للعقود', Gavel],
             ['/templates', 'قوالب المستندات والايصالات', FileText],
           ] as const
         ).map(([to, label, Icon]) => (

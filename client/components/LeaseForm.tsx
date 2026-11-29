@@ -4,7 +4,8 @@ import { Ship, Printer, Calculator, Car, CheckSquare, Edit3, FileText, Landmark,
 import { cn } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
 import { OtherSelect } from '@/components/OtherSelect'
-import { useCurrency, usePeopleAll, useStore, type Asset, type UnitContract } from '@/lib/data'
+import { docDisplayName, useCurrency, usePeopleAll, useStore, type Asset, type UnitContract } from '@/lib/data'
+import { currentTerms, TERMS_KEY, termsKindFor } from '@/lib/contractTerms'
 import { usePageContracts } from '@/lib/delegatedAssets'
 import { ACTIVITY_UNIT_KEY, activityMetaFromLease, activityReminders, createActivityAsset, createBranchAsset, mergeActivityMeta } from '@/lib/activityWrite'
 import { errorText, supabase } from '@/lib/supabase'
@@ -604,6 +605,14 @@ export function LeaseForm({
       if (!(probe.property['بيانات العين المؤجرة'] ?? '').trim()) probe.property['بيانات العين المؤجرة'] = names
     }
     syncDerived(probe)
+    // «الشروط والأحكام» المعتمدة حاليًا لنوع العقد تُنسخ داخله عند إنشائه فقط.
+    if (!probe.termsVersion) {
+      const terms = currentTerms(store.data?.[TERMS_KEY], termsKindFor(!!vehicle, vehicle?.vehicleClass === 'مركبات بحرية'))
+      if (terms) {
+        probe.terms = `${terms.text}${terms.file ? `\n${t('مرفق')}: ${docDisplayName(terms.file)}` : ''}`.trim()
+        probe.termsVersion = String(terms.version)
+      }
+    }
     setLease(probe)
     if (asDraft) {
       update((l) => {
@@ -1152,9 +1161,20 @@ export function LeaseForm({
               {missingRequired(lease).length ? `${t('سيُحفظ العقد كمسودة لوجود حقول إلزامية لم تُعبّأ:')} ${missingRequired(lease).map((m) => t(m)).join('، ')}.` : t('سيُحفظ العقد كمسودة كما اخترت.')}
             </p>
           )}
-          <pre dir="auto" className="mt-3 max-h-[42vh] overflow-y-auto whitespace-pre-wrap rounded-inner border border-line bg-white p-3 font-[inherit] text-[12px] leading-relaxed text-ink">
-            {shareText(lease)}
-          </pre>
+          {/* عناوين الأقسام («— بيانات … —») أغمق وأثقل من سطورها. */}
+          <div dir="auto" data-testid="lease-review" className="mt-3 max-h-[42vh] overflow-y-auto whitespace-pre-wrap rounded-inner border border-line bg-white p-3 text-[12px] leading-relaxed text-ink">
+            {shareText(lease)
+              .split('\n')
+              .map((line, i) =>
+                line.startsWith('— ') && line.endsWith(' —') ? (
+                  <p key={i} className="mt-1 text-[13.5px] font-black text-brand-deep">
+                    {line.slice(2, -2)}
+                  </p>
+                ) : (
+                  <p key={i}>{line || '\u00a0'}</p>
+                ),
+              )}
+          </div>
           {error && <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>}
           <div className="mt-3 flex gap-2">
             <button type="button" disabled={busy} onClick={() => setReview(null)} className="h-12 flex-1 rounded-field border border-line text-[13px] font-extrabold text-ink">
@@ -1263,7 +1283,7 @@ export function RowEditor({ list, initial, number, onClose, onSave }: { list: 'd
         })}
       </div>
       {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-      {list === 'payments' && (
+      {list === 'payments' && !initial && (
         <button type="button" onClick={() => submit(true)} className="mt-4 h-12 w-full rounded-field border border-brand text-[13.5px] font-extrabold text-brand">
           {t('حفظ وإضافة دفعة أخرى')}
         </button>
@@ -1281,6 +1301,7 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
   const [total, setTotal] = useState(initialTotal)
   const [count, setCount] = useState('12')
   const [period, setPeriod] = useState('شهري')
+  const [years, setYears] = useState('2')
   const [method, setMethod] = useState('كاش')
   const [first, setFirst] = useState(() => (parseDay(startDate) ? startDate.slice(0, 10) : isoDay(new Date())))
   const [error, setError] = useState('')
@@ -1311,6 +1332,12 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
             </select>
           </label>
         </div>
+        {DISTRIBUTE_PERIODS[period] === 0 && (
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] font-bold text-sub">{t('كل كم سنة')}</span>
+            <input inputMode="numeric" data-testid="auto-years" value={years} onChange={(e) => setYears(e.target.value)} className={inputClass} />
+          </label>
+        )}
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('تاريخ أول دفعة')}</span>
           <input type="date" value={first} onChange={(e) => e.target.value && setFirst(e.target.value)} className={inputClass} />
@@ -1327,7 +1354,7 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
         </label>
         {n > 0 && sum > 0 && (
           <p className="text-[12.5px] font-extrabold text-brand">
-            {n} {t('دفعات')} × {(sum / n).toFixed(2)} — {t(period === 'شهري' ? 'كل شهر' : period)}
+            {n} {t('دفعات')} × {(sum / n).toFixed(2)} — {DISTRIBUTE_PERIODS[period] === 0 ? `${t('كل')} ${years.trim()} ${t('سنة')}` : t(period === 'شهري' ? 'كل شهر' : period)}
           </p>
         )}
         {existing > 0 && (
@@ -1341,7 +1368,9 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
           onClick={() => {
             if (sum <= 0) return setError('اكتب إجمالي المبلغ.')
             if (n < 1 || n > 120) return setError('عدد الدفعات من 1 إلى 120.')
-            onDone(distribute(sum, n, period, parseDay(first) ?? new Date(), method))
+            const y = parseInt(years.trim(), 10) || 0
+            if (DISTRIBUTE_PERIODS[period] === 0 && (y < 1 || y > 30)) return setError('عدد السنوات من 1 إلى 30.')
+            onDone(distribute(sum, n, period, parseDay(first) ?? new Date(), method, y || 1))
           }}
           className="h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
         >
