@@ -9,6 +9,8 @@ import {
   PAYMENT_METHODS,
   PERIODS,
   REPORT_MODULES,
+  REPORT_FILTER_MODULES,
+  PEOPLE_MODULE,
   applyReportFilter,
   documentFor,
   emptyValues,
@@ -26,6 +28,8 @@ import {
 import { Chip, Empty, ErrorBox, IconBadge, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
 import { ReportPreview } from '@/components/ReportPreview'
 import { Confirm } from '@/components/Confirm'
+import { PERSONAL_GROUPS } from '@/lib/catalog'
+import { PERSON_TYPES } from '@/lib/peopleWrite'
 import { archiveReport, createReport, deleteReport, defaultReportTitle, restoreReport } from '@/lib/reportsWrite'
 
 /*
@@ -114,9 +118,12 @@ function NewReport({
   onClose,
   onCreate,
   itemOptions = [],
+  peopleOptions = [],
   modules = [],
 }: {
   itemOptions?: [string, string][]
+  /** الأشخاص بلا الجهات: (الاسم، النوع). */
+  peopleOptions?: [string, string][]
   modules?: string[]
   archive: boolean
   busy: boolean
@@ -138,6 +145,15 @@ function NewReport({
   const [query, setQuery] = useState('')
   const [reason, setReason] = useState('')
   const [item, setItem] = useState('')
+  // «الأشخاص»: الكل / أنا / أشخاص، والتصنيف، و«نوع التقرير».
+  const [mainCat, setMainCat] = useState('')
+  const [sub, setSub] = useState('')
+  const [kind, setKind] = useState('')
+  const peopleModule = module === PEOPLE_MODULE
+  const meCategories = PERSONAL_GROUPS.map((g) => g.label)
+  const personTypes = PERSON_TYPES.filter((x) => x.key !== 'person_self').map((x) => x.label)
+  const ofType = sub ? peopleOptions.filter(([, type]) => type === sub) : peopleOptions
+  const personList = ofType.length ? ofType : peopleOptions
 
   const allModules = module === 'الكل'
   const withPayment = module === 'الالتزامات الشخصية' || module === 'الالتزامات المشتركة'
@@ -161,7 +177,11 @@ function NewReport({
     values.paymentMethod = withPayment ? payment || null : null
     values.personName = allModules ? '' : person
     values.placeName = allModules ? '' : place
-    onCreate({ module, values, query: query.trim(), item: item.trim() }, title.trim(), reason.trim())
+    if (peopleModule) {
+      values.mainCategory = mainCat || 'الكل'
+      values.subCategory = mainCat && sub ? sub : null
+    }
+    onCreate({ module, values, query: query.trim(), item: item.trim(), kind: peopleModule && mainCat !== 'أنا' ? kind : '' }, title.trim(), reason.trim())
   }
 
   return (
@@ -179,12 +199,31 @@ function NewReport({
         <Select
           label="القسم"
           value={module}
-          options={modules.length ? modules : REPORT_MODULES}
+          options={modules.length ? modules : REPORT_FILTER_MODULES}
           onChange={(v) => {
             setModule(v)
+            setMainCat('')
+            setSub('')
+            setKind('')
             if (!statusesFor(v).includes(status)) setStatus('')
           }}
         />
+        {peopleModule && (
+          <div className="grid grid-cols-2 gap-3">
+            <Select
+              label="الفئة"
+              value={mainCat}
+              options={['أنا', 'أشخاص']}
+              onChange={(v) => {
+                setMainCat(v)
+                setSub('')
+                setItem('')
+              }}
+              empty="الكل"
+            />
+            {mainCat && <Select label="التصنيف" value={sub} options={mainCat === 'أنا' ? meCategories : personTypes} onChange={setSub} empty="الكل" />}
+          </div>
+        )}
         <Select label="الفترة" value={period} options={PERIODS} onChange={pickPeriod} empty="الكل" />
         <div className="grid grid-cols-2 gap-3">
           <TextInput
@@ -220,25 +259,29 @@ function NewReport({
         <p className="mt-1 text-[13px] font-extrabold text-title">{t(archive ? 'بيانات الأرشيف' : 'بيانات التقرير')}</p>
         <TextInput label={archive ? 'عنوان الأرشيف (اختياري)' : 'عنوان التقرير (اختياري)'} value={title} onChange={setTitle} />
         {/* «كلمة بحث داخل البيانات» في البحث في الأرشيف وحده (حُذفت من إنشاء التقرير). */}
-        {/* تقرير على عنصر محدد (عقار، شخص، التزام...). */}
+        {/* تقرير على عنصر محدد؛ وفي «الأشخاص › أشخاص»: «من هذا الشخص» بأسماء النوع المختار (أو كل الأشخاص). */}
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('عنصر محدد (اختياري)')}</span>
-          <input
-            list="report-item-options"
-            data-testid="report-item"
-            value={item}
-            onChange={(e) => setItem(e.target.value)}
-            placeholder={t('كل العناصر')}
-            className="h-12 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title outline-none focus:border-gold"
-          />
+          <span className="text-[12px] font-bold text-sub">{t(peopleModule && mainCat === 'أشخاص' ? 'من هذا الشخص (اختياري)' : 'عنصر محدد (اختياري)')}</span>
+          <span className="relative block">
+            <Search className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted" />
+            <input
+              list="report-item-options"
+              data-testid="report-item"
+              value={item}
+              onChange={(e) => setItem(e.target.value)}
+              placeholder={t('ابحث')}
+              className="h-12 w-full rounded-field border border-line bg-field ps-9 pe-3 text-[13px] font-bold text-title outline-none focus:border-gold"
+            />
+          </span>
           <datalist id="report-item-options">
-            {itemOptions.map(([title, scope]) => (
+            {(peopleModule && mainCat === 'أشخاص' ? personList : itemOptions).map(([title, scope]) => (
               <option key={title} value={title}>
                 {t(scope)}
               </option>
             ))}
           </datalist>
         </label>
+        {peopleModule && mainCat !== 'أنا' && <Select label="نوع التقرير" value={kind} options={meCategories} onChange={setKind} empty="الكل" />}
         {archive && <TextInput label="كلمة بحث داخل البيانات (اختياري)" value={query} onChange={setQuery} />}
         {archive && <TextInput label="سبب الأرشفة (اختياري)" value={reason} onChange={setReason} />}
         {error && <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
@@ -572,6 +615,11 @@ export default function Reports() {
           onCreate={create}
           modules={pageModules}
           itemOptions={[...new Map(items.filter((i) => i.title.trim()).map((i) => [i.title.trim(), scopeLabel(i.scope)] as [string, string])).entries()]}
+          peopleOptions={[
+            ...new Map(
+              items.filter((i) => i.scope === 'الأفراد والجهات' && i.section !== 'الجهات والشركات' && i.title.trim()).map((i) => [i.title.trim(), i.type] as [string, string]),
+            ).entries(),
+          ]}
         />
       )}
       {archiving && (

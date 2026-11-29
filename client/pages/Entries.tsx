@@ -14,7 +14,7 @@ import { FileButton } from '@/components/FileButton'
 import { SharedDetails } from '@/components/SharedDetails'
 import { PersonalEditor } from '@/components/PersonalEditor'
 import { Confirm } from '@/components/Confirm'
-import { archiveEntry, canEdit, custodyNumber, FORMS, paymentActions, remainingOf, trashEntry } from '@/lib/personalWrite'
+import { archiveEntry, canEdit, custodyNumber, debtPartyLine, FORMS, paymentActions, remainingOf, trashEntry } from '@/lib/personalWrite'
 import { publicName } from '@/lib/requestsWrite'
 import { IncreaseForm, PaymentForm } from '@/components/PaymentForm'
 import { CustodyPanel, SettleDialog } from '@/components/CustodyPanel'
@@ -119,6 +119,9 @@ function EntriesPage({
   // ?group= يفتح الصفحة على فئة (مثل «المنبّه» في الرئيسية ← المتابعة والتذكير).
   const [filter, setFilter] = useState(() => params.get('group') || 'all')
   const [search, setSearch] = useState('')
+  // العهدة: «فوّضت غيري بها» (owner) أو «أنا مفوّض بها» (holder)؛ وفئة الأدوية: «كلمات السر».
+  const [side, setSide] = useState('')
+  useEffect(() => setSide(''), [filter])
   // الإضافة والتعديل في «أنا» وفي المشتركة.
   const [adding, setAdding] = useState(false)
   // نوع المشتركة المختار من «+ إضافة جديدة» في الرئيسية (?add=النوع).
@@ -144,9 +147,13 @@ function EntriesPage({
   const list = useMemo(
     () =>
       shownAll.filter(
-        (e) => (filter === 'all' || groupOf(e) === filter) && matches(search, e.title, e.entry_type, typeLabel(e)),
+        (e) =>
+          (filter === 'all' || groupOf(e) === filter) &&
+          matches(search, e.title, e.entry_type, typeLabel(e)) &&
+          (!side ||
+            (side === 'passwords' ? e.entry_type === 'كلمات سر' : side === 'medicines' ? e.entry_type === 'أدوية' : e.entry_type === 'عهدة مالية' && custodyRole(e.details, fnd).role === side)),
       ),
-    [shownAll, filter, search, groupOf, typeLabel],
+    [shownAll, filter, search, groupOf, typeLabel, side, fnd],
   )
   const open = all.find((e) => e.id === params.get('open'))
 
@@ -197,6 +204,36 @@ function EntriesPage({
       <div className="mt-3">
         <SearchField value={search} onChange={setSearch} placeholder="بحث" />
       </div>
+      {/* العهدة: خياران في سطر واحد، والأدوية: «الأدوية / كلمات السر» (الضغط مرة أخرى يعيد الكل). */}
+      {page === 'personal' && (filter === 'custody' || filter === 'medical_accounts') && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {(filter === 'custody'
+            ? ([
+                ['owner', 'فوّضت غيري بها'],
+                ['holder', 'أنا مفوّض بها'],
+              ] as const)
+            : ([
+                ['medicines', 'الأدوية'],
+                ['passwords', 'كلمات السر'],
+              ] as const)
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              data-testid={`side-${key}`}
+              aria-pressed={side === key}
+              onClick={() => setSide(side === key ? '' : key)}
+              className={
+                side === key
+                  ? 'flex h-10 items-center justify-center rounded-inner border-[1.4px] border-[#6A4C93] bg-[#6A4C93]/10 text-[12.5px] font-extrabold text-[#6A4C93]'
+                  : 'flex h-10 items-center justify-center rounded-inner border border-line bg-white text-[12.5px] font-extrabold text-title hover:bg-field'
+              }
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      )}
       {/* «المتابعة والتذكير»: إضافة مهمة أو تذكير من الصفحة نفسها. */}
       {page === 'personal' && filter === 'organization' && (
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -237,7 +274,26 @@ function EntriesPage({
         <AlarmSettingsBox />
       </Sheet>
 
-      <SectionTitle count={list.length}>{t('جميع الالتزامات')}</SectionTitle>
+      {/* عنوان القائمة و«+ إضافة» في سطر واحد (كالتطبيق). */}
+      <div className="mb-3 mt-6 flex items-center gap-2">
+        <span className="h-5 w-1 rounded-full bg-gold" />
+        <h2 className="text-[17px] font-extrabold text-title">{t(filter === 'all' ? 'جميع الالتزامات' : (visibleGroups.find((g) => g.key === filter)?.label ?? 'جميع الالتزامات'))}</h2>
+        <span className="grid min-w-7 place-items-center rounded-full bg-brand-soft px-2 text-[12px] font-bold text-brand">{list.length}</span>
+        {!(page === 'personal' && filter === 'organization') && (
+          <button
+            type="button"
+            data-testid="category-add"
+            onClick={() => {
+              setAddType(undefined)
+              setAdding(true)
+            }}
+            className="ms-auto flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
+          >
+            <Plus className="size-4" />
+            {t('إضافة')}
+          </button>
+        )}
+      </div>
       {query.isLoading ? (
         <Loading />
       ) : query.error ? (
@@ -512,12 +568,18 @@ function EntryDetails({
 
   return (
     <div>
+      {/* «أنا» فوق النوع: القسم ظاهر حتى لو فُتح البند من تنبيه أو إشعار. */}
       <p className="text-[12px] font-bold" style={{ color }}>
-        {t(typeLabel)}
+        {page === 'personal' ? `${t('أنا')} · ${t(typeLabel)}` : t(typeLabel)}
       </p>
       <h2 dir="auto" className="mt-1 text-[20px] font-extrabold text-title">
         {entry.title}
       </h2>
+      {isDebt && (
+        <p dir="auto" data-testid="debt-party" className="mt-1 text-[12.5px] font-bold text-sub">
+          {debtPartyLine(entry.details ?? {}, me.fnd, t)}
+        </p>
+      )}
       {entry.attachment_url && <FileButton className="mt-3" file={{ bucket, path: entry.attachment_url }} label="فتح المرفق" />}
       {editable && (
         <div className="mt-4 grid grid-cols-3 gap-2">

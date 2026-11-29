@@ -98,6 +98,21 @@ function roleOf(type: { key: string; label: string }, f: PersonForm) {
   return type.key.endsWith('_other') && f.customType.trim() ? f.customType.trim() : type.label
 }
 
+/** مستندات الشخص المحفوظة (_personDocNames): الثلاثة القديمة إن كان فيها شيء، وأي مستند باسمه. */
+export function personDocNames(d: Record<string, string>): string[] {
+  const has = (k: string) => String(d[k] ?? '').trim() !== ''
+  const names = IDENTITY_DOCS.filter((n) => has(`رقم ${n}`) || has(`انتهاء ${n}`) || has(`مرفق ${n}`))
+  for (const key of Object.keys(d))
+    for (const prefix of ['انتهاء ', 'مرفق ', 'تذكير ']) {
+      if (!key.startsWith(prefix)) continue
+      const name = key.slice(prefix.length).trim()
+      if (name && !names.includes(name) && !IDENTITY_DOCS.includes(name)) names.push(name)
+    }
+  return names
+}
+
+export const emptyDoc = (): DocForm => ({ name: '', number: '', expiry: '', reminder: REMINDER_NONE, file: '' })
+
 /** قيم النموذج من سجل (التعديل) أو فارغة (الإضافة). */
 export function formOf(p?: Person, entity = false): PersonForm {
   const d = (p?.details ?? {}) as Record<string, string>
@@ -125,7 +140,11 @@ export function formOf(p?: Person, entity = false): PersonForm {
           .filter((k) => k.startsWith('انتهاء '))
           .map((k) => k.slice('انتهاء '.length))
           .map((name) => ({ name, number: '', expiry: v(`انتهاء ${name}`), reminder: v(`تذكير ${name}`) || REMINDER_NONE, file: v(`مرفق ${name}`) }))
-      : IDENTITY_DOCS.map((name) => ({ name, number: v(`رقم ${name}`), expiry: v(`انتهاء ${name}`), reminder: v(`تذكير ${name}`) || REMINDER_NONE, file: v(`مرفق ${name}`) })),
+      : (() => {
+          // مستندات الشخص بأسمائها، وواحد فارغ للإضافة.
+          const docs = personDocNames(d).map((name) => ({ name, number: v(`رقم ${name}`), expiry: v(`انتهاء ${name}`), reminder: v(`تذكير ${name}`) || REMINDER_NONE, file: v(`مرفق ${name}`) }))
+          return docs.length ? docs : [emptyDoc()]
+        })(),
     otherFiles: v('مرفقات أخرى').split('|').filter((x) => x.trim()),
   }
 }
@@ -136,7 +155,7 @@ const baseName = (path: string) => path.split(/[\\/]/).pop() ?? path
 /** المستندات المسجّلة في قائمة السجل (createdDocuments). */
 function documentsOf(f: PersonForm, entity: boolean): string[] {
   const out: string[] = []
-  if (!entity) for (const d of f.docs) if (d.number.trim() || d.file) out.push(d.name)
+  if (!entity) for (const d of f.docs) if (d.name.trim() && (d.number.trim() || d.file)) out.push(d.name.trim())
   if (entity) for (const d of f.docs.filter((x) => x.name.trim())) out.push(d.expiry.trim() ? `${d.name.trim()} · ينتهي ${d.expiry.trim()}` : d.name.trim())
   for (const path of f.otherFiles) out.push(baseName(path))
   return out
@@ -146,11 +165,11 @@ function documentsOf(f: PersonForm, entity: boolean): string[] {
 function docDetails(f: PersonForm, entity: boolean): Record<string, string> {
   const out: Record<string, string> = {}
   if (!entity)
-    for (const d of f.docs) {
-      out[`رقم ${d.name}`] = d.number.trim()
-      out[`انتهاء ${d.name}`] = d.expiry.trim()
-      out[`تذكير ${d.name}`] = d.reminder || REMINDER_NONE
-      out[`مرفق ${d.name}`] = d.file
+    for (const d of f.docs.filter((x) => x.name.trim())) {
+      out[`رقم ${d.name.trim()}`] = d.number.trim()
+      out[`انتهاء ${d.name.trim()}`] = d.expiry.trim()
+      out[`تذكير ${d.name.trim()}`] = d.reminder || REMINDER_NONE
+      out[`مرفق ${d.name.trim()}`] = d.file
     }
   else
     for (const d of f.docs.filter((x) => x.name.trim())) {
@@ -163,7 +182,13 @@ function docDetails(f: PersonForm, entity: boolean): Record<string, string> {
 }
 
 /** reminderDaysFromLabel */
-const reminderDays = (label: string) => ({ 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 })[label] ?? 0
+const reminderDays = (label: string) => {
+  const fixed = ({ 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 } as Record<string, number>)[label]
+  if (fixed) return fixed
+  // «مخصص»: «قبل 10 يوم».
+  const m = label.trim().match(/^قبل\s+(\d+)\s+(?:يوم|أيام|يومًا)$/)
+  return m ? parseInt(m[1], 10) : 0
+}
 
 /** _registerExpiryReminder: تذكير لكل وثيقة جديدة أو تغيّر تاريخها أو تذكيرها. */
 async function registerReminders(f: PersonForm, shown: PersonForm | null, personName: string) {
@@ -217,10 +242,11 @@ async function registerReminders(f: PersonForm, shown: PersonForm | null, person
 export const isArchived = (p: Person) => String(p.extraNote ?? '').includes(ARCHIVED_MARK)
 export const isFrozen = (p: Person) => (p as Person & { isFrozen?: boolean }).isFrozen === true
 
-export function validatePerson(f: PersonForm, creating: boolean): string | null {
-  const entity = isEntityKey(f.typeKey)
+export function validatePerson(f: PersonForm, creating: boolean, entityForm = false): string | null {
+  const entity = entityForm || isEntityKey(f.typeKey)
   const missing = [
-    !f.typeKey ? (entity ? 'نوع الجهة' : 'النوع') : '',
+    // نوع الشخص اختياري («أخرى» إن لم يُختر)؛ نوع الجهة إلزامي.
+    !f.typeKey && entity ? 'نوع الجهة' : '',
     !f.name.trim() ? (entity ? 'اسم الجهة' : 'الاسم') : '',
     creating && !f.phone.trim() ? 'رقم الهاتف' : '',
     // تاريخ الميلاد اختياري؛ تاريخ التأسيس للجهة إلزامي.
@@ -301,7 +327,7 @@ const nameOf = (x: Item) => String(x.fullName ?? '').trim()
 
 export async function createPerson(f: PersonForm, linkDetails?: Record<string, string>): Promise<void> {
   const entity = isEntityKey(f.typeKey)
-  const type = PERSON_TYPES.find((t) => t.key === f.typeKey)
+  const type = PERSON_TYPES.find((t) => t.key === (f.typeKey || 'person_other'))
   if (!type) throw new PeopleError(entity ? 'اختر نوع الجهة' : 'اختر النوع')
   const name = f.name.trim()
   await mutate((list) => {
@@ -351,7 +377,7 @@ export async function createPerson(f: PersonForm, linkDetails?: Record<string, s
 /** يطبّق ما غيّره المستخدم فقط (مقارنة بما عُرض عليه) فوق أحدث نسخة. */
 export async function updatePerson(original: Person, shown: PersonForm, f: PersonForm): Promise<void> {
   const entity = isEntityKey(String(original.typeKey ?? ''))
-  const type = typeOf(f.typeKey)
+  const type = typeOf(f.typeKey || (entity ? '' : 'person_other'))
   if (!type || isEntityKey(type.key) !== entity) throw new PeopleError(entity ? 'اختر نوع الجهة' : 'اختر النوع')
   const oldName = original.fullName.trim()
   const name = f.name.trim()
@@ -386,6 +412,8 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
     // الوثائق: تُكتب إن تغيّرت (وثائق الجهة تُكتب من جديد لأن اسمها قد يتغيّر).
     if (changed('docs') || changed('otherFiles')) {
       if (entity) for (const k of Object.keys(details)) if (k.startsWith('انتهاء ') || k.startsWith('تذكير ') || k.startsWith('مرفق ')) delete details[k]
+      // مستندات الشخص تُكتب من جديد (قد يتغيّر الاسم أو يُحذف).
+      if (!entity) for (const d of shown.docs) for (const prefix of ['رقم', 'انتهاء', 'تذكير', 'مرفق']) if (d.name.trim()) delete details[`${prefix} ${d.name.trim()}`]
       Object.assign(details, docDetails(f, entity))
       const old = Array.isArray(current.documents) ? (current.documents as unknown[]).map(String) : []
       const documents = [...old, ...documentsOf(f, entity).filter((x) => !old.includes(x))]

@@ -134,9 +134,9 @@ export default function Home() {
         {/* الحساب: صورة أكبر والاسم كاملًا. */}
         <Link to="/settings" className="relative mt-3 flex items-center gap-3">
           {photo ? (
-            <img src={imageSrc(photo)} alt="" className="size-12 rounded-full border-2 border-white/60 object-cover" />
+            <img src={imageSrc(photo)} alt="" className="size-14 rounded-full border-2 border-white/60 object-cover" />
           ) : (
-            <span className="grid size-12 place-items-center rounded-full border-2 border-white/60 bg-white/15 text-white">
+            <span className="grid size-14 place-items-center rounded-full border-2 border-white/60 bg-white/15 text-white">
               <UserRound className="size-6" />
             </span>
           )}

@@ -17,7 +17,8 @@ export type AssetGroup = { key: string; kind: string; title: string; addTitle?: 
 export const FILE_FIELD = 'الملف المرفق'
 const LEADS = ['قبل أسبوع', 'قبل يوم', 'قبل 3 أيام', 'قبل أسبوعين', 'قبل شهر']
 const DOC_TYPES = ['عقود', 'إيصال', 'ضمان', 'فاتورة', 'تقرير ضريبي', 'إنذار', 'مستندات أخرى']
-export const FOLLOW_KINDS = ['مهمة', 'موعد', 'عادة يومية', 'تذكير', 'ملاحظات']
+/** ما يُضاف: مهمة وتذكير فقط. */
+export const FOLLOW_KINDS = ['مهمة', 'تذكير']
 
 export const ASSET_GROUPS_W: AssetGroup[] = [
   {

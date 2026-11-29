@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Archive, Building, CheckCircle2, LayoutGrid, Pencil, Plus, ReceiptText, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Archive, Building, CheckCircle2, LayoutGrid, Pencil, Plus, ReceiptText, ShieldCheck, Trash2, UserRound, Users, UsersRound } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
@@ -27,6 +27,7 @@ const num = (v: unknown) => {
 
 export default function People() {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const { hidden, profile } = useSession()
   const people = usePeople()
   const personal = usePersonal()
@@ -141,8 +142,9 @@ export default function People() {
       <SectionTitle>{t('الفئات')}</SectionTitle>
       <div className="flex flex-wrap gap-2">
         <Chip active={filter === 'all'} label="الكل" icon={LayoutGrid} count={all.filter(shownPerson).length} onClick={() => setFilter('all')} />
-        {!peopleOff && <Chip active={filter === 'people'} label="الأفراد" icon={UserRound} count={all.filter((p) => !isEntity(p)).length} onClick={() => setFilter('people')} />}
-        {!entitiesOff && <Chip active={filter === 'entities'} label="الجهات" icon={Building} count={all.filter(isEntity).length} onClick={() => setFilter('entities')} />}
+        {/* «أنا» (صفحة «أنا») ثم «الأشخاص» — بلا «الجهات» (تبقى الجهات القديمة في «الكل»). */}
+        <Chip active={false} label="أنا" icon={UserRound} onClick={() => navigate('/me')} />
+        {!peopleOff && <Chip active={filter === 'people'} label="الأشخاص" icon={UsersRound} count={all.filter((p) => !isEntity(p)).length} onClick={() => setFilter('people')} />}
       </div>
       {/* البحث تحت الفئات (كالتطبيق). */}
       <div className="mt-3">

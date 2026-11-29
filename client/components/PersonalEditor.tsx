@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, Loader2, Paperclip, Plus, X } from 'lucide-react'
+import { BadgeCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Loader2, Paperclip, Plus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { revealField } from '@/lib/reveal'
 import { cn } from '@/lib/format'
@@ -55,6 +55,8 @@ import { NicknameButton } from './FndPick'
 import { AttachmentPreview, namedFile } from '@/components/DocName'
 
 const GEO_FIELD = 'الموقع الجغرافي'
+/** نماذج فيها «الحقول الإضافية» (keepAdditional في التطبيق). */
+const FOLD_FORMS = new Set(['أدوية', 'كلمات سر', 'دين / قرض / سلفة', 'مستند'])
 const PLACES_FORM = 'مواقع وأماكن'
 const PLACE_LINK = 'الموقع أو الرابط'
 
@@ -342,7 +344,7 @@ function DebtIdField({ field, values, set, me }: { field: FormField; values: Val
         {/* أو بالاسم المختصر (Nickname): يُكتب رقمه ويُجلب اسمه. */}
         <NicknameButton onPick={(id) => set(field.label, id)} />
       </div>
-      <FndHint name={me.name} />
+      {/* «سيظهر اسمك للآخرين…» حُذفت من الدين بطلب المالك. */}
     </Label>
   )
 }
@@ -484,7 +486,6 @@ function FormBody({
   copyFrom,
   medicineNumber,
   onDone,
-  onAnother,
 }: {
   form: EntryForm
   entry?: Entry
@@ -497,7 +498,6 @@ function FormBody({
   /** رقم الدواء في الوصفة: «دواء آخر (رقم 2)». */
   medicineNumber?: number
   onDone: (message: string) => void
-  onAnother?: (saved: Entry) => void
 }) {
   const { t } = useI18n()
   const currency = useCurrency()
@@ -513,6 +513,7 @@ function FormBody({
   }, [form, entry, copyFrom, newCourse, currency, prefill])
   const [values, setValues] = useState<Values>(start.values)
   const [custom, setCustomState] = useState<Values>(start.custom)
+  const [extraOpen, setExtraOpen] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   // مرفقات إضافية بجانب الأول (كالتطبيق): تُحفظ في «مرفقات إضافية».
   const [moreFiles, setMoreFiles] = useState<File[]>([])
@@ -540,11 +541,12 @@ function FormBody({
     prescriptionOf: entry ? undefined : copyFrom,
   }
   const isCustody = form.label === 'عهدة مالية'
-  // دواء جديد: «إضافة دواء آخر» من نفس الوصفة في نافذة التأكيد (_askMedicineSave).
-  const medicineNew = !entry && form.label === 'أدوية'
 
   function ask() {
-    const problem = validate(form, values, custom, { me: me.fnd, installments: extras.installments })
+    // المستند: إرفاقه إلزامي (كالتطبيق).
+    const problem =
+      validate(form, values, custom, { me: me.fnd, installments: extras.installments }) ??
+      (form.label === 'مستند' && !file && !entry?.attachment_url ? 'أرفق المستند' : null)
     setError(problem ?? '')
     revealField(problem)
     if (!problem) {
@@ -553,7 +555,7 @@ function FormBody({
     }
   }
 
-  async function save(addAnother = false) {
+  async function save() {
     setBusy(true)
     setSaveError('')
     try {
@@ -564,7 +566,6 @@ function FormBody({
       if (target) for (const more of moreFiles) await addDocument(target, more)
       await qc.invalidateQueries({ queryKey: ['personal'] })
       setConfirming(false)
-      if (addAnother && created && onAnother) return onAnother(created)
       onDone(
         !entry
           ? 'تم الحفظ بنجاح'
@@ -582,22 +583,13 @@ function FormBody({
   }
 
   const fields = form.fields.filter((f) => isVisible(f, values) || f.label === 'التصنيف الرئيسي')
+  // «الحقول الإضافية» (مستطيل يُفتح بالسهم وبجانبه عدد ما أُضيف): الأدوية وكلمات السر والدين والمستند.
+  const foldForm = FOLD_FORMS.has(form.label)
+  const mainFields = foldForm ? fields.filter((f) => f.isPrimary) : fields
+  const extraFields = foldForm ? fields.filter((f) => !f.isPrimary) : []
+  const extraFilled = extraFields.filter((f) => !['', 'بلا تذكير', 'لا'].includes((values[f.label] ?? '').trim())).length
 
-  return (
-    <div>
-      <p className="text-[18px] font-extrabold text-title">
-        {entry && newCourse
-          ? t(isCustody ? 'بدء عهدة جديدة' : 'بدء كورس جديد')
-          : entry
-            ? `${t('تعديل بيانات')} ${t(form.label)}`
-            : copyFrom
-              ? `${t('دواء آخر')} (${t('رقم')} ${medicineNumber ?? 2})`
-              : `${t('إضافة')} ${t(form.label)}`}
-      </p>
-      <p className="mt-0.5 text-[12px] text-muted">{t(form.subtitle)}</p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {form.label === PLACES_FORM && <PlaceModes personal onValue={(value) => set(PLACE_LINK, value)} />}
-        {fields.map((field) =>
+  const renderField = (field: FormField) =>
           form.label === 'عهدة مالية' && field.label === 'اسم المستلم' ? (
             <CustodyRecipient key={field.label} values={values} set={set} me={me} />
           ) : field.label === DEBT_ID_LABEL ? (
@@ -622,7 +614,39 @@ function FormBody({
                 />
               )}
             </span>
-          ),
+          )
+
+  return (
+    <div>
+      <p className="text-[18px] font-extrabold text-title">
+        {entry && newCourse
+          ? t(isCustody ? 'بدء عهدة جديدة' : 'بدء كورس جديد')
+          : entry
+            ? `${t('تعديل بيانات')} ${t(form.label)}`
+            : copyFrom
+              ? `${t('دواء آخر')} (${t('رقم')} ${medicineNumber ?? 2})`
+              : `${t('إضافة')} ${t(form.label)}`}
+      </p>
+      <p className="mt-0.5 text-[12px] text-muted">{t(form.subtitle)}</p>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {form.label === PLACES_FORM && <PlaceModes personal onValue={(value) => set(PLACE_LINK, value)} />}
+        {mainFields.map(renderField)}
+        {foldForm && extraFields.length > 0 && (
+          <>
+            <button
+              type="button"
+              data-testid="extra-fields"
+              onClick={() => setExtraOpen(!extraOpen)}
+              className="col-span-2 flex h-12 items-center gap-2 rounded-field bg-surface px-3 text-start text-[13.5px] font-extrabold text-title hover:bg-line/60"
+            >
+              <span className="flex-1">
+                {t('الحقول الإضافية')}
+                {extraFilled > 0 ? ` (${extraFilled})` : ''}
+              </span>
+              {extraOpen ? <ChevronUp className="size-5" /> : <ChevronDown className="size-5" />}
+            </button>
+            {extraOpen && extraFields.map(renderField)}
+          </>
         )}
         {file && <AttachmentPreview file={file} onRemove={() => setFile(null)} onRename={setFile} />}
         {moreFiles.map((f, i) => (
@@ -681,9 +705,6 @@ function FormBody({
       >
         {t(entry ? 'حفظ التعديل' : 'حفظ')}
       </button>
-      {medicineNew ? (
-        confirming && <MedicineSaveConfirm busy={busy} error={saveError} onPick={(add) => save(add)} onCancel={() => setConfirming(false)} />
-      ) : (
         <Confirm
           open={confirming}
           title={entry && newCourse ? (isCustody ? 'بدء عهدة جديدة' : 'بدء كورس جديد') : entry ? 'تأكيد التعديل' : 'تأكيد الحفظ'}
@@ -701,40 +722,6 @@ function FormBody({
           onConfirm={() => save()}
           onCancel={() => setConfirming(false)}
         />
-      )}
-    </div>
-  )
-}
-
-/** تأكيد حفظ دواء جديد: «إضافة دواء آخر» و«إلغاء» تحت السؤال، و«تأكيد» (_askMedicineSave). */
-function MedicineSaveConfirm({ busy, error, onPick, onCancel }: { busy: boolean; error: string; onPick: (addAnother: boolean) => void; onCancel: () => void }) {
-  const { t } = useI18n()
-  return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" onClick={busy ? undefined : onCancel}>
-      <div role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
-        <p className="text-[17px] font-extrabold text-title">{t('تأكيد الحفظ')}</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-sub">{t('هل تريد حفظ الدواء؟')}</p>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-        <div className="mt-5 flex items-end gap-2">
-          <div className="flex flex-col items-start">
-            <button type="button" disabled={busy} onClick={() => onPick(true)} className="px-1.5 py-1 text-[13px] font-bold text-brand disabled:opacity-60">
-              {t('إضافة دواء آخر')}
-            </button>
-            <button type="button" disabled={busy} onClick={onCancel} className="px-1.5 py-1 text-[13px] font-bold text-muted disabled:opacity-60">
-              {t('إلغاء')}
-            </button>
-          </div>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onPick(false)}
-            className="ms-auto flex h-11 min-w-28 items-center justify-center gap-2 rounded-field bg-brand px-5 text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('تأكيد')}
-          </button>
-        </div>
-      </div>
     </div>
   )
 }
@@ -881,14 +868,8 @@ export function PersonalEditor({
   const { t, dir } = useI18n()
   const { hidden } = useSession()
   const [type, setType] = useState<string | null>(null)
-  // سلسلة «إضافة دواء آخر من نفس الوصفة»: آخر دواء حُفظ، ثم نموذج منسوخ منه.
-  // بلا تنبيه بينهما: صفحة «دواء آخر (رقم N)» مباشرة، والاسم والجرعة فارغان.
-  const [copyFrom, setCopyFrom] = useState<Entry | null>(null)
-  const [medicineNumber, setMedicineNumber] = useState(1)
   useEffect(() => {
     if (open) setType(entry ? entry.entry_type : (startType ?? null))
-    setCopyFrom(null)
-    setMedicineNumber(1)
   }, [open, entry, startType])
   const form = type ? FORMS[type] : null
   const Back = dir === 'rtl' ? ChevronRight : ChevronLeft
@@ -904,26 +885,20 @@ export function PersonalEditor({
         <LegacyForm key={entry.id} entry={entry} onDone={onSaved} />
       ) : form ? (
         <>
-          {!entry && !startType && !copyFrom && (
+          {!entry && !startType && (
             <button type="button" onClick={() => setType(null)} className="mb-2 flex items-center gap-1 text-[12px] font-bold text-brand">
               <Back className="size-4" />
               {t('اختر نوعًا آخر')}
             </button>
           )}
           <FormBody
-            key={`${type}-${entry?.id ?? 'new'}-${copyFrom?.id ?? ''}-${newCourse}`}
+            key={`${type}-${entry?.id ?? 'new'}-${newCourse}`}
             form={form}
             entry={entry}
-            prefill={copyFrom ? undefined : prefill}
+            prefill={prefill}
             link={link}
             newCourse={newCourse}
-            copyFrom={copyFrom ?? undefined}
-            medicineNumber={medicineNumber}
             onDone={onSaved}
-            onAnother={(saved) => {
-              setCopyFrom(saved)
-              setMedicineNumber((n) => n + 1)
-            }}
           />
         </>
       ) : (

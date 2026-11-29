@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, X } from 'lucide-react'
+import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Plus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { COLORS, GROUP_FOLLOW, LEGEND, colorOf, groupOf, isOverdue, kindOf, sameDay, useCalendar, type CalItem } from '@/lib/calendar'
 import { cn, date } from '@/lib/format'
-import { Chevron, Chip, Empty, Loading, PageHeader, SectionTitle } from '@/components/ui'
+import { Chevron, Chip, Empty, Loading, PageHeader, SectionTitle, Sheet } from '@/components/ui'
 
 /** نص في سطر واحد يصغر ليتسع في عرضه بلا قطع (FittedBox scaleDown في التطبيق). */
 function FitText({ text }: { text: string }) {
@@ -46,6 +46,7 @@ export default function Calendar() {
   const [month, setMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1))
   const [selected, setSelected] = useState<Date | null>(new Date(today.getFullYear(), today.getMonth(), today.getDate()))
   const [group, setGroup] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
 
   const cells = useMemo(() => {
     const first = new Date(month.getFullYear(), month.getMonth(), 1)
@@ -55,7 +56,10 @@ export default function Calendar() {
   }, [month])
 
   const inMonth = items.filter((i) => i.date.getMonth() === month.getMonth() && i.date.getFullYear() === month.getFullYear())
-  const filtered = (list: CalItem[]) => (group ? list.filter((i) => (group === 'متأخر' ? isOverdue(i) : groupOf(i) === group)) : list)
+  // الفلتر: متأخر، أو النوع (مهمة / تذكير — والأنواع القديمة تُحسب «مهمة»).
+  const kindGroup = (i: CalItem) => (kindOf(i) === 'تذكير' ? 'تذكير' : 'مهمة')
+  const filtered = (list: CalItem[]) =>
+    group ? list.filter((i) => (group === 'متأخر' ? isOverdue(i) : group === 'مهمة' || group === 'تذكير' ? kindGroup(i) === group : groupOf(i) === group)) : list
   const dayOnly = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
   const inRange = (i: CalItem) => {
     const a = new Date(`${from}T00:00:00`).getTime()
@@ -75,26 +79,40 @@ export default function Calendar() {
   return (
     <div>
       <PageHeader icon={CalendarDays} color="#0A5A50" title="الكلندر الذكي" subtitle="المهام والتذكيرات في تقويم واحد" back={false} />
-      {/* «+»: إضافة مهمة أو تذكير بنموذج «المتابعة والتذكير». */}
-      <div className="mb-4 grid grid-cols-2 gap-2">
-        {(
-          [
-            ['مهمة', 'إضافة مهمة', ClipboardList],
-            ['تذكير', 'إضافة تذكير', AlarmClock],
-          ] as const
-        ).map(([type, label, Icon]) => (
-          <button
-            key={type}
-            type="button"
-            data-testid={`calendar-add-${type}`}
-            onClick={() => navigate(`/me?group=organization&add=${encodeURIComponent(type)}`)}
-            className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
-          >
-            <Icon className="size-4" />
-            {t(label)}
-          </button>
-        ))}
+      {/* «+» واحد في أعلى المنتصف: مهمة أو تذكير فقط. */}
+      <div className="mb-4 flex justify-center">
+        <button
+          type="button"
+          data-testid="calendar-add"
+          onClick={() => setAdding(true)}
+          className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-brand px-6 text-[14px] font-extrabold text-white hover:bg-brand-dark"
+        >
+          <Plus className="size-5" />
+          {t('مهمة أو تذكير')}
+        </button>
       </div>
+      <Sheet open={adding} onClose={() => setAdding(false)}>
+        <p className="text-[17px] font-extrabold text-title">{t('إضافة')}</p>
+        <div className="mt-3 flex flex-col gap-2">
+          {(
+            [
+              ['مهمة', 'إضافة مهمة', ClipboardList],
+              ['تذكير', 'إضافة تذكير', AlarmClock],
+            ] as const
+          ).map(([type, label, Icon]) => (
+            <button
+              key={type}
+              type="button"
+              data-testid={`calendar-add-${type}`}
+              onClick={() => navigate(`/me?group=organization&add=${encodeURIComponent(type)}`)}
+              className="flex h-12 items-center gap-2 rounded-inner border border-line bg-white px-3 text-[14px] font-extrabold text-title hover:border-brand hover:text-brand"
+            >
+              <Icon className="size-5 text-brand" />
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      </Sheet>
       {loading ? (
         <Loading />
       ) : (
@@ -181,6 +199,8 @@ export default function Calendar() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Chip active={!group} label="الكل" count={inMonth.length} onClick={() => setGroup(null)} />
+              <Chip active={group === 'مهمة'} label="مهمة" count={inMonth.filter((i) => kindGroup(i) === 'مهمة').length} onClick={() => setGroup('مهمة')} />
+              <Chip active={group === 'تذكير'} label="تذكير" count={inMonth.filter((i) => kindGroup(i) === 'تذكير').length} onClick={() => setGroup('تذكير')} />
               <Chip active={group === 'متأخر'} label="متأخر" count={items.filter(isOverdue).length} onClick={() => setGroup('متأخر')} />
             </div>
             <SectionTitle count={dayItems.length}>

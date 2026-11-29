@@ -55,6 +55,7 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['المتابعة والتخطيط', 'المتابعة والتذكير'],
     ['المتابعة\nوالتخطيط', 'المتابعة\nوالتذكير'],
     ['متابعة وتخطيط', 'متابعة وتذكير'],
+    ['دين / قرض / سلفة', 'دين'],
   ],
   en: [
     ['People & Entities', 'People'],
@@ -67,6 +68,7 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['Trip / Travel', 'Trip'],
     ['Follow-up & Planning', 'Follow-up & Reminders'],
     ['Follow-up\n& Planning', 'Follow-up\n& Reminders'],
+    ['Debt / Loan / Advance', 'Debt'],
   ],
   fr: [
     ['Personnes et entités', 'Personnes'],
@@ -77,6 +79,7 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['Voyage / Déplacement', 'Voyage'],
     ['Suivi et planification', 'Suivi et rappels'],
     ['Suivi\net planification', 'Suivi\net rappels'],
+    ['Dette / Prêt / Avance', 'Dette'],
   ],
   ur: [
     ['افراد و ادارے', 'افراد'],
@@ -87,6 +90,7 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['پیروی اور منصوبہ بندی', 'پیروی اور یاد دہانی'],
     ['پیروی\nاور منصوبہ بندی', 'پیروی\nاور یاد دہانی'],
     ['فالو اپ اور منصوبہ بندی', 'فالو اپ اور یاد دہانی'],
+    ['قرض / ادھار / پیشگی', 'قرض'],
   ],
   zh: [
     ['人员与机构', '人员'],
@@ -94,6 +98,7 @@ const RENAMES: Record<Lang, [string, string][]> = {
     ['行程 / 旅行', '行程'],
     ['跟进与计划', '跟进与提醒'],
     ['跟进\n与计划', '跟进\n与提醒'],
+    ['债务 / 贷款 / 预支', '债务'],
   ],
 }
 const NUMBERED_HEADING = /^\s*\d+(\.\d+)*\.?\s/

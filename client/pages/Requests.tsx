@@ -258,8 +258,8 @@ export default function Requests() {
       {/* التصنيفات الثلاثة ظاهرة كاملة: تلتف إلى سطر ثانٍ في الشاشة الضيقة. */}
       <div className="mb-3 flex flex-wrap gap-2">
         <Chip active={filter === 'all'} label="الكل" icon={Inbox} count={allCount} onClick={() => setFilter('all')} />
-        <Chip active={filter === 'mine'} label="بانتظار قبولي" icon={FileCheck2} count={mineCount} onClick={() => setFilter('mine')} />
-        <Chip active={filter === 'others'} label="بانتظار قبول الآخرين" icon={Send} count={othersCount} onClick={() => setFilter('others')} />
+        <Chip active={filter === 'mine'} label="طلبات واردة" icon={FileCheck2} count={mineCount} onClick={() => setFilter('mine')} />
+        <Chip active={filter === 'others'} label="طلبات مرسلة" icon={Send} count={othersCount} onClick={() => setFilter('others')} />
       </div>
       {filter !== 'others' && lists.approvals.length > 0 && (
         <>

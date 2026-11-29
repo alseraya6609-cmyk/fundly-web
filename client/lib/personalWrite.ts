@@ -53,7 +53,7 @@ const REMINDER_LABELS = new Set(['تذكيرات', 'تذكير', 'التذكير
 export const ADD_MENU: { group: string; title: string; subtitle: string; types: string[] }[] = [
   { group: 'financial', title: 'مالية', subtitle: 'مصروفات وإيرادات وديون', types: ['المصروفات الشخصية', 'إيراد', 'دين / قرض / سلفة', 'قسط', 'غرامة'] },
   { group: 'document', title: 'مستند', subtitle: 'وثائق وملفات مهمة', types: ['مستند'] },
-  { group: 'organization', title: 'المتابعة والتخطيط', subtitle: 'مهام ومواعيد وعادات', types: ['مهمة', 'موعد', 'عادة', 'تذكير', 'ملاحظات'] },
+  { group: 'organization', title: 'المتابعة والتخطيط', subtitle: 'مهام وتذكيرات', types: ['مهمة', 'تذكير'] },
   { group: 'medical_accounts', title: 'أدوية وبيانات وكلمات سر', subtitle: 'الأدوية والحسابات وكلمات المرور', types: ['أدوية', 'كلمات سر'] },
   { group: 'lifestyle', title: 'نمط الحياة', subtitle: 'مناسبات واشتراكات وهدايا', types: ['مناسبة', 'اشتراك', 'هدية'] },
   { group: 'location', title: 'مواقع وأماكن', subtitle: 'أماكن ومواقع مهمة', types: ['مواقع وأماكن'] },
@@ -855,6 +855,17 @@ export function roleFor(details: Record<string, unknown>, me: string): 'soleOwne
   return 'observer'
 }
 
+/** الدين: اسم الطرف الآخر مع «يدين لي» أو «أدين له» من جهتي (_debtPartyLine). */
+export function debtPartyLine(details: Record<string, unknown>, me: string, t: (s: string) => string) {
+  const d = (k: string) => String(details[k] ?? '').trim()
+  const holder = roleFor(details, me) === 'holder'
+  const ownerSide = d('نوع الدين').startsWith('لي')
+  // أنا الطرف الآخر: «اسم الجهة» هو اسمي كما كتبه صاحب الدين.
+  const name = holder ? d('عهدة_مالك_الاسم') : d('اسم الجهة') || d('عهدة_المسند_إليه_الاسم')
+  const side = t((holder ? !ownerSide : ownerSide) ? 'يدين لي' : 'أدين له')
+  return name ? `${name} · ${side}` : side
+}
+
 /** _isDebtCreditor */
 function isDebtCreditor(details: Record<string, unknown>, me: string) {
   const ownerIsCreditor = !String(details['نوع الدين'] ?? '').trim().startsWith('له')
@@ -880,8 +891,11 @@ export function paymentActions(entry: Entry, me: string): { pay: boolean; increa
   const d = entry.details ?? {}
   switch (entry.entry_type) {
     case 'قسط':
-      return { pay: true, increase: true }
+      // «زيادة على الدين السابق» حُذفت من القسط (كالتطبيق)؛ والسداد باقٍ.
+      return { pay: true, increase: false }
     case 'دين / قرض / سلفة':
+      // بانتظار قبول الطرف الآخر: لا سداد ولا زيادة حتى يقبل.
+      if (String(d['عهدة_حالة_الإسناد'] ?? '').trim() === 'بانتظار القبول') return { pay: false, increase: false }
       return { pay: canRepayDebt(d, me), increase: isDebtCreditor(d, me) }
     case 'اشتراك':
     case 'اشتراكات':
@@ -1101,7 +1115,8 @@ export async function logMedication(entry: Entry, action: string) {
 // ---------------- «+ إضافة» داخل الالتزام (_addFollowupRow، _saveAddedAttachment) ----------------
 
 export const FOLLOWUP_KEY = 'سجل المتابعة'
-export const FOLLOWUP_TYPES = ['مهمة', 'موعد', 'عادة', 'تذكير', 'ملاحظات']
+/** ما يُضاف: مهمة وتذكير فقط (القديم من موعد وعادة وملاحظات يبقى ظاهرًا). */
+export const FOLLOWUP_TYPES = ['مهمة', 'تذكير']
 const EXTRA_FILES_KEY = 'مرفقات إضافية'
 
 export type Followup = { النوع: string; العنوان: string; التفاصيل: string; التاريخ: string; الوقت: string }

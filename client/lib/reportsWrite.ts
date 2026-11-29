@@ -43,6 +43,7 @@ function filterToMap(f: ReportFilter): Raw {
   return {
     module: f.module,
     ...(f.item?.trim() ? { item: f.item.trim() } : {}),
+    ...(f.kind?.trim() ? { kind: f.kind.trim() } : {}),
     values: {
       mainCategory: v.mainCategory,
       subCategory: v.subCategory,

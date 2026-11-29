@@ -951,7 +951,8 @@ export async function roscaRemoveMember(entry: Entry, name: string, me: string, 
 export const FOLLOW_KEY_SHARED = 'متابعة وتخطيط'
 export const DOCS_KEY_SHARED = 'مستندات'
 export const PLACES_KEY_SHARED = 'مواقع وأماكن'
-export const SHARED_FOLLOW_KINDS = ['مهمة', 'موعد', 'عادة', 'تذكير', 'ملاحظات']
+/** ما يُضاف: مهمة وتذكير فقط. */
+export const SHARED_FOLLOW_KINDS = ['مهمة', 'تذكير']
 export const DOC_BY_KEY = '__by'
 
 export type SimpleEntry = { kind: string; title: string; note: string; date: string; extra: Record<string, string> }

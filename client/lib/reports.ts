@@ -294,6 +294,11 @@ function matchesSearchQuery(query: string, fields: string[]): boolean {
 
 export const REPORT_MODULES = ['الكل', 'الالتزامات الشخصية', 'الالتزامات المشتركة', 'الأفراد والجهات', 'العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']
 
+/** «الأشخاص» في إنشاء التقرير: «أنا» والأشخاص معًا بلا الجهات (kReportPeopleModule). */
+export const PEOPLE_MODULE = 'الأشخاص'
+/** أقسام نافذة «إنشاء تقرير» العامة (kReportFilterModules). */
+export const REPORT_FILTER_MODULES = ['الكل', PEOPLE_MODULE, 'الالتزامات المشتركة', 'العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']
+
 /** الفترة ▼ (kAppFilterPeriods). */
 export const PERIODS = ['اليوم', 'أمس', 'غدًا', 'آخر 7 أيام', 'بعد أسبوع', 'آخر 30 يوم', 'آخر شهرين', 'آخر 3 أشهر', 'آخر 6 أشهر', 'آخر سنة', 'مخصص']
 
@@ -322,7 +327,7 @@ export type FilterValues = {
 }
 
 /** item: تقرير على عنصر محدد (عقار، شخص، التزام...) باسمه. */
-export type ReportFilter = { module: string; values: FilterValues; query: string; item?: string }
+export type ReportFilter = { module: string; values: FilterValues; query: string; item?: string; kind?: string }
 
 export const emptyValues = (): FilterValues => ({
   mainCategory: 'الكل',
@@ -425,7 +430,8 @@ export function describeFilter(f: ReportFilter): [string, string][] {
   if (v.paymentMethod) out.push(['طريقة الدفع', v.paymentMethod])
   if (v.personName.trim()) out.push(['الشخص / الجهة', v.personName.trim()])
   if (v.placeName.trim()) out.push(['المكان', v.placeName.trim()])
-  if (f.item?.trim()) out.push(['العنصر', f.item.trim()])
+  if (f.item?.trim()) out.push([f.module === PEOPLE_MODULE && v.mainCategory === 'أشخاص' ? 'الشخص' : 'العنصر', f.item.trim()])
+  if (f.kind?.trim() && f.kind !== 'الكل') out.push(['نوع التقرير', f.kind.trim()])
   if (f.query.trim()) out.push(['كلمة البحث', f.query.trim()])
   return out
 }
@@ -539,11 +545,27 @@ export function applyReportFilter(items: SummaryItem[], filter: ReportFilter): S
   const out = items.filter((item) => {
     // عنصر محدد: هو نفسه، أو ما يخصه (اسمه في الوصف أو الطرف).
     if (picked && item.title.trim() !== picked && !item.subtitle.includes(picked) && item.person.trim() !== picked) return false
-    if (scope === null) {
-      if (item.scope === SCOPE.delegations) return false
-    } else if (item.scope !== scope) return false
-    if (v.mainCategory !== 'الكل' && v.mainCategory !== filter.module && !matchesCategory(item, v.mainCategory)) return false
-    if (v.subCategory && !matchesCategory(item, v.subCategory)) return false
+    if (filter.module === PEOPLE_MODULE) {
+      // «الأشخاص»: «أنا» (الالتزامات الشخصية) والأفراد بلا الجهات.
+      const mine = item.scope === SCOPE.personal
+      const person = item.scope === SCOPE.people && item.section !== 'الجهات والشركات'
+      if (!mine && !person) return false
+      const category = v.mainCategory
+      if (category === 'أنا' && !mine) return false
+      if (category === 'أشخاص' && !person && !(picked && mine)) return false
+      if (v.subCategory) {
+        if (category === 'أنا' && !matchesCategory(item, v.subCategory)) return false
+        if (category === 'أشخاص' && person && !matchesCategory(item, v.subCategory)) return false
+      }
+      const kind = (filter.kind ?? '').trim()
+      if (kind && kind !== 'الكل' && (!mine || !matchesCategory(item, kind))) return false
+    } else {
+      if (scope === null) {
+        if (item.scope === SCOPE.delegations) return false
+      } else if (item.scope !== scope) return false
+      if (v.mainCategory !== 'الكل' && v.mainCategory !== filter.module && !matchesCategory(item, v.mainCategory)) return false
+      if (v.subCategory && !matchesCategory(item, v.subCategory)) return false
+    }
     if (!matchesDate(v, item.date ?? item.createdAt)) return false
     if (!matchesStatus(item, v.status)) return false
     if (v.amountFrom !== null && item.amount < v.amountFrom) return false
@@ -612,6 +634,7 @@ function parseReport(map: Record<string, unknown>): SavedReport {
               : emptyValues(),
           query: str((rawFilter as Record<string, unknown>)['query']),
           item: str((rawFilter as Record<string, unknown>)['item']),
+          kind: str((rawFilter as Record<string, unknown>)['kind']),
         }
       : null
   return {

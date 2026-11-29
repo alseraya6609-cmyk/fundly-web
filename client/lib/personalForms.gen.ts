@@ -79,12 +79,30 @@ export const FORMS: Record<string, EntryForm> = {
         "label": "العنوان",
         "kind": "text",
         "isPrimary": true,
-        "isTitle": true
+        "isTitle": true,
+        "hidden": true
       },
       {
-        "label": "الملاحظات",
-        "kind": "multiline",
-        "isPrimary": true
+        "label": "جهة الصرف",
+        "kind": "text",
+        "half": true
+      },
+      {
+        "label": "طريقة الدفع",
+        "kind": "select",
+        "allowCustom": true,
+        "half": true,
+        "options": [
+          "نقداً",
+          "بطاقة بنكية",
+          "تحويل بنكي",
+          "محفظة إلكترونية"
+        ]
+      },
+      {
+        "label": "الموقع الجغرافي",
+        "kind": "text",
+        "hidden": true
       },
       {
         "label": "تفعيل عملية متكررة",
@@ -121,26 +139,8 @@ export const FORMS: Record<string, EntryForm> = {
         ]
       },
       {
-        "label": "جهة الصرف",
-        "kind": "text",
-        "half": true
-      },
-      {
-        "label": "طريقة الدفع",
-        "kind": "select",
-        "allowCustom": true,
-        "half": true,
-        "options": [
-          "نقداً",
-          "بطاقة بنكية",
-          "تحويل بنكي",
-          "محفظة إلكترونية"
-        ]
-      },
-      {
-        "label": "الموقع الجغرافي",
-        "kind": "text",
-        "hidden": true
+        "label": "الملاحظات",
+        "kind": "multiline"
       }
     ]
   },
@@ -190,12 +190,30 @@ export const FORMS: Record<string, EntryForm> = {
         "label": "العنوان",
         "kind": "text",
         "isPrimary": true,
-        "isTitle": true
+        "isTitle": true,
+        "hidden": true
       },
       {
-        "label": "الملاحظات",
-        "kind": "multiline",
-        "isPrimary": true
+        "label": "جهة الصرف",
+        "kind": "text",
+        "half": true
+      },
+      {
+        "label": "طريقة الدفع",
+        "kind": "select",
+        "allowCustom": true,
+        "half": true,
+        "options": [
+          "نقداً",
+          "بطاقة بنكية",
+          "تحويل بنكي",
+          "محفظة إلكترونية"
+        ]
+      },
+      {
+        "label": "الموقع الجغرافي",
+        "kind": "text",
+        "hidden": true
       },
       {
         "label": "تفعيل عملية متكررة",
@@ -232,26 +250,8 @@ export const FORMS: Record<string, EntryForm> = {
         ]
       },
       {
-        "label": "جهة الصرف",
-        "kind": "text",
-        "half": true
-      },
-      {
-        "label": "طريقة الدفع",
-        "kind": "select",
-        "allowCustom": true,
-        "half": true,
-        "options": [
-          "نقداً",
-          "بطاقة بنكية",
-          "تحويل بنكي",
-          "محفظة إلكترونية"
-        ]
-      },
-      {
-        "label": "الموقع الجغرافي",
-        "kind": "text",
-        "hidden": true
+        "label": "الملاحظات",
+        "kind": "multiline"
       }
     ]
   },
@@ -379,44 +379,7 @@ export const FORMS: Record<string, EntryForm> = {
         "isPrimary": true,
         "isTitle": true,
         "hint": "مثال: أحمد",
-        "display": "اسم الفرد / الجهة"
-      },
-      {
-        "label": "الرقم التعريفي للطرف الثاني",
-        "kind": "text",
-        "isPrimary": true,
-        "hint": "اختياري — FND-XXXX-XXXX",
-        "display": "الرقم التعريفي للربط بالدين / السلفة"
-      },
-      {
-        "label": "يتطلب موافقة المالك",
-        "kind": "select",
-        "isPrimary": true,
-        "options": [
-          "نعم",
-          "لا"
-        ],
-        "display": "سداد الطرف الآخر يتطلب موافقة المالك"
-      },
-      {
-        "label": "رقم الهاتف",
-        "kind": "text",
-        "isPrimary": true
-      },
-      {
-        "label": "البريد الإلكتروني",
-        "kind": "text",
-        "isPrimary": true
-      },
-      {
-        "label": "العنوان",
-        "kind": "text",
-        "isPrimary": true
-      },
-      {
-        "label": "تفاصيل الدين",
-        "kind": "text",
-        "isPrimary": true
+        "display": "اسم الشخص / الجهة"
       },
       {
         "label": "المبلغ",
@@ -451,22 +414,42 @@ export const FORMS: Record<string, EntryForm> = {
         ]
       },
       {
-        "label": "تاريخ الدين",
-        "kind": "date",
-        "required": true,
+        "label": "رقم الهاتف",
+        "kind": "text",
         "isPrimary": true
+      },
+      {
+        "label": "البريد الإلكتروني",
+        "kind": "text",
+        "isPrimary": true
+      },
+      {
+        "label": "الرقم التعريفي للطرف الثاني",
+        "kind": "text",
+        "hint": "اختياري — FND-XXXX-XXXX",
+        "display": "الرقم التعريفي للربط بالدين / السلفة"
+      },
+      {
+        "label": "يتطلب موافقة المالك",
+        "kind": "select",
+        "options": [
+          "نعم",
+          "لا"
+        ],
+        "display": "سداد الطرف الآخر يتطلب موافقة المالك"
+      },
+      {
+        "label": "تاريخ الدين",
+        "kind": "date"
       },
       {
         "label": "تاريخ الاستحقاق",
         "kind": "date",
-        "required": true,
-        "isPrimary": true,
         "half": true
       },
       {
         "label": "تذكير",
         "kind": "select",
-        "isPrimary": true,
         "half": true,
         "options": [
           "بدون تذكير",
@@ -493,16 +476,6 @@ export const FORMS: Record<string, EntryForm> = {
         "isPrimary": true,
         "isTitle": true,
         "display": "الفرد / الجهة"
-      },
-      {
-        "label": "رقم الهاتف",
-        "kind": "text",
-        "isPrimary": true
-      },
-      {
-        "label": "البريد الإلكتروني",
-        "kind": "text",
-        "isPrimary": true
       },
       {
         "label": "المبلغ الإجمالي",
@@ -543,6 +516,16 @@ export const FORMS: Record<string, EntryForm> = {
         "isPrimary": true
       },
       {
+        "label": "رقم الهاتف",
+        "kind": "text",
+        "isPrimary": true
+      },
+      {
+        "label": "البريد الإلكتروني",
+        "kind": "text",
+        "isPrimary": true
+      },
+      {
         "label": "ملاحظات",
         "kind": "multiline"
       }
@@ -555,14 +538,12 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "مبلغ الغرامة",
         "kind": "number",
-        "required": true,
         "isPrimary": true,
         "isAmount": true
       },
       {
         "label": "التصنيف الرئيسي",
         "kind": "select",
-        "required": true,
         "isPrimary": true,
         "allowCustom": true,
         "options": [
@@ -572,7 +553,6 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "التصنيف الفرعي",
         "kind": "select",
-        "required": true,
         "isPrimary": true,
         "isTitle": true,
         "allowCustom": true
@@ -585,7 +565,6 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "تاريخ الغرامة",
         "kind": "date",
-        "required": true,
         "isPrimary": true
       },
       {
@@ -770,13 +749,11 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "وقت الجرعة",
         "kind": "time",
-        "isPrimary": true,
         "half": true
       },
       {
         "label": "وقت إضافي",
         "kind": "time",
-        "isPrimary": true,
         "half": true
       },
       {
@@ -913,29 +890,23 @@ export const FORMS: Record<string, EntryForm> = {
       },
       {
         "label": "رقم المستند",
-        "kind": "text",
-        "isPrimary": true
+        "kind": "text"
       },
       {
         "label": "الجهة المصدرة",
-        "kind": "text",
-        "isPrimary": true
+        "kind": "text"
       },
       {
         "label": "تاريخ الإصدار",
-        "kind": "date",
-        "isPrimary": true
+        "kind": "date"
       },
       {
         "label": "تاريخ الانتهاء",
-        "kind": "date",
-        "required": true,
-        "isPrimary": true
+        "kind": "date"
       },
       {
         "label": "تذكير",
         "kind": "select",
-        "isPrimary": true,
         "options": [
           "بدون تذكير",
           "قبل أسبوع",
@@ -1518,7 +1489,8 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "الرابط",
         "kind": "text",
-        "isPrimary": true
+        "isPrimary": true,
+        "hidden": true
       },
       {
         "label": "ملاحظات",
@@ -1533,7 +1505,6 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "النوع",
         "kind": "select",
-        "required": true,
         "isPrimary": true,
         "allowCustom": true,
         "options": [
@@ -1548,14 +1519,12 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "العنوان",
         "kind": "text",
-        "required": true,
         "isPrimary": true,
         "isTitle": true
       },
       {
         "label": "تاريخ المناسبة",
         "kind": "date",
-        "required": true,
         "isPrimary": true,
         "half": true
       },
@@ -1601,14 +1570,12 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "الاسم",
         "kind": "text",
-        "required": true,
         "isPrimary": true,
         "isTitle": true
       },
       {
         "label": "النوع",
         "kind": "select",
-        "required": true,
         "isPrimary": true,
         "allowCustom": true,
         "options": [
@@ -1621,14 +1588,12 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "المبلغ",
         "kind": "number",
-        "required": true,
         "isPrimary": true,
         "isAmount": true
       },
       {
         "label": "التكرار",
         "kind": "select",
-        "required": true,
         "isPrimary": true,
         "allowCustom": true,
         "options": [
@@ -1642,7 +1607,6 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "تاريخ الاستحقاق",
         "kind": "date",
-        "required": true,
         "isPrimary": true,
         "half": true
       },
@@ -1672,7 +1636,6 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "النوع",
         "kind": "select",
-        "required": true,
         "isPrimary": true,
         "allowCustom": true,
         "options": [
@@ -1687,7 +1650,6 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "العنوان",
         "kind": "text",
-        "required": true,
         "isPrimary": true,
         "isTitle": true
       },
@@ -1704,7 +1666,6 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "تاريخ المناسبة",
         "kind": "date",
-        "required": true,
         "isPrimary": true,
         "half": true
       },
@@ -1768,7 +1729,6 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "التصنيف",
         "kind": "select",
-        "required": true,
         "isPrimary": true,
         "allowCustom": true,
         "options": [
