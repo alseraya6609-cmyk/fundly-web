@@ -476,4 +476,37 @@ export async function trashDelegatedEntry(delegationId: string, source: string, 
   if (error) throw error
 }
 
+/**
+  سجل دخول المفوَّض (fundly_delegate_presence): دخول (بلا visitId) يعيد معرّف
+  الزيارة، وخروج (visitId) يسجّل وقته. لا يُسجَّل إلا لمفوَّض قَبِل التفويض.
+*/
+export async function delegatePresence(delegationId: string, visitId?: string | null): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.rpc('fundly_delegate_presence', { p_delegation: delegationId, p_visit: visitId ?? null, p_platform: 'web' })
+    if (error) return null
+    const id = String(data ?? '').trim()
+    return id && id !== 'null' ? id : null
+  } catch {
+    return null
+  }
+}
+
+export type DelegationVisit = { enteredAt: Date; leftAt: Date | null; name: string }
+
+/** أوقات دخول المفوَّض وخروجه (للمالك والمفوَّض)، الأحدث أولًا. */
+export async function delegationVisits(delegationId: string): Promise<DelegationVisit[]> {
+  const { data, error } = await supabase
+    .from('fundly_delegation_visits')
+    .select('delegate_name, entered_at, left_at')
+    .eq('delegation_id', delegationId)
+    .order('entered_at', { ascending: false })
+    .limit(100)
+  if (error) throw error
+  return ((data ?? []) as { delegate_name?: string | null; entered_at: string; left_at?: string | null }[]).map((r) => ({
+    enteredAt: new Date(r.entered_at),
+    leftAt: r.left_at ? new Date(r.left_at) : null,
+    name: String(r.delegate_name ?? '').trim(),
+  }))
+}
+
 export const RECEIVED = RECEIVED_MARKER

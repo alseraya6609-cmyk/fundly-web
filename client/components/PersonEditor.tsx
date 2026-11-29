@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Building, Loader2, Paperclip, Plus, Trash2, UserRound, X } from 'lucide-react'
+import { AtSign, BadgeCheck, Building, Loader2, Paperclip, Plus, Trash2, UserRound, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/format'
 import { errorText } from '@/lib/supabase'
@@ -10,6 +10,7 @@ import { FileError, uploadDeviceFile } from '@/lib/files'
 import { Sheet } from './ui'
 import { Confirm } from './Confirm'
 import { PersonPlaceButton } from './PlaceModes'
+import { FndPickSheet } from './FndPick'
 import { namedFile } from '@/components/DocName'
 
 /*
@@ -151,6 +152,8 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const [pickingFnd, setPickingFnd] = useState(false)
+  const [fndOwner, setFndOwner] = useState('')
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) => setF((x) => ({ ...x, [k]: v }))
   const types = typesFor(entity, shown.typeKey)
   const typeLabel = types.find((x) => x.key === f.typeKey)?.label ?? ''
@@ -214,6 +217,53 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
         <Field label={entity ? 'اسم الجهة' : 'الاسم'} required>
           <input dir="auto" value={f.name} onChange={(e) => set('name', e.target.value)} className={inputClass} />
         </Field>
+        {/* ربطه بحسابه في فوندلي: بالرقم التعريفي أو بالاسم المختصر (Nickname). */}
+        {!entity && (
+          <div className="col-span-2">
+            <button
+              type="button"
+              data-testid="person-fnd-box"
+              onClick={() => setPickingFnd(true)}
+              className={cn('flex w-full items-center gap-2 rounded-field border bg-white px-3 py-2.5 text-start', f.fnd ? 'border-brand' : 'border-brand/40')}
+            >
+              {f.fnd ? <BadgeCheck className="size-5 shrink-0 text-brand" /> : <AtSign className="size-5 shrink-0 text-brand" />}
+              <span className="min-w-0 flex-1">
+                <span className="block text-[12px] font-extrabold text-title">{t('الرقم التعريفي أو الاسم المختصر (اختياري)')}</span>
+                {f.fnd ? (
+                  <span className="block text-[12.5px] font-extrabold text-brand">{fndOwner ? `${fndOwner} · ${f.fnd}` : f.fnd}</span>
+                ) : (
+                  <span className="block text-[11px] font-bold leading-relaxed text-muted">{t('اضغط واكتب رقمه أو اسمه المختصر مثل @zain — يظهر اسمه لتتأكد منه')}</span>
+                )}
+              </span>
+              {f.fnd && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  aria-label={t('إزالة')}
+                  title={t('إزالة')}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    set('fnd', '')
+                    setFndOwner('')
+                  }}
+                  className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-line/60"
+                >
+                  <X className="size-4" />
+                </span>
+              )}
+            </button>
+            <FndPickSheet
+              open={pickingFnd}
+              title="الرقم التعريفي أو الاسم المختصر"
+              confirmLabel="ربط"
+              onPick={(id, owner) => {
+                setF((x) => ({ ...x, fnd: id, name: x.name.trim() ? x.name : owner }))
+                setFndOwner(owner)
+              }}
+              onClose={() => setPickingFnd(false)}
+            />
+          </div>
+        )}
         <Field label="رقم الهاتف" required={!person} wide={false}>
           <input dir="ltr" inputMode="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} className={inputClass} />
         </Field>

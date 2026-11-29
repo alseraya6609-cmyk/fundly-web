@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  AtSign,
   ArrowDown,
   ArrowUp,
   Bell,
@@ -37,6 +38,7 @@ import { WEB_VERSION, moduleHidden, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
 import { cn } from '@/lib/format'
 import { errorText, supabase } from '@/lib/supabase'
+import { cleanNickname, myNickname, nicknameProblem, setNickname } from '@/lib/nickname'
 import { StoreError } from '@/lib/storeWrite'
 import {
   CALENDARS,
@@ -240,6 +242,20 @@ function ProfileSettings() {
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
+  // الاسم المختصر (Nickname): فريد، يضيفك به الآخرون (fundly_set_nickname).
+  const [nick, setNick] = useState('')
+  const [savedNick, setSavedNick] = useState('')
+  useEffect(() => {
+    let alive = true
+    myNickname().then((v) => {
+      if (!alive) return
+      setSavedNick(v)
+      setNick((cur) => cur || v)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
   useEffect(() => {
     if (store.data && !form) setForm(profileFrom(store.data, profile?.display_name ?? ''))
   }, [store.data, form, profile])
@@ -247,8 +263,14 @@ function ProfileSettings() {
   const set = (patch: Partial<ProfileInput>) => setForm((f) => (f ? { ...f, ...patch } : f))
   const savedPhone = String(store.data?.['settings_profile_phone'] ?? '').replace(/\s/g, '')
   const phoneChanged = !!savedPhone && savedPhone !== (form.phone ?? '').replace(/\s/g, '')
+  const nickChanged = cleanNickname(nick) !== savedNick
   async function save(verified = false) {
     if (!form) return
+    const nickProblem = nickChanged ? nicknameProblem(nick) : ''
+    if (nickProblem) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return setNotice({ text: nickProblem, tone: 'error' })
+    }
     const email = (await supabase.auth.getUser()).data.user?.email ?? ''
     if (phoneChanged && !verified && email) {
       setNotice(null)
@@ -264,6 +286,12 @@ function ProfileSettings() {
     setBusy(true)
     setNotice(null)
     try {
+      // الاسم المختصر أولًا: إن كان مستخدمًا لا يُحفظ شيء ويُطلب غيره.
+      if (nickChanged) {
+        const saved = await setNickname(nick)
+        setSavedNick(saved)
+        setNick(saved)
+      }
       await saveProfile(store.data, form)
       await refresh()
       setNotice({ text: 'تم حفظ البيانات الشخصية', tone: 'ok' })
@@ -353,6 +381,24 @@ function ProfileSettings() {
           </Field>
           <Field label="القبيلة / العائلة (اختياري)">
             <input dir="auto" value={form.family} placeholder={t('اسم القبيلة أو العائلة')} onChange={(e) => set({ family: e.target.value })} className={inputClass} />
+          </Field>
+          {/* الاسم المختصر (Nickname) — مثل سناب شات: يضيفك به الآخرون بدل الرقم التعريفي. */}
+          <Field label="الاسم المختصر (Nickname)">
+            <div className="relative">
+              <AtSign className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted" />
+              <input
+                dir="ltr"
+                data-testid="profile-nickname"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                value={nick}
+                placeholder={t('مثل: zain_99')}
+                onChange={(e) => setNick(e.target.value)}
+                className={cn(inputClass, 'pe-9')}
+              />
+            </div>
+            <span className="text-[11px] leading-relaxed text-muted">{t('يضيفك به الآخرون بدل الرقم التعريفي. من 3 إلى 20 حرفًا إنجليزيًا صغيرًا أو رقمًا أو _ أو . ويبدأ بحرف، ولا يتكرر لشخصين.')}</span>
           </Field>
           {/* «اسمي الظاهر للآخرين» حُذف كما في التطبيق: مرسل الطلب يحدد الاسم. */}
           <Field label="البريد الإلكتروني">

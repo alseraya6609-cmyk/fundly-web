@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BadgeCheck, CheckCircle2, Eye, History, LogOut, MoreVertical, Pin, Plus, ShieldCheck, Undo2, UserCheck, UserPlus } from 'lucide-react'
+import { BadgeCheck, CheckCircle2, Eye, History, LogIn, LogOut, MoreVertical, Pin, Plus, ShieldCheck, Undo2, UserCheck, UserPlus } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { usePeople, useStore } from '@/lib/data'
@@ -58,8 +58,11 @@ import {
   type DelegatedRow,
   type Delegation,
   type Target,
+  delegatePresence,
+  delegationVisits,
 } from '@/lib/delegations'
 import { Chip, Empty, ErrorBox, Loading, PageHeader, Sheet } from '@/components/ui'
+import { NicknameButton } from '@/components/FndPick'
 import { Confirm } from '@/components/Confirm'
 
 const input = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
@@ -423,6 +426,46 @@ function DelegateEditsLog({ fnd, since }: { fnd: string; since: string | null })
   )
 }
 
+/** «سجل دخول المفوَّض» (_DelegateVisitsLog): متى فتح البيانات المفوَّضة ومتى خرج. */
+function DelegateVisitsLog({ delegationId }: { delegationId: string }) {
+  const { t } = useI18n()
+  const q = useQuery({ queryKey: ['delegate-visits', delegationId], queryFn: () => delegationVisits(delegationId) })
+  const two = (n: number) => String(n).padStart(2, '0')
+  const stamp = (at: Date) => `${at.getDate()}/${at.getMonth() + 1}/${at.getFullYear()} ${two(at.getHours())}:${two(at.getMinutes())}`
+  const duration = (ms: number) => {
+    const minutes = Math.floor(ms / 60000)
+    if (minutes < 1) return t('أقل من دقيقة')
+    const h = Math.floor(minutes / 60)
+    const m = minutes % 60
+    return [h > 0 ? `${h} ${t('ساعة')}` : '', m > 0 ? `${m} ${t('دقيقة')}` : ''].filter(Boolean).join(' ')
+  }
+  return (
+    <>
+      <p className="mt-4 text-[13px] font-extrabold text-title">{t('سجل دخول المفوَّض')}</p>
+      {q.isLoading ? (
+        <p className="mt-1 text-[12px] text-muted">…</p>
+      ) : (q.data ?? []).length === 0 ? (
+        <p className="mt-1 text-[12px] text-muted">{t(q.error ? 'تعذّر تحميل السجل' : 'لم يدخل المفوَّض بعد')}</p>
+      ) : (
+        (q.data ?? []).map((x, i) => {
+          const sameDay = !!x.leftAt && x.leftAt.toDateString() === x.enteredAt.toDateString()
+          return (
+            <p key={i} className="mt-1 flex items-start gap-1.5 text-[12px] text-ink" data-testid="delegate-visit">
+              {x.leftAt ? <LogOut className="mt-0.5 size-3.5 shrink-0 text-brand" /> : <LogIn className="mt-0.5 size-3.5 shrink-0 text-brand" />}
+              <span dir="auto">
+                {t('دخول')} {stamp(x.enteredAt)} —{' '}
+                {x.leftAt
+                  ? `${t('خروج')} ${sameDay ? `${two(x.leftAt.getHours())}:${two(x.leftAt.getMinutes())}` : stamp(x.leftAt)} (${duration(x.leftAt.getTime() - x.enteredAt.getTime())})`
+                  : t('لم يُسجَّل الخروج')}
+              </span>
+            </p>
+          )
+        })
+      )}
+    </>
+  )
+}
+
 function DelegationDetails({ d }: { d: Delegation }) {
   const { t } = useI18n()
   const { user } = useSession()
@@ -471,6 +514,8 @@ function DelegationDetails({ d }: { d: Delegation }) {
       )}
       {/* ما عدّله المفوَّض ومتى: لتفويض أرسلتُه بالرقم التعريفي. */}
       {!isReceived(d, user?.id ?? '') && fndOf(d.permissions) && <DelegateEditsLog fnd={fndOf(d.permissions)} since={d.start_date} />}
+      {/* أوقات دخول المفوَّض وخروجه. */}
+      {!isReceived(d, user?.id ?? '') && fndOf(d.permissions) && <DelegateVisitsLog delegationId={d.id} />}
     </div>
   )
 }
@@ -607,6 +652,27 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
   const canDelete = perms.includes('حذف السجلات')
   const manages = canAct || canDelete
   const owner = ownerNameOf(perms)
+  // سجل الدخول والخروج: يراه المالك في تفاصيل التفويض.
+  useEffect(() => {
+    let visit: Promise<string | null> | null = null
+    const enter = () => {
+      if (!visit) visit = delegatePresence(d.id)
+    }
+    const leave = () => {
+      const current = visit
+      visit = null
+      current?.then((id) => id && delegatePresence(d.id, id))
+    }
+    const onVisibility = () => (document.visibilityState === 'hidden' ? leave() : enter())
+    enter()
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', leave)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', leave)
+      leave()
+    }
+  }, [d.id])
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">{t('البيانات المفوَّضة')}</p>
@@ -973,7 +1039,11 @@ function DelegationForm({
       {!received && (
         <label className="mt-3 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('الرقم التعريفي للمفوَّض (إلزامي — به يصله التفويض)')}</span>
-          <input dir="ltr" value={fnd} placeholder="FND-XXXX-XXXX" onChange={(e) => setFnd(e.target.value)} className={input} />
+          <div className="flex gap-2">
+            <input dir="ltr" value={fnd} placeholder="FND-XXXX-XXXX" onChange={(e) => setFnd(e.target.value)} className={input} />
+            {/* أو بالاسم المختصر (Nickname). */}
+            <NicknameButton onPick={(id) => setFnd(id)} />
+          </div>
           {looking && <span className="text-[11.5px] text-muted">{t('جارٍ التحقق من صاحب الرقم...')}</span>}
           {!looking && owner && (
             <span className="flex items-center gap-1 text-[11.5px] font-bold text-brand">

@@ -78,6 +78,8 @@ export type PersonForm = {
   customType: string
   additional: string[]
   name: string
+  /** حسابه في فوندلي: الرقم التعريفي (بالرقم أو بالاسم المختصر) — للأفراد. */
+  fnd: string
   phone: string
   email: string
   birthday: string
@@ -109,6 +111,7 @@ export function formOf(p?: Person, entity = false): PersonForm {
         : '',
     additional: p ? [...(p.additionalCategoryNames ?? [])] : [],
     name: p?.fullName ?? '',
+    fnd: v('الرقم التعريفي'),
     phone: v('رقم الهاتف'),
     email: v('البريد الإلكتروني'),
     birthday: v(isEntity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'),
@@ -314,6 +317,7 @@ export async function createPerson(f: PersonForm, linkDetails?: Record<string, s
     }
     Object.assign(details, docDetails(f, entity))
     if (linkDetails) Object.assign(details, linkDetails)
+    if (!entity && f.fnd.trim()) details['الرقم التعريفي'] = f.fnd.trim()
     const stamp = today()
     const person: Item = {
       fullName: name,
@@ -362,6 +366,7 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
     const setDetail = (k: keyof PersonForm, label: string) => {
       if (changed(k)) details[label] = String(f[k]).trim()
     }
+    if (!entity) setDetail('fnd', 'الرقم التعريفي')
     setDetail('phone', 'رقم الهاتف')
     setDetail('email', 'البريد الإلكتروني')
     setDetail('birthday', entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد')
@@ -394,6 +399,7 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
       ['name', entity ? 'اسم الجهة' : 'الاسم'],
       ['typeKey', entity ? 'نوع الجهة' : 'النوع'],
       ['customType', entity ? 'نوع الجهة' : 'النوع'],
+      ['fnd', 'الرقم التعريفي'],
       ['phone', 'رقم الهاتف'],
       ['email', 'البريد الإلكتروني'],
       ['birthday', entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'],

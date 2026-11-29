@@ -47,6 +47,7 @@ import {
 } from '@/lib/salary'
 import { Chip, Empty, ErrorBox, Loading, PageHeader, Sheet } from '@/components/ui'
 import { Confirm } from '@/components/Confirm'
+import { NicknameButton } from '@/components/FndPick'
 import { SignaturePad, SignatureView } from '@/components/SignaturePad'
 
 const input = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
@@ -637,7 +638,11 @@ function ReceiptForm({
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('الرقم التعريفي للمستلم')}</span>
           <div className="flex gap-2">
-            <input dir="ltr" value={fnd} placeholder="FND-XXXX-XXXX" onChange={(e) => setFnd(e.target.value)} className={input} />
+            <div className="flex gap-2">
+              <input dir="ltr" value={fnd} placeholder="FND-XXXX-XXXX" onChange={(e) => setFnd(e.target.value)} className={input} />
+              {/* أو بالاسم المختصر (Nickname). */}
+              <NicknameButton onPick={(id) => setFnd(id)} />
+            </div>
             <button type="button" onClick={() => setPicking(true)} className="h-12 shrink-0 rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand">
               {t('من الأفراد')}
             </button>

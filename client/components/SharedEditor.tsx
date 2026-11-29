@@ -34,6 +34,7 @@ import {
 import { Confirm } from './Confirm'
 import { FndCopy, fndIn } from './FndCopy'
 import { Sheet } from './ui'
+import { NicknameButton, useFndOrNickname } from './FndPick'
 import { AttachmentPreview, namedFile } from '@/components/DocName'
 
 /*
@@ -83,38 +84,24 @@ export function MemberPicker({
   const { t } = useI18n()
   const people = usePeople()
   const [fnd, setFnd] = useState('')
-  const [found, setFound] = useState('')
-  const [looking, setLooking] = useState(false)
+  // الرقم التعريفي أو الاسم المختصر (Nickname) وصاحبه.
+  const lookup = useFndOrNickname(fnd, me)
+  const found = lookup.found
+  const looking = lookup.looking
   const [search, setSearch] = useState('')
   const [stress, setStress] = useState('')
   useEffect(() => {
     if (!open) {
       setFnd('')
-      setFound('')
       setSearch('')
       setStress('')
     }
   }, [open])
   useEffect(() => setStress(''), [fnd])
-  useEffect(() => {
-    const id = normalizeFnd(fnd)
-    setFound('')
-    if (!isValidFnd(id) || id === me) return
-    let alive = true
-    setLooking(true)
-    nameForFnd(id).then((name) => {
-      if (!alive) return
-      setLooking(false)
-      setFound(name)
-    })
-    return () => {
-      alive = false
-    }
-  }, [fnd, me])
   const names = (people.data ?? []).map((p) => p.fullName.trim()).filter((n) => n && n !== 'أنا')
   const q = search.trim()
   const list = names.filter((n) => n.includes(q) && !exclude.includes(n))
-  const id = normalizeFnd(fnd)
+  const id = lookup.id
   const isSelf = isValidFnd(id) && !!me && id === me
   const isMine = (e: string) => (!!meEntry && e.trim() === meEntry.trim()) || (!!me && fndIn(e) === me)
   const selfIn = exclude.some(isMine)
@@ -133,8 +120,8 @@ export function MemberPicker({
     <Sheet open={open} onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('اختيار شخص')}</p>
       <div className="mt-3 rounded-inner bg-field p-3">
-        <p className="mb-1 text-[12px] font-bold text-sub">{t('الرقم التعريفي')}</p>
-        <input dir="ltr" value={fnd} placeholder="FND-XXXX-XXXX" onChange={(e) => setFnd(e.target.value)} className={cn(inputClass, 'bg-white')} />
+        <p className="mb-1 text-[12px] font-bold text-sub">{t('الرقم التعريفي أو الاسم المختصر')}</p>
+        <input dir="ltr" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={fnd} placeholder="FND-XXXX-XXXX / @nickname" onChange={(e) => setFnd(e.target.value)} className={cn(inputClass, 'bg-white')} />
         {isSelf && (
           <>
             <p className={cn('mt-2 rounded-inner px-3 py-2 text-[12px] font-bold leading-relaxed', stress ? 'bg-danger-soft text-danger' : 'bg-gold-soft text-gold-dark')}>{selfNote}</p>
@@ -149,6 +136,8 @@ export function MemberPicker({
           </>
         )}
         {isValidFnd(id) && !isSelf && !looking && !found && <p className="mt-1 text-[11.5px] text-muted">{t('لا يوجد حساب بهذا الرقم')}</p>}
+        {lookup.nickMissing && <p className="mt-1 text-[11.5px] text-muted">{t('لا يوجد مستخدم بهذا الاسم المختصر')}</p>}
+        {found && !isSelf && lookup.nick && <p className="ltr mt-1 text-[11.5px] font-bold text-muted">@{lookup.nick} · {id}</p>}
         {found && !isSelf && (
           <>
             {foundDup && stress && <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{stress}</p>}
@@ -547,15 +536,25 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 <UserPlus className="size-5" />
               </button>
             </div>
-            <input
-              dir="ltr"
-              data-testid="team-new-fnd"
-              value={newFnd}
-              placeholder={t('الرقم التعريفي للطرف الآخر (اختياري)')}
-              aria-label={t('الرقم التعريفي للطرف الآخر (اختياري)')}
-              onChange={(e) => setNewFnd(e.target.value)}
-              className={cn(inputClass, 'bg-white')}
-            />
+            <div className="flex gap-2">
+              <input
+                dir="ltr"
+                data-testid="team-new-fnd"
+                value={newFnd}
+                placeholder={t('الرقم التعريفي للطرف الآخر (اختياري)')}
+                aria-label={t('الرقم التعريفي للطرف الآخر (اختياري)')}
+                onChange={(e) => setNewFnd(e.target.value)}
+                className={cn(inputClass, 'bg-white')}
+              />
+              {/* أو بالاسم المختصر (Nickname): يُكتب رقمه واسمه. */}
+              <NicknameButton
+                className="bg-white"
+                onPick={(id, name) => {
+                  setNewFnd(id)
+                  setNewName(name)
+                }}
+              />
+            </div>
             <button
               type="button"
               data-testid="team-add-button"

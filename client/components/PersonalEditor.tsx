@@ -51,6 +51,7 @@ import {
 import { Sheet } from './ui'
 import { Confirm } from './Confirm'
 import { GeoFieldButton, PlaceModes } from './PlaceModes'
+import { NicknameButton } from './FndPick'
 import { AttachmentPreview, namedFile } from '@/components/DocName'
 
 const GEO_FIELD = 'الموقع الجغرافي'
@@ -336,7 +337,11 @@ function DebtIdField({ field, values, set, me }: { field: FormField; values: Val
   })
   return (
     <Label field={field}>
-      <input dir="ltr" value={value} placeholder={field.hint ? t(field.hint) : undefined} onChange={(e) => set(field.label, e.target.value)} className={inputClass} />
+      <div className="flex gap-2">
+        <input dir="ltr" value={value} placeholder={field.hint ? t(field.hint) : undefined} onChange={(e) => set(field.label, e.target.value)} className={inputClass} />
+        {/* أو بالاسم المختصر (Nickname): يُكتب رقمه ويُجلب اسمه. */}
+        <NicknameButton onPick={(id) => set(field.label, id)} />
+      </div>
       <FndHint name={me.name} />
     </Label>
   )
@@ -355,7 +360,11 @@ function CustodyRecipient({ values, set, me }: { values: Values; set: (l: string
           {t('المستلم (الرقم التعريفي)')}
           <span className="text-danger"> *</span>
         </span>
-        <input dir="ltr" value={id} placeholder="FND-XXXX-XXXX" onChange={(e) => set(CUSTODY_ID_LABEL, e.target.value)} className={inputClass} />
+        <div className="flex gap-2">
+          <input dir="ltr" value={id} placeholder="FND-XXXX-XXXX" onChange={(e) => set(CUSTODY_ID_LABEL, e.target.value)} className={inputClass} />
+          {/* أو بالاسم المختصر (Nickname). */}
+          <NicknameButton onPick={(fnd) => set(CUSTODY_ID_LABEL, fnd)} />
+        </div>
         <FndHint name={me.name} />
       </label>
       {found ? (
