@@ -183,12 +183,6 @@ function EntriesPage({
           {t(notice)}
         </p>
       )}
-      <div className="flex gap-2">
-        <div className="min-w-0 flex-1">
-          <SearchField value={search} onChange={setSearch} placeholder="بحث" />
-        </div>
-        {/* بلا زر «+»: الإضافة من «+ إضافة جديدة» (الشريط السفلي والجانبي). */}
-      </div>
 
       <SectionTitle>{t('الفئات')}</SectionTitle>
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
@@ -198,6 +192,10 @@ function EntriesPage({
           if (!n) return null
           return <Chip key={g.key} active={filter === g.key} label={g.label} icon={g.icon} count={n} onClick={() => setFilter(g.key)} />
         })}
+      </div>
+      {/* البحث تحت الفئات (كالتطبيق). */}
+      <div className="mt-3">
+        <SearchField value={search} onChange={setSearch} placeholder="بحث" />
       </div>
       {/* «المتابعة والتذكير»: إضافة مهمة أو تذكير من الصفحة نفسها. */}
       {page === 'personal' && filter === 'organization' && (

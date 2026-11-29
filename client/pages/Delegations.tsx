@@ -785,6 +785,8 @@ function DelegationForm({
   const people = usePeople()
   const [received, setReceived] = useState(existing ? isReceived(existing, uid) : direction === 'received')
   const [name, setName] = useState(existing?.delegate_name ?? preset ?? '')
+  // «مقدم الطلب»: اسمي كما يظهر للمفوَّض (يكتبه صاحب التفويض).
+  const [requester, setRequester] = useState(() => (existing ? ownerNameOf(existing.permissions) : '') || String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name || '')
   const [fnd, setFnd] = useState(existing ? fndOf(existing.permissions) : '')
   // الرقم التعريفي للمفوَّض من «الأفراد والجهات» إن كان مسجلًا.
   useEffect(() => {
@@ -872,7 +874,7 @@ function DelegationForm({
     const startDate = fromInput(start)
     const endDate = fromInput(end)
     const fullName = String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name || ''
-    const idMeta = !received && isValidFnd(id) ? [`@fnd:${id}`, `@ownername:${fullName}`, `@accept:${existing && fndOf(existing.permissions) === id && previousAnswer ? previousAnswer : 'pending'}`] : []
+    const idMeta = !received && isValidFnd(id) ? [`@fnd:${id}`, `@ownername:${requester.trim() || fullName}`, `@accept:${existing && fndOf(existing.permissions) === id && previousAnswer ? previousAnswer : 'pending'}`] : []
     const limitN = parseInt(limit.trim(), 10)
     const event = (() => {
       if (!existing) return 'إنشاء التفويض'
@@ -955,6 +957,12 @@ function DelegationForm({
         ))}
       </div>
 
+      {!received && (
+        <label className="mt-3 flex flex-col gap-1">
+          <span className="text-[12px] font-bold text-sub">{t('مقدم الطلب (اسمي كما يظهر للطرف الآخر)')}</span>
+          <input dir="auto" data-testid="delegation-requester" value={requester} onChange={(e) => setRequester(e.target.value)} className={input} />
+        </label>
+      )}
       {section('1. الشخص أو الجهة المفوضة')}
       <div className="flex gap-2">
         <input dir="auto" value={name} placeholder={t('الاسم')} onChange={(e) => setName(e.target.value)} className={input} />

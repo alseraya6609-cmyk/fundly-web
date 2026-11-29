@@ -137,14 +137,16 @@ export default function People() {
           {t(notice)}
         </p>
       )}
-      {/* بلا زر «+»: الإضافة من «+ إضافة جديدة» (الشريط السفلي والجانبي). */}
-      <SearchField value={search} onChange={setSearch} placeholder="بحث" />
 
       <SectionTitle>{t('الفئات')}</SectionTitle>
       <div className="flex flex-wrap gap-2">
         <Chip active={filter === 'all'} label="الكل" icon={LayoutGrid} count={all.filter(shownPerson).length} onClick={() => setFilter('all')} />
         {!peopleOff && <Chip active={filter === 'people'} label="الأفراد" icon={UserRound} count={all.filter((p) => !isEntity(p)).length} onClick={() => setFilter('people')} />}
         {!entitiesOff && <Chip active={filter === 'entities'} label="الجهات" icon={Building} count={all.filter(isEntity).length} onClick={() => setFilter('entities')} />}
+      </div>
+      {/* البحث تحت الفئات (كالتطبيق). */}
+      <div className="mt-3">
+        <SearchField value={search} onChange={setSearch} placeholder="بحث" />
       </div>
 
       <SectionTitle count={list.length}>{t('الأفراد والجهات')}</SectionTitle>

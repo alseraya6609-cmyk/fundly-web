@@ -145,12 +145,6 @@ export default function Assets() {
           {t(notice)}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-x-2">
-        <div className="min-w-[220px] flex-1">
-          <SearchField value={search} onChange={setSearch} placeholder="بحث" />
-        </div>
-        {/* بلا أزرار «+»: الإضافة من «+ إضافة جديدة» (الشريط السفلي والجانبي). */}
-      </div>
 
       <SectionTitle>{t('الفئات')}</SectionTitle>
       <div className="flex flex-wrap gap-2">
@@ -162,6 +156,10 @@ export default function Assets() {
         })}
         {delegatedCount > 0 && <Chip active={filter === DELEGATED_LABEL} label={DELEGATED_LABEL} icon={UserCheck} count={delegatedCount} onClick={() => setFilter(DELEGATED_LABEL)} />}
         {outgoingCount > 0 && <Chip active={filter === OUTGOING_LABEL} label={OUTGOING_LABEL} icon={UserCog} count={outgoingCount} onClick={() => setFilter(OUTGOING_LABEL)} />}
+      </div>
+      {/* البحث تحت الفئات (كالتطبيق). */}
+      <div className="mt-3">
+        <SearchField value={search} onChange={setSearch} placeholder="بحث" />
       </div>
 
       {/* تفويض وصلني على عقار/نشاط/مركبة ولم أقبله بعد — يظهر ولو لم يكن عندي أصول. */}

@@ -36,7 +36,7 @@ import { LANGS, useI18n, type Lang } from '@/lib/i18n'
 import { WEB_VERSION, moduleHidden, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
 import { cn } from '@/lib/format'
-import { errorText } from '@/lib/supabase'
+import { errorText, supabase } from '@/lib/supabase'
 import { StoreError } from '@/lib/storeWrite'
 import {
   CALENDARS,
@@ -235,14 +235,32 @@ function ProfileSettings() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null)
   const [password, setPassword] = useState(false)
+  // تغيير رقم الهاتف: رمز إلى بريد الحساب أولًا (كالتطبيق).
+  const [codeAsk, setCodeAsk] = useState(false)
+  const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     if (store.data && !form) setForm(profileFrom(store.data, profile?.display_name ?? ''))
   }, [store.data, form, profile])
   if (store.isLoading || !form) return <Loading />
   const set = (patch: Partial<ProfileInput>) => setForm((f) => (f ? { ...f, ...patch } : f))
-  async function save() {
+  const savedPhone = String(store.data?.['settings_profile_phone'] ?? '').replace(/\s/g, '')
+  const phoneChanged = !!savedPhone && savedPhone !== (form.phone ?? '').replace(/\s/g, '')
+  async function save(verified = false) {
     if (!form) return
+    const email = (await supabase.auth.getUser()).data.user?.email ?? ''
+    if (phoneChanged && !verified && email) {
+      setNotice(null)
+      setBusy(true)
+      const { error } = await supabase.auth.resetPasswordForEmail(email)
+      setBusy(false)
+      if (error) return setNotice({ text: 'تعذّر إرسال رمز التحقق — حاول مرة أخرى', tone: 'error' })
+      setCode('')
+      setCodeError('')
+      setCodeAsk(true)
+      return
+    }
     setBusy(true)
     setNotice(null)
     try {
@@ -259,6 +277,39 @@ function ProfileSettings() {
   return (
     <div>
       <PageHeader icon={UserRound} color="#0A5A50" title="تعديل الملف الشخصي" />
+      {codeAsk && (
+        <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" role="alertdialog" aria-modal="true">
+          <div className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
+            <p className="text-[16px] font-extrabold text-title">{t('تأكيد رقم الهاتف')}</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-body">{t('أرسلنا رمز تحقق إلى بريدك')} — {t('أدخله لتأكيد تغيير الرقم (ابحث في Spam إن لم يصل).')}</p>
+            <input dir="ltr" inputMode="numeric" data-testid="phone-change-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('رمز التحقق')} className={cn(inputClass, 'mt-3')} />
+            {codeError && <p className="mt-2 text-[12px] font-bold text-danger">{t(codeError)}</p>}
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setCodeAsk(false)} className="h-11 flex-1 rounded-field bg-surface text-[13px] font-extrabold text-body">
+                {t('إلغاء')}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  const token = code.replace(/\s/g, '')
+                  if (token.length < 6) return setCodeError('أدخل الرمز المرسل إلى بريدك')
+                  setBusy(true)
+                  const email = (await supabase.auth.getUser()).data.user?.email ?? ''
+                  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' })
+                  setBusy(false)
+                  if (error) return setCodeError('الرمز غير صحيح أو انتهت صلاحيته')
+                  setCodeAsk(false)
+                  await save(true)
+                }}
+                className="h-11 flex-[2] rounded-field bg-brand text-[13px] font-extrabold text-white disabled:opacity-60"
+              >
+                {t('تأكيد')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {notice && <Notice text={notice.text} tone={notice.tone} />}
       <div className="card p-5">
         <div className="mb-5 flex flex-col items-center gap-2">
@@ -332,7 +383,7 @@ function ProfileSettings() {
             <input dir="auto" value={form.social} placeholder={t('أضف اسم المستخدم أو رابط الحساب')} onChange={(e) => set({ social: e.target.value })} className={inputClass} />
           </Field>
         </div>
-        <button type="button" disabled={busy} onClick={save} className="mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={() => save()} className="mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
           {busy && <Loader2 className="size-4 animate-spin" />}
           {t(busy ? 'جارٍ الحفظ...' : 'حفظ التعديلات')}
         </button>

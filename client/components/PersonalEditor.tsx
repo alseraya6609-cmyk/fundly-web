@@ -46,6 +46,7 @@ import {
   type FormField,
   type Installment,
   type Values,
+  addDocument,
 } from '@/lib/personalWrite'
 import { Sheet } from './ui'
 import { Confirm } from './Confirm'
@@ -504,6 +505,8 @@ function FormBody({
   const [values, setValues] = useState<Values>(start.values)
   const [custom, setCustomState] = useState<Values>(start.custom)
   const [file, setFile] = useState<File | null>(null)
+  // مرفقات إضافية بجانب الأول (كالتطبيق): تُحفظ في «مرفقات إضافية».
+  const [moreFiles, setMoreFiles] = useState<File[]>([])
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -548,6 +551,8 @@ function FormBody({
       let created: Entry | null = null
       if (entry) await updateEntry(entry, form, values, custom, currency, file, extras)
       else created = await createEntry(form, values, custom, currency, file, extras)
+      const target = entry ?? created
+      if (target) for (const more of moreFiles) await addDocument(target, more)
       await qc.invalidateQueries({ queryKey: ['personal'] })
       setConfirming(false)
       if (addAnother && created && onAnother) return onAnother(created)
@@ -611,6 +616,31 @@ function FormBody({
           ),
         )}
         {file && <AttachmentPreview file={file} onRemove={() => setFile(null)} onRename={setFile} />}
+        {moreFiles.map((f, i) => (
+          <AttachmentPreview
+            key={`${i}-${f.name}`}
+            file={f}
+            onRemove={() => setMoreFiles((x) => x.filter((_, j) => j !== i))}
+            onRename={(nf) => setMoreFiles((x) => x.map((y, j) => (j === i ? nf : y)))}
+          />
+        ))}
+        {(file || entry?.attachment_url) && (
+          <label data-testid="add-extra-attachment" className="col-span-2 flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-field text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+            <Plus className="size-4" />
+            {t('إضافة مرفق آخر')}
+            <input
+              type="file"
+              className="hidden"
+              accept="image/*,application/pdf"
+              onChange={async (e) => {
+                const picked = e.target.files?.[0]
+                e.target.value = ''
+                const named = await namedFile(picked)
+                if (named) setMoreFiles((x) => [...x, named])
+              }}
+            />
+          </label>
+        )}
         <label className="col-span-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
           <Paperclip className="size-4" />
           <span className="truncate">{t(file || entry?.attachment_url ? 'استبدال المرفق' : 'إرفاق مستند')}</span>
