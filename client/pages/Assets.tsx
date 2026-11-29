@@ -138,7 +138,7 @@ export default function Assets() {
         title="العقارات / الأنشطة التجارية / المركبات ووسائل النقل"
         subtitle="إدارة ومتابعة كل ما يتعلق بالأصول والاستثمار"
       />
-      <ModuleLinks />
+      <ModuleLinks modules={['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']} />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />

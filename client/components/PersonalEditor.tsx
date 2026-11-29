@@ -49,7 +49,7 @@ import {
 import { Sheet } from './ui'
 import { Confirm } from './Confirm'
 import { GeoFieldButton, PlaceModes } from './PlaceModes'
-import { namedFile } from '@/components/DocName'
+import { AttachmentPreview, namedFile } from '@/components/DocName'
 
 const GEO_FIELD = 'الموقع الجغرافي'
 const PLACES_FORM = 'مواقع وأماكن'
@@ -608,21 +608,10 @@ function FormBody({
             </span>
           ),
         )}
+        {file && <AttachmentPreview file={file} onRemove={() => setFile(null)} onRename={setFile} />}
         <label className="col-span-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
           <Paperclip className="size-4" />
-          <span className="truncate">{file ? file.name : t(entry?.attachment_url ? 'استبدال المرفق' : 'إرفاق مستند')}</span>
-          {file && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault()
-                setFile(null)
-              }}
-              aria-label={t('إزالة')}
-            >
-              <X className="size-4" />
-            </button>
-          )}
+          <span className="truncate">{t(file || entry?.attachment_url ? 'استبدال المرفق' : 'إرفاق مستند')}</span>
           <input
             type="file"
             className="hidden"

@@ -7,7 +7,8 @@ import { Chevron, IconBadge } from './ui'
  * «الملخص الشامل» و«التقارير / الأرشيف» بجانب بعض في صفحة كل قسم
  * (ModuleSummaryCard في التطبيق): التقارير والأرشيف خرجا من الشريط السفلي.
  */
-export function ModuleLinks() {
+/** modules: أقسام الصفحة (تقاريرها وأرشيفها وحدها، كالتطبيق). */
+export function ModuleLinks({ modules = [] }: { modules?: string[] }) {
   const { t } = useI18n()
   const card = (to: string, icon: LucideIcon, label: string, id: string) => (
     <Link to={to} data-testid={id} className="card flex items-center gap-2 px-3 py-3 hover:bg-line/70">
@@ -19,7 +20,7 @@ export function ModuleLinks() {
   return (
     <div className="mb-4 grid grid-cols-2 gap-2">
       {card('/summary', LayoutDashboard, 'الملخص الشامل', 'module-summary')}
-      {card('/reports', FileBarChart, 'التقارير / الأرشيف', 'module-reports')}
+      {card(modules.length ? `/reports?m=${encodeURIComponent(modules.join('|'))}` : '/reports', FileBarChart, 'التقارير / الأرشيف', 'module-reports')}
     </div>
   )
 }

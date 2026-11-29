@@ -113,3 +113,54 @@ export function DocNameHost() {
     </div>
   )
 }
+
+/** المرفق المختار قبل الحفظ (كالتطبيق AppRemovableAttachment): مصغّر الصورة
+ *  أو أيقونة الملف، وعليه × للإلغاء، وتحته خانة اسمه. */
+export function AttachmentPreview({ file, onRemove, onRename }: { file: File; onRemove: () => void; onRename: (f: File) => void }) {
+  const { t } = useI18n()
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    if (!file.type.startsWith('image/')) return setUrl('')
+    const u = URL.createObjectURL(file)
+    setUrl(u)
+    return () => URL.revokeObjectURL(u)
+  }, [file])
+  const ext = extensionOf(file.name)
+  const base = ext ? file.name.slice(0, -ext.length) : file.name
+  return (
+    <div data-testid="attachment-preview" className="col-span-2 rounded-field border border-hairline bg-white p-3">
+      <p className="text-[12px] font-extrabold text-muted">{t('مرفق')}</p>
+      <div className="relative mt-2 inline-block">
+        {url ? (
+          <img src={url} alt="" className="h-[72px] w-24 rounded-inner object-cover" />
+        ) : (
+          <span className="grid h-[72px] w-24 place-items-center rounded-inner bg-field text-muted">
+            <FileText className="size-7" />
+          </span>
+        )}
+        <button
+          type="button"
+          data-testid="attachment-remove"
+          aria-label={t('إزالة')}
+          onClick={onRemove}
+          className="absolute -start-2 -top-2 grid size-6 place-items-center rounded-full bg-danger text-[14px] font-extrabold text-white"
+        >
+          ×
+        </button>
+      </div>
+      <label className="mt-2 flex flex-col gap-1">
+        <span className="text-[11.5px] font-bold text-sub">{t('اسم المرفق')}</span>
+        <input
+          dir="auto"
+          data-testid="attachment-name"
+          defaultValue={base}
+          onChange={(e) => {
+            const typed = e.target.value.trim().replace(/[\\/:*?"<>|]/g, '_')
+            if (typed) onRename(new File([file], `${typed}${ext}`, { type: file.type, lastModified: file.lastModified }))
+          }}
+          className="h-10 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title outline-none focus:border-gold"
+        />
+      </label>
+    </div>
+  )
+}

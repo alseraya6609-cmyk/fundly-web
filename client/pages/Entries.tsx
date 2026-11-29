@@ -175,7 +175,7 @@ function EntriesPage({
   return (
     <div>
       <PageHeader icon={icon} color={color} title={title} subtitle={subtitle} />
-      <ModuleLinks />
+      <ModuleLinks modules={page === 'shared' ? ['الالتزامات المشتركة'] : ['الالتزامات الشخصية']} />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />

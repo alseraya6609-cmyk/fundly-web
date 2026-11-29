@@ -33,7 +33,7 @@ import {
 import { Confirm } from './Confirm'
 import { FndCopy, fndIn } from './FndCopy'
 import { Sheet } from './ui'
-import { namedFile } from '@/components/DocName'
+import { AttachmentPreview, namedFile } from '@/components/DocName'
 
 /*
   نموذج الالتزام المشترك (_openSharedEntryForm): الأنواع الثلاثة بحقولها،
@@ -214,6 +214,20 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   const [v, setV] = useState<SharedValues>(start)
   const [file, setFile] = useState<File | null>(null)
   const [picking, setPicking] = useState(false)
+  // «مقدم الطلب»: اختيار شخص آخر من النافذة نفسها.
+  const [pickingRequester, setPickingRequester] = useState(false)
+  // خانتا العضو الجديد: «الطرف الآخر» و«الرقم التعريفي للطرف الآخر».
+  const [newName, setNewName] = useState('')
+  const [newFnd, setNewFnd] = useState('')
+  useEffect(() => {
+    const id = normalizeFnd(newFnd)
+    if (!isValidFnd(id) || id === fnd) return
+    let alive = true
+    nameForFnd(id).then((name) => alive && name && setNewName(name))
+    return () => {
+      alive = false
+    }
+  }, [newFnd, fnd])
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -234,6 +248,34 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       if (!x.manager) return { ...x, manager: name, order: [...order, name] }
       return { ...x, members: [...x.members, name], order: [...order, name] }
     })
+  }
+  /** مقدم الطلب (المسؤول): اسمي أو شخص آخر؛ السابق يبقى عضوًا. */
+  function setRequester(name: string) {
+    setPickingRequester(false)
+    setV((x) => {
+      if (!name || name === x.manager) return x
+      const members = [...x.members.filter((m) => m !== name), ...(x.manager ? [x.manager] : [])]
+      const order = x.order.length ? (x.order.includes(name) ? x.order : [name, ...x.order]) : x.order
+      return { ...x, manager: name, members, order }
+    })
+  }
+  /** «+ إضافة عضو» من الخانتين؛ بلا مقدم طلب بعد: أنا تلقائيًا. */
+  function addInline() {
+    const name = newName.trim()
+    const id = normalizeFnd(newFnd)
+    if (!name) return setError('اكتب اسم الطرف الآخر أو اختره من الأفراد')
+    if (newFnd.trim() && !isValidFnd(id)) return setError('الرقم التعريفي غير صحيح')
+    const entry = isValidFnd(id) ? `${name} (${id})` : name
+    if ((fnd && id === fnd) || entry === meEntry) return setError('اسمك في «مقدم الطلب» أو مُضاف مسبقًا في القائمة')
+    if (peopleOf(v).includes(entry)) return setError('مُضاف مسبقًا في القائمة')
+    setError('')
+    setV((x) => {
+      const base = x.manager ? x : { ...x, manager: meEntry, order: x.order.length ? [meEntry, ...x.order] : x.order }
+      const order = base.order.length ? [...base.order, entry] : base.order
+      return { ...base, members: [...base.members, entry], order }
+    })
+    setNewName('')
+    setNewFnd('')
   }
   function removePerson(name: string) {
     setV((x) => {
@@ -391,6 +433,30 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           <span className="text-[12px] font-bold text-sub">
             {t(f.kind === 'team' ? f.label : 'المسؤول / الأعضاء')} ({people.length})<span className="text-danger"> *</span>
           </span>
+          {/* ١) مقدم الطلب: اسمي أو شخص آخر. */}
+          <div data-testid="team-requester" className="rounded-inner bg-field px-3 py-2.5">
+            <p className="text-[12px] font-extrabold text-title">{t('مقدم الطلب')}</p>
+            <p dir="auto" className="mt-0.5 text-[12.5px] font-bold text-muted">
+              {v.manager ? shown(v.manager) : t(needsCollect ? 'اختر طريقة تحصيل المبلغ أولًا' : 'اختر: اسمي أو شخص آخر')}
+            </p>
+            <div className="mt-2 flex gap-2">
+              {(
+                [
+                  ['اسمي', !!v.manager && v.manager === meEntry, () => setRequester(meEntry)],
+                  ['شخص آخر', !!v.manager && v.manager !== meEntry, () => setPickingRequester(true)],
+                ] as const
+              ).map(([label, on, act]) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => (needsCollect ? setError('اختر طريقة تحصيل المبلغ أولًا') : (setError(''), act()))}
+                  className={cn('h-8 rounded-full border border-brand px-4 text-[12px] font-extrabold', on ? 'bg-brand text-white' : 'bg-white text-brand')}
+                >
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+          </div>
           {isRosca && <p className="text-[11.5px] text-muted">{t('ترتيب الاستلام — الأول يستلم أولًا')}</p>}
           {people.map((n, i) => (
             <div key={n} className="flex flex-wrap items-center gap-2 rounded-inner bg-field px-3 py-2">
@@ -452,39 +518,66 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
               )}
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
-              if (needsTotal) return setError('أدخل المساهمة أولًا')
-              setError('')
-              setPicking(true)
-            }}
-            className="flex h-11 items-center justify-center gap-2 rounded-inner border border-dashed border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
-          >
-            <UserPlus className="size-4" />
-            {t(v.manager ? 'إضافة عضو — من الأفراد أو بالرقم التعريفي' : 'اختر المسؤول أولًا — من الأفراد أو بالرقم التعريفي')}
-          </button>
+          {/* ٢) و٣) الطرف الآخر ورقمه التعريفي تحت بعض، ثم «+ إضافة عضو» (كأسماء القرعة). */}
+          <div data-testid="team-add" className="flex flex-col gap-2 rounded-inner bg-field p-2.5">
+            <div className="flex gap-2">
+              <input
+                dir="auto"
+                data-testid="team-new-name"
+                value={newName}
+                placeholder={t('الطرف الآخر')}
+                aria-label={t('الطرف الآخر')}
+                onChange={(e) => setNewName(e.target.value)}
+                className={cn(inputClass, 'bg-white')}
+              />
+              <button
+                type="button"
+                aria-label={t('من الأفراد')}
+                title={t('من الأفراد')}
+                onClick={() => {
+                  if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
+                  if (needsTotal) return setError('أدخل المساهمة أولًا')
+                  setError('')
+                  setPicking(true)
+                }}
+                className="grid size-12 shrink-0 place-items-center rounded-field border border-brand bg-white text-brand"
+              >
+                <UserPlus className="size-5" />
+              </button>
+            </div>
+            <input
+              dir="ltr"
+              data-testid="team-new-fnd"
+              value={newFnd}
+              placeholder={t('الرقم التعريفي للطرف الآخر (اختياري)')}
+              aria-label={t('الرقم التعريفي للطرف الآخر (اختياري)')}
+              onChange={(e) => setNewFnd(e.target.value)}
+              className={cn(inputClass, 'bg-white')}
+            />
+            <button
+              type="button"
+              data-testid="team-add-button"
+              onClick={() => {
+                if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
+                if (needsTotal) return setError('أدخل المساهمة أولًا')
+                addInline()
+              }}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+            >
+              <Plus className="size-4" />
+              {t('إضافة عضو')}
+            </button>
+          </div>
         </div>
       )
     }
     if (f.kind === 'attachment')
       return (
-        <label key={f.label} className="col-span-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+        <div key={f.label} className="col-span-2 flex flex-col gap-2">
+          {file && <AttachmentPreview file={file} onRemove={() => setFile(null)} onRename={setFile} />}
+        <label className="col-span-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
           <Paperclip className="size-4" />
-          <span className="truncate">{file ? file.name : t(entry?.attachment_url ? 'استبدال المرفق' : 'إرفاق مستند')}</span>
-          {file && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault()
-                setFile(null)
-              }}
-              aria-label={t('إزالة')}
-            >
-              <X className="size-4" />
-            </button>
-          )}
+          <span className="truncate">{t(file || entry?.attachment_url ? 'استبدال المرفق' : 'إرفاق مستند')}</span>
           <input
             type="file"
             className="hidden"
@@ -497,6 +590,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             }}
           />
         </label>
+        </div>
       )
     return null
   }
@@ -521,6 +615,15 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
         managerWord={/رحلة/.test(form.label) ? 'مديرًا للرحلة' : 'مسؤولًا'}
         onPick={addPerson}
         onClose={() => setPicking(false)}
+      />
+      <MemberPicker
+        open={pickingRequester}
+        me={fnd}
+        exclude={v.manager ? [v.manager] : []}
+        meEntry={meEntry}
+        managerWord={/رحلة/.test(form.label) ? 'مديرًا للرحلة' : 'مسؤولًا'}
+        onPick={setRequester}
+        onClose={() => setPickingRequester(false)}
       />
       <Confirm
         open={confirming}

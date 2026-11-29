@@ -108,7 +108,7 @@ export default function People() {
   return (
     <div>
       <PageHeader icon={Users} color={MODULE_COLORS.people} title="الأفراد والجهات" subtitle="سجل الأفراد والجهات ومستنداتهم والتزاماتهم" />
-      <ModuleLinks />
+      <ModuleLinks modules={['الأفراد والجهات', 'الالتزامات الشخصية']} />
 
       {/* «أنا» داخل الأفراد والجهات كما في التطبيق */}
       {!moduleHidden(hidden, 'personal') && (

@@ -99,8 +99,9 @@ export function AppShell() {
               key={item.to}
               to={item.to}
               end={item.to === '/'}
-              style={{ order: i < 2 ? i : 3 }}
-              className={cn('flex flex-col items-center gap-1 py-2', i < 2 ? 'flex-1' : 'flex-[2]')}
+              // أربع خانات متساوية: الرئيسية، «+ إضافة جديدة»، المستندات، المزيد.
+              style={{ order: i === 0 ? 0 : i + 1 }}
+              className="flex flex-1 flex-col items-center gap-1 py-2"
             >
               {({ isActive }) => (
                 <>
@@ -128,8 +129,8 @@ export function AppShell() {
             type="button"
             data-testid="nav-add-new"
             onClick={() => setAdding(true)}
-            style={{ order: 2 }}
-            className="flex flex-col items-center gap-1 px-2 py-2"
+            style={{ order: 1 }}
+            className="flex flex-1 flex-col items-center gap-1 py-2"
           >
             <span className="grid h-9 w-13 place-items-center rounded-inner bg-gradient-to-br from-brand to-brand-dark text-white shadow-md">
               <Plus className="size-6" strokeWidth={2.6} />

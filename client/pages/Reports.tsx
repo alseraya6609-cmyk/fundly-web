@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Archive, Eye, FileText, Inbox, Loader2, Package, Plus, RotateCcw, Search, Trash2 } from 'lucide-react'
@@ -113,8 +114,10 @@ function NewReport({
   onClose,
   onCreate,
   itemOptions = [],
+  modules = [],
 }: {
   itemOptions?: [string, string][]
+  modules?: string[]
   archive: boolean
   busy: boolean
   error: string
@@ -122,7 +125,7 @@ function NewReport({
   onCreate: (filter: ReportFilter, title: string, reason: string) => void
 }) {
   const { t } = useI18n()
-  const [module, setModule] = useState('الكل')
+  const [module, setModule] = useState(modules[0] ?? 'الكل')
   const [period, setPeriod] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -176,7 +179,7 @@ function NewReport({
         <Select
           label="القسم"
           value={module}
-          options={REPORT_MODULES}
+          options={modules.length ? modules : REPORT_MODULES}
           onChange={(v) => {
             setModule(v)
             if (!statusesFor(v).includes(status)) setStatus('')
@@ -389,8 +392,12 @@ export default function Reports() {
   const [deleting, setDeleting] = useState<SavedReport | null>(null)
   const qc = useQueryClient()
 
-  const recent = saved.data?.recent ?? []
-  const archived = saved.data?.archived ?? []
+  // من صفحة قسم (?m=): تقاريره وأرشيفه وحده، والإنشاء على أقسامه.
+  const [params] = useSearchParams()
+  const pageModules = (params.get('m') ?? '').split('|').filter(Boolean)
+  const ofPage = (r: SavedReport) => !pageModules.length || pageModules.includes(r.type)
+  const recent = (saved.data?.recent ?? []).filter(ofPage)
+  const archived = (saved.data?.archived ?? []).filter(ofPage)
   const source = tab === 'recent' ? recent : archived
 
   const list = useMemo(() => {
@@ -563,6 +570,7 @@ export default function Reports() {
           error={error}
           onClose={() => setCreating(false)}
           onCreate={create}
+          modules={pageModules}
           itemOptions={[...new Map(items.filter((i) => i.title.trim()).map((i) => [i.title.trim(), scopeLabel(i.scope)] as [string, string])).entries()]}
         />
       )}
