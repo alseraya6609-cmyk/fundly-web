@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { Building, CheckCircle2, Copy, MessageCircle, Plus, Printer, Share2, UserRound } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { money } from '@/lib/format'
@@ -164,7 +165,8 @@ export function AssetPeopleBox({ asset, editable, onDone }: { asset: Asset; edit
       ) : (
         <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
           {shown.map((p) => (
-            <div key={p.fullName} className="card-inner flex items-center gap-2 px-3 py-2.5">
+            // الضغط يفتح صفحة الشخص: ملخصه ومرفقاته.
+            <Link key={p.fullName} to={`/people?name=${encodeURIComponent(String(p.fullName ?? '').trim())}`} data-testid="asset-person" className="card-inner flex items-center gap-2 px-3 py-2.5 hover:ring-1 hover:ring-brand">
               {String(p.typeKey ?? '').startsWith('entity') ? <Building className="size-4 shrink-0 text-brand" /> : <UserRound className="size-4 shrink-0 text-brand" />}
               <span dir="auto" className="min-w-0 flex-1 truncate text-[13px] font-extrabold text-title">
                 {t(String(p.categoryName ?? ''))} — {p.fullName}
@@ -172,7 +174,7 @@ export function AssetPeopleBox({ asset, editable, onDone }: { asset: Asset; edit
               <span dir="ltr" className="shrink-0 text-[12px] font-bold text-sub">
                 {phoneOf(p) || t('بلا هاتف')}
               </span>
-            </div>
+            </Link>
           ))}
         </div>
       )}

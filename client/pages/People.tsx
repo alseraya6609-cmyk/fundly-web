@@ -77,7 +77,9 @@ export default function People() {
     next.delete('add')
     setParams(next, { replace: true })
   }, [params, setParams])
-  const open = openIndex !== null ? all[Number(openIndex)] : undefined
+  // ?name= يفتح الشخص باسمه (من صفحة عقار أو أصل).
+  const openName = params.get('name')
+  const open = openIndex !== null ? all[Number(openIndex)] : openName ? all.find((p) => String(p.fullName ?? '').trim() === openName.trim()) : undefined
 
   async function runAction() {
     if (!open || !action) return

@@ -1,21 +1,25 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, Car, ClipboardList, Plane, Store, UserRound, UsersRound, Users, type LucideIcon } from 'lucide-react'
+import { Building2, Car, ChevronLeft, ChevronRight, ClipboardList, Plane, Store, UserRound, UsersRound, Users, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
-import { MODULE_COLORS } from '@/lib/catalog'
+import { MODULE_COLORS, PERSONAL_GROUPS } from '@/lib/catalog'
+import { ADD_MENU } from '@/lib/personalWrite'
 import { IconBadge, Sheet } from './ui'
 
 type AddType = { key: string; label: string; icon: LucideIcon; to: string }
 type AddGroup = { title: string; icon: LucideIcon; color: string; types: AddType[] }
 
 /**
- * «+ إضافة جديدة» (_openAddNewSheet في التطبيق): نافذة «أدواتي» بأقسامها
- * الثلاثة، وكل نوع يفتح صفحة قسمه على نموذج الإضافة مباشرة (?add=).
+ * «+ إضافة جديدة» (_openAddNewSheet في التطبيق): قائمة بأقسامها الثلاثة
+ * (صف لكل نوع)، وكل نوع يفتح صفحة قسمه على نموذج الإضافة مباشرة (?add=)،
+ * و«أنا» تعرض أنواعها كلها في النافذة نفسها.
  * القسم الذي أخفته الإدارة لا يظهر.
  */
 export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useI18n()
+  const { t, dir } = useI18n()
   const navigate = useNavigate()
+  const [step, setStep] = useState<'main' | 'personal'>('main')
   const { hidden } = useSession()
   const on = (page: string) => !moduleHidden(hidden, page)
   const groups: AddGroup[] = (
@@ -56,36 +60,58 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
     ] as AddGroup[]
   ).filter((g) => g.types.length > 0)
 
+  // «أنا»: أنواعها كلها في قائمة واحدة داخل النافذة (خطوة واحدة بدل «أنا» ← الفئة ← النوع).
+  const personalMenu = on('personal')
+    ? ADD_MENU.filter((c) => !hidden.has(`category:personal:${PERSONAL_GROUPS.find((g) => g.key === c.group)?.label ?? c.title}`))
+    : []
+  const go = (to: string) => {
+    setStep('main')
+    onClose()
+    navigate(to)
+  }
+  const Arrow = dir === 'rtl' ? ChevronLeft : ChevronRight
+  const row = (key: string, label: string, Icon: LucideIcon, color: string, onClick: () => void) => (
+    <button key={key} type="button" data-testid={`add-${key}`} onClick={onClick} className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60">
+      <IconBadge icon={Icon} color={color} size={36} />
+      <span className="flex-1 text-[14.5px] font-extrabold text-title">{t(label)}</span>
+      <Arrow className="size-5 text-muted" />
+    </button>
+  )
+
   return (
-    <Sheet open={open} onClose={onClose}>
+    <Sheet
+      open={open}
+      onClose={() => {
+        setStep('main')
+        onClose()
+      }}
+    >
       <div data-testid="add-new-sheet">
-        <p className="text-[20px] font-extrabold text-title">{t('أدواتي')}</p>
-        <p className="mt-0.5 text-[12.5px] text-sub">{t('اختر ما تريد إضافته')}</p>
-        {groups.map((g) => (
-          <div key={g.title} className="mt-5">
-            <p className="flex items-center gap-1.5 text-[14px] font-extrabold text-title">
-              <g.icon className="size-[18px]" style={{ color: g.color }} />
-              {t(g.title)}
-            </p>
-            <div className="mt-2 grid grid-cols-3 gap-2">
-              {g.types.map((type) => (
-                <button
-                  key={type.key}
-                  type="button"
-                  data-testid={`add-${type.key}`}
-                  onClick={() => {
-                    onClose()
-                    navigate(type.to)
-                  }}
-                  className="flex flex-col items-center gap-2 rounded-inner bg-surface px-2 py-3 hover:bg-line"
-                >
-                  <IconBadge icon={type.icon} color={g.color} size={38} />
-                  <span className="text-[13px] font-extrabold text-title">{t(type.label)}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+        <div className="flex items-center gap-2">
+          {step === 'personal' && (
+            <button type="button" data-testid="add-back" aria-label={t('رجوع')} onClick={() => setStep('main')} className="grid size-8 place-items-center rounded-full bg-surface text-body">
+              {dir === 'rtl' ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
+            </button>
+          )}
+          <p className="text-[19px] font-extrabold text-title">{t(step === 'personal' ? 'أنا' : 'إضافة جديدة')}</p>
+        </div>
+        {step === 'main'
+          ? groups.map((g) => (
+              <div key={g.title} className="mt-4">
+                <p className="text-[12.5px] font-extrabold text-muted">{t(g.title)}</p>
+                <div>
+                  {g.types.map((type) =>
+                    row(type.key, type.label, type.icon, g.color, type.key === 'personal' && personalMenu.length ? () => setStep('personal') : () => go(type.to)),
+                  )}
+                </div>
+              </div>
+            ))
+          : personalMenu.map((c) => (
+              <div key={c.group} className="mt-4">
+                <p className="text-[12.5px] font-extrabold text-muted">{t(c.title)}</p>
+                <div>{c.types.map((type) => row(`personal-${type}`, type, PERSONAL_GROUPS.find((g) => g.key === c.group)?.icon ?? UserRound, MODULE_COLORS.personal, () => go(`/me?add=${encodeURIComponent(type)}`)))}</div>
+              </div>
+            ))}
       </div>
     </Sheet>
   )

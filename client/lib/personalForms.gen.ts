@@ -640,6 +640,7 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "حالة العهدة",
         "kind": "select",
+        "hidden": true,
         "options": [
           "مستلمة",
           "قيد الاستخدام",

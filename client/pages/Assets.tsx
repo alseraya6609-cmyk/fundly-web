@@ -845,8 +845,9 @@ function AssetUnits({
                 type="button"
                 data-testid="pick-unit"
                 onClick={() => {
+                  // نموذج عقد الإيجار للوحدة مباشرة.
                   setPickingUnit(false)
-                  setUnit(u)
+                  setLeasing({ unit: u })
                 }}
                 className="card-inner flex items-center gap-2 px-3 py-2.5 text-start hover:ring-1 hover:ring-brand"
               >

@@ -234,6 +234,17 @@ function GeneralDocs({ items, folder, setFolder }: { items: GeneralDoc[]; folder
             const Icon = isFolder ? Folder : isNote ? StickyNote : item.type === 'image' ? FileImage : FileText
             const count = isFolder ? items.filter((i) => i.parentId === item.id).length : 0
             const expiry = parseDate(item.expiry)
+            // المجلد كبير بلا مستطيل حوله (كمجلدات الجوال)، واسمه وعدد ما فيه تحته.
+            if (isFolder)
+              return (
+                <button key={item.id} type="button" data-testid="general-folder" onClick={() => setFolder(item.id)} className="flex flex-col items-center gap-1 rounded-inner p-2 text-center hover:bg-surface">
+                  <Folder className="size-20" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
+                  <span dir="auto" className="line-clamp-2 break-words text-[13px] font-extrabold text-title">
+                    {t(item.name)}
+                  </span>
+                  <span className="text-[11px] text-muted">{count ? `${count} ${t('عنصر')}` : t('لا عناصر')}</span>
+                </button>
+              )
             return (
               <div
                 key={item.id}
