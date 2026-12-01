@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Apple, ArrowRight, Eye, EyeOff, KeyRound, Loader2, Lock, Mail, MessageSquareText, Phone, UserRound, Users } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
-import { useSession } from '@/lib/session'
+import { OAUTH_ERROR_KEY, signInWithGoogle, useSession } from '@/lib/session'
 import {
   finishSignUp,
   isValidNameParts,
@@ -188,7 +188,16 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  // خطأ العودة من Google (مثل حساب لوحة التحكم) يُعرض مرة واحدة.
+  const [error, setError] = useState(() => {
+    try {
+      const text = sessionStorage.getItem(OAUTH_ERROR_KEY) ?? ''
+      sessionStorage.removeItem(OAUTH_ERROR_KEY)
+      return text
+    } catch {
+      return ''
+    }
+  })
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -240,17 +249,17 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
       >
         {t('إنشاء حساب جديد')}
       </button>
-      <SoonMethods />
+      <SoonMethods onError={setError} />
     </form>
   )
 }
 
-/** طرق دخول لم تُفعَّل بعد: رصاصية وتحتها «قريبًا» (كما في التطبيق). */
-function SoonMethods() {
+/** Google يعمل، وبقية الطرق رصاصية وتحتها «قريبًا» (كما في التطبيق). */
+function SoonMethods({ onError }: { onError: (text: string) => void }) {
   const { t } = useI18n()
   const [note, setNote] = useState(false)
+  const [google, setGoogle] = useState(false)
   const items: [string, ReactNode][] = [
-    ['Google', <span key="g" className="text-[17px] font-black">G</span>],
     ['Apple', <Apple key="a" className="size-5" />],
     ['Facebook', <span key="f" className="text-[18px] font-black">f</span>],
     ['رمز SMS للهاتف', <MessageSquareText key="s" className="size-5" />],
@@ -263,6 +272,25 @@ function SoonMethods() {
         <span className="h-px flex-1 bg-line" />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          data-testid="login-google"
+          disabled={google}
+          onClick={async () => {
+            setGoogle(true)
+            onError('')
+            try {
+              await signInWithGoogle()
+            } catch (err) {
+              onError(messageOf(err))
+              setGoogle(false)
+            }
+          }}
+          className="flex h-14 items-center justify-center gap-2 rounded-field bg-white text-ink ring-1 ring-line hover:bg-surface disabled:opacity-60"
+        >
+          {google ? <Loader2 className="size-5 animate-spin text-brand" /> : <span className="text-[18px] font-black text-[#4285F4]">G</span>}
+          <span className="text-[12.5px] font-extrabold">Google</span>
+        </button>
         {items.map(([label, icon]) => (
           <button
             key={label}
@@ -279,6 +307,7 @@ function SoonMethods() {
         ))}
       </div>
       {note && <p className="mt-2 text-center text-[12px] font-bold text-gold-dark">{t('هذه الطريقة قريبًا — ادخل الآن بكلمة المرور')}</p>}
+      <p className="mt-2 text-center text-[11px] font-semibold text-muted">{t('بالمتابعة عبر Google فإنك توافق على شروط الاستخدام وسياسة الخصوصية.')}</p>
     </div>
   )
 }

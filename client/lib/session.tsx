@@ -162,6 +162,18 @@ async function loadProfile(user: User): Promise<Profile | null> {
   return (data as Profile) ?? null
 }
 
+/** رسالة خطأ الدخول بـ Google تُعرض في صفحة الدخول بعد العودة. */
+export const OAUTH_ERROR_KEY = 'fundly-oauth-error'
+
+/** الدخول بحساب Google: ينتقل إلى Google ثم يعود إلى الموقع بجلسة. */
+export async function signInWithGoogle() {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${window.location.origin}/?oauth=google` },
+  })
+  if (error) throw new SignInError(errorText(error))
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [user, setUser] = useState<User | null>(null)
@@ -208,7 +220,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true
     supabase.auth.getSession().then(async ({ data }) => {
-      const current = data.session?.user ?? null
+      let current = data.session?.user ?? null
+      // العودة من الدخول بـ Google (?oauth=google): فحص حساب لوحة التحكم
+      // كما في الدخول بكلمة المرور، ثم إزالة العلامة من الرابط.
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('oauth')) {
+        url.searchParams.delete('oauth')
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+        if (current) {
+          const { data: admin } = await supabase.rpc('fundly_is_admin_account')
+          if (admin === true) {
+            await supabase.auth.signOut()
+            current = null
+            try {
+              sessionStorage.setItem(OAUTH_ERROR_KEY, 'هذا الحساب مخصص للوحة التحكم ولا يُستخدم في التطبيق')
+            } catch {
+              /* المتصفح يمنع التخزين: يكفي الخروج */
+            }
+          }
+        }
+      }
       if (!alive) return
       setUser(current)
       await load(current).catch(() => {})
