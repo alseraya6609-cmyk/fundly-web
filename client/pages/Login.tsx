@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { Apple, ArrowRight, Eye, EyeOff, KeyRound, Loader2, Lock, Mail, MessageSquareText, Phone, UserRound, Users } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
-import { OAUTH_ERROR_KEY, signInWithGoogle, useSession } from '@/lib/session'
+import { OAUTH_ERROR_KEY, signInWithProvider, useSession } from '@/lib/session'
 import {
   finishSignUp,
   isValidNameParts,
@@ -254,16 +254,42 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
   )
 }
 
+/** الدخول بـ Facebook جاهز، لكن تطبيق Meta غير منشور بعد (ينتظر توثيق النشاط):
+ * يبقى «قريبًا» حتى يُنشر، ثم تُجعل القيمة true (كما في التطبيق _kFacebookLoginLive). */
+const FACEBOOK_PUBLIC = false
+
+/** زر Facebook يظهر للجميع بعد النشر، وقبله فقط برابط المراجعة /login?fb=1 (لمراجع Meta). */
+function facebookLive() {
+  if (FACEBOOK_PUBLIC) return true
+  try {
+    if (new URLSearchParams(window.location.search).get('fb') === '1') sessionStorage.setItem('fundly-fb-review', '1')
+    return sessionStorage.getItem('fundly-fb-review') === '1'
+  } catch {
+    return false
+  }
+}
+
 /** Google يعمل، وبقية الطرق رصاصية وتحتها «قريبًا» (كما في التطبيق). */
 function SoonMethods({ onError }: { onError: (text: string) => void }) {
   const { t } = useI18n()
   const [note, setNote] = useState(false)
-  const [google, setGoogle] = useState(false)
+  const [going, setGoing] = useState<'' | 'google' | 'facebook'>('')
+  const [FACEBOOK_LIVE] = useState(facebookLive)
   const items: [string, ReactNode][] = [
     ['Apple', <Apple key="a" className="size-5" />],
-    ['Facebook', <span key="f" className="text-[18px] font-black">f</span>],
+    ...(FACEBOOK_LIVE ? [] : ([['Facebook', <span key="f" className="text-[18px] font-black">f</span>]] as [string, ReactNode][])),
     ['رمز SMS للهاتف', <MessageSquareText key="s" className="size-5" />],
   ]
+  const go = async (provider: 'google' | 'facebook') => {
+    setGoing(provider)
+    onError('')
+    try {
+      await signInWithProvider(provider)
+    } catch (err) {
+      onError(messageOf(err))
+      setGoing('')
+    }
+  }
   return (
     <div className="mt-2">
       <div className="flex items-center gap-3 text-[11.5px] font-bold text-muted">
@@ -275,22 +301,25 @@ function SoonMethods({ onError }: { onError: (text: string) => void }) {
         <button
           type="button"
           data-testid="login-google"
-          disabled={google}
-          onClick={async () => {
-            setGoogle(true)
-            onError('')
-            try {
-              await signInWithGoogle()
-            } catch (err) {
-              onError(messageOf(err))
-              setGoogle(false)
-            }
-          }}
+          disabled={!!going}
+          onClick={() => go('google')}
           className="flex h-14 items-center justify-center gap-2 rounded-field bg-white text-ink ring-1 ring-line hover:bg-surface disabled:opacity-60"
         >
-          {google ? <Loader2 className="size-5 animate-spin text-brand" /> : <span className="text-[18px] font-black text-[#4285F4]">G</span>}
+          {going === 'google' ? <Loader2 className="size-5 animate-spin text-brand" /> : <span className="text-[18px] font-black text-[#4285F4]">G</span>}
           <span className="text-[12.5px] font-extrabold">Google</span>
         </button>
+        {FACEBOOK_LIVE && (
+        <button
+          type="button"
+          data-testid="login-facebook"
+          disabled={!!going}
+          onClick={() => go('facebook')}
+          className="flex h-14 items-center justify-center gap-2 rounded-field bg-[#1877F2] text-white hover:opacity-90 disabled:opacity-60"
+        >
+          {going === 'facebook' ? <Loader2 className="size-5 animate-spin" /> : <span className="text-[18px] font-black">f</span>}
+          <span className="text-[12.5px] font-extrabold">Facebook</span>
+        </button>
+        )}
         {items.map(([label, icon]) => (
           <button
             key={label}
@@ -307,7 +336,7 @@ function SoonMethods({ onError }: { onError: (text: string) => void }) {
         ))}
       </div>
       {note && <p className="mt-2 text-center text-[12px] font-bold text-gold-dark">{t('هذه الطريقة قريبًا — ادخل الآن بكلمة المرور')}</p>}
-      <p className="mt-2 text-center text-[11px] font-semibold text-muted">{t('بالمتابعة عبر Google فإنك توافق على شروط الاستخدام وسياسة الخصوصية.')}</p>
+      <p className="mt-2 text-center text-[11px] font-semibold text-muted">{t(FACEBOOK_LIVE ? 'بالمتابعة عبر Google أو Facebook فإنك توافق على شروط الاستخدام وسياسة الخصوصية.' : 'بالمتابعة عبر Google فإنك توافق على شروط الاستخدام وسياسة الخصوصية.')}</p>
     </div>
   )
 }

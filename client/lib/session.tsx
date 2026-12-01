@@ -165,14 +165,19 @@ async function loadProfile(user: User): Promise<Profile | null> {
 /** رسالة خطأ الدخول بـ Google تُعرض في صفحة الدخول بعد العودة. */
 export const OAUTH_ERROR_KEY = 'fundly-oauth-error'
 
-/** الدخول بحساب Google: ينتقل إلى Google ثم يعود إلى الموقع بجلسة. */
-export async function signInWithGoogle() {
+/** الدخول بحساب Google أو Facebook: ينتقل إلى المزوّد ثم يعود إلى الموقع بجلسة. */
+export async function signInWithProvider(provider: 'google' | 'facebook') {
   const { error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo: `${window.location.origin}/?oauth=google` },
+    provider,
+    options: {
+      redirectTo: `${window.location.origin}/?oauth=${provider}`,
+      ...(provider === 'facebook' ? { scopes: 'email,public_profile' } : {}),
+    },
   })
   if (error) throw new SignInError(errorText(error))
 }
+
+export const signInWithGoogle = () => signInWithProvider('google')
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
