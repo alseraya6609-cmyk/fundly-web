@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Archive, Ban, Building2, CheckCircle2, DoorOpen, FileSearch, LayoutGrid, MoreVertical, Pencil, Plus, Snowflake, Trash2, UserCheck, UserCog, UserRoundCheck } from 'lucide-react'
@@ -41,6 +41,7 @@ import { LeaseForm, type Renewal } from '@/components/LeaseForm'
 import { CancelContractFlow, UnitLeaseBox, currentContract } from '@/components/UnitLease'
 import { contractClosed } from '@/lib/leaseActions'
 import { payStatusLabel } from '@/components/UnitReceipt'
+import { MultiUnitCard, MultiUnitSheet, PropertyFollowUp, UnitMaintList, maintIsOpen, unitGroups, unitMaintOpen, unitMaintRows, type FollowData } from '@/components/PropertyFollow'
 import { ActivityLeaseBox, activityPrefill, branchPrefill } from '@/components/ActivityLease'
 import { ActivityBranches, ActivityEditSheet, ActivityEmployees } from '@/components/ActivityParts'
 import { VehicleLeaseBox, vehicleLeaseMode, vehicleTermsTemplate } from '@/components/VehicleLease'
@@ -61,6 +62,7 @@ export default function Assets() {
   const { t } = useI18n()
   const { hidden } = useSession()
   const assets = usePageAssets()
+  const entries = usePageEntries()
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState('all')
   const [search, setSearch] = useState('')
@@ -205,7 +207,8 @@ export default function Assets() {
                 color={group?.color ?? MODULE_COLORS.assets}
                 title={a.title}
                 type={[t(a.sub_type), a.location_or_type].filter(Boolean).join(' · ')}
-                badge={a.status ? a.status : undefined}
+                badge={isCancelledAsset(a) && pendingFollowUps(a.id, entries.data ?? []) > 0 ? 'ملغي - تحتاج متابعة' : a.status ? a.status : undefined}
+                badgeDanger={isCancelledAsset(a) && pendingFollowUps(a.id, entries.data ?? []) > 0}
                 meta={
                   [
                     delegatedOf(a.id) ? t(DELEGATED_LABEL) : outgoingBadge(outgoing.get(a.id)) ? t(outgoingBadge(outgoing.get(a.id))!) : '',
@@ -563,6 +566,17 @@ const docNeedsAttention = (e: AssetEntry) => {
   const d = flexDate((e.data ?? {})['تاريخ الانتهاء'])
   return !!d && (d.getTime() - todayStart().getTime()) / 86_400_000 <= 30
 }
+/** _pendingAssetFollowUpCount: بنود «المتابعة والتخطيط» القادمة غير المكتملة (وسم «ملغي - تحتاج متابعة»). */
+const pendingFollowUps = (assetId: string, entries: AssetEntry[]) => {
+  const today = todayStart().getTime()
+  return entries.filter((e) => {
+    if (e.asset_id !== assetId || e.kind !== 'rental') return false
+    const data = (e.data ?? {}) as Record<string, unknown>
+    if (!('نوع المتابعة' in data) || String(data['الحالة'] ?? '').includes('مكتمل')) return false
+    const d = flexDate(data['التاريخ'])
+    return !!d && d.getTime() >= today
+  }).length
+}
 /** _followUpNeedsAttention: بند متابعة حان وقته أو تأخّر ولم يُنجز. */
 const followNeedsAttention = (e: AssetEntry) => {
   const data = (e.data ?? {}) as Record<string, unknown>
@@ -590,8 +604,23 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
   const entries = usePageEntries()
   // المفوَّض على أقسام يرى سجلات أقسامه فقط (fundly_entry_sections).
   const mine = (entries.data ?? []).filter((e) => e.asset_id === asset.id && allowsEntryKind(delegation, e.kind))
-  const kinds = KINDS.filter(([k]) => mine.some((e) => e.kind === k))
+  // صيانة الوحدات محفوظة داخل كل وحدة: تظهر في «الصيانة» أيضًا (_propertyMaintenanceList).
+  const liveUnits = asset.category === 'real_estate' && (!delegation || delegation.wholeAsset) ? decodeUnits(asset.units_json).filter(unitIsLive) : []
+  const unitMaintCount = liveUnits.reduce((n, u) => n + unitMaintRows(u).length, 0)
+  const kinds = KINDS.filter(([k]) => mine.some((e) => e.kind === k) || (k === 'maintenance' && unitMaintCount > 0))
   const [kind, setKind] = useState<string | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  // «ما يحتاج متابعة» ← مستند: يفتح قسم المستندات هنا.
+  useEffect(() => {
+    const onKind = (e: Event) => {
+      const d = (e as CustomEvent<{ assetId: string; kind: string }>).detail
+      if (d?.assetId !== asset.id) return
+      setKind(d.kind)
+      window.setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+    }
+    window.addEventListener(RECORDS_KIND_EVENT, onKind)
+    return () => window.removeEventListener(RECORDS_KIND_EVENT, onKind)
+  }, [asset.id])
   const [menu, setMenu] = useState(false)
   const [form, setForm] = useState<{ group: AssetGroup; entry?: AssetEntry } | null>(null)
   const [removing, setRemoving] = useState<AssetEntry | null>(null)
@@ -603,7 +632,7 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
   const groups = ASSET_GROUPS_W.filter((g) => allowsEntryKind(delegation, g.kind))
   if (entries.isLoading) return <Loading />
   return (
-    <div className="mt-5">
+    <div className="mt-5 scroll-mt-4" ref={box} data-testid="asset-records">
       <div className="mb-2 flex items-center justify-between">
         <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
           <span className="h-4 w-1 rounded-full bg-gold" />
@@ -624,14 +653,28 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
                 key={k}
                 active={active === k}
                 label={label}
-                count={mine.filter((e) => e.kind === k).length}
+                count={mine.filter((e) => e.kind === k).length + (k === 'maintenance' ? unitMaintCount : 0)}
                 // نقطة حمراء: مستند منتهٍ أو قريب الانتهاء، أو متابعة حان وقتها.
-                dot={k === 'document' ? mine.some((e) => e.kind === k && docNeedsAttention(e)) : k === 'rental' ? mine.some((e) => e.kind === k && followNeedsAttention(e)) : false}
+                dot={
+                  k === 'document'
+                    ? mine.some((e) => e.kind === k && docNeedsAttention(e))
+                    : k === 'rental'
+                      ? mine.some((e) => e.kind === k && followNeedsAttention(e))
+                      : k === 'maintenance'
+                        ? liveUnits.some((u) => unitMaintRows(u).some(maintIsOpen))
+                        : false
+                }
                 onClick={() => setKind(k)}
               />
             ))}
           </div>
           <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
+            {active === 'maintenance' && unitMaintCount > 0 && (
+              <>
+                <UnitMaintList units={liveUnits} onOpenUnit={(u) => window.dispatchEvent(new CustomEvent(OPEN_UNIT_EVENT, { detail: { assetId: asset.id, key: unitKey(u) } }))} />
+                {mine.some((e) => e.kind === 'maintenance') && <p className="mt-1 text-[12.5px] font-extrabold text-gold-dark">{t('صيانة العقار')}</p>}
+              </>
+            )}
             {mine
               .filter((e) => e.kind === active)
               .slice(0, 60)
@@ -749,6 +792,43 @@ function AssetRecord({ entry, onEdit, onDelete }: { entry: AssetEntry; onEdit?: 
   )
 }
 
+export const OPEN_UNIT_EVENT = 'fundly-open-unit'
+export const RECORDS_KIND_EVENT = 'fundly-records-kind'
+
+/** _openAssetFollowUpBox: مستحقات العقود القائمة، والعقود المنتهية أو القريبة، والمستندات، والصيانة. */
+function propertyFollow(asset: Asset, units: PropertyUnit[], contracts: UnitContract[], payments: UnitPayment[], entries: AssetEntry[]): FollowData {
+  const mine = contracts.filter((c) => c.asset_id === asset.id)
+  const byId = new Map(mine.map((c) => [c.id, c]))
+  const nameOf = (c: UnitContract) => (c.unit_name ?? '').trim() || units.find((u) => unitKey(u) === c.unit_key)?.name || ''
+  const dues = payments
+    .filter((p) => {
+      const c = byId.get(p.contract_id)
+      if (!c || contractClosed(c) || c.status === 'pending') return false
+      const label = payStatusLabel(p)
+      return label === 'مستحقة' || label === 'متأخرة'
+    })
+    .sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? ''))
+    .map((p) => ({ unit: nameOf(byId.get(p.contract_id)!), key: byId.get(p.contract_id)!.unit_key, payment: p }))
+  const today = todayStart().getTime()
+  const seen = new Set<string>()
+  const ending: FollowData['contracts'] = []
+  for (const c of mine) {
+    if (c.status === 'pending' || contractClosed(c) || !c.end_date) continue
+    const group = (c.group_key ?? '').trim()
+    if (group && seen.has(group)) continue
+    if (group) seen.add(group)
+    const end = flexDate(c.end_date.slice(0, 10))
+    if (!end) continue
+    const days = Math.round((end.getTime() - today) / 86_400_000)
+    if (days < 0) ending.push({ contract: c, state: 'منتهي — يحتاج تجديدًا أو إلغاء' })
+    else if (days <= 30) ending.push({ contract: c, state: 'قارب على الانتهاء' })
+  }
+  const docs = entries
+    .filter((e) => e.asset_id === asset.id && e.kind === 'document' && docNeedsAttention(e))
+    .map((e) => ({ name: String((e.data ?? {})['اسم المستند'] ?? '').trim(), expiry: String((e.data ?? {})['تاريخ الانتهاء'] ?? '').trim() }))
+  return { dues, contracts: ending, docs, maint: units.filter(unitMaintOpen) }
+}
+
 /**
   وحدات العقار الحية (units_json بلا المؤرشفة والمحذوفة)، وكل وحدة تُفتح
   بتفاصيلها وأوامرها، و«إضافة وحدة» و«المرافق العامة» كما في صفحة العقار.
@@ -772,6 +852,20 @@ function AssetUnits({
   const [adding, setAdding] = useState<'units' | 'facilities' | null>(null)
   const [leasing, setLeasing] = useState<{ unit?: PropertyUnit; existing?: UnitContract; renewal?: Renewal; multi?: { key: string; name: string }[] } | null>(null)
   const allContracts = usePageContracts()
+  const allPayments = usePagePayments()
+  const allEntries = usePageEntries()
+  const [multiOpen, setMultiOpen] = useState<string | null>(null)
+  // يُفتح صندوق الوحدة من خارج القسم («صيانة الوحدات» في السجلات).
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const d = (e as CustomEvent<{ assetId: string; key: string }>).detail
+      if (d?.assetId !== asset.id) return
+      const u = decodeUnits(asset.units_json).filter(unitIsLive).find((x) => unitKey(x) === d.key)
+      if (u) (setMultiOpen(null), setUnit(u))
+    }
+    window.addEventListener(OPEN_UNIT_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_UNIT_EVENT, onOpen)
+  }, [asset.id, asset.units_json])
   const [multiError, setMultiError] = useState('')
   // بحث الوحدات (الاسم/الرقم/النوع/المستأجر/رقم العقد) وفلتر الحالة.
   const [unitQuery, setUnitQuery] = useState('')
@@ -799,6 +893,17 @@ function AssetUnits({
     } else if (unitState !== 'الكل' && (unitState === 'ملغاة' ? !(u.status ?? '').includes('ملغ') : u.status !== unitState)) return false
     return matches(unitQuery, u.name, u.unitNumber, u.type, u.status, c?.tenant_name ?? '', c ? contractNumberOf(c) : '')
   })
+  // العقد متعدد الوحدات بطاقة واحدة تفتح صفحته (_MultiUnitContractPage).
+  const groups = unitGroups(units, contractOf)
+  const grouped = new Set(groups.flatMap((g) => g.units))
+  const shownGroups = groups.filter((g) => g.units.some((u) => shownUnits.includes(u)))
+  const gridUnits = shownUnits.filter((u) => !grouped.has(u))
+  const multi = groups.find((g) => g.key === multiOpen) ?? null
+  const openUnitKey = (key: string, name: string) => {
+    const u = units.find((x) => unitKey(x) === key) ?? (name ? units.find((x) => x.name === name) : undefined)
+    if (u) setUnit(u)
+  }
+  const follow = property ? propertyFollow(asset, units, allContracts.data ?? [], allPayments.data ?? [], allEntries.data ?? []) : null
   return (
     <div className="mt-5">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -814,6 +919,14 @@ function AssetUnits({
           </button>
         )}
       </div>
+      {follow && units.length > 0 && (
+        <PropertyFollowUp
+          data={follow}
+          onOpenUnitKey={openUnitKey}
+          onOpenUnit={setUnit}
+          onOpenRecords={(kind) => window.dispatchEvent(new CustomEvent(RECORDS_KIND_EVENT, { detail: { assetId: asset.id, kind } }))}
+        />
+      )}
       {/* أول صفحة البناية: «عقد وحدة واحدة» و«عقد متعدد الوحدات». */}
       {editable && units.length > 1 && (
         <div className="mb-3 grid grid-cols-2 gap-2">
@@ -883,9 +996,16 @@ function AssetUnits({
         </div>
       )}
       {units.length > 0 && shownUnits.length === 0 && <p className="rounded-inner bg-surface px-3 py-3 text-center text-[12.5px] font-bold text-muted">{t('لا توجد وحدات مطابقة للبحث أو الفلتر.')}</p>}
-      {shownUnits.length > 0 && (
+      {shownGroups.length > 0 && (
+        <div className="mb-2 flex flex-col gap-2">
+          {shownGroups.map((g) => (
+            <MultiUnitCard key={g.key} group={g} onOpen={() => setMultiOpen(g.key)} />
+          ))}
+        </div>
+      )}
+      {gridUnits.length > 0 && (
         <div className="grid grid-cols-2 gap-2 rounded-inner bg-surface p-2 sm:grid-cols-3">
-          {shownUnits.slice(0, 300).map((u) => {
+          {gridUnits.slice(0, 300).map((u) => {
             const i = units.indexOf(u)
             const Icon = unitIcon(u.type)
             return (
@@ -932,6 +1052,17 @@ function AssetUnits({
             <p className="text-[12px] text-muted">{t('لا توجد بيانات حالياً')}</p>
           )}
         </>
+      )}
+      {multi && (
+        <MultiUnitSheet
+          assetId={asset.id}
+          title={asset.title}
+          group={multi}
+          payments={allPayments.data ?? []}
+          onClose={() => setMultiOpen(null)}
+          onOpenUnit={(u) => (setMultiOpen(null), setUnit(u))}
+          onManage={(u) => (setMultiOpen(null), setUnit(u))}
+        />
       )}
       {unit && (
         <UnitSheet

@@ -15,6 +15,7 @@ export function EntryCard({
   amount,
   meta,
   badge,
+  badgeDanger,
   onClick,
 }: {
   icon: LucideIcon
@@ -24,6 +25,8 @@ export function EntryCard({
   amount?: string
   meta?: string
   badge?: string
+  /** وسم أحمر (مثل «ملغي - تحتاج متابعة»). */
+  badgeDanger?: boolean
   onClick?: () => void
 }) {
   const { t } = useI18n()
@@ -40,7 +43,7 @@ export function EntryCard({
             {title}
           </p>
           {badge && (
-            <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
+            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${badgeDanger ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand'}`}>
               {t(badge)}
             </span>
           )}
