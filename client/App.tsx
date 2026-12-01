@@ -19,6 +19,7 @@ import Archive from '@/pages/Archive'
 import Trash from '@/pages/Trash'
 import Reports from '@/pages/Reports'
 import Salary from '@/pages/Salary'
+import Raffle from '@/pages/Raffle'
 import Contracts from '@/pages/Contracts'
 import Delegations from '@/pages/Delegations'
 import Support from '@/pages/Support'
@@ -84,6 +85,7 @@ export default function App() {
                 <Route path="requests" element={<Requests />} />
                 <Route path="notifications" element={<Notifications />} />
                 <Route path="salary" element={<Salary />} />
+                <Route path="raffle" element={<Raffle />} />
                 <Route path="contracts" element={<Contracts />} />
                 <Route path="delegations" element={<Delegations />} />
                 <Route path="support" element={<Support />} />

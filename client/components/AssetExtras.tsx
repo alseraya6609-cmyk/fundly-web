@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Building, CheckCircle2, Copy, MessageCircle, Plus, Printer, Share2, UserRound } from 'lucide-react'
+import { Building, CheckCircle2, Copy, FileDown, MessageCircle, Plus, Share2, UserRound } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { money } from '@/lib/format'
 import { errorText } from '@/lib/supabase'
@@ -11,7 +11,7 @@ import { addAnnex } from '@/lib/activityWrite'
 import { payNameOf } from '@/lib/leaseActions'
 import { Sheet } from './ui'
 import { PersonEditor } from './PersonEditor'
-import { printText } from './LeaseForm'
+import { HtmlPreview } from './RecordShare'
 
 /*
   أقسام صغيرة في تفاصيل الأصل (projects_activities_screen.dart):
@@ -214,12 +214,33 @@ export function vehicleDocumentText(asset: Asset, contract: UnitContract, paymen
   return lines.join('\n')
 }
 
-/** عرض نص المستند مع «مشاركة» و«نسخ» و«طباعة» (بدل Share.share في الجوال). */
+/** نص المستند صفحةَ A4 (shareTextAsPdf في التطبيق): العنوان والتاريخ، و«الحقل:» غامق. */
+export function textDocumentHtml(title: string, text: string, dir: 'rtl' | 'ltr') {
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const lines = text.trim().split(/\r?\n/)
+  const body = (lines[0]?.trim() === title.trim() ? lines.slice(1) : lines)
+    .map((raw) => {
+      const line = raw.trim()
+      if (!line) return '<div class="gap"></div>'
+      const i = line.indexOf(': ')
+      return i > 0 && i < 40 ? `<p><b>${esc(line.slice(0, i))}:</b> ${esc(line.slice(i + 2))}</p>` : `<p>${esc(line)}</p>`
+    })
+    .join('')
+  const d = new Date()
+  const two = (n: number) => String(n).padStart(2, '0')
+  const stamp = `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`
+  return `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:15mm 14mm}body{font-family:Cairo,Tahoma,sans-serif;color:#022E2A;margin:0;font-size:13px;line-height:1.7}.head{border-bottom:3px solid #0A5A50;padding-bottom:8px;margin-bottom:14px}h1{font-size:21px;color:#0A5A50;margin:0}.sub{color:#5C6B68;font-size:11px;margin-top:2px}p{margin:0 0 4px}b{color:#0A5A50}.gap{height:10px}.foot{margin-top:24px;border-top:1px solid #E4EAE8;padding-top:6px;color:#8A9895;font-size:10px}</style></head><body><div class="head"><h1>${esc(title)}</h1><div class="sub">${stamp}</div></div>${body}<div class="foot">Fundly</div></body></html>`
+}
+
+/** عرض نص المستند مع «PDF» و«مشاركة» و«نسخ» و«واتساب» (بدل Share.share في الجوال). */
 /** [phone]: رقم الطرف الآخر لزر «واتساب» (بدونه يختار المستخدم المحادثة). */
 export function TextShareSheet({ title, text, phone, onClose }: { title: string; text: string; phone?: string; onClose: () => void }) {
-  const { t } = useI18n()
+  const { t, dir } = useI18n()
   const [copied, setCopied] = useState(false)
+  const [pdf, setPdf] = useState(false)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  // كل ما يُشارك يصدر PDF أيضًا (طلب المالك): معاينة ثم «طباعة / حفظ PDF».
+  if (pdf) return <HtmlPreview title={t(title)} html={textDocumentHtml(t(title), text, dir)} onClose={() => setPdf(false)} />
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
@@ -227,9 +248,13 @@ export function TextShareSheet({ title, text, phone, onClose }: { title: string;
         {text}
       </pre>
       {copied && <p className="mt-2 text-[12px] font-bold text-brand">{t('تم النسخ')}</p>}
-      <div className="mt-4 grid grid-cols-3 gap-2">
+      <button type="button" data-testid="share-pdf" onClick={() => setPdf(true)} className="mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white">
+        <FileDown className="size-4" />
+        {t('PDF')}
+      </button>
+      <div className="mt-2 grid grid-cols-3 gap-2">
         {canShare && (
-          <button type="button" onClick={() => void navigator.share({ title: t(title), text }).catch(() => {})} className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[12.5px] font-extrabold text-white">
+          <button type="button" onClick={() => void navigator.share({ title: t(title), text }).catch(() => {})} className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand">
             <Share2 className="size-4" />
             {t('مشاركة')}
           </button>
@@ -246,10 +271,6 @@ export function TextShareSheet({ title, text, phone, onClose }: { title: string;
         >
           <Copy className="size-4" />
           {t('نسخ')}
-        </button>
-        <button type="button" onClick={() => printText(t(title), text)} className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand">
-          <Printer className="size-4" />
-          {t('طباعة')}
         </button>
         <a
           data-testid="share-whatsapp"

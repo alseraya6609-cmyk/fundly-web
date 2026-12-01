@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlarmClock, ArrowDownLeft, ArrowUpRight, Bell, Building2, CalendarDays, ClipboardList, FileText, FilterX, Inbox, LayoutDashboard, ListFilter, Plus, UsersRound, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
+import { AlarmClock, ArrowDownLeft, LayoutGrid, Rows3, ArrowUpRight, Bell, Building2, CalendarDays, ClipboardList, FileText, FilterX, Inbox, LayoutDashboard, ListFilter, Plus, UsersRound, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { useAssets, useInbox, usePeople, usePersonal, useShared, useStore } from '@/lib/data'
@@ -11,6 +11,11 @@ import { useRequestLists } from '@/lib/requestsList'
 import { imageSrc } from '@/lib/settingsWrite'
 import { Chevron, IconBadge, SectionTitle } from '@/components/ui'
 import { QuickAccessSheet, PINS_KEY, parsePins } from '@/components/QuickAccess'
+import { useQueryClient } from '@tanstack/react-query'
+import { mutateStore } from '@/lib/storeWrite'
+
+/** شكل الأيقونات الثلاث كما في التطبيق (home_layout_grid_v1): مربعات أو مستطيلات تحت بعض، ويُحفظ آخر اختيار. */
+const LAYOUT_KEY = 'home_layout_grid_v1'
 
 // home_layout_store.dart: الترتيب الافتراضي ومفاتيح الحفظ.
 const DEFAULT_ORDER = ['people', 'shared', 'assets'] as const
@@ -28,6 +33,20 @@ export default function Home() {
   const { t } = useI18n()
   const { profile, hidden } = useSession()
   const store = useStore()
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  const savedGrid = store.data?.[LAYOUT_KEY]
+  const [gridChoice, setGridChoice] = useState<boolean | null>(null)
+  const grid = gridChoice ?? (typeof savedGrid === 'boolean' ? savedGrid : true)
+  const chooseLayout = (next: boolean) => {
+    if (next === grid) return
+    setGridChoice(next)
+    mutateStore(LAYOUT_KEY, () => ({ t: 'b', v: next }))
+      .then(() => qc.invalidateQueries({ queryKey: ['store'] }))
+      .catch(() => {
+        // الاختيار يبقى ظاهرًا في هذه الجلسة ولو تعذّر حفظه.
+      })
+  }
   const personal = usePersonal()
   const shared = useShared()
   const assets = useAssets()
@@ -182,22 +201,41 @@ export default function Home() {
           </label>
           {filterOpen && (
             <div className="absolute end-0 top-16 z-30 w-64 rounded-inner border border-line bg-white p-2 shadow-xl">
-              {(['all', ...order] as const).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setModuleFilter(id)
-                    setFilterOpen(false)
-                  }}
-                  className={cn(
-                    'flex w-full items-center rounded-inner px-3 py-2.5 text-start text-[13.5px] font-bold',
-                    moduleFilter === id ? 'bg-brand-soft text-brand' : 'text-body hover:bg-surface',
-                  )}
-                >
-                  {t(id === 'all' ? 'الكل' : modules[id].title)}
-                </button>
-              ))}
+              {(['all', ...order] as const).flatMap((id) => {
+                const option = (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setModuleFilter(id)
+                      setFilterOpen(false)
+                    }}
+                    className={cn(
+                      'flex w-full items-center rounded-inner px-3 py-2.5 text-start text-[13.5px] font-bold',
+                      moduleFilter === id ? 'bg-brand-soft text-brand' : 'text-body hover:bg-surface',
+                    )}
+                  >
+                    {t(id === 'all' ? 'الكل' : modules[id].title)}
+                  </button>
+                )
+                // «أنا» قسم داخل «الأشخاص»: بعدها مباشرة «الأشخاص › أنا» (كما في فلتر التطبيق).
+                if (id !== 'people' || moduleHidden(hidden, 'personal')) return [option]
+                return [
+                  option,
+                  <button
+                    key="me"
+                    type="button"
+                    data-testid="home-filter-me"
+                    onClick={() => {
+                      setFilterOpen(false)
+                      navigate('/me')
+                    }}
+                    className="flex w-full items-center rounded-inner px-3 py-2.5 ps-7 text-start text-[13.5px] font-bold text-body hover:bg-surface"
+                  >
+                    {t('الأشخاص')} › {t('أنا')}
+                  </button>,
+                ]
+              })}
             </div>
           )}
         </div>
@@ -259,24 +297,56 @@ export default function Home() {
           )}
           <QuickAccessSheet open={quickOpen} onClose={() => setQuickOpen(false)} />
 
-          <SectionTitle>{t('أدواتي')}</SectionTitle>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <div className="flex items-center justify-between gap-2">
+            <SectionTitle>{t('أدواتي')}</SectionTitle>
+            <div className="mt-3 flex items-center gap-1 rounded-full bg-surface p-1 ring-1 ring-line">
+              {(
+                [
+                  [true, LayoutGrid, 'مربعات'],
+                  [false, Rows3, 'مستطيلات'],
+                ] as const
+              ).map(([value, Icon, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  data-testid={`home-layout-${value ? 'grid' : 'list'}`}
+                  aria-pressed={grid === value}
+                  aria-label={t(label)}
+                  title={t(label)}
+                  onClick={() => chooseLayout(value)}
+                  className={cn('grid size-8 place-items-center rounded-full', grid === value ? 'bg-brand text-white' : 'text-muted hover:text-brand')}
+                >
+                  <Icon className="size-4" />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className={cn('grid gap-3', grid ? 'grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}>
             {/* قبل وصول إعدادات الحساب لا تُرسم الأقسام الافتراضية، وإلا ظهر المخفي منها ثم اختفى. */}
             {store.isPending &&
               DEFAULT_ORDER.map((id) => <div key={id} aria-hidden className="card h-[178px] animate-pulse bg-line/60" />)}
             {!store.isPending && shownOrder.map((id) => {
               const m = modules[id]
               return (
-                <Link key={id} to={m.to} className="card flex flex-col gap-3 p-4 transition-colors hover:bg-line/70">
-                  <div className="flex items-start justify-between gap-2">
+                <Link key={id} to={m.to} data-testid={`home-module-${id}`} className={cn('card flex gap-3 p-4 transition-colors hover:bg-line/70', grid ? 'flex-col' : 'flex-col sm:flex-row sm:items-center')}>
+                  <div className={cn('flex gap-2', grid ? 'items-start justify-between' : 'min-w-0 flex-1 items-center gap-3')}>
                     <IconBadge icon={m.icon} color={m.color} size={46} solid />
-                    <Chevron className="mt-1" />
+                    {grid ? (
+                      <Chevron className="mt-1" />
+                    ) : (
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[15px] font-extrabold leading-snug text-title">{t(m.title)}</p>
+                        <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
+                      </div>
+                    )}
                   </div>
-                  <div className="-mt-1">
-                    <p className="text-[15px] font-extrabold leading-snug text-title">{t(m.title)}</p>
-                    <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  {grid && (
+                    <div className="-mt-1">
+                      <p className="text-[15px] font-extrabold leading-snug text-title">{t(m.title)}</p>
+                      <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
+                    </div>
+                  )}
+                  <div className={cn('grid grid-cols-2 gap-2', !grid && 'sm:w-[300px] sm:shrink-0')}>
                     {(
                       [
                         ['مالية تحتاج متابعة', Wallet, '#A6691A', follow[id][0]],

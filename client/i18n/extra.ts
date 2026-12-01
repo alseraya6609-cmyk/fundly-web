@@ -5,6 +5,16 @@
 type Row = [ar: string, en: string, fr: string, ur: string, zh: string]
 
 const rows: Row[] = [
+  ['مربعات', 'Tiles', 'Tuiles', 'خانے', '方块'],
+  ['مستطيلات', 'Rows', 'Lignes', 'قطاریں', '列表'],
+  ['لا مجلدات هنا', 'No folders here', 'Aucun dossier ici', 'یہاں کوئی فولڈر نہیں', '此处没有文件夹'],
+  ['لا يمكن نقل المجلد إلى داخله', 'A folder cannot be moved into itself', 'Un dossier ne peut pas être déplacé dans lui-même', 'فولڈر کو اس کے اندر منتقل نہیں کیا جا سکتا', '文件夹不能移动到自身内部'],
+  ['لا يمكن نسخ المجلد إلى داخله', 'A folder cannot be copied into itself', 'Un dossier ne peut pas être copié dans lui-même', 'فولڈر کو اس کے اندر کاپی نہیں کیا جا سکتا', '文件夹不能复制到自身内部'],
+  ['العنصر لم يعد موجودًا — حدّث الصفحة', 'The item no longer exists — refresh the page', 'L’élément n’existe plus — actualisez la page', 'آئٹم اب موجود نہیں — صفحہ ریفریش کریں', '该项目已不存在——请刷新页面'],
+  ['تعذّرت قراءة «عام» — نفّذ ذلك من التطبيق', 'Could not read “General” — do this in the app', 'Impossible de lire « Général » — faites-le dans l’application', '«عام» پڑھا نہیں جا سکا — یہ ایپ سے کریں', '无法读取“常规”——请在应用中操作'],
+  ['لا يوجد ملف مرفق لحفظه', 'There is no attached file to save', 'Aucun fichier joint à enregistrer', 'محفوظ کرنے کے لیے کوئی منسلک فائل نہیں', '没有可保存的附件'],
+  ['تعذّر تنزيل الملف — افتحه من التطبيق مرة ثم أعد المحاولة', 'Could not download the file — open it once in the app, then try again', 'Impossible de télécharger le fichier — ouvrez-le une fois dans l’application puis réessayez', 'فائل ڈاؤن لوڈ نہیں ہو سکی — ایک بار ایپ میں کھولیں پھر دوبارہ کوشش کریں', '无法下载文件——请先在应用中打开一次，然后重试'],
+  ['لا توجد نتائج محفوظة بعد', 'No saved results yet', 'Aucun résultat enregistré pour l’instant', 'ابھی کوئی محفوظ نتیجہ نہیں', '暂无已保存的结果'],
   ['أدخل البريد الإلكتروني أو الرقم التعريفي أو رقم الهاتف', 'Enter your email, ID number or phone number', 'Saisissez votre e-mail, numéro d’identification ou téléphone', 'ای میل، شناختی نمبر یا فون نمبر درج کریں', '请输入电子邮箱、识别号或电话号码'],
   ['إدارة ومتابعة الالتزامات المالية مع الآخرين', 'Manage and track financial commitments with others', 'Gérez et suivez vos engagements financiers avec les autres', 'دوسروں کے ساتھ مالی وابستگیوں کا انتظام اور پیروی', '管理并跟踪与他人的财务承诺'],
   ['إصدار الموقع', 'Website version', 'Version du site', 'ویب سائٹ ورژن', '网站版本'],

@@ -416,7 +416,11 @@ export function useDocuments() {
         list = []
       }
     }
-    return Array.isArray(list) ? (list.filter((x) => x && typeof x === 'object') as GeneralDoc[]) : []
+    const items = Array.isArray(list) ? (list.filter((x) => x && typeof x === 'object') as GeneralDoc[]) : []
+    // مجلد «ملاحظات» الثابت يظهر دائمًا كما في التطبيق (GeneralDocsStore.loadAll).
+    if (!items.some((i) => String(i.id) === 'general-notes-folder'))
+      items.unshift({ id: 'general-notes-folder', type: 'folder', name: 'ملاحظات', path: '', parentId: null, createdAt: '2000-01-01T00:00:00.000' })
+    return items.map((i) => ({ ...i, id: String(i.id), parentId: i.parentId == null || i.parentId === '' ? null : String(i.parentId) }))
   }, [store.data])
 
   return { loading, docs, general, error: personal.error || shared.error || assets.error }

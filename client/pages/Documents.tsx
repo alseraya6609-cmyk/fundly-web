@@ -5,8 +5,10 @@ import {
   FileImage,
   FileText,
   Folder,
+  FolderInput,
   FolderOpen,
   LayoutGrid,
+  MoreHorizontal,
   StickyNote,
   Store,
   UserRound,
@@ -18,7 +20,10 @@ import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { DOC_MODULES, daysLeft, hasFile, isExpired, isExpiringSoon, needsFollowup, parseDate, useDocuments, type AppDocument, type GeneralDoc } from '@/lib/documents'
 import { date, matches } from '@/lib/format'
-import { Chevron, Chip, Empty, IconBadge, Loading, PageHeader, SearchField, SectionTitle } from '@/components/ui'
+import { Chevron, Chip, Empty, IconBadge, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
+import { useQueryClient } from '@tanstack/react-query'
+import { NOTES_FOLDER_ID, copyFileToGeneral, copyGeneralItems, descendantsOf, moveGeneralItems } from '@/lib/generalDocsWrite'
+import { docDisplayName } from '@/lib/data'
 import { FileButton } from '@/components/FileButton'
 
 const MODULE_LOOK: Record<string, { icon: LucideIcon; color: string; label: string; page: string }> = {
@@ -57,6 +62,7 @@ export default function Documents() {
   const [search, setSearch] = useState('')
   const [onlyFollowup, setOnlyFollowup] = useState(false)
   const [folder, setFolder] = useState<string | null>(null)
+  const [notice, setNotice] = useState<{ text: string; error?: boolean } | null>(null)
 
   const visibleModules = DOC_MODULES.filter((m) => !moduleHidden(hidden, MODULE_LOOK[m].page))
   const visibleDocs = docs.filter((d) => visibleModules.includes(d.module as (typeof DOC_MODULES)[number]))
@@ -104,6 +110,11 @@ export default function Documents() {
         </div>
       )}
 
+      {notice && (
+        <div role="status" data-testid="docs-notice" className={`mb-3 rounded-inner px-4 py-3 text-[13px] font-bold ${notice.error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand-dark'}`}>
+          {notice.text}
+        </div>
+      )}
       <SearchField value={search} onChange={setSearch} placeholder="بحث" />
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -135,7 +146,7 @@ export default function Documents() {
               )
             })}
           </div>
-          <GeneralDocs items={general} folder={folder} setFolder={setFolder} />
+          <GeneralDocs items={general} folder={folder} setFolder={setFolder} onNotice={setNotice} />
         </>
       ) : (
         <>
@@ -158,7 +169,7 @@ export default function Documents() {
                 <SectionTitle count={items.length}>{t(module ? section : MODULE_LOOK[section]?.label ?? section)}</SectionTitle>
                 <div className="grid gap-2 lg:grid-cols-2">
                   {items.map((d) => (
-                    <DocCard key={d.key} doc={d} />
+                    <DocCard key={d.key} doc={d} general={general} onNotice={setNotice} />
                   ))}
                 </div>
               </div>
@@ -170,9 +181,22 @@ export default function Documents() {
   )
 }
 
-function DocCard({ doc }: { doc: AppDocument }) {
+function DocCard({ doc, general, onNotice }: { doc: AppDocument; general: GeneralDoc[]; onNotice: (n: { text: string; error?: boolean }) => void }) {
   const { t } = useI18n()
+  const qc = useQueryClient()
+  const [picking, setPicking] = useState(false)
   const look = MODULE_LOOK[doc.module]
+  const saveTo = async (target: string | null, path: string) => {
+    setPicking(false)
+    try {
+      const fromFile = docDisplayName(doc.localPath || doc.path || '')
+      await copyFileToGeneral({ bucket: doc.bucket, path: doc.path, localPath: doc.localPath }, doc.title || fromFile, target)
+      await qc.invalidateQueries({ queryKey: ['store'] })
+      onNotice({ text: `${t('تم الحفظ في')} «${path}»` })
+    } catch (e) {
+      onNotice({ text: t(String((e as Error)?.message ?? e)), error: true })
+    }
+  }
   return (
     <div className="card flex items-start gap-3 p-4">
       <IconBadge icon={FileText} color={look?.color ?? '#0A5A50'} size={44} />
@@ -199,15 +223,154 @@ function DocCard({ doc }: { doc: AppDocument }) {
             </span>
           )}
         </div>
-        {hasFile(doc) && <FileButton className="mt-2" file={{ bucket: doc.bucket, path: doc.path, localPath: doc.localPath }} />}
+        {hasFile(doc) && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <FileButton file={{ bucket: doc.bucket, path: doc.path, localPath: doc.localPath }} />
+            <button type="button" data-testid="doc-save-to-folder" onClick={() => setPicking(true)} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-bold text-brand ring-1 ring-line hover:bg-brand-soft">
+              <FolderInput className="size-4" />
+              {t('حفظ في مجلد')}
+            </button>
+          </div>
+        )}
       </div>
+      <FolderPicker open={picking} title="حفظ في مجلد" action="حفظ هنا" items={general} exclude={new Set()} onClose={() => setPicking(false)} onPick={saveTo} />
     </div>
   )
 }
 
-/** «عام»: مجلدات وملفات وملاحظات أضافها المستخدم في التطبيق. */
-function GeneralDocs({ items, folder, setFolder }: { items: GeneralDoc[]; folder: string | null; setFolder: (id: string | null) => void }) {
+/**
+ * اختيار المجلد كتطبيقات الملفات (_pickFolder): يبدأ من «عام» ويدخل المجلدات
+ * واحدًا واحدًا مع «رجوع» والمسار أعلاه، ثم زر الإجراء في المكان الحالي.
+ */
+function FolderPicker({
+  open,
+  title,
+  action,
+  items,
+  exclude,
+  onClose,
+  onPick,
+}: {
+  open: boolean
+  title: string
+  action: string
+  items: GeneralDoc[]
+  exclude: Set<string>
+  onClose: () => void
+  onPick: (id: string | null, path: string) => void
+}) {
   const { t } = useI18n()
+  const [current, setCurrent] = useState<string | null>(null)
+  const pathOf = (id: string | null) => {
+    const names: string[] = []
+    let at = id
+    for (let guard = 0; at && guard < 50; guard++) {
+      const f = items.find((i) => i.id === at)
+      if (!f) break
+      names.unshift(t(f.name))
+      at = f.parentId ?? null
+    }
+    return [t('عام'), ...names].join(' › ')
+  }
+  const folders = items.filter((i) => i.type === 'folder' && (i.parentId ?? null) === current && !exclude.has(i.id))
+  const close = () => {
+    setCurrent(null)
+    onClose()
+  }
+  return (
+    <Sheet open={open} onClose={close}>
+      <div data-testid="folder-picker">
+        <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
+        <div className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-sub">
+          {current && (
+            <button type="button" data-testid="folder-picker-back" onClick={() => setCurrent(items.find((i) => i.id === current)?.parentId ?? null)} className="text-brand underline">
+              {t('رجوع')}
+            </button>
+          )}
+          <span dir="auto" data-testid="folder-picker-path">{pathOf(current)}</span>
+        </div>
+        <div className="mt-3 max-h-[45vh] overflow-y-auto">
+          {folders.length === 0 ? (
+            <p className="py-6 text-center text-[13px] text-muted">{t('لا مجلدات هنا')}</p>
+          ) : (
+            folders.map((f) => (
+              <button key={f.id} type="button" data-testid="folder-picker-item" onClick={() => setCurrent(f.id)} className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60">
+                <Folder className="size-7 shrink-0" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
+                <span dir="auto" className="min-w-0 flex-1 truncate text-[14px] font-bold text-title">{t(f.name)}</span>
+                <Chevron className="size-4" />
+              </button>
+            ))
+          )}
+        </div>
+        <button
+          type="button"
+          data-testid="folder-picker-confirm"
+          onClick={() => {
+            const at = current
+            setCurrent(null)
+            onPick(at, pathOf(at))
+          }}
+          className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark"
+        >
+          {t(action)}
+        </button>
+      </div>
+    </Sheet>
+  )
+}
+
+/** «عام»: مجلدات وملفات وملاحظات أضافها المستخدم في التطبيق. */
+function GeneralDocs({
+  items,
+  folder,
+  setFolder,
+  onNotice,
+}: {
+  items: GeneralDoc[]
+  folder: string | null
+  setFolder: (id: string | null) => void
+  onNotice: (n: { text: string; error?: boolean }) => void
+}) {
+  const { t } = useI18n()
+  const qc = useQueryClient()
+  // «•••» على العنصر: نقل أو نسخ (مجلد «ملاحظات» ثابت فلا خيارات له).
+  const [menuFor, setMenuFor] = useState<GeneralDoc | null>(null)
+  const [mode, setMode] = useState<'move' | 'copy' | null>(null)
+  const [target, setTarget] = useState<GeneralDoc | null>(null)
+  const [busy, setBusy] = useState(false)
+  const run = async (dest: string | null, path: string) => {
+    const item = target
+    setMode(null)
+    setTarget(null)
+    if (!item) return
+    setBusy(true)
+    try {
+      if (mode === 'move') await moveGeneralItems([item.id], dest)
+      else await copyGeneralItems([item.id], dest, t('نسخة'))
+      await qc.invalidateQueries({ queryKey: ['store'] })
+      onNotice({ text: `${t(mode === 'move' ? 'تم النقل إلى' : 'تم النسخ إلى')} «${path}»` })
+    } catch (e) {
+      onNotice({ text: t(String((e as Error)?.message ?? e)), error: true })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const options = (item: GeneralDoc) =>
+    item.id === NOTES_FOLDER_ID ? null : (
+      <button
+        type="button"
+        data-testid="general-item-menu"
+        aria-label={t('خيارات')}
+        disabled={busy}
+        onClick={(e) => {
+          e.stopPropagation()
+          setMenuFor(item)
+        }}
+        className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface hover:text-brand disabled:opacity-50"
+      >
+        <MoreHorizontal className="size-5" />
+      </button>
+    )
   const current = items.filter((i) => (i.parentId ?? null) === folder)
   const folderName = items.find((i) => i.id === folder)?.name
   const parent = items.find((i) => i.id === folder)?.parentId ?? null
@@ -237,21 +400,25 @@ function GeneralDocs({ items, folder, setFolder }: { items: GeneralDoc[]; folder
             // المجلد كبير بلا مستطيل حوله (كمجلدات الجوال)، واسمه وعدد ما فيه تحته.
             if (isFolder)
               return (
-                <button key={item.id} type="button" data-testid="general-folder" onClick={() => setFolder(item.id)} className="flex flex-col items-center gap-1 rounded-inner p-2 text-center hover:bg-surface">
-                  <Folder className="size-20" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
-                  <span dir="auto" className="line-clamp-2 break-words text-[13px] font-extrabold text-title">
-                    {t(item.name)}
-                  </span>
-                  <span className="text-[11px] text-muted">{count ? `${count} ${t('عنصر')}` : t('لا عناصر')}</span>
-                </button>
+                <div key={item.id} className="relative">
+                  <button type="button" data-testid="general-folder" onClick={() => setFolder(item.id)} className="flex w-full flex-col items-center gap-1 rounded-inner p-2 text-center hover:bg-surface">
+                    <Folder className="size-20" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
+                    <span dir="auto" className="line-clamp-2 break-words text-[13px] font-extrabold text-title">
+                      {t(item.name)}
+                    </span>
+                    <span className="text-[11px] text-muted">{count ? `${count} ${t('عنصر')}` : t('لا عناصر')}</span>
+                  </button>
+                  <div className="absolute end-0 top-0">{options(item)}</div>
+                </div>
               )
             return (
               <div
                 key={item.id}
                 role={isFolder ? 'button' : undefined}
                 onClick={isFolder ? () => setFolder(item.id) : undefined}
-                className="card flex flex-col items-center gap-2 p-4 text-center hover:bg-line/70"
+                className="card relative flex flex-col items-center gap-2 p-4 text-center hover:bg-line/70"
               >
+                <div className="absolute end-1 top-1">{options(item)}</div>
                 <Icon className="size-9" style={{ color: isFolder ? '#F2A93F' : '#0A5A50' }} fill={isFolder ? '#F2A93F33' : 'none'} />
                 <p dir="auto" className="break-words text-[13px] font-extrabold text-title">
                   {t(item.name)}
@@ -269,6 +436,44 @@ function GeneralDocs({ items, folder, setFolder }: { items: GeneralDoc[]; folder
           })}
         </div>
       )}
+      <Sheet open={!!menuFor} onClose={() => setMenuFor(null)}>
+        <p dir="auto" className="text-[16px] font-extrabold text-title">{menuFor ? t(menuFor.name) : ''}</p>
+        <div className="mt-3">
+          {(
+            [
+              ['move', 'نقل إلى مجلد'],
+              ['copy', 'نسخ إلى مجلد'],
+            ] as const
+          ).map(([m, label]) => (
+            <button
+              key={m}
+              type="button"
+              data-testid={`general-${m}`}
+              onClick={() => {
+                setTarget(menuFor)
+                setMenuFor(null)
+                setMode(m)
+              }}
+              className="flex w-full items-center gap-3 border-b border-line py-3 text-start text-[14px] font-bold text-title last:border-b-0 hover:bg-surface/60"
+            >
+              <FolderInput className="size-5 text-brand" />
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      </Sheet>
+      <FolderPicker
+        open={!!mode && !!target}
+        title={mode === 'move' ? 'نقل إلى' : 'نسخ إلى'}
+        action={mode === 'move' ? 'نقل إلى هنا' : 'نسخ إلى هنا'}
+        items={items}
+        exclude={target && target.type === 'folder' ? descendantsOf(items, target.id) : new Set()}
+        onClose={() => {
+          setMode(null)
+          setTarget(null)
+        }}
+        onPick={run}
+      />
     </>
   )
 }
