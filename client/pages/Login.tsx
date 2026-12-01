@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import { Apple, ArrowRight, Eye, EyeOff, KeyRound, Loader2, Lock, Mail, MessageSquareText, Phone, UserRound, Users } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, KeyRound, Loader2, Lock, Mail, Phone, UserRound, Users } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { OAUTH_ERROR_KEY, signInWithProvider, useSession } from '@/lib/session'
 import {
@@ -249,13 +249,13 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
       >
         {t('إنشاء حساب جديد')}
       </button>
-      <SoonMethods onError={setError} />
+      <SocialMethods onError={setError} />
     </form>
   )
 }
 
-/** الدخول بـ Facebook جاهز، لكن تطبيق Meta غير منشور بعد (ينتظر توثيق النشاط):
- * يبقى «قريبًا» حتى يُنشر، ثم تُجعل القيمة true (كما في التطبيق _kFacebookLoginLive). */
+/** الدخول بـ Facebook بانتظار موافقة Meta (كما في التطبيق _kFacebookLoginLive):
+ * زر بني «بانتظار موافقة Meta»، ويعمل فقط برابط المراجعة ?fb=1. بعد الموافقة والنشر تُجعل القيمة true. */
 const FACEBOOK_PUBLIC = false
 
 /** زر Facebook يظهر للجميع بعد النشر، وقبله فقط برابط المراجعة /login?fb=1 (لمراجع Meta). */
@@ -269,17 +269,13 @@ function facebookLive() {
   }
 }
 
-/** Google يعمل، وبقية الطرق رصاصية وتحتها «قريبًا» (كما في التطبيق). */
-function SoonMethods({ onError }: { onError: (text: string) => void }) {
+/** الدخول وإنشاء الحساب بـ Google وFacebook (أول دخول ينشئ الحساب).
+ * Apple لا يظهر في الموقع (الآيفون فقط، كما في التطبيق). */
+function SocialMethods({ onError }: { onError: (text: string) => void }) {
   const { t } = useI18n()
   const [note, setNote] = useState(false)
   const [going, setGoing] = useState<'' | 'google' | 'facebook'>('')
   const [FACEBOOK_LIVE] = useState(facebookLive)
-  const items: [string, ReactNode][] = [
-    ['Apple', <Apple key="a" className="size-5" />],
-    ...(FACEBOOK_LIVE ? [] : ([['Facebook', <span key="f" className="text-[18px] font-black">f</span>]] as [string, ReactNode][])),
-    ['رمز SMS للهاتف', <MessageSquareText key="s" className="size-5" />],
-  ]
   const go = async (provider: 'google' | 'facebook') => {
     setGoing(provider)
     onError('')
@@ -320,22 +316,22 @@ function SoonMethods({ onError }: { onError: (text: string) => void }) {
           <span className="text-[12.5px] font-extrabold">Facebook</span>
         </button>
         )}
-        {items.map(([label, icon]) => (
+        {!FACEBOOK_LIVE && (
           <button
-            key={label}
             type="button"
+            data-testid="login-facebook-pending"
             onClick={() => setNote(true)}
-            className="flex h-14 items-center justify-center gap-2 rounded-field bg-surface text-muted ring-1 ring-line"
+            className="flex h-14 items-center justify-center gap-2 rounded-field bg-[#F4ECE3] text-[#8A5A2B] ring-1 ring-[#E3D3C1]"
           >
-            {icon}
+            <span className="text-[18px] font-black">f</span>
             <span className="flex flex-col items-center leading-tight">
-              <span className="text-[12px] font-extrabold">{t(label)}</span>
-              <span className="text-[10px] font-black">{t('قريبًا')}</span>
+              <span className="text-[12px] font-extrabold">Facebook</span>
+              <span className="text-[10px] font-black">{t('بانتظار موافقة Meta')}</span>
             </span>
           </button>
-        ))}
+        )}
       </div>
-      {note && <p className="mt-2 text-center text-[12px] font-bold text-gold-dark">{t('هذه الطريقة قريبًا — ادخل الآن بكلمة المرور')}</p>}
+      {note && <p className="mt-2 text-center text-[12px] font-bold text-[#8A5A2B]">{t('الدخول بـ Facebook بانتظار موافقة Meta — ادخل الآن بطريقة أخرى')}</p>}
       <p className="mt-2 text-center text-[11px] font-semibold text-muted">{t(FACEBOOK_LIVE ? 'بالمتابعة عبر Google أو Facebook فإنك توافق على شروط الاستخدام وسياسة الخصوصية.' : 'بالمتابعة عبر Google فإنك توافق على شروط الاستخدام وسياسة الخصوصية.')}</p>
     </div>
   )
@@ -415,6 +411,7 @@ function SignUpForm() {
         />
         <ErrorLine text={error} />
         <Primary busy={busy} label="إنشاء الحساب" />
+        <SocialMethods onError={setError} />
       </form>
 
       {askPolicy && (
