@@ -5,7 +5,7 @@ import { Archive, Ban, Building2, CheckCircle2, DoorOpen, FileSearch, LayoutGrid
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { ARCHIVED, assetMeta, assetUnits, useCurrency, type Asset, type AssetEntry, type UnitContract, type UnitPayment } from '@/lib/data'
-import { DELEGATED_LABEL, canAdd, canDelete, canEdit, canPay, canWrite, delegatedOf, usePageAssets, usePageContracts, usePageEntries, usePagePayments, type DelegatedAsset } from '@/lib/delegatedAssets'
+import { DELEGATED_LABEL, allowsEntryKind, allowsSection, canAdd, canDelete, canEdit, canPay, canWrite, delegatedOf, sectionsOnly, usePageAssets, usePageContracts, usePageEntries, usePagePayments, type DelegatedAsset } from '@/lib/delegatedAssets'
 import { DelegationCard } from '@/components/DelegatedAsset'
 import { ModuleLinks } from '@/components/ModuleLinks'
 import {
@@ -285,7 +285,12 @@ export default function Assets() {
                 }}
               />
             )}
-            <AssetUnits asset={open} delegation={openDelegation} outgoing={outgoing.get(open.id)} onEditUnit={(type, focusKey) => setEditing({ asset: open, type, focusKey })} onDone={flash} />
+            {sectionsOnly(openDelegation) && (
+              <p className="mt-3 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub" data-testid="delegated-sections">
+                {t('مفوَّض على أقسام:')} {openDelegation!.sections!.map((x) => t(x)).join('، ')}
+              </p>
+            )}
+            {allowsSection(openDelegation, 'الوحدات') && <AssetUnits asset={open} delegation={openDelegation} outgoing={outgoing.get(open.id)} onEditUnit={(type, focusKey) => setEditing({ asset: open, type, focusKey })} onDone={flash} />}
             {assetGroup(open.category) === 'activity' && (
               <ActivityLeaseBox
                 asset={open}
@@ -319,9 +324,9 @@ export default function Assets() {
             {(assetGroup(open.category) === 'activity' || assetGroup(open.category) === 'equipment') && (
               <AnnexesBox asset={open} vehicle={assetGroup(open.category) === 'equipment'} editable={!isCancelledAsset(open) && open.status !== ARCHIVED && canWrite(openDelegation)} onDone={flash} />
             )}
-            <AssetPeopleBox asset={open} editable={!isCancelledAsset(open) && open.status !== ARCHIVED && !openDelegation} onDone={flash} />
-            <AssetLogBox asset={open} />
-            <AssetContracts asset={open} delegation={openDelegation} />
+            {allowsSection(openDelegation, 'الأفراد والجهات') && <AssetPeopleBox asset={open} editable={!isCancelledAsset(open) && open.status !== ARCHIVED && !openDelegation} onDone={flash} />}
+            {!sectionsOnly(openDelegation) && <AssetLogBox asset={open} />}
+            {(allowsSection(openDelegation, 'الوحدات') || allowsSection(openDelegation, 'الحركات المالية')) && <AssetContracts asset={open} delegation={openDelegation} />}
             <AssetRecords asset={open} delegation={openDelegation} onChanged={(m) => (setParams({}), flash(m))} />
             <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
               {t(openDelegation ? 'ما تحفظه هنا يُحفظ باسم المالك ويصله إشعاره.' : 'التعديل هنا يحفظ في حسابك ويظهر في التطبيق.')}
@@ -583,7 +588,8 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
   const { t } = useI18n()
   const qc = useQueryClient()
   const entries = usePageEntries()
-  const mine = (entries.data ?? []).filter((e) => e.asset_id === asset.id)
+  // المفوَّض على أقسام يرى سجلات أقسامه فقط (fundly_entry_sections).
+  const mine = (entries.data ?? []).filter((e) => e.asset_id === asset.id && allowsEntryKind(delegation, e.kind))
   const kinds = KINDS.filter(([k]) => mine.some((e) => e.kind === k))
   const [kind, setKind] = useState<string | null>(null)
   const [menu, setMenu] = useState(false)
@@ -593,7 +599,8 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
   const [error, setError] = useState('')
   const active = kind ?? kinds[0]?.[0] ?? null
   // سجلات الأصل للمفوَّض على الأصل كاملًا (سياسة الخادم بالأصل لا بالوحدة).
-  const writable = !['مؤرشف', 'محذوف'].includes(asset.status) && (!delegation || delegation.wholeAsset)
+  const writable = !['مؤرشف', 'محذوف'].includes(asset.status) && (!delegation || delegation.wholeAsset || sectionsOnly(delegation))
+  const groups = ASSET_GROUPS_W.filter((g) => allowsEntryKind(delegation, g.kind))
   if (entries.isLoading) return <Loading />
   return (
     <div className="mt-5">
@@ -602,7 +609,7 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
           <span className="h-4 w-1 rounded-full bg-gold" />
           {t('السجلات')}
         </p>
-        {writable && canAdd(delegation) && (
+        {writable && canAdd(delegation) && groups.length > 0 && (
           <button type="button" onClick={() => setMenu(true)} className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark">
             <Plus className="size-4" />
             {t('إضافة')}
@@ -645,7 +652,7 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
           {asset.title}
         </p>
         <div className="mt-4 grid grid-cols-2 gap-2">
-          {ASSET_GROUPS_W.map((g) => (
+          {groups.map((g) => (
             <button
               key={g.key}
               type="button"

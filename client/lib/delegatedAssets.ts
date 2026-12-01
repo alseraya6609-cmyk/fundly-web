@@ -22,7 +22,27 @@ export type DelegatedAsset = {
   wholeAsset: boolean
   unitRefs: string[]
   delegationIds: string[]
+  /** أقسام داخل العقار فُوِّضتُ بها (الوحدات، الصيانة، المستندات...). */
+  sections?: string[]
 }
+
+/** أقسام صفحة العقار التي يُفوَّض عليها وحدها (DelegationTargets.propertySections). */
+export const PROPERTY_SECTIONS = ['الوحدات', 'الحركات المالية', 'المتابعة والتخطيط', 'الصيانة', 'المستندات', 'الأفراد والجهات', 'المرافق العامة', 'إدارة الشيكات']
+
+/** مفوَّض على أقسام فقط (لا العقار كاملًا ولا وحدات بعينها). */
+export const sectionsOnly = (d: DelegatedAsset | null) => !!d && !d.wholeAsset && !d.unitRefs.length && !!d.sections?.length
+/** هل القسم ضمن التفويض؟ (بلا تفويض أو على العقار كاملًا: نعم). */
+export const allowsSection = (d: DelegatedAsset | null, label: string) => !sectionsOnly(d) || !!d!.sections!.includes(label)
+/** fundly_entry_sections: أقسام كل نوع من سجلات العقار. */
+export const ENTRY_SECTIONS: Record<string, string[]> = {
+  maintenance: ['الصيانة'],
+  document: ['المستندات'],
+  rental: ['المتابعة والتخطيط', 'الحركات المالية'],
+  expense: ['الحركات المالية'],
+  revenue: ['الحركات المالية'],
+  contract: ['الحركات المالية', 'الوحدات'],
+}
+export const allowsEntryKind = (d: DelegatedAsset | null, kind: string) => !sectionsOnly(d) || (ENTRY_SECTIONS[kind] ?? []).some((s) => d!.sections!.includes(s))
 
 export const DELEGATED_LABEL = 'مفوَّض أنا بإدارته'
 
@@ -33,7 +53,7 @@ export const isDelegated = (assetId: string | null | undefined) => !!delegatedOf
 /** مفوَّض على وحدات بعينها: لا يقرأ العقار ولا يعدّله إلا عبر دوال الخادم. */
 export const isUnitScoped = (assetId: string | null | undefined) => {
   const d = delegatedOf(assetId)
-  return !!d && !d.wholeAsset
+  return !!d && !d.wholeAsset && !sectionsOnly(d)
 }
 
 export const ownerOf = (d: DelegatedAsset) => d.ownerName.trim() || d.ownerFnd
@@ -48,6 +68,8 @@ export const plainPermissions = (d: DelegatedAsset) => d.permissions.filter((p) 
 /** allowsUnit */
 export function allowsUnit(d: DelegatedAsset | null, unit: { number: string; name: string; index?: number }) {
   if (!d || d.wholeAsset) return true
+  // أقسام الوحدات والحركات المالية والشيكات: كل الوحدات.
+  if (d.sections?.some((s) => ['الوحدات', 'الحركات المالية', 'إدارة الشيكات'].includes(s))) return true
   const n = unit.number.trim()
   const m = unit.name.trim()
   return (!!n && d.unitRefs.includes(n)) || (!!m && d.unitRefs.includes(m)) || (unit.index !== undefined && unit.index >= 0 && d.unitRefs.includes(String(unit.index)))
@@ -70,6 +92,7 @@ export function replaceFromRows(rows: unknown[]): Record<string, DelegatedAsset>
       wholeAsset: false,
       unitRefs: [],
       delegationIds: [],
+      sections: [],
     })
     cur.ownerId = String(r['owner_id'] ?? '')
     cur.ownerName = String(r['owner_name'] ?? '')
@@ -79,7 +102,10 @@ export function replaceFromRows(rows: unknown[]): Record<string, DelegatedAsset>
     if (Array.isArray(r['permissions'])) for (const p of r['permissions']) if (!cur.permissions.includes(String(p))) cur.permissions.push(String(p))
     const ref = r['unit_ref'] === null || r['unit_ref'] === undefined ? '' : String(r['unit_ref']).trim()
     if (!ref) cur.wholeAsset = true
-    else if (!cur.unitRefs.includes(ref)) cur.unitRefs.push(ref)
+    // قسم داخل العقار: «§الصيانة».
+    else if (ref.startsWith('§')) {
+      if (!cur.sections!.includes(ref.slice(1))) cur.sections!.push(ref.slice(1))
+    } else if (!cur.unitRefs.includes(ref)) cur.unitRefs.push(ref)
   }
   registry = out
   return out

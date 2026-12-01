@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, Car, ChevronLeft, ChevronRight, ClipboardList, Plane, Store, UserRound, UsersRound, Users, type LucideIcon } from 'lucide-react'
+import { Building2, Car, ChevronLeft, ChevronRight, ClipboardList, Plane, Store, UserPlus, UserRound, UsersRound, Users, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { MODULE_COLORS, PERSONAL_GROUPS } from '@/lib/catalog'
@@ -28,10 +28,8 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
         title: 'الأشخاص',
         icon: Users,
         color: MODULE_COLORS.people,
-        types: [
-          ...(on('personal') ? [{ key: 'personal', label: 'أنا', icon: UserRound, to: '/me?add=1' }] : []),
-          ...(on('people') ? [{ key: 'people', label: 'أشخاص', icon: Users, to: '/people?add=1' }] : []),
-        ],
+        // فئة واحدة «أشخاص» (كما طلب المالك): تفتح «إضافة شخص» وأنواع «أنا».
+        types: on('people') || on('personal') ? [{ key: 'people', label: 'أشخاص', icon: Users, to: on('people') ? '/people?add=1' : '/me?add=1' }] : [],
       },
       {
         title: 'الالتزامات المشتركة',
@@ -93,7 +91,7 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
               {dir === 'rtl' ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
             </button>
           )}
-          <p className="text-[19px] font-extrabold text-title">{t(step === 'personal' ? 'أنا' : 'إضافة جديدة')}</p>
+          <p className="text-[19px] font-extrabold text-title">{t(step === 'personal' ? 'أشخاص' : 'إضافة جديدة')}</p>
         </div>
         {step === 'main'
           ? groups.map((g) => (
@@ -101,17 +99,29 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
                 <p className="text-[12.5px] font-extrabold text-muted">{t(g.title)}</p>
                 <div>
                   {g.types.map((type) =>
-                    row(type.key, type.label, type.icon, g.color, type.key === 'personal' && personalMenu.length ? () => setStep('personal') : () => go(type.to)),
+                    row(type.key, type.label, type.icon, g.color, type.key === 'people' && personalMenu.length ? () => setStep('personal') : () => go(type.to)),
                   )}
                 </div>
               </div>
             ))
-          : personalMenu.map((c) => (
+          : [
+              ...(on('people')
+                ? [
+                    <div key="people" className="mt-4">
+                      <p className="text-[12.5px] font-extrabold text-muted">{t('الأشخاص')}</p>
+                      <div>{row('people-person', 'إضافة شخص', UserPlus, MODULE_COLORS.people, () => go('/people?add=1'))}</div>
+                    </div>,
+                  ]
+                : []),
+              ...personalMenu.map((c) => (
               <div key={c.group} className="mt-4">
-                <p className="text-[12.5px] font-extrabold text-muted">{t(c.title)}</p>
+                <p className="text-[12.5px] font-extrabold text-muted">
+                  {t('أنا')} — {t(c.title)}
+                </p>
                 <div>{c.types.map((type) => row(`personal-${type}`, type, PERSONAL_GROUPS.find((g) => g.key === c.group)?.icon ?? UserRound, MODULE_COLORS.personal, () => go(`/me?add=${encodeURIComponent(type)}`)))}</div>
               </div>
-            ))}
+              )),
+            ]}
       </div>
     </Sheet>
   )

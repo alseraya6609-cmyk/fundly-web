@@ -1278,7 +1278,7 @@ function TargetsPicker({ main, sub, uid, selected, onClose, onDone }: { main: st
           list.map((x) => {
             const on = picked.has(targetKey(x))
             return (
-              <label key={targetKey(x)} className={cn('flex cursor-pointer items-start gap-3 rounded-inner px-3 py-2', on ? 'bg-brand-soft' : 'hover:bg-line/60', x.kind === 'unit' && 'ms-5')}>
+              <label key={targetKey(x)} className={cn('flex cursor-pointer items-start gap-3 rounded-inner px-3 py-2', on ? 'bg-brand-soft' : 'hover:bg-line/60', (x.kind === 'unit' || x.kind === 'section') && 'ms-5')}>
                 <input
                   type="checkbox"
                   checked={on}

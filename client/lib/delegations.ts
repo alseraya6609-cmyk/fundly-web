@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useSession } from './session'
+import { PROPERTY_SECTIONS } from './delegatedAssets'
 
 /*
   التفويضات كما في التطبيق (delegations_repository.dart، main.dart ←
@@ -215,6 +216,9 @@ export async function loadTargets(main: string, sub: string, uid: string): Promi
     for (const a of (data ?? []) as { id: string; category: string; title: string; sub_type: string; location_or_type: string | null; status: string; units_json: string | null }[]) {
       if (a.category !== category || a.status === 'محذوف') continue
       out.push({ sub, kind: 'asset', id: a.id, label: a.title, subtitle: joinParts([a.sub_type, a.location_or_type ?? '', a.status]) })
+      // أقسام العقار (الفئات الفرعية): تفويض على قسم وحده.
+      if (category === 'real_estate')
+        for (const section of PROPERTY_SECTIONS) out.push({ sub, kind: 'section', id: `${a.id}#${section}`, label: `${a.title} — ${section}`, subtitle: 'قسم داخل العقار' })
       if (category !== 'real_estate' || !a.units_json) continue
       try {
         const units = JSON.parse(a.units_json)

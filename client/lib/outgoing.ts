@@ -48,7 +48,11 @@ export function useOutgoingDelegations(assets: Asset[] | undefined, isDelegatedT
         const units = new Map<string, Set<string>>()
         for (const t of targets) {
           if (t.kind === 'asset') add(t.id, { delegateName: name, wholeAsset: true, unitRefs: new Set(), pending })
-          else if (t.kind === 'unit') {
+          // قسم داخل العقار: العقار يُوسم «فوّضت غيري بإدارته».
+          else if (t.kind === 'section') {
+            const cut = t.id.indexOf('#')
+            if (cut > 0) add(t.id.slice(0, cut), { delegateName: name, wholeAsset: false, unitRefs: new Set(), pending })
+          } else if (t.kind === 'unit') {
             const cut = t.id.indexOf('#')
             if (cut <= 0) continue
             const id = t.id.slice(0, cut)
@@ -128,7 +132,7 @@ export function usePendingIncoming(): Delegation[] {
 /** على ماذا التفويض: أسماء العناصر، وإلا الفئات أو القسم. */
 export function incomingTargetsText(d: Delegation, t: (s: string) => string): string {
   const labels = targetsOf(d.permissions)
-    .filter((x) => x.kind === 'asset' || x.kind === 'unit')
+    .filter((x) => x.kind === 'asset' || x.kind === 'unit' || x.kind === 'section')
     .map((x) => `«${x.label}»`)
   if (labels.length) return labels.join('، ')
   const subs = subScopesOf(d.scope)
