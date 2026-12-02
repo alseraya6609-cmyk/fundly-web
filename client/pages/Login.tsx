@@ -254,9 +254,9 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
   )
 }
 
-/** الدخول بـ Facebook بانتظار موافقة Meta (كما في التطبيق _kFacebookLoginLive):
- * زر بني «بانتظار موافقة Meta»، ويعمل فقط برابط المراجعة ?fb=1. بعد الموافقة والنشر تُجعل القيمة true. */
-const FACEBOOK_PUBLIC = false
+/** الدخول بـ Facebook (كما في التطبيق _kFacebookLoginLive): وافقت Meta ونُشر التطبيق
+ * (2 ديسمبر 2026) فهو فعّال للجميع. false تعيده بنيًّا «بانتظار موافقة Meta». */
+const FACEBOOK_PUBLIC = true
 
 /** زر Facebook يظهر للجميع بعد النشر، وقبله فقط برابط المراجعة /login?fb=1 (لمراجع Meta). */
 function facebookLive() {
