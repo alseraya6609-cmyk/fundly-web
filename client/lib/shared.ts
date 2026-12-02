@@ -75,10 +75,15 @@ export const withoutFnd = (text: string) => text.replace(/\s*\(FND-[A-Z2-9]{4}-[
  * موافقة (N)»، ولا يُستعمل الالتزام حتى يوافق الجميع.
  */
 export function pendingInviteCount(details: D, createdAt: string | null | undefined, me: string): number {
-  if (!me || str(details['معرف المنشئ']) !== me) return 0
+  return pendingInvitees(details, createdAt, me).length
+}
+
+/** أسماء الأعضاء (بأرقامهم) الذين لم يردوا على دعوة المنشئ [me] ودعوتهم سارية. */
+export function pendingInvitees(details: D, createdAt: string | null | undefined, me: string): string[] {
+  if (!me || str(details['معرف المنشئ']) !== me) return []
   const replies = acceptances(details)
   const times = mapOf(details['وقت دعوة الأعضاء'])
-  let n = 0
+  const out: string[] = []
   for (const m of members(details)) {
     const id = m.name.match(/FND-[A-Z2-9]{4}-[A-Z2-9]{4}/)?.[0]
     if (!id || id === me) continue
@@ -86,10 +91,18 @@ export function pendingInviteCount(details: D, createdAt: string | null | undefi
     if (state === 'accepted' || state === 'rejected' || state === 'cancelled') continue
     const sent = new Date(String(times[id] ?? '') || createdAt || '')
     if (!Number.isNaN(sent.getTime()) && Date.now() - sent.getTime() >= 24 * 3_600_000) continue
-    n++
+    out.push(m.name)
   }
-  return n
+  return out
 }
+
+/** المسؤول كما في «الأعضاء» (أو المفاتيح القديمة). */
+export function managerEntry(details: D): string {
+  return members(details).find((m) => m.role === 'مسؤول' || m.role === 'مدير')?.name ?? str(details['مدير الرحلة'] ?? details['المسؤول'])
+}
+
+/** «الاسم · FND-…» */
+export const entryShown = (n: string) => (fndIn(n) ? `${withoutFnd(n) || fndIn(n)} · ${fndIn(n)}` : n)
 
 export function iAmManager(details: D, fnd: string, myNames: string[]): boolean {
   const creator = str(details['معرف المنشئ'])

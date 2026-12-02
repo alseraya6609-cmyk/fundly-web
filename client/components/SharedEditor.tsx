@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, BadgeCheck, ChevronLeft, ChevronRight, Crown, Paperclip, Plus, Search, UserPlus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, BadgeCheck, ChevronLeft, ChevronRight, Paperclip, Plus, Search, UserPlus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { revealField } from '@/lib/reveal'
 import { cn, money } from '@/lib/format'
@@ -32,7 +32,7 @@ import {
   type SharedValues,
 } from '@/lib/sharedForm'
 import { Confirm } from './Confirm'
-import { FndCopy, fndIn } from './FndCopy'
+import { fndIn } from './FndCopy'
 import { Sheet } from './ui'
 import { NicknameButton, useFndOrNickname } from './FndPick'
 import { AttachmentPreview, namedFile } from '@/components/DocName'
@@ -58,6 +58,8 @@ const fromInputDate = (value: string) => {
   return `${d}/${m}/${y}`
 }
 const shown = (n: string) => withoutFnd(n) || n
+/** «الاسم · FND-…» للعضو. */
+const memberShown = (n: string) => (fndIn(n) ? `${withoutFnd(n) || fndIn(n)} · ${fndIn(n)}` : n)
 
 /**
   _pickSharedPerson: بالرقم التعريفي، أو من الأفراد، أو اسم جديد.
@@ -200,12 +202,33 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   const shownName = publicName(store.data, profile?.display_name ?? '')
   const fullName = String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name || ''
   const meEntry = fnd ? (shownName ? `${shownName} (${fnd})` : fnd) : shownName
-  const start = useMemo(() => initialShared(form, entry, meEntry, currency), [form, entry, meEntry, currency])
+  const start = useMemo(() => {
+    const base = initialShared(form, entry, meEntry, currency)
+    // مقدم الطلب = صاحب الحساب دائمًا (وهو المسؤول/المدير).
+    const team = form.fields.some((f) => f.kind === 'team')
+    return team && !entry && !base.manager ? { ...base, manager: meEntry } : base
+  }, [form, entry, meEntry, currency])
   const [v, setV] = useState<SharedValues>(start)
+  // الاسم الظاهر للآخرين لمقدم الطلب (فارغ = اسمه في الملف الشخصي).
+  const mine = (n: string) => !!n && (n === meEntry || (!!fnd && (fndIn(n) === fnd || n.endsWith(`(${fnd})`))))
+  const [requesterName, setRequesterName] = useState(() => (mine(start.manager) && start.manager !== meEntry ? withoutFnd(start.manager) : ''))
+  function renameRequester(typed: string) {
+    setRequesterName(typed)
+    const name = typed.trim()
+    const next = name ? (fnd ? `${name} (${fnd})` : name) : meEntry
+    setV((x) => {
+      const old = x.manager
+      if (!old || old === next || !mine(old)) return x
+      const shares = { ...x.shares }
+      if (old in shares) {
+        shares[next] = shares[old]
+        delete shares[old]
+      }
+      return { ...x, manager: next, shares, order: x.order.map((n) => (n === old ? next : n)) }
+    })
+  }
   const [file, setFile] = useState<File | null>(null)
   const [picking, setPicking] = useState(false)
-  // «مقدم الطلب»: اختيار شخص آخر من النافذة نفسها.
-  const [pickingRequester, setPickingRequester] = useState(false)
   // خانتا العضو الجديد: «الطرف الآخر» و«الرقم التعريفي للطرف الآخر».
   const [newName, setNewName] = useState('')
   const [newFnd, setNewFnd] = useState('')
@@ -239,16 +262,6 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       return { ...x, members: [...x.members, name], order: [...order, name] }
     })
   }
-  /** مقدم الطلب (المسؤول): اسمي أو شخص آخر؛ السابق يبقى عضوًا. */
-  function setRequester(name: string) {
-    setPickingRequester(false)
-    setV((x) => {
-      if (!name || name === x.manager) return x
-      const members = [...x.members.filter((m) => m !== name), ...(x.manager ? [x.manager] : [])]
-      const order = x.order.length ? (x.order.includes(name) ? x.order : [name, ...x.order]) : x.order
-      return { ...x, manager: name, members, order }
-    })
-  }
   /** «+ إضافة عضو» من الخانتين؛ بلا مقدم طلب بعد: أنا تلقائيًا. */
   function addInline() {
     const name = newName.trim()
@@ -273,9 +286,6 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       delete shares[name]
       return { ...x, members: x.members.filter((m) => m !== name), order: x.order.filter((m) => m !== name), shares }
     })
-  }
-  function makeManager(name: string) {
-    setV((x) => ({ ...x, manager: name, members: [...x.members.filter((m) => m !== name), ...(x.manager ? [x.manager] : [])] }))
   }
   function move(name: string, dir: -1 | 1) {
     setV((x) => {
@@ -424,40 +434,57 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           <span className="text-[12px] font-bold text-sub">
             {t(f.kind === 'team' ? f.label : 'المسؤول / الأعضاء')} ({people.length})<span className="text-danger"> *</span>
           </span>
-          {/* ١) مقدم الطلب: اسمي أو شخص آخر. */}
-          <div data-testid="team-requester" className="rounded-inner bg-field px-3 py-2.5">
-            <p className="text-[12px] font-extrabold text-title">{t('مقدم الطلب')}</p>
-            <p dir="auto" className="mt-0.5 text-[12.5px] font-bold text-muted">
-              {v.manager ? shown(v.manager) : t(needsCollect ? 'اختر طريقة تحصيل المبلغ أولًا' : 'اختر: اسمي أو شخص آخر')}
-            </p>
-            <div className="mt-2 flex gap-2">
-              {(
-                [
-                  ['اسمي', !!v.manager && v.manager === meEntry, () => setRequester(meEntry)],
-                  ['شخص آخر', !!v.manager && v.manager !== meEntry, () => setPickingRequester(true)],
-                ] as const
-              ).map(([label, on, act]) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => (needsCollect ? setError('اختر طريقة تحصيل المبلغ أولًا') : (setError(''), act()))}
-                  className={cn('h-8 rounded-full border border-brand px-4 text-[12px] font-extrabold', on ? 'bg-brand text-white' : 'bg-white text-brand')}
-                >
-                  {t(label)}
-                </button>
-              ))}
+          {/* ١) مقدم الطلب: صاحب الحساب دائمًا وهو المسؤول؛ الاسم الظاهر يُكتب والرقم تلقائي. */}
+          <div data-testid="team-requester" className="rounded-inner border border-brand/30 bg-field px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[13px] font-extrabold text-title">{t('مقدم الطلب')}</p>
+              <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">{t(/رحلة/.test(form.label) ? 'المدير' : 'المسؤول')}</span>
             </div>
+            {v.manager && !mine(v.manager) ? (
+              <p dir="auto" className="mt-1 text-[12.5px] font-bold text-title">{memberShown(v.manager)}</p>
+            ) : (
+              <>
+                <label className="mt-2 block text-[11px] font-bold text-muted">{t('الاسم')}</label>
+                <input
+                  dir="auto"
+                  data-testid="team-requester-name"
+                  value={requesterName}
+                  placeholder={t('الاسم الظاهر للآخرين')}
+                  aria-label={t('الاسم')}
+                  onChange={(e) => renameRequester(e.target.value)}
+                  className={cn(inputClass, 'mt-1 bg-white')}
+                />
+                <p className="mt-1.5 text-[11.5px] font-bold text-muted" data-testid="team-requester-fnd">
+                  {t('الرقم التعريفي')}: <span dir="ltr">{fnd}</span>
+                </p>
+                {!requesterName.trim() && <p className="text-[10.5px] font-bold text-muted">{t('إن تركته فارغًا يظهر اسمك في الملف الشخصي')}</p>}
+              </>
+            )}
+            {f.kind === 'team' && lump && v.manager && !isRosca && (
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="text-[11.5px] font-bold text-muted">{t('المساهمة')}</span>
+                <input
+                  dir="ltr"
+                  inputMode="decimal"
+                  aria-label={`${t('المساهمة')} ${shown(v.manager)}`}
+                  value={v.shares[v.manager] ?? ''}
+                  placeholder={t('المساهمة')}
+                  onChange={(e) => setV((x) => ({ ...x, shares: { ...x.shares, [x.manager]: e.target.value } }))}
+                  className={cn(inputClass, 'h-9 w-28 bg-white')}
+                />
+              </div>
+            )}
           </div>
           {isRosca && <p className="text-[11.5px] text-muted">{t('ترتيب الاستلام — الأول يستلم أولًا')}</p>}
-          {people.map((n, i) => (
-            <div key={n} className="flex flex-wrap items-center gap-2 rounded-inner bg-field px-3 py-2">
+          {people.map((n, i) => (isRosca || n !== v.manager) && (
+            <div key={n} data-testid="team-member" className="flex flex-wrap items-center gap-2 rounded-inner bg-field px-3 py-2">
               {isRosca && <span className="grid size-6 place-items-center rounded-full bg-white text-[11px] font-extrabold text-brand">{i + 1}</span>}
+              {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('عضو')}</span>}
               <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink" dir="auto">
-                {shown(n)}
+                {memberShown(n)}
                 {n === v.manager && <span className="ms-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">{t('المسؤول')}</span>}
               </span>
-              {fndIn(n) && <FndCopy fnd={fndIn(n)} />}
-              {f.kind === 'team' && lump && (
+              {f.kind === 'team' && lump && (isRosca || n !== v.manager) && (
                 <input
                   dir="ltr"
                   inputMode="decimal"
@@ -479,14 +506,9 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 </>
               )}
               {n !== v.manager && (
-                <>
-                  <button type="button" aria-label={t('اجعله المسؤول')} title={t('اجعله المسؤول')} onClick={() => makeManager(n)} className="grid size-8 place-items-center rounded-inner text-gold-dark hover:bg-white">
-                    <Crown className="size-4" />
-                  </button>
-                  <button type="button" aria-label={t('إزالة')} onClick={() => removePerson(n)} className="grid size-8 place-items-center rounded-inner text-danger hover:bg-white">
-                    <X className="size-4" />
-                  </button>
-                </>
+                <button type="button" aria-label={t('إزالة')} onClick={() => removePerson(n)} className="grid size-8 place-items-center rounded-inner text-danger hover:bg-white">
+                  <X className="size-4" />
+                </button>
               )}
             </div>
           ))}
@@ -511,13 +533,14 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           )}
           {/* ٢) و٣) الطرف الآخر ورقمه التعريفي تحت بعض، ثم «+ إضافة عضو» (كأسماء القرعة). */}
           <div data-testid="team-add" className="flex flex-col gap-2 rounded-inner bg-field p-2.5">
+            <p className="text-[13px] font-extrabold text-title">{t('عضو')}</p>
             <div className="flex gap-2">
               <input
                 dir="auto"
                 data-testid="team-new-name"
                 value={newName}
-                placeholder={t('الطرف الآخر')}
-                aria-label={t('الطرف الآخر')}
+                placeholder={t('الاسم الظاهر للآخرين')}
+                aria-label={t('الاسم')}
                 onChange={(e) => setNewName(e.target.value)}
                 className={cn(inputClass, 'bg-white')}
               />
@@ -541,8 +564,8 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 dir="ltr"
                 data-testid="team-new-fnd"
                 value={newFnd}
-                placeholder={t('الرقم التعريفي للطرف الآخر (اختياري)')}
-                aria-label={t('الرقم التعريفي للطرف الآخر (اختياري)')}
+                placeholder={t('اكتب لإرسال طلب انضمام')}
+                aria-label={t('الرقم التعريفي')}
                 onChange={(e) => setNewFnd(e.target.value)}
                 className={cn(inputClass, 'bg-white')}
               />
@@ -616,15 +639,6 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
         managerWord={/رحلة/.test(form.label) ? 'مديرًا للرحلة' : 'مسؤولًا'}
         onPick={addPerson}
         onClose={() => setPicking(false)}
-      />
-      <MemberPicker
-        open={pickingRequester}
-        me={fnd}
-        exclude={v.manager ? [v.manager] : []}
-        meEntry={meEntry}
-        managerWord={/رحلة/.test(form.label) ? 'مديرًا للرحلة' : 'مسؤولًا'}
-        onPick={setRequester}
-        onClose={() => setPickingRequester(false)}
       />
       <Confirm
         open={confirming}

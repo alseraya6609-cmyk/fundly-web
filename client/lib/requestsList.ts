@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useSession } from './session'
 import { usePersonalAll, useShared } from './data'
-import { expenses, contributions, PENDING } from './shared'
+import { contributions, entryShown, expenses, managerEntry, pendingInvitees, PENDING } from './shared'
 import { useSalaryReceipts, titleOf, PENDING as SALARY_PENDING } from './salary'
 import { DEBT_PENDING, debtRequestsOf, iAmDebtCreditor, debtOtherParty } from './personalWrite'
 import { answerOf, fndOf, isEnded, isReceived, useDelegations } from './delegations'
@@ -75,6 +75,11 @@ export function useRequestLists() {
       if (str(d['معرف المنشئ']) !== me) continue
       const n = expenses(d).filter((x) => x.status === PENDING).length + contributions(d).filter((x) => x.status === PENDING).length
       if (n) approvals.push({ key: `s-${e.id}`, title: e.title, label: 'طلبات بانتظار موافقتك:', value: String(n), to: `/shared?open=${e.id}`, at: e.created_at ?? '', kind: e.entry_type, toName: 'أنت' })
+      // دعوات أرسلتها ولم يُرد عليها: طلب لكل عضو باسمه ورقمه.
+      const manager = managerEntry(d)
+      for (const name of pendingInvitees(d, e.created_at, me)) {
+        sent.push({ key: `si-${e.id}-${name}`, title: e.title, label: 'بانتظار موافقة', value: entryShown(name), to: `/shared?open=${e.id}`, at: e.created_at ?? '', kind: e.entry_type, from: manager ? entryShown(manager) : 'أنت', toName: entryShown(name) })
+      }
     }
     for (const r of salary.data?.mine ?? []) {
       if (r.status !== SALARY_PENDING) continue

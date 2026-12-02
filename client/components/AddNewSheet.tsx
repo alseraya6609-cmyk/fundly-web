@@ -11,15 +11,18 @@ type AddType = { key: string; label: string; icon: LucideIcon; to: string }
 type AddGroup = { title: string; icon: LucideIcon; color: string; types: AddType[] }
 
 /**
- * «+ إضافة جديدة» (_openAddNewSheet في التطبيق): قائمة بأقسامها الثلاثة
- * (صف لكل نوع)، وكل نوع يفتح صفحة قسمه على نموذج الإضافة مباشرة (?add=)،
- * و«أنا» تعرض أنواعها كلها في النافذة نفسها.
+ * «+ إضافة جديدة» (_openAddNewSheet في التطبيق): ثلاثة مستطيلات (الأشخاص،
+ * الالتزامات المشتركة، العقارات والأنشطة والمركبات)، ثم فئات القسم مربعات،
+ * وكل نوع يفتح صفحة قسمه على نموذج الإضافة مباشرة (?add=). «الأشخاص» ←
+ * «أنا (التزاماتي الشخصية)» بأنواعها، و«الأشخاص» يفتح «إضافة شخص».
  * القسم الذي أخفته الإدارة لا يظهر.
  */
 export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, dir } = useI18n()
   const navigate = useNavigate()
   const [step, setStep] = useState<'main' | 'personal'>('main')
+  // المستطيلات الثلاثة أولًا، ثم فئات القسم المختار مربعات.
+  const [group, setGroup] = useState<string | null>(null)
   const { hidden } = useSession()
   const on = (page: string) => !moduleHidden(hidden, page)
   const groups: AddGroup[] = (
@@ -58,12 +61,16 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
     ] as AddGroup[]
   ).filter((g) => g.types.length > 0)
 
-  // «أنا»: أنواعها كلها في قائمة واحدة داخل النافذة (خطوة واحدة بدل «أنا» ← الفئة ← النوع).
+  // «أنا»: أنواعها كلها في قائمة واحدة داخل النافذة.
   const personalMenu = on('personal')
     ? ADD_MENU.filter((c) => !hidden.has(`category:personal:${PERSONAL_GROUPS.find((g) => g.key === c.group)?.label ?? c.title}`))
     : []
-  const go = (to: string) => {
+  const reset = () => {
+    setGroup(null)
     setStep('main')
+  }
+  const go = (to: string) => {
+    reset()
     onClose()
     navigate(to)
   }
@@ -75,53 +82,68 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
       <Arrow className="size-5 text-muted" />
     </button>
   )
+  // مربع: أيقونة ملوّنة والاسم تحتها (المستطيلات الثلاثة ثم فئات القسم).
+  const tile = (key: string, label: string, Icon: LucideIcon, color: string, onClick: () => void, sub?: string) => (
+    <button
+      key={key}
+      type="button"
+      data-testid={`add-${key}`}
+      onClick={onClick}
+      className="flex flex-col items-center gap-2 rounded-inner border px-2 py-3.5 text-center hover:brightness-95"
+      style={{ borderColor: `${color}4d`, background: `${color}14` }}
+    >
+      <IconBadge icon={Icon} color={color} size={44} />
+      <span className="text-[12.5px] font-extrabold leading-snug text-title">{t(label)}</span>
+      {sub && <span className="-mt-1 text-[10.5px] font-bold text-muted">{t(sub)}</span>}
+    </button>
+  )
+  const opened = groups.find((g) => g.title === group) ?? null
+  const groupKey = (g: AddGroup) => (g.title === 'الأشخاص' ? 'people' : g.title === 'الالتزامات المشتركة' ? 'shared' : 'assets')
+  const title = step === 'personal' ? 'أنا' : opened ? opened.title : 'إضافة جديدة'
 
   return (
     <Sheet
       open={open}
       onClose={() => {
-        setStep('main')
+        reset()
         onClose()
       }}
     >
       <div data-testid="add-new-sheet">
         <div className="flex items-center gap-2">
-          {step === 'personal' && (
-            <button type="button" data-testid="add-back" aria-label={t('رجوع')} onClick={() => setStep('main')} className="grid size-8 place-items-center rounded-full bg-surface text-body">
+          {(step === 'personal' || opened) && (
+            <button
+              type="button"
+              data-testid="add-back"
+              aria-label={t('رجوع')}
+              onClick={() => (step === 'personal' ? setStep('main') : setGroup(null))}
+              className="grid size-8 place-items-center rounded-full bg-surface text-body"
+            >
               {dir === 'rtl' ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
             </button>
           )}
-          <p className="text-[19px] font-extrabold text-title">{t(step === 'personal' ? 'أشخاص' : 'إضافة جديدة')}</p>
+          <p className="text-[19px] font-extrabold text-title">{t(title)}</p>
         </div>
-        {step === 'main'
-          ? groups.map((g) => (
-              <div key={g.title} className="mt-4">
-                <p className="text-[12.5px] font-extrabold text-muted">{t(g.title)}</p>
-                <div>
-                  {g.types.map((type) =>
-                    row(type.key, type.label, type.icon, g.color, type.key === 'people' && personalMenu.length ? () => setStep('personal') : () => go(type.to)),
-                  )}
-                </div>
-              </div>
-            ))
-          : [
-              ...(on('people')
-                ? [
-                    <div key="people" className="mt-4">
-                      <p className="text-[12.5px] font-extrabold text-muted">{t('الأشخاص')}</p>
-                      <div>{row('people-person', 'إضافة شخص', UserPlus, MODULE_COLORS.people, () => go('/people?add=1'))}</div>
-                    </div>,
-                  ]
-                : []),
-              ...personalMenu.map((c) => (
-              <div key={c.group} className="mt-4">
-                <p className="text-[12.5px] font-extrabold text-muted">
-                  {t('أنا')} — {t(c.title)}
-                </p>
-                <div>{c.types.map((type) => row(`personal-${type}`, type, PERSONAL_GROUPS.find((g) => g.key === c.group)?.icon ?? UserRound, MODULE_COLORS.personal, () => go(`/me?add=${encodeURIComponent(type)}`)))}</div>
-              </div>
-              )),
-            ]}
+        {step === 'personal' ? (
+          personalMenu.map((c) => (
+            <div key={c.group} className="mt-4">
+              <p className="text-[12.5px] font-extrabold text-muted">{t(c.title)}</p>
+              <div>{c.types.map((type) => row(`personal-${type}`, type, PERSONAL_GROUPS.find((g) => g.key === c.group)?.icon ?? UserRound, MODULE_COLORS.personal, () => go(`/me?add=${encodeURIComponent(type)}`)))}</div>
+            </div>
+          ))
+        ) : opened ? (
+          <div className="mt-4 grid grid-cols-3 gap-2.5">
+            {opened.title === 'الأشخاص'
+              ? [
+                  on('personal') &&
+                    tile('people-me', 'أنا', UserRound, opened.color, () => (personalMenu.length ? setStep('personal') : go('/me?add=1')), 'التزاماتي الشخصية'),
+                  on('people') && tile('people-person', 'الأشخاص', UserPlus, opened.color, () => go('/people?add=1'), 'إضافة شخص'),
+                ]
+              : opened.types.map((type) => tile(type.key, type.label, type.icon, opened.color, () => go(type.to)))}
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-3 gap-2.5">{groups.map((g) => tile(groupKey(g), g.title, g.icon, g.color, () => setGroup(g.title)))}</div>
+        )}
       </div>
     </Sheet>
   )
