@@ -104,7 +104,7 @@ export default function Home() {
     },
     assets: {
       // بسطرين كاملًا (ملف المالك).
-      title: 'العقارات والمركبات والأنشطة التجارية',
+      title: 'العقارات / المركبات / الأنشطة التجارية',
       subtitle: 'تسجيل وإدارة الممتلكات',
       icon: Building2,
       color: MODULE_COLORS.assets,
@@ -252,20 +252,20 @@ export default function Home() {
               <X className="size-3.5" />
             </button>
           )}
-          {/* ثلاثة مستطيلات رمادية بأيقونات رمادية: ملخص شامل، الوصول السريع
-              (المثبّتات داخله)، الطلبات بعددها فقط. */}
+          {/* ثلاثة مستطيلات فاتحة بأيقونات رمادية — أخف من بطاقات «أدواتي» (ملف المالك):
+              ملخص شامل، الوصول السريع (المثبّتات داخله)، الطلبات بعددها فقط. */}
           <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-            <Link to="/summary" data-testid="home-summary" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
+            <Link to="/summary" data-testid="home-summary" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface">
               <GrayIcon icon={LayoutDashboard} />
-              <span className="text-[15px] font-extrabold leading-tight text-brand-dark">{t('ملخص شامل')}</span>
+              <span className="text-[14px] font-bold leading-tight text-body">{t('ملخص شامل')}</span>
             </Link>
-            <button type="button" data-testid="home-quick" onClick={() => setQuickOpen(true)} className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
+            <button type="button" data-testid="home-quick" onClick={() => setQuickOpen(true)} className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface">
               <GrayIcon icon={Plus} small />
-              <span className="text-[15px] font-extrabold leading-tight text-brand-dark">{t('الوصول السريع')}</span>
+              <span className="text-[14px] font-bold leading-tight text-body">{t('الوصول السريع')}</span>
             </button>
-            <Link to="/requests" data-testid="home-requests" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
+            <Link to="/requests" data-testid="home-requests" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface">
               <GrayIcon icon={Inbox} />
-              <span className="text-[15px] font-extrabold leading-tight text-brand-dark">
+              <span className="text-[14px] font-bold leading-tight text-body">
                 {t('الطلبات')} ({incoming + outgoing})
               </span>
             </Link>
@@ -274,7 +274,8 @@ export default function Home() {
 
           <div className="flex items-center justify-between gap-2">
             <div>
-              <SectionTitle>{t('أدواتي')}</SectionTitle>
+              {/* بلا الخط البرتقالي بجانب «أدواتي». */}
+              <SectionTitle bar={false}>{t('أدواتي')}</SectionTitle>
               <p data-testid="home-tools-subtitle" className="-mt-2 mb-3 text-[12px] font-bold text-muted">{t('إدارة شؤونك المالية والإدارية')}</p>
             </div>
             <div className="mt-3 flex items-center gap-1 rounded-full bg-surface p-1 ring-1 ring-line">
@@ -311,7 +312,7 @@ export default function Home() {
                   <div className={cn('flex gap-3', grid ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
                     <IconBadge icon={m.icon} color={m.color} size={46} solid />
                     <div className="min-w-0 flex-1">
-                      <p className={cn('line-clamp-2 font-extrabold leading-snug text-title', grid ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]')}>{t(m.title)}</p>
+                      <p className={cn('line-clamp-3 font-extrabold leading-snug text-title', grid ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]')}>{t(m.title)}</p>
                       <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
                     </div>
                   </div>
@@ -401,8 +402,8 @@ function SearchResults({ query }: { query: string }) {
 /** أيقونة رمادية في مربع رمادي (المستطيلات الثلاثة في الرئيسية). */
 function GrayIcon({ icon: Icon, small }: { icon: LucideIcon; small?: boolean }) {
   return (
-    <span className="grid size-[50px] place-items-center rounded-[16px] bg-[#E3E9E7] text-[#6B7A77]">
-      <Icon className={small ? 'size-5' : 'size-[26px]'} strokeWidth={small ? 2.4 : 2} />
+    <span className="grid size-[44px] place-items-center rounded-[14px] bg-white text-[#9AA8A5]">
+      <Icon className={small ? 'size-5' : 'size-6'} strokeWidth={2} />
     </span>
   )
 }

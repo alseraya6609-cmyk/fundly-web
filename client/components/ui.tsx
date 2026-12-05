@@ -148,10 +148,11 @@ export function Chip({
   )
 }
 
-export function SectionTitle({ children, count }: { children: ReactNode; count?: number }) {
+/** bar=false: بلا الشريط البرتقالي («أدواتي» في الرئيسية). */
+export function SectionTitle({ children, count, bar = true }: { children: ReactNode; count?: number; bar?: boolean }) {
   return (
     <div className="mb-3 mt-6 flex items-center gap-2">
-      <span className="h-5 w-1 rounded-full bg-gold" />
+      {bar && <span className="h-5 w-1 rounded-full bg-gold" />}
       <h2 className="text-[17px] font-extrabold text-title">{children}</h2>
       {count !== undefined && (
         <span className="grid min-w-7 place-items-center rounded-full bg-brand-soft px-2 text-[12px] font-bold text-brand">
