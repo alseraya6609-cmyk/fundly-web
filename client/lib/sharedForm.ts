@@ -58,6 +58,8 @@ export const SHARED_FORMS: Record<string, SharedFormDef> = {
       { label: 'تاريخ النهاية', kind: 'date', half: true },
       { label: 'المكان', kind: 'text', required: true, isPrimary: true },
       { label: COLLECT_KEY, kind: 'collect', required: true },
+      // عملة الالتزام: بها تُحسب المصروفات (المصروف بعملة أخرى يُحوَّل إليها تلقائيًا).
+      { label: 'العملة', kind: 'select', options: CURRENCY_OPTIONS, required: true, isPrimary: true },
       { label: 'المسؤول / الأعضاء', kind: 'team', required: true, managerKey: MANAGER_KEY },
       { label: 'طريقة الدفع', kind: 'select', options: PAYMENT },
       { label: 'ملاحظات', kind: 'multiline' },
@@ -73,6 +75,7 @@ export const SHARED_FORMS: Record<string, SharedFormDef> = {
       { label: 'تاريخ العودة', kind: 'date', half: true },
       { label: 'الوجهة', kind: 'text', required: true, isPrimary: true },
       { label: COLLECT_KEY, kind: 'collect', required: true },
+      { label: 'العملة', kind: 'select', options: CURRENCY_OPTIONS, required: true, isPrimary: true },
       { label: 'مدير الرحلة / الأعضاء', kind: 'team', required: true, managerKey: TRIP_MANAGER_KEY },
       { label: 'طريقة الدفع', kind: 'select', options: PAYMENT },
       { label: 'ملاحظات', kind: 'multiline' },

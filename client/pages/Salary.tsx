@@ -45,9 +45,9 @@ import {
   type Draft,
   type Receipt,
 } from '@/lib/salary'
-import { Chip, Empty, ErrorBox, Loading, PageHeader, Sheet } from '@/components/ui'
+import { Chip, Empty, ErrorBox, Loading, PageHeader, SearchField, Sheet } from '@/components/ui'
 import { Confirm } from '@/components/Confirm'
-import { NicknameButton } from '@/components/FndPick'
+import { FndOrNicknameField } from '@/components/FndPick'
 import { SignaturePad, SignatureView } from '@/components/SignaturePad'
 
 const input = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
@@ -635,27 +635,13 @@ function ReceiptForm({
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('الرقم التعريفي للمستلم')}</span>
-          <div className="flex gap-2">
-            <div className="flex gap-2">
-              <input dir="ltr" value={fnd} placeholder="FND-XXXX-XXXX" onChange={(e) => setFnd(e.target.value)} className={input} />
-              {/* أو بالاسم المختصر (Nickname). */}
-              <NicknameButton onPick={(id) => setFnd(id)} />
-            </div>
-            <button type="button" onClick={() => setPicking(true)} className="h-12 shrink-0 rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand">
-              {t('من الأفراد')}
-            </button>
-          </div>
-          {looking && <span className="text-[11.5px] text-muted">{t('جارٍ البحث…')}</span>}
-          {!looking && owner && (
-            <span className="flex items-center gap-1 text-[11.5px] font-bold text-brand">
-              <BadgeCheck className="size-3.5" />
-              {owner}
-            </span>
-          )}
-          {!looking && checked && owner === null && <span className="text-[11.5px] font-bold text-danger">{t('لا يوجد حساب بهذا الرقم')}</span>}
-        </label>
+        {/* الرقم التعريفي أو اسم المستخدم — واحد منهما (كالتطبيق). */}
+        <div className="col-span-2 flex flex-col gap-2">
+          <FndOrNicknameField testId="salary-fnd" value={fnd} onChange={setFnd} fndLabel={signMode === SIGN_REMOTE ? "الرقم التعريفي (إلزامي للإرسال)" : "الرقم التعريفي (غير إلزامي)"} nickLabel="اسم المستخدم" />
+          <button type="button" onClick={() => setPicking(true)} className="h-10 self-start rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand">
+            {t('من الأفراد')}
+          </button>
+        </div>
         {field(employeeWords ? 'اسم الموظف' : 'اسم المستلم', name, setName, { wide: true, required: true })}
         {salary ? (
           <>
@@ -751,9 +737,8 @@ function ReceiptForm({
       />
       <Sheet open={picking} onClose={() => setPicking(false)}>
         <p className="text-[17px] font-extrabold text-title">{t('اختر من الأفراد والجهات')}</p>
-        <div className="relative mt-3">
-          <Search className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted" />
-          <input dir="auto" value={search} placeholder={t('ابحث بالاسم أو التصنيف')} onChange={(e) => setSearch(e.target.value)} className={cn(input, 'ps-9')} />
+        <div className="mt-3">
+          <SearchField value={search} onChange={setSearch} placeholder="ابحث بالاسم أو التصنيف" />
         </div>
         <div className="mt-2 flex max-h-80 flex-col gap-1 overflow-y-auto">
           {peopleList.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>}

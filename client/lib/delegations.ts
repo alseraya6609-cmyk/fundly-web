@@ -31,7 +31,8 @@ export const SCOPES = [
 export const SUB_SCOPES: Record<string, string[]> = {
   'الالتزامات الشخصية': ['مالية', 'مستند', 'المتابعة والتخطيط', 'أدوية وبيانات وكلمات سر', 'نمط الحياة', 'مواقع وأماكن', 'عهدة مالية'],
   'الالتزامات المشتركة': ['مشاركات مشتركة', 'الرحلة / السفر', 'جمعية مالية'],
-  'الأفراد والجهات': ['الأفراد', 'الجهات والشركات', 'المستحقات والمدفوعات', 'مستندات الأفراد والجهات'],
+  // «الأشخاص» بدل «الأفراد» و«الجهات والشركات» (ملف المالك): كل الأشخاص.
+  'الأفراد والجهات': ['الأشخاص', 'المستحقات والمدفوعات', 'مستندات الأفراد والجهات'],
   'العقارات والأنشطة والمركبات': ['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل', 'العقود والإيجارات'],
   المستندات: ['مستندات الالتزامات الشخصية', 'مستندات الالتزامات المشتركة', 'مستندات الأفراد والجهات', 'مستندات العقارات والأنشطة والمركبات'],
   'التقارير والأرشيف': ['التقارير', 'الأرشيف', 'قوالب المستندات والإيصالات'],
@@ -138,7 +139,9 @@ export function decodeTarget(raw: string): Target | null {
   if (!raw.startsWith('@target:')) return null
   const parts = raw.slice(8).split('|')
   if (parts.length < 4) return null
-  return { sub: parts[0], kind: parts[1], id: parts[2], label: parts.slice(3).join('|') }
+  // «الأفراد» و«الجهات والشركات» القديمان صارا «الأشخاص».
+  const sub = parts[1] === 'person' && (parts[0] === 'الأفراد' || parts[0] === 'الجهات والشركات') ? 'الأشخاص' : parts[0]
+  return { sub, kind: parts[1], id: parts[2], label: parts.slice(3).join('|') }
 }
 export const targetsOf = (permissions: string[]) => permissions.map(decodeTarget).filter((t): t is Target => !!t)
 
@@ -164,7 +167,7 @@ const ASSET_CATEGORIES: Record<string, string> = { العقارات: 'real_estat
 export function supportsTargets(main: string, sub: string): boolean {
   if (main === 'الالتزامات الشخصية') return sub in PERSONAL_SLUGS
   if (main === 'الالتزامات المشتركة') return SHARED_TYPES.includes(sub)
-  if (main === 'الأفراد والجهات') return sub === 'الأفراد' || sub === 'الجهات والشركات'
+  if (main === 'الأفراد والجهات') return sub === 'الأشخاص' || sub === 'الأفراد' || sub === 'الجهات والشركات'
   if (main === 'العقارات والأنشطة والمركبات') return sub in ASSET_CATEGORIES
   return false
 }
@@ -194,7 +197,8 @@ export async function loadTargets(main: string, sub: string, uid: string): Promi
       .map((r) => ({ sub, kind: 'shared', id: r.id, label: r.title?.trim() || r.entry_type, subtitle: joinParts([Number(r.amount) ? String(r.amount) : '', r.due_date ?? '', r.status]) }))
   }
   if (main === 'الأفراد والجهات') {
-    const entities = sub === 'الجهات والشركات'
+    // «الأشخاص»: الأفراد والجهات معًا؛ والقديمان كلٌّ بنوعه.
+    const entities: boolean | null = sub === 'الأشخاص' ? null : sub === 'الجهات والشركات'
     const { data } = await supabase.from('fundly_user_store').select('value').eq('user_id', uid).eq('key', 'people_management_records_v1').maybeSingle()
     let list: Record<string, unknown>[] = []
     try {
@@ -205,7 +209,7 @@ export async function loadTargets(main: string, sub: string, uid: string): Promi
       list = []
     }
     return list
-      .filter((p) => String(p.fullName ?? '').trim() && String(p.typeKey ?? '').startsWith('entity_') === entities)
+      .filter((p) => String(p.fullName ?? '').trim() && (entities === null || String(p.typeKey ?? '').startsWith('entity_') === entities))
       .map((p) => ({ sub, kind: 'person', id: String(p.fullName).trim(), label: String(p.fullName).trim(), subtitle: joinParts([String(p.categoryName ?? ''), String(p.roleTitle ?? '')]) }))
   }
   if (main === 'العقارات والأنشطة والمركبات') {
@@ -322,11 +326,18 @@ export const mainScopeOf = (scope: string | null) => {
 export function subScopesOf(scope: string | null): string[] {
   if (!scope || !scope.includes(SEP)) return []
   const available = SUB_SCOPES[mainScopeOf(scope)] ?? []
-  const legacy: Record<string, string> = { 'التنظيم والمتابعة': 'المتابعة والتخطيط', 'آليات ومعدات': 'المركبات ووسائل النقل', 'مستندات الأشخاص والجهات': 'مستندات الأفراد والجهات' }
-  return (scope.split(SEP).pop() ?? '')
+  const legacy: Record<string, string> = {
+    'التنظيم والمتابعة': 'المتابعة والتخطيط',
+    'آليات ومعدات': 'المركبات ووسائل النقل',
+    'مستندات الأشخاص والجهات': 'مستندات الأفراد والجهات',
+    الأفراد: 'الأشخاص',
+    'الجهات والشركات': 'الأشخاص',
+  }
+  const out = (scope.split(SEP).pop() ?? '')
     .split('،')
     .map((p) => legacy[p.trim()] ?? p.trim())
     .filter((p) => available.includes(p))
+  return [...new Set(out)]
 }
 export const composeScope = (main: string, subs: string[]) => (subs.filter((s) => s.trim()).length ? `${main}${SEP}${subs.filter((s) => s.trim()).join('، ')}` : main)
 

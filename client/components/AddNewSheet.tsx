@@ -10,6 +10,10 @@ import { IconBadge, Sheet } from './ui'
 type AddType = { key: string; label: string; icon: LucideIcon; to: string }
 type AddGroup = { title: string; icon: LucideIcon; color: string; types: AddType[] }
 
+/** «+» من صفحة قسم: النافذة على فئات القسم وحده (كالتطبيق). */
+export type AddSection = 'people' | 'shared' | 'assets'
+const SECTION_TITLE: Record<AddSection, string> = { people: 'الأشخاص', shared: 'الالتزامات المشتركة', assets: 'العقارات والأنشطة التجارية والمركبات' }
+
 /**
  * «+ إضافة جديدة» (_openAddNewSheet في التطبيق): ثلاثة مستطيلات (الأشخاص،
  * الالتزامات المشتركة، العقارات والأنشطة والمركبات)، ثم فئات القسم مربعات،
@@ -17,7 +21,7 @@ type AddGroup = { title: string; icon: LucideIcon; color: string; types: AddType
  * «أنا (التزاماتي الشخصية)» بأنواعها، و«الأشخاص» يفتح «إضافة شخص».
  * القسم الذي أخفته الإدارة لا يظهر.
  */
-export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose: () => void; section?: AddSection }) {
   const { t, dir } = useI18n()
   const navigate = useNavigate()
   const [step, setStep] = useState<'main' | 'personal'>('main')
@@ -89,7 +93,7 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
       type="button"
       data-testid={`add-${key}`}
       onClick={onClick}
-      className="flex flex-col items-center gap-2 rounded-inner border px-2 py-3.5 text-center hover:brightness-95"
+      className="flex h-full flex-col items-center justify-center gap-2 rounded-inner border px-2 py-5 text-center hover:brightness-95"
       style={{ borderColor: `${color}4d`, background: `${color}14` }}
     >
       <IconBadge icon={Icon} color={color} size={44} />
@@ -97,13 +101,16 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
       {sub && <span className="-mt-1 text-[10.5px] font-bold text-muted">{t(sub)}</span>}
     </button>
   )
-  const opened = groups.find((g) => g.title === group) ?? null
+  // من صفحة قسم: فئاته مباشرة، بلا رجوع إلى الأقسام الثلاثة.
+  const opened = groups.find((g) => g.title === (group ?? (section ? SECTION_TITLE[section] : null))) ?? null
   const groupKey = (g: AddGroup) => (g.title === 'الأشخاص' ? 'people' : g.title === 'الالتزامات المشتركة' ? 'shared' : 'assets')
   const title = step === 'personal' ? 'أنا' : opened ? opened.title : 'إضافة جديدة'
 
   return (
     <Sheet
       open={open}
+      // الستارة تصل إلى قرب منتصف الصفحة على الأقل.
+      className="min-h-[50vh]"
       onClose={() => {
         reset()
         onClose()
@@ -111,7 +118,7 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
     >
       <div data-testid="add-new-sheet">
         <div className="flex items-center gap-2">
-          {(step === 'personal' || opened) && (
+          {(step === 'personal' || (opened && !section)) && (
             <button
               type="button"
               data-testid="add-back"
@@ -132,7 +139,7 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
             </div>
           ))
         ) : opened ? (
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
+          <div className="mt-4 grid auto-rows-fr grid-cols-3 gap-2.5">
             {opened.title === 'الأشخاص'
               ? [
                   on('personal') &&
@@ -142,7 +149,8 @@ export function AddNewSheet({ open, onClose }: { open: boolean; onClose: () => v
               : opened.types.map((type) => tile(type.key, type.label, type.icon, opened.color, () => go(type.to)))}
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-3 gap-2.5">{groups.map((g) => tile(groupKey(g), g.title, g.icon, g.color, () => setGroup(g.title)))}</div>
+          // مربعات متساوية الحجم (auto-rows-fr) أيًّا كان طول الاسم.
+          <div className="mt-4 grid auto-rows-fr grid-cols-3 gap-2.5">{groups.map((g) => tile(groupKey(g), g.title, g.icon, g.color, () => setGroup(g.title)))}</div>
         )}
       </div>
     </Sheet>

@@ -74,7 +74,8 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
   const results = search.trim() ? candidates.filter((c) => !pinnedIds.has(c.id) && matches(search, c.title, c.subtitle)).slice(0, 30) : []
 
   function openPin(p: Pinned) {
-    const key = p.id.slice(p.id.indexOf(':') + 1)
+    // «أنا» أو «الأشخاص» كاملًا: المعرّف اسم الوحدة وحده (personal / people).
+    const key = p.id.includes(':') ? p.id.slice(p.id.indexOf(':') + 1) : ''
     const base = MODULE_PATH[p.moduleId] ?? '/'
     onClose()
     if (p.id.includes(':group:') || !key) return navigate(base)
@@ -127,21 +128,74 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
     )
   }
 
+  // تثبيت القسم كاملًا («أنا» و«الأشخاص») كما في التطبيق.
+  const modulePins: Pinned[] = [
+    { id: 'personal', title: 'أنا', moduleId: 'personal', subtitle: 'القسم كاملًا', group: '' },
+    { id: 'people', title: 'الأشخاص', moduleId: 'people', subtitle: 'القسم كاملًا', group: '' },
+  ]
+
   return (
     <Sheet open={open} onClose={onClose}>
       <div data-testid="quick-access-sheet">
         <p className="text-[20px] font-extrabold text-title">{t('الوصول السريع')}</p>
-        <p className="mt-0.5 text-[12.5px] text-sub">{t('ثبّت ما تستخدمه كثيرًا')}</p>
         {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>}
-        <div className="mt-4 flex flex-col gap-2">
-          {pins.length === 0 ? (
-            <p className="rounded-inner bg-surface px-4 py-6 text-center text-[13px] text-sub">{t('لا توجد عناصر مثبتة — اضغط + لتثبيت ما تستخدمه كثيرًا')}</p>
-          ) : (
-            pins.map((p) => row(p, true))
-          )}
+        {/* المثبّتات في أعلى النافذة بسطر واحد يُسحب يمينًا ويسارًا، وتحتها خيارات التثبيت. */}
+        {pins.length === 0 ? (
+          <p className="mt-3 rounded-inner bg-surface px-4 py-5 text-center text-[13px] text-sub">{t('لا توجد عناصر مثبتة — ثبّت من الأسفل ما تستخدمه كثيرًا')}</p>
+        ) : (
+          <div data-testid="quick-pinned-row" className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
+            {pins.map((p) => {
+              const Icon = MODULE_ICON[p.moduleId] ?? Pin
+              const color = MODULE_COLORS[p.moduleId as keyof typeof MODULE_COLORS] ?? '#0A5A50'
+              return (
+                <div key={p.id} className="relative w-[118px] shrink-0">
+                  <button type="button" onClick={() => openPin(p)} className="flex h-full w-full flex-col items-center gap-1.5 rounded-inner border border-line bg-white px-2 pb-2.5 pt-3 text-center hover:bg-surface">
+                    <IconBadge icon={Icon} color={color} size={36} />
+                    <span className="line-clamp-2 text-[12.5px] font-extrabold leading-snug text-title">{t(p.title)}</span>
+                    {p.subtitle && <span className="line-clamp-1 text-[10.5px] text-sub">{t(p.subtitle)}</span>}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => toggle(p)}
+                    aria-label={t('إلغاء التثبيت')}
+                    className="absolute end-1 top-1 grid size-6 place-items-center rounded-full bg-surface text-muted hover:text-danger disabled:opacity-50"
+                  >
+                    <PinOff className="size-3.5" />
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
+        <p className="mb-2 mt-5 text-[14px] font-extrabold text-title">{t('تثبيت')}</p>
+        <div className="flex flex-col gap-2">
+          {modulePins.map((m) => {
+            const pinned = pinnedIds.has(m.id)
+            const Icon = MODULE_ICON[m.moduleId]
+            const color = MODULE_COLORS[m.moduleId as keyof typeof MODULE_COLORS] ?? '#0A5A50'
+            return (
+              <button
+                key={m.id}
+                type="button"
+                data-testid={`pin-whole-module-${m.id}`}
+                disabled={busy}
+                onClick={() => toggle(m)}
+                className="flex items-center gap-3 rounded-inner border px-3 py-2.5 text-start disabled:opacity-50"
+                style={{ borderColor: pinned ? `${color}73` : '#E4EAE8', background: pinned ? `${color}1a` : '#fff' }}
+              >
+                <Icon className="size-5" style={{ color }} />
+                <span className="flex-1 text-[12.5px] font-extrabold text-title">
+                  {t('تثبيت')} «{t(m.title)}» {t('كاملًا')}
+                </span>
+                {pinned ? <PinOff className="size-4" style={{ color }} /> : <Pin className="size-4 text-muted" />}
+              </button>
+            )
+          })}
         </div>
-        <p className="mb-2 mt-5 text-[14px] font-extrabold text-title">{t('تثبيت عنصر')}</p>
-        <SearchField value={search} onChange={setSearch} placeholder="ابحث عن عنصر لتثبيته" />
+        <div className="mt-3">
+          <SearchField value={search} onChange={setSearch} placeholder="ابحث عن عنصر لتثبيته" />
+        </div>
         <div className="mt-2 flex flex-col gap-2">{results.map((p) => row(p, false))}</div>
       </div>
     </Sheet>

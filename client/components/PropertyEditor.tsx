@@ -30,6 +30,7 @@ import {
   type UnitFormValues,
 } from '@/lib/propertyWrite'
 import { FacilityForm, Field, MeterFields, Panel, SelectField, SideEntry, SideHeader, UnitForm, UnitReviewSheet, unitIcon } from './PropertyParts'
+import { SearchField } from './ui'
 
 /*
   «تعديل عقار» (_PropertyFullEditScreen): بيانات العقار، كل نوع وحدة
@@ -298,10 +299,9 @@ export function PropertyEditor({ asset, initialType, focusKey, onClose, onDone }
     const indexes = s.units.map((u, i) => [u, i] as const).filter(([u]) => (q ? u.name.includes(q) || u.unitNumber.includes(q) : u.type === selected))
     body = (
       <div>
-        <label className="relative mb-3 block">
-          <Search className="absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted" />
-          <input dir="auto" value={query} placeholder={t('ابحث باسم الوحدة أو رقمها')} onChange={(e) => setQuery(e.target.value)} className="h-12 w-full rounded-field border border-line bg-field ps-9 pe-3 text-[13.5px] font-bold text-title outline-none focus:border-gold" />
-        </label>
+        <div className="mb-3">
+          <SearchField value={query} onChange={setQuery} placeholder="ابحث باسم الوحدة أو رقمها" />
+        </div>
         {indexes.length === 0 && <p className="py-5 text-center text-[12px] font-bold text-muted">{t('لا توجد وحدة مطابقة')}</p>}
         {indexes.map(([u, i]) => unitCard(u, i))}
       </div>

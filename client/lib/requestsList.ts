@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useSession } from './session'
-import { usePersonalAll, useShared } from './data'
+import { useInbox, usePersonalAll, useShared } from './data'
 import { contributions, entryShown, expenses, managerEntry, pendingInvitees, PENDING } from './shared'
 import { useSalaryReceipts, titleOf, PENDING as SALARY_PENDING } from './salary'
-import { DEBT_PENDING, debtRequestsOf, iAmDebtCreditor, debtOtherParty } from './personalWrite'
-import { answerOf, fndOf, isEnded, isReceived, useDelegations } from './delegations'
+import { DEBT_PENDING, debtRequestsOf, iAmDebtCreditor, debtOtherParty, totalPaid } from './personalWrite'
+import { answerOf, fndOf, isEnded, isIncoming, isReceived, ownerNameOf, useDelegations } from './delegations'
 
 /*
   ما ينتظر الرد في «الطلبات» من مصادره (RequestsData.load في التطبيق):
@@ -16,7 +16,7 @@ import { answerOf, fndOf, isEnded, isReceived, useDelegations } from './delegati
 
 /** [label] يُترجم، و[value] كما هو: «بانتظار الموافقة من» + «زين». */
 /** بطاقة الطلب الموحّدة: الفئة، من، إلى، المبلغ — كل واحد في سطر. */
-export type RequestCardItem = { key: string; title: string; label: string; value: string; to: string; at: string; kind?: string; from?: string; toName?: string; amount?: string }
+export type RequestCardItem = { key: string; title: string; label: string; value: string; to: string; at: string; kind?: string; from?: string; toName?: string; amount?: string; paid?: string; remaining?: string }
 
 const str = (v: unknown) => String(v ?? '').trim()
 
@@ -37,6 +37,16 @@ function moneyOf(e: { amount?: number | null; details?: Record<string, unknown> 
   return currency ? `${n} ${currency}` : String(n)
 }
 
+/** الدين وقد سُدِّد منه شيء: المسدَّد والمتبقي بسطرين تحت «المبلغ». */
+function debtMoneyOf(e: { entry_type: string; amount?: number | null; details?: Record<string, unknown> | null }) {
+  if (e.entry_type !== 'دين / قرض / سلفة') return {}
+  const paid = totalPaid(e.details ?? {})
+  if (paid <= 0) return {}
+  const currency = str((e.details ?? {})['العملة'])
+  const m = (n: number) => (currency ? `${n} ${currency}` : String(n))
+  return { paid: m(paid), remaining: m(Math.max(0, Number(e.amount ?? 0) - paid)) }
+}
+
 export function useRequestLists() {
   const { profile } = useSession()
   const me = profile?.fnd_id ?? ''
@@ -44,6 +54,7 @@ export function useRequestLists() {
   const shared = useShared()
   const salary = useSalaryReceipts()
   const delegations = useDelegations()
+  const inbox = useInbox()
   const { user } = useSession()
   const uid = user?.id ?? ''
   return useMemo(() => {
@@ -56,7 +67,7 @@ export function useRequestLists() {
       const state = str(d['عهدة_حالة_الإسناد'])
       const at = e.created_at ?? ''
       if (state === 'بانتظار القبول' && owner === me && holder) {
-        sent.push({ key: `p-${e.id}`, title: e.title || e.entry_type, label: 'بانتظار الموافقة من', value: str(d['عهدة_المسند_إليه_الاسم']) || holder, to: `/me?open=${e.id}`, at, kind: e.entry_type, from: 'أنت', toName: str(d['عهدة_المسند_إليه_الاسم']) || holder, amount: moneyOf(e) })
+        sent.push({ key: `p-${e.id}`, title: e.title || e.entry_type, label: 'بانتظار الموافقة من', value: str(d['عهدة_المسند_إليه_الاسم']) || holder, to: `/me?open=${e.id}`, at, kind: e.entry_type, from: 'أنت', toName: str(d['عهدة_المسند_إليه_الاسم']) || holder, amount: moneyOf(e), ...debtMoneyOf(e) })
       }
       if (e.entry_type === 'عهدة مالية' && owner === me) {
         const n = rowsOf(d['سجل صرفيات العهدة']).filter((r) => str(r['حالة الاعتماد']) === 'بانتظار الاعتماد').length
@@ -87,6 +98,16 @@ export function useRequestLists() {
     }
     // تفويض أرسلتُه بالرقم التعريفي ولم يرد عليه المفوَّض بعد.
     for (const d of delegations.data ?? []) {
+      // تفويض وصلني بالرقم التعريفي ولم أرد عليه بعد (مثل التطبيق: بانتظار قبولي).
+      if (uid && isIncoming(d, uid) && !isEnded(d)) {
+        // له طلب في الوارد يُرد عليه من هناك: لا يتكرر.
+        if ((inbox.data ?? []).some((i) => i.source === 'delegations' && i.record_id === d.id)) continue
+        const answer = answerOf(d.permissions)
+        if (answer === 'accepted' || answer === 'rejected' || answer === 'withdrawn') continue
+        const owner = ownerNameOf(d.permissions)
+        approvals.push({ key: `gi-${d.id}`, title: d.scope, label: owner ? 'فوّضك' : 'تفويض وصلك', value: owner, to: `/delegations?incoming=${d.id}`, at: d.start_date ?? '', kind: 'تفويض', from: owner, toName: 'أنت' })
+        continue
+      }
       if (!uid || isReceived(d, uid) || isEnded(d)) continue
       const fnd = fndOf(d.permissions)
       const answer = answerOf(d.permissions)
@@ -96,5 +117,5 @@ export function useRequestLists() {
     }
     const newest = (a: RequestCardItem, b: RequestCardItem) => (b.at || '').localeCompare(a.at || '')
     return { approvals: approvals.sort(newest), sent: sent.sort(newest) }
-  }, [personal.data, shared.data, salary.data, delegations.data, me, uid])
+  }, [personal.data, shared.data, salary.data, delegations.data, inbox.data, me, uid])
 }

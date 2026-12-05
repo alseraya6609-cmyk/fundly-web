@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Building2, FileDown, HandCoins, LayoutDashboard, TrendingDown, TrendingUp, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import { AlarmClock, Building2, ClipboardList, FileDown, HandCoins, LayoutDashboard, TrendingDown, TrendingUp, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { currencyOf, useAssets, useCurrency, usePeople, usePersonal, usePersonalAll, useShared, type Entry } from '@/lib/data'
@@ -43,10 +43,17 @@ export default function Summary() {
     { title: 'إجمالي الديون', icon: HandCoins, color: '#A6691A', rows: totals(entries, DEBT_TYPES, currency, true) },
   ]
 
+  // «المتابعة والتذكير»: المهام والتذكيرات فقط (كالتطبيق).
+  const followOf = (kind: string) => entries.filter((e) => e.status !== 'محذوف' && e.entry_type.includes(kind)).length
+  const follow: [string, number, LucideIcon][] = [
+    ['عدد المهام', followOf('مهمة'), ClipboardList],
+    ['عدد التذكيرات', followOf('تذكير'), AlarmClock],
+  ]
+
   const modules = [
     { id: 'personal', title: 'أنا', icon: UserRound, color: MODULE_COLORS.personal, to: '/me', n: personal.data?.length },
     { id: 'shared', title: 'الالتزامات المشتركة', icon: UsersRound, color: MODULE_COLORS.shared, to: '/shared', n: shared.data?.length },
-    { id: 'people', title: 'الأفراد والجهات', icon: Users, color: MODULE_COLORS.people, to: '/people', n: people.data?.length },
+    { id: 'people', title: 'الأشخاص', icon: Users, color: MODULE_COLORS.people, to: '/people', n: people.data?.length },
     { id: 'assets', title: 'إجمالي الأصول', icon: Building2, color: MODULE_COLORS.assets, to: '/assets', n: assets.data?.length },
   ].filter((m) => !moduleHidden(hidden, m.id))
 
@@ -89,6 +96,21 @@ export default function Summary() {
                       )}
                     </div>
                   </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {!moduleHidden(hidden, 'personal') && (
+            <>
+              <SectionTitle>{t('المتابعة والتذكير')}</SectionTitle>
+              <div data-testid="summary-follow" className="grid grid-cols-2 gap-3">
+                {follow.map(([label, n, Icon]) => (
+                  <Link key={label} to="/me?group=organization" className="card flex items-center gap-3 p-4 hover:bg-line/70">
+                    <IconBadge icon={Icon} color="#0E7161" size={38} />
+                    <p className="min-w-0 flex-1 text-[14px] font-extrabold text-title">{t(label)}</p>
+                    <span className="text-[20px] font-extrabold text-brand">{n}</span>
+                  </Link>
                 ))}
               </div>
             </>

@@ -155,7 +155,8 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
             {busy && <Loader2 className="size-4 animate-spin" />}
             {t('نقله للسجل التاريخي')}
           </button>
-          {!circle && (
+          {/* «تسوية الحساب» للمسؤول وحده. */}
+          {!circle && manager && (
             <button
               type="button"
               disabled={busy}
@@ -265,9 +266,9 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
           {t('لا يمكن')} {t('الأرشفة')} {t('قبل تسوية الحساب')}
         </p>
         <p className="mt-3 text-[13px] leading-relaxed text-sub">
-          {t(circle ? 'دورات تحديد الأدوار بدأت ولم تكتمل وتُسلَّم كلها بعد.' : 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. سوِّ الحساب أولًا ثم احذف أو أرشف.')}
+          {t(circle ? 'دورات تحديد الأدوار بدأت ولم تكتمل وتُسلَّم كلها بعد.' : manager ? 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. سوِّ الحساب أولًا ثم احذف أو أرشف.' : 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. يسوّي المسؤول الحساب أولًا ثم احذف أو أرشف.')}
         </p>
-        {!circle && (
+        {!circle && manager && (
           <button
             type="button"
             onClick={() => {

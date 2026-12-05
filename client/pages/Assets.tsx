@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Archive, Ban, Building2, CheckCircle2, DoorOpen, FileSearch, LayoutGrid, MoreVertical, Pencil, Plus, Snowflake, Trash2, UserCheck, UserCog, UserRoundCheck } from 'lucide-react'
+import { Archive, Ban, Building2, CheckCircle2, DoorOpen, FileSearch, LayoutGrid, MoreVertical, Pencil, Plus, Snowflake, Trash2, UserCheck, UserCog, UserRoundCheck, Table2, ListChecks } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { ARCHIVED, assetMeta, assetUnits, useCurrency, type Asset, type AssetEntry, type UnitContract, type UnitPayment } from '@/lib/data'
@@ -20,14 +20,15 @@ import {
   type Outgoing,
 } from '@/lib/outgoing'
 import { ASSET_GROUPS, MODULE_COLORS, assetGroup } from '@/lib/catalog'
-import { date, matches, money } from '@/lib/format'
+import { cn, date, matches, money } from '@/lib/format'
+import { PAY } from '@/lib/lease'
 import { contractNumberOf } from '@/lib/contractState'
 import { FileButton } from '@/components/FileButton'
 import { Chip, Empty, ErrorBox, InfoRow, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
 import { EntryCard } from '@/components/EntryCard'
 import { Confirm } from '@/components/Confirm'
 import { AssetEntryForm } from '@/components/AssetEntryForm'
-import { ASSET_GROUPS_W, AssetError, FILE_FIELD, canDeleteEntry, deleteEntry, groupOf, type AssetGroup } from '@/lib/assetWrite'
+import { ASSET_GROUPS_W, AssetError, FILE_FIELD, canDeleteEntry, deleteEntry, groupOf, payExtra, type AssetGroup } from '@/lib/assetWrite'
 import { errorText } from '@/lib/supabase'
 import { VehicleForm, VehicleTypePicker } from '@/components/VehicleForm'
 import { vehicleClassOf, vehicleDraftOf, vehicleTypeOf } from '@/lib/vehicleWrite'
@@ -38,7 +39,7 @@ import { SettleRent } from '@/components/SettleRent'
 import { unitIcon } from '@/components/PropertyParts'
 import { PROPERTY_TYPE_KEY, archiveUnit, decodeUnits, toggleUnitFreeze, unitHasOpenContract, unitInfoRows, unitIsLive, unitKey, type PropertyUnit } from '@/lib/propertyWrite'
 import { LeaseForm, type Renewal } from '@/components/LeaseForm'
-import { CancelContractFlow, UnitLeaseBox, currentContract } from '@/components/UnitLease'
+import { CancelContractFlow, LeaseRowAdd, PaymentForm, UnitLeaseBox, currentContract, leaseHasData } from '@/components/UnitLease'
 import { contractClosed } from '@/lib/leaseActions'
 import { payStatusLabel } from '@/components/UnitReceipt'
 import { MultiUnitCard, MultiUnitSheet, PropertyFollowUp, UnitMaintList, maintIsOpen, unitGroups, unitMaintOpen, unitMaintRows, type FollowData } from '@/components/PropertyFollow'
@@ -630,6 +631,21 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
   // سجلات الأصل للمفوَّض على الأصل كاملًا (سياسة الخادم بالأصل لا بالوحدة).
   const writable = !['مؤرشف', 'محذوف'].includes(asset.status) && (!delegation || delegation.wholeAsset || sectionsOnly(delegation))
   const groups = ASSET_GROUPS_W.filter((g) => allowsEntryKind(delegation, g.kind))
+  // «إضافة مستند» من صفحة المستندات (?open=<الأصل>&doc=1): نموذج مستند الأصل نفسه مباشرة.
+  const [params, setParams] = useSearchParams()
+  const wantsDoc = params.get('doc') === '1' && params.get('open') === asset.id
+  useEffect(() => {
+    if (!wantsDoc) return
+    const docGroup = groups.find((g) => g.kind === 'document')
+    if (writable && docGroup) {
+      setKind('document')
+      setForm({ group: docGroup })
+    }
+    const next = new URLSearchParams(params)
+    next.delete('doc')
+    setParams(next, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsDoc])
   if (entries.isLoading) return <Loading />
   return (
     <div className="mt-5 scroll-mt-4" ref={box} data-testid="asset-records">
@@ -1249,25 +1265,119 @@ const CONTRACT_STATUS: Record<string, string> = {
 }
 
 /** عقود وحدات الأصل ودفعاتها (property_unit_contracts / property_unit_payments). */
+/** «التفاصيل المالية للوحدات»: الإيجارية والرسوم لكل وحدة، والتأمين منفصلًا (_breakdownSections). */
+function UnitsFinanceTable({ contracts, payments }: { contracts: UnitContract[]; payments: UnitPayment[] }) {
+  const { t } = useI18n()
+  const byUnit = new Map<string, Record<string, [number, number]>>()
+  for (const c of contracts) {
+    const unit = (c.unit_name || c.unit_key || '').trim() || t('وحدة')
+    for (const p of payments) {
+      if (p.contract_id !== c.id) continue
+      const kind = (payExtra(p.notes)[PAY.kind] || PAY.rent).trim()
+      const key = kind === PAY.fee ? PAY.fee : kind === PAY.deposit ? PAY.deposit : PAY.rent
+      const kinds = byUnit.get(unit) ?? {}
+      const cur = kinds[key] ?? [0, 0]
+      kinds[key] = [cur[0] + Number(p.amount_due || 0), cur[1] + Number(p.amount_paid || 0)]
+      byUnit.set(unit, kinds)
+    }
+  }
+  if (!byUnit.size) return <p className="text-[11.5px] font-bold leading-relaxed text-sub">{t('لا توجد دفعات بعد — يظهر الجدول عند إضافة عقد أو دفعة.')}</p>
+  const rows: { cells: string[]; strong?: boolean }[] = []
+  const deposits: { cells: string[]; strong?: boolean }[] = []
+  let all = [0, 0]
+  let dep = [0, 0]
+  for (const [unit, kinds] of byUnit) {
+    let u = [0, 0]
+    for (const [kind, label] of [
+      [PAY.rent, 'الدفعات الإيجارية'],
+      [PAY.fee, 'الرسوم الإدارية'],
+    ] as const) {
+      const v = kinds[kind]
+      if (!v) continue
+      rows.push({ cells: [unit, t(label), money(v[0]), money(v[1]), money(Math.max(0, v[0] - v[1]))] })
+      u = [u[0] + v[0], u[1] + v[1]]
+    }
+    if (u[0] > 0 || u[1] > 0) rows.push({ cells: [unit, t('إجمالي الوحدة'), money(u[0]), money(u[1]), money(Math.max(0, u[0] - u[1]))], strong: true })
+    all = [all[0] + u[0], all[1] + u[1]]
+    const d = kinds[PAY.deposit]
+    if (d) {
+      deposits.push({ cells: [unit, money(d[0]), money(d[1]), money(Math.max(0, d[0] - d[1]))] })
+      dep = [dep[0] + d[0], dep[1] + d[1]]
+    }
+  }
+  rows.push({ cells: [t('الكل'), t('الإجمالي'), money(all[0]), money(all[1]), money(Math.max(0, all[0] - all[1]))], strong: true })
+  if (deposits.length) deposits.push({ cells: [t('الإجمالي'), money(dep[0]), money(dep[1]), money(Math.max(0, dep[0] - dep[1]))], strong: true })
+  const table = (title: string, heads: string[], body: { cells: string[]; strong?: boolean }[]) => (
+    <div className="mb-3">
+      <p className="mb-1.5 text-[12.5px] font-extrabold text-brand">{t(title)}</p>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[420px] border-collapse text-[11.5px]">
+          <thead>
+            <tr>
+              {heads.map((h) => (
+                <th key={h} className="border border-line bg-brand px-2 py-1.5 text-start font-extrabold text-white">
+                  {t(h)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {body.map((r, i) => (
+              <tr key={i} className={r.strong ? 'bg-brand-soft/60' : ''}>
+                {r.cells.map((c, k) => (
+                  <td key={k} dir="auto" className={cn('border border-line px-2 py-1.5', r.strong ? 'font-extrabold text-title' : 'font-semibold text-ink')}>
+                    {c}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+  return (
+    <div>
+      {table('الدفعات الإيجارية والرسوم الإدارية', ['الوحدة', 'البند', 'الإجمالي', 'المسدد', 'المتبقي'], rows)}
+      {deposits.length > 0 && table('التأمين', ['الوحدة', 'التأمين', 'المسدد', 'المتبقي'], deposits)}
+    </div>
+  )
+}
+
 function AssetContracts({ asset, delegation }: { asset: Asset; delegation: DelegatedAsset | null }) {
   const { t } = useI18n()
+  const qc = useQueryClient()
   const [paying, setPaying] = useState<UnitPayment | null>(null)
   const [done, setDone] = useState('')
+  // «+ إضافة دفعة»: اختيار العقد (إن تعدّد) ثم نافذة الدفعة نفسها في العقد.
+  const [choosing, setChoosing] = useState(false)
+  const [adding, setAdding] = useState<UnitContract | null>(null)
   const currency = useCurrency()
   const contracts = usePageContracts()
   const payments = usePagePayments()
   const mine = (contracts.data ?? []).filter((c) => c.asset_id === asset.id)
-  if (!mine.length) return null
+  const flash = (m: string) => {
+    setDone(m)
+    window.setTimeout(() => setDone(''), 4000)
+  }
+  const refresh = () => Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+  const live = mine.filter((c) => c.status !== 'cancelled')
+  const writable = asset.status !== ARCHIVED && !isCancelledAsset(asset) && canPay(delegation)
+  const startAdd = () => {
+    if (!live.length) return flash('لا يوجد عقد بعد — أنشئ العقد أولًا ثم أضف الدفعة.')
+    if (live.length === 1) return setAdding(live[0])
+    setChoosing(true)
+  }
   // نقطة حمراء: مستحق مالي (مستحقة أو متأخرة) على عقد قائم معتمد (_isCurrentDue).
   const hasDue = mine.some(
     (c) => c.status !== 'pending' && !contractClosed(c) && (payments.data ?? []).some((p) => p.contract_id === c.id && ['مستحقة', 'متأخرة'].includes(payStatusLabel(p))),
   )
+  const box = 'mt-3 rounded-inner border border-line bg-white p-3'
   return (
     <div className="mt-5">
       <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
         <span className="h-4 w-1 rounded-full bg-gold" />
-        {t('عقود الإيجار')}
-        <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{mine.length}</span>
+        {t('الحركات المالية')}
         {hasDue && <span data-dot="" title={t('مستحقات')} className="size-2.5 rounded-full bg-danger" />}
       </p>
       {done && (
@@ -1276,55 +1386,127 @@ function AssetContracts({ asset, delegation }: { asset: Asset; delegation: Deleg
           {t(done)}
         </p>
       )}
-      <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
-        {mine.map((c) => {
-          const pays = (payments.data ?? []).filter((p) => p.contract_id === c.id)
-          const due = pays.reduce((s, p) => s + Number(p.amount_due || 0), 0)
-          const paid = pays.reduce((s, p) => s + Number(p.amount_paid || 0), 0)
-          return (
-            <details key={c.id} className="card-inner px-3 py-2">
-              <summary className="cursor-pointer list-none">
-                <div className="flex flex-wrap items-center gap-2">
-                  <p dir="auto" className="text-[13px] font-extrabold text-title">
-                    {c.unit_name || c.unit_key}
-                    {c.tenant_name ? ` — ${c.tenant_name}` : ''}
-                  </p>
-                  <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">{t(CONTRACT_STATUS[c.status] ?? c.status)}</span>
-                </div>
-                <p className="mt-0.5 text-[11px] text-muted">
-                  {date(c.start_date)} — {date(c.end_date)} · {t('الإيجار السنوي')}: {money(c.annual_rent, t(currency))} · {t(c.payment_cycle)}
-                </p>
-                {pays.length > 0 && (
-                  <p className="mt-0.5 text-[11px] text-sub">
-                    {t('المدفوع')}: {money(paid, t(currency))} · {t('المتبقي')}: {money(Math.max(0, due - paid), t(currency))}
-                  </p>
-                )}
-              </summary>
-              {pays.length > 0 && (
-                <div className="mt-2 flex flex-col gap-1 border-t border-line pt-2">
-                  {pays.map((p) => {
-                    const left = Number(p.amount_due || 0) - Number(p.amount_paid || 0)
-                    return (
-                      <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                        <span className="text-muted">{date(p.due_date)}</span>
-                        <span className="font-bold text-ink">{money(p.amount_due, t(currency))}</span>
-                        <span className={left > 0.009 ? 'font-bold text-gold-dark' : 'font-bold text-brand'}>
-                          {left > 0.009 ? `${t('المتبقي')}: ${money(left)}` : t('مسددة')}
-                        </span>
-                        {left > 0.009 && asset.status !== ARCHIVED && canPay(delegation) && (
-                          <button type="button" onClick={() => setPaying(p)} className="h-7 rounded-inner bg-brand px-2.5 text-[11.5px] font-extrabold text-white hover:bg-brand-dark">
-                            {t('تسجيل السداد')}
-                          </button>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </details>
-          )
-        })}
+      {/* ١) «التفاصيل المالية للوحدات» جدولًا. */}
+      <div data-testid="asset-finance-table" className={box}>
+        <p className="mb-2 flex items-center gap-2 text-[13.5px] font-extrabold text-title">
+          <Table2 className="size-4 text-brand" />
+          {t('التفاصيل المالية للوحدات')}
+        </p>
+        <UnitsFinanceTable contracts={mine} payments={payments.data ?? []} />
       </div>
+      {/* ٢) «عرض / سداد الدفعات»: العقود ودفعاتها وسدادها كما كانت، وتحتها «+ إضافة دفعة». */}
+      <div data-testid="asset-pay-box" className={box}>
+        <p className="mb-2 flex items-center gap-2 text-[13.5px] font-extrabold text-title">
+          <ListChecks className="size-4 text-brand" />
+          {t('عرض / سداد الدفعات')}
+          <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{mine.length}</span>
+        </p>
+        {mine.length === 0 ? (
+          <p className="text-[11.5px] font-bold text-sub">{t('لا توجد دفعات بعد')}</p>
+        ) : (
+          <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
+            {mine.map((c) => {
+              const pays = (payments.data ?? []).filter((p) => p.contract_id === c.id)
+              const due = pays.reduce((s, p) => s + Number(p.amount_due || 0), 0)
+              const paid = pays.reduce((s, p) => s + Number(p.amount_paid || 0), 0)
+              return (
+                <details key={c.id} className="card-inner px-3 py-2">
+                  <summary className="cursor-pointer list-none">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p dir="auto" className="text-[13px] font-extrabold text-title">
+                        {c.unit_name || c.unit_key}
+                        {c.tenant_name ? ` — ${c.tenant_name}` : ''}
+                      </p>
+                      <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">{t(CONTRACT_STATUS[c.status] ?? c.status)}</span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      {date(c.start_date)} — {date(c.end_date)} · {t('الإيجار السنوي')}: {money(c.annual_rent, t(currency))} · {t(c.payment_cycle)}
+                    </p>
+                    {pays.length > 0 && (
+                      <p className="mt-0.5 text-[11px] text-sub">
+                        {t('المدفوع')}: {money(paid, t(currency))} · {t('المتبقي')}: {money(Math.max(0, due - paid), t(currency))}
+                      </p>
+                    )}
+                  </summary>
+                  {pays.length > 0 && (
+                    <div className="mt-2 flex flex-col gap-1 border-t border-line pt-2">
+                      {pays.map((p) => {
+                        const left = Number(p.amount_due || 0) - Number(p.amount_paid || 0)
+                        return (
+                          <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                            <span className="text-muted">{date(p.due_date)}</span>
+                            <span className="font-bold text-ink">{money(p.amount_due, t(currency))}</span>
+                            <span className={left > 0.009 ? 'font-bold text-gold-dark' : 'font-bold text-brand'}>
+                              {left > 0.009 ? `${t('المتبقي')}: ${money(left)}` : t('مسددة')}
+                            </span>
+                            {left > 0.009 && asset.status !== ARCHIVED && canPay(delegation) && (
+                              <button type="button" onClick={() => setPaying(p)} className="h-7 rounded-inner bg-brand px-2.5 text-[11.5px] font-extrabold text-white hover:bg-brand-dark">
+                                {t('تسجيل السداد')}
+                              </button>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </details>
+              )
+            })}
+          </div>
+        )}
+      </div>
+      {writable && (
+        <button type="button" data-testid="asset-add-payment" onClick={startAdd} className="mt-2.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+          <Plus className="size-4" />
+          {t('إضافة دفعة')}
+        </button>
+      )}
+      <Sheet open={choosing} onClose={() => setChoosing(false)}>
+        <p className="text-[17px] font-extrabold text-title">{t('اختر العقد')}</p>
+        <div className="mt-3 flex flex-col gap-2">
+          {live.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                setChoosing(false)
+                setAdding(c)
+              }}
+              className="flex flex-col rounded-field border border-line bg-white px-4 py-2.5 text-start hover:border-brand"
+            >
+              <span dir="auto" className="text-[13.5px] font-extrabold text-ink">
+                {[c.unit_name || c.unit_key, c.tenant_name].filter(Boolean).join(' · ')}
+              </span>
+              <span className="text-[11px] text-muted">
+                {date(c.start_date)} — {date(c.end_date)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </Sheet>
+      {adding && leaseHasData(adding) && (
+        <LeaseRowAdd
+          contract={adding}
+          onClose={() => setAdding(null)}
+          onSaved={() => refresh()}
+          onDone={() => {
+            setAdding(null)
+            flash('تم حفظ الدفعة بنجاح')
+          }}
+        />
+      )}
+      {adding && !leaseHasData(adding) && (
+        <PaymentForm
+          contractId={adding.id}
+          existing={null}
+          onClose={() => setAdding(null)}
+          onDone={async () => {
+            setAdding(null)
+            await refresh()
+            flash('تم حفظ الدفعة بنجاح')
+          }}
+        />
+      )}
       {paying && <SettleRent payment={paying} currency={currency} onClose={() => setPaying(null)} onDone={(m) => (setPaying(null), setDone(m), window.setTimeout(() => setDone(''), 4000))} />}
     </div>
   )

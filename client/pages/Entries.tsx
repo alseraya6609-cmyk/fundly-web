@@ -24,7 +24,7 @@ import { AlarmSettingsBox } from '@/components/Notifier'
 import { cancelDebt, custodyRemaining, isOwnerView, needsSettlement, settleBeforeDelete, settleCustody, type SettleMode } from '@/lib/custodyWrite'
 import { EntryError, MEDICATION_ACTIONS, logMedication } from '@/lib/personalWrite'
 import { LEDGER_TYPES, archivedForMe, inHistoryForMe } from '@/lib/sharedWrite'
-import { pendingInviteCount } from '@/lib/shared'
+import { awaitingCount } from '@/lib/shared'
 import { commitmentDoc } from '@/lib/sharedPdf'
 import { useRecordShare } from '@/components/RecordShare'
 import { SharedActions, SharedBanners, SharedListFooter } from '@/components/SharedLifecycle'
@@ -106,7 +106,7 @@ function EntriesPage({
   const badgeOf = (e: Entry) => {
     if (page === 'shared') {
       const creator = String(e.details?.['معرف المنشئ'] ?? '').trim()
-      const waiting = pendingInviteCount(e.details ?? {}, e.created_at, fnd)
+      const waiting = awaitingCount(e.details ?? {}, e.created_at, fnd)
       if (waiting > 0) return `${t('بانتظار موافقة')} (${waiting})`
       return creator && fnd && creator !== fnd ? 'مشترك معك' : undefined
     }
@@ -342,7 +342,7 @@ function EntriesPage({
             }}
             onAddExpense={() =>
               // لا يُستعمل الالتزام حتى يوافق كل الأعضاء.
-              pendingInviteCount(open.details ?? {}, open.created_at, fnd) > 0 ? flash('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء') : setExpenseFor(open)
+              awaitingCount(open.details ?? {}, open.created_at, fnd) > 0 ? flash('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء') : setExpenseFor(open)
             }
             onEditShared={() => setSharedEditing(open)}
             onChanged={(message) => {
@@ -388,6 +388,10 @@ function EntriesPage({
           open={adding || !!editing}
           entry={editing ?? undefined}
           startType={adding ? addType : undefined}
+          // «المنبّه» من الرئيسية: الغفوة «لا» والرنة الافتراضية مختارتان،
+          // ويُحفظ تذكيرًا مفعّلًا (كالتطبيق).
+          prefill={adding && addType === ALARM_FORM ? { 'الغفوة': 'لا', 'نوع التنبيه': 'الرنة الافتراضية' } : undefined}
+          link={adding && addType === ALARM_FORM ? { 'تفعيل تذكير': 'نعم' } : undefined}
           newCourse={!!editing && newCourse}
           onClose={() => {
             setAdding(false)
@@ -406,6 +410,9 @@ function EntriesPage({
     </div>
   )
 }
+
+/** نموذج «منبّه» (زر المنبّه في الرئيسية) — يُحفظ «تذكيرًا». */
+const ALARM_FORM = 'منبّه'
 
 // قيم لا تُعرض في الموقع حتى لو حفظها التطبيق (كلمات السر والرموز).
 const SENSITIVE = /(كلمة|كلمات|سر|رمز|pin|pass|password|secret|otp|cvv)/i

@@ -675,6 +675,8 @@ export function shareText(l: Lease): string {
   const contract = { ...l.contract }
   delete contract[K.subject]
   delete contract[K.paymentsNote]
+  delete contract[K.leaseReminder]
+  delete contract[K.leaseReminderDays]
   section('بيانات عقد الإيجار', contract)
   const license = { ...l.license }
   for (const key of [K.licenseReminder, K.licenseReminderDays, K.leaseReminder, K.leaseReminderDays]) delete license[key]
@@ -923,6 +925,33 @@ export async function leaseReminders(l: Lease, subject: string, tenantName: stri
   await changeReminders(upserts, removes).catch(() => {})
 }
 
+/**
+  _registerContractEndReminder: تذكير نهاية عقد العقار أو المركبة «lease_end_<العقد>»
+  قبل تاريخ النهاية بالمدة المختارة أو بالأيام المخصصة. النشاط يُسجَّل تذكيره
+  من بياناته («activity_lease_») فلا يتكرّر.
+*/
+async function contractEndReminder(l: Lease, contractId: string, subject: string, tenantName: string) {
+  if (Object.keys(l.license).length > 0) return
+  const id = `lease_end_${contractId}`
+  const c = l.contract
+  const choice = (c[K.leaseReminder] ?? '').trim()
+  const days = ({ 'قبل أسبوعين': 14, 'قبل شهر': 30, 'قبل شهرين': 60 } as Record<string, number>)[choice] ?? (choice === REMINDER_CUSTOM ? parseInt((c[K.leaseReminderDays] ?? '').trim(), 10) || 0 : 0)
+  const end = parseDay(c[K.endDate])
+  if (days <= 0 || !end) {
+    await changeReminders([], [id]).catch(() => {})
+    return
+  }
+  await changeReminders([
+    {
+      id,
+      title: ['انتهاء عقد الإيجار', subject.trim(), tenantName].filter(Boolean).join(' — '),
+      module: isVehicleLease(l) ? 'المركبات ووسائل النقل' : 'العقارات',
+      expiryDate: `${isoDay(end)}T00:00:00.000`,
+      remindBeforeDays: days,
+    },
+  ]).catch(() => {})
+}
+
 /** _registerHourlyEndReminder: تنبيه انتهاء الإيجار بالساعات عند الساعة أو قبلها. */
 async function hourlyEndReminder(l: Lease, contractId: string, subject: string, tenantName: string) {
   const id = `vehicle_hourly_end_${contractId}`
@@ -1052,6 +1081,7 @@ export async function saveUnitLease(args: {
   if (!saved.id) throw new AssetError('تعذّر حفظ العقد')
   await leaseReminders(lease, unitName || propertyTitle, tenantName)
   await hourlyEndReminder(lease, String(saved.id), unitName || propertyTitle, tenantName)
+  await contractEndReminder(lease, String(saved.id), unitName || propertyTitle, tenantName)
   let paymentsIssue: string | undefined
   try {
     await syncLeasePayments(saved)

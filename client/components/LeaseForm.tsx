@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Ship, Printer, Calculator, Car, CheckSquare, Edit3, FileText, Landmark, Loader2, Pencil, Plus, Shield, Square, Trash2, User, Users, Wand2, X, ListChecks } from 'lucide-react'
+import { Bell, Ship, Printer, Calculator, Car, CheckSquare, Edit3, FileText, Landmark, Loader2, Pencil, Plus, Shield, Square, Trash2, User, Users, Wand2, X, ListChecks } from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
 import { OtherSelect } from '@/components/OtherSelect'
@@ -166,6 +166,8 @@ function initialLease(asset: Asset | undefined, unit: PropertyUnit | undefined, 
     if (!(l.tenant[K.name] ?? '') && (existing.tenant_name ?? '')) l.tenant[K.name] = existing.tenant_name!
     if (!(l.tenant[K.phone] ?? '') && (existing.tenant_phone ?? '')) l.tenant[K.phone] = existing.tenant_phone!
   }
+  // عقد جديد للعقار أو المركبة: تذكير نهاية العقد «قبل شهر» افتراضيًا.
+  if (!existing && !mode.activity && !(l.contract[K.leaseReminder] ?? '').trim()) l.contract[K.leaseReminder] = 'قبل شهر'
   if (mode.vehicle) {
     l.contract[K.subject] = SUBJECT_VEHICLE
     delete l.contract[K.purpose]
@@ -425,10 +427,15 @@ export function LeaseForm({
   }
 
   /** التذكير: مدد ثابتة أو مخصص — لا يظهر في العقد. */
-  const reminderField = (key: string) => (
+  const reminderField = (key: string, inContract = false) => (
     <label className="flex flex-col gap-1">
       <span className="text-[12px] font-bold text-sub">{t('التذكير')}</span>
-      <select value={ACTIVITY_REMINDERS.includes(lease.license[key] ?? '') ? lease.license[key] : ''} onChange={(e) => update((l) => void (l.license[key] = e.target.value))} className={inputClass}>
+      <select
+        data-testid={inContract ? 'lease-end-reminder' : undefined}
+        value={ACTIVITY_REMINDERS.includes((inContract ? lease.contract : lease.license)[key] ?? '') ? (inContract ? lease.contract : lease.license)[key] : ''}
+        onChange={(e) => update((l) => void ((inContract ? l.contract : l.license)[key] = e.target.value))}
+        className={inputClass}
+      >
         <option value="">—</option>
         {ACTIVITY_REMINDERS.map((o) => (
           <option key={o} value={o}>
@@ -450,6 +457,16 @@ export function LeaseForm({
       </div>
       {body}
     </div>
+  )
+
+  // تذكير نهاية عقد العقار والمركبة: مدة ثابتة أو «مخصص» بالأيام، ويظهر في «المتابعة والتذكير».
+  const endReminderCard = card(
+    'تذكير نهاية العقد',
+    Bell,
+    <div className="grid grid-cols-2 gap-2.5">
+      {reminderField(K.leaseReminder, true)}
+      {(lease.contract[K.leaseReminder] ?? '') === 'مخصص' ? fieldInput('contract', { key: K.leaseReminderDays, label: 'عدد الأيام قبل الانتهاء', numeric: true }) : <span />}
+    </div>,
   )
 
   const section = (title: string, Icon: typeof User, scope: Scope, fields: FieldSpec[], nameKey?: string) =>
@@ -603,6 +620,23 @@ export function LeaseForm({
       const names = chosenList.map((u) => u.name).join('، ')
       probe.contract[K.multiUnits] = names
       if (!(probe.property['بيانات العين المؤجرة'] ?? '').trim()) probe.property['بيانات العين المؤجرة'] = names
+    }
+    // دفعات «شيك» (ومنها ما وزّعه التوزيع التلقائي): رقم الشيك وبنكه وتاريخه
+    // إلزامية قبل الحفظ، بشروط نافذة الدفعة نفسها.
+    if (!asDraft) {
+      for (const [title, list, fields] of [
+        ['الدفعة', probe.payments, PAYMENT_FIELDS],
+        ['الرسم', probe.adminFees, ADMIN_FEE_FIELDS],
+        ['التأمين', probe.deposits, DEPOSIT_FIELDS],
+      ] as const) {
+        for (let i = 0; i < list.length; i++) {
+          if ((list[i][K.collectMethod] ?? '').trim() !== 'شيك') continue
+          const problem = rowProblem(fields, list[i])
+          if (!problem) continue
+          const name = (list[i][K.paymentFee] ?? '').trim()
+          return setError(`${t(title)} ${name ? `«${name}»` : i + 1}: ${t(problem)}`)
+        }
+      }
     }
     syncDerived(probe)
     // «الشروط والأحكام» المعتمدة حاليًا لنوع العقد تُنسخ داخله عند إنشائه فقط.
@@ -887,11 +921,13 @@ export function LeaseForm({
                   ))}
                 </select>,
               )}
+              {endReminderCard}
               {section('بيانات المركبة', Car, 'property', vehicle.fields.map((k) => ({ key: k, label: k })))}
             </>
           ) : (
             <>
               {section('بيانات عقد الإيجار', FileText, 'contract', CONTRACT_FIELDS)}
+              {endReminderCard}
               {section('بيانات العقار', Landmark, 'property', PROPERTY_FIELDS.map((f) => (f.key === 'مساحة العين' && (lease.property[K.areaUnit] ?? '').trim() && lease.property[K.areaUnit] !== 'م²' ? { ...f, label: `مساحة العين (${lease.property[K.areaUnit]})` } : f)))}
             </>
           )}

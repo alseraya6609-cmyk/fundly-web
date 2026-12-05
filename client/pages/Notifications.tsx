@@ -48,6 +48,20 @@ const statusLabel = (s: string) => (s === 'in_progress' ? 'قيد المعالج
 
 const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : [])
 
+/** عدد التنبيهات غير المقروءة — للشارة في الشريط السفلي (كالتطبيق). */
+export function useUnreadAlerts(): number {
+  const store = useStore()
+  const { metrics } = useMetrics()
+  const settings = reminderSettings(store.data)
+  return useMemo(() => {
+    if (!settings.enabled) return 0
+    const read = new Set(listOf(store.data?.[READ_KEY]))
+    const dismissed = new Set(listOf(store.data?.[DISMISSED_KEY]))
+    const today = new Date()
+    return metrics.calendarItems.filter((i) => isAlertDue(i, today, settings.leadDays, settings.expiry) && !dismissed.has(keyFor(i)) && !read.has(keyFor(i))).length
+  }, [metrics.calendarItems, settings.enabled, settings.leadDays, settings.expiry, store.data])
+}
+
 export default function Notifications() {
   const { t } = useI18n()
   const navigate = useNavigate()

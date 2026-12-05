@@ -199,3 +199,28 @@ export async function copyFileToGeneral(
     return { t: current?.t ?? 's', v: JSON.stringify([...all, item]) }
   })
 }
+
+/**
+ * إضافة عنصر جديد في «عام» (_addItem / _editNote في التطبيق): مجلد، أو ملف
+ * أو صورة مرفوعة (الاسم المخزَّن في path)، أو ملاحظة (data = JSON فيه text،
+ * يقرؤه التطبيق كأول فقرة) — والملاحظة الجديدة تُحفظ في مجلد «ملاحظات».
+ * الاسم غير مكرر في مكانه: «مجلد جديد»، «مجلد جديد (2)»…
+ */
+export async function addGeneralItem(item: { type: 'folder' | 'file' | 'image' | 'note'; name: string; path?: string; text?: string; parentId: string | null }) {
+  const parentId = item.type === 'note' ? NOTES_FOLDER_ID : item.parentId
+  await mutateStore(KEY, (current) => {
+    const all = parseList(current?.v)
+    const taken = new Set(all.filter((x) => parentOf(x) === parentId).map((x) => String(x.name).trim().toLowerCase()))
+    const base = item.name.trim() || (item.type === 'folder' ? 'مجلد جديد' : item.type === 'note' ? 'ملاحظة' : 'ملف جديد')
+    const entry: Raw = {
+      id: String(Date.now() * 1000),
+      type: item.type,
+      name: uniqueName(base, taken),
+      path: item.path ?? '',
+      parentId,
+      createdAt: localIso(),
+      ...(item.type === 'note' ? { data: JSON.stringify({ text: item.text ?? '' }) } : {}),
+    }
+    return { t: current?.t ?? 's', v: JSON.stringify([...all, entry]) }
+  })
+}

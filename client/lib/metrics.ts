@@ -266,7 +266,8 @@ function leadMinutesOf(details: Record<string, unknown>) {
 /** snoozeMinutesOf (reminder_lead.dart): دقائق الغفوة، و0 إن لم تُفعَّل. */
 export const SNOOZE_REPEATS = 3
 function snoozeMinutesOf(details: Record<string, unknown>) {
-  if (str(details['تفعيل تذكير']) !== 'نعم' || str(details['الغفوة']) !== 'نعم') return 0
+  // الغفوة مستقلة عن «تفعيل تذكير» (فوقه في النموذج).
+  if (str(details['الغفوة']) !== 'نعم') return 0
   const m = latinDigits(str(details['كل كم'])).match(/(\d+)/)
   const n = m ? parseInt(m[1], 10) : 0
   return n > 0 ? n : 10

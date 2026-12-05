@@ -1304,6 +1304,16 @@ const rows: Row[] = [
   ['إذا ألغيته فلن تستطيع استعادته: يصبح «ملغي» وتنتقل كل أموره (العقود والدفعات والمستندات) إلى «السجل التاريخي». هل تريد الإلغاء؟', 'If you cancel it you cannot restore it: it becomes “Cancelled” and everything about it (contracts, payments and documents) moves to “History”. Cancel it?', 'Si vous l’annulez, vous ne pourrez pas le restaurer : il devient « Annulé » et tout ce qui le concerne (contrats, paiements et documents) passe dans « Historique ». L’annuler ?', 'اگر آپ اسے منسوخ کریں گے تو بحال نہیں کر سکیں گے: یہ «منسوخ» ہو جائے گا اور اس کے تمام معاملات (معاہدے، ادائیگیاں اور دستاویزات) «تاریخی ریکارڈ» میں منتقل ہو جائیں گے۔ منسوخ کریں؟', '取消后将无法恢复：它会变为“已取消”，其所有内容（合同、付款和文件）都会移到“历史记录”。确定取消吗？'],
   ['تم إلغاء العنصر — يبقى في «السجل التاريخي»', 'Item cancelled — it stays in “History”', 'Élément annulé — il reste dans « Historique »', 'آئٹم منسوخ ہو گیا — یہ «تاریخی ریکارڈ» میں رہے گا', '已取消 — 保留在“历史记录”中'],
   ['تبقى الدفعة مفتوحة بالمبلغ المتبقي', 'The payment stays open for the remaining amount', 'Le paiement reste ouvert pour le montant restant', 'ادائیگی باقی رقم کے لیے کھلی رہے گی', '该笔款项将按剩余金额保持未结'],
+  ['اسم المجلد', 'Folder name', 'Nom du dossier', 'فولڈر کا نام', '文件夹名称'],
+  ['اكتب الملاحظة', 'Write the note', 'Écrivez la note', 'نوٹ لکھیں', '填写备注'],
+  ['تمت الإضافة', 'Added', 'Ajouté', 'شامل ہو گیا', '已添加'],
+  ['مستند شخصي', 'Personal document', 'Document personnel', 'ذاتی دستاویز', '个人文件'],
+  ['ملف أو صورة', 'File or image', 'Fichier ou image', 'فائل یا تصویر', '文件或图片'],
+  ['منبّه', 'Alarm', 'Alarme', 'الارم', '闹钟'],
+  ['سيصلك الرد في «التنبيهات» (طلبات الدعم) مع إشعار، وتجد البلاغ وحالته في «بلاغاتي» أسفل هذه الصفحة.', 'The reply will reach you in “Notifications” (Support requests) with a notification, and you can find the report and its status in “My reports” at the bottom of this page.', 'La réponse vous parviendra dans « Notifications » (Demandes d’assistance) avec une notification, et vous trouverez le signalement et son état dans « Mes signalements » en bas de cette page.', 'جواب «اطلاعات» (سپورٹ کی درخواستیں) میں اطلاع کے ساتھ ملے گا، اور رپورٹ اور اس کی حالت اسی صفحے کے نیچے «میری رپورٹس» میں ملے گی۔', '回复将以通知形式送达“通知”（支持请求），您可在本页底部“我的反馈”中查看反馈及其状态。'],
+  ['لا توجد بنود مرتبطة بعد — أضف من «+» هنا، أو سجّل في «أنا» أو الالتزامات المشتركة أو العقارات أو الأنشطة التجارية والمركبات لكي تظهر هنا', 'No linked items yet — add with “+” here, or record in “Me”, Shared commitments, Properties, Businesses or Vehicles to see them here', 'Aucun élément lié — ajoutez avec « + » ici, ou enregistrez dans « Moi », les engagements partagés, les biens, les activités ou les véhicules pour les voir ici', 'ابھی کوئی منسلک آئٹم نہیں — یہاں «+» سے شامل کریں، یا «میں»، مشترکہ وعدوں، جائیدادوں، کاروبار یا گاڑیوں میں درج کریں تاکہ یہاں نظر آئیں', '暂无关联项目——在此用“+”添加，或在“我”、共享承诺、房产、业务或车辆中记录后即显示在这里'],
+  ['جارٍ جلب سعر الصرف…', 'Fetching the exchange rate…', 'Récupération du taux de change…', 'شرح تبادلہ حاصل کی جا رہی ہے…', '正在获取汇率…'],
+  ['كاملًا في دوره', 'in full on their turn', 'en totalité à son tour', 'اپنی باری پر مکمل', '轮到时全额'],
 ]
 
 const langs = ['en', 'fr', 'ur', 'zh'] as const

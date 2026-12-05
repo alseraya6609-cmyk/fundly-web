@@ -191,11 +191,12 @@ function DocBlock({ doc, entity, onChange, onRemove }: { doc: DocForm; entity: b
   )
 }
 
-function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity: boolean; onDone: (message: string) => void; linkDetails?: Record<string, string> }) {
+function Body({ person, entity, onDone, linkDetails, addDoc }: { person?: Person; entity: boolean; onDone: (message: string) => void; linkDetails?: Record<string, string>; addDoc?: boolean }) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const shown = useMemo(() => formOf(person, entity), [person, entity])
-  const [f, setF] = useState<PersonForm>(shown)
+  // «إضافة مستند» من صفحة المستندات: «إرفاق مستندات» مفتوح وفيه مستند جديد فارغ.
+  const [f, setF] = useState<PersonForm>(() => (addDoc && !entity ? { ...shown, docs: [...shown.docs.filter((d) => d.name.trim() || d.file), emptyDoc()] } : shown))
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -203,7 +204,7 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
   const [pickingFnd, setPickingFnd] = useState(false)
   // «حقول إضافية» و«إرفاق مستندات» (مستطيلان يُفتحان بالسهم).
   const [extraOpen, setExtraOpen] = useState(false)
-  const [docsOpen, setDocsOpen] = useState(() => !!person && shown.docs.some((d) => d.name.trim()))
+  const [docsOpen, setDocsOpen] = useState(() => !!addDoc || (!!person && shown.docs.some((d) => d.name.trim())))
   const [fndOwner, setFndOwner] = useState('')
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) => setF((x) => ({ ...x, [k]: v }))
   const types = typesFor(entity, shown.typeKey, !!(linkDetails?.['الأصل المرتبط'] ?? '').trim())
@@ -323,6 +324,11 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
             />
           </div>
         )}
+        {!entity && (
+          <Field label="اسم المستخدم (اختياري)">
+            <input dir="ltr" data-testid="person-nick" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={f.nick} placeholder="@username" onChange={(e) => set('nick', e.target.value)} className={inputClass} />
+          </Field>
+        )}
         <Field label="البريد الإلكتروني" wide={false}>
           <input dir="ltr" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} className={inputClass} />
         </Field>
@@ -368,9 +374,7 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
         <Field label="ملاحظات">
           <textarea rows={2} dir="auto" value={f.notes} onChange={(e) => set('notes', e.target.value)} className={cn(inputClass, 'h-auto py-3')} />
         </Field>
-        <Field label="معلومات إضافية">
-          <textarea rows={2} dir="auto" value={f.extra} onChange={(e) => set('extra', e.target.value)} className={cn(inputClass, 'h-auto py-3')} />
-        </Field>
+        {/* «معلومات إضافية» حُذفت من النموذج (ملف المالك)؛ المحفوظ منها يبقى. */}
           </>
         ) : (
           <>
@@ -435,9 +439,7 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
         <Field label="ملاحظات">
           <textarea rows={2} dir="auto" value={f.notes} onChange={(e) => set('notes', e.target.value)} className={cn(inputClass, 'h-auto py-3')} />
         </Field>
-        <Field label="معلومات إضافية">
-          <textarea rows={2} dir="auto" value={f.extra} onChange={(e) => set('extra', e.target.value)} className={cn(inputClass, 'h-auto py-3')} />
-        </Field>
+        {/* «معلومات إضافية» حُذفت من النموذج (ملف المالك)؛ المحفوظ منها يبقى. */}
               </>
             )}
           </>
@@ -545,7 +547,7 @@ function Body({ person, entity, onDone, linkDetails }: { person?: Person; entity
 
 /** إضافة: اختيار فرد أو جهة ثم النموذج. تعديل: النموذج مباشرة. */
 /** linkDetails: تفاصيل تُضاف للفرد الجديد (الأصل المرتبط مثلًا) كما في التطبيق. */
-export function PersonEditor({ open, person, onClose, onSaved, linkDetails }: { open: boolean; person?: Person; onClose: () => void; onSaved: (message: string) => void; linkDetails?: Record<string, string> }) {
+export function PersonEditor({ open, person, onClose, onSaved, linkDetails, addDoc }: { open: boolean; person?: Person; onClose: () => void; onSaved: (message: string) => void; linkDetails?: Record<string, string>; addDoc?: boolean }) {
   const { t } = useI18n()
   const [entity, setEntity] = useState<boolean | null>(null)
   useEffect(() => {
@@ -575,7 +577,7 @@ export function PersonEditor({ open, person, onClose, onSaved, linkDetails }: { 
           </div>
         </div>
       ) : (
-        <Body key={`${entity}-${person?.fullName ?? 'new'}`} person={person} entity={entity} onDone={onSaved} linkDetails={linkDetails} />
+        <Body key={`${entity}-${person?.fullName ?? 'new'}-${addDoc ? 'doc' : ''}`} person={person} entity={entity} onDone={onSaved} linkDetails={linkDetails} addDoc={addDoc} />
       )}
     </Sheet>
   )

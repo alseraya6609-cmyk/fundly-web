@@ -82,6 +82,8 @@ export type PersonForm = {
   name: string
   /** حسابه في فوندلي: الرقم التعريفي (بالرقم أو بالاسم المختصر) — للأفراد. */
   fnd: string
+  /** اسم المستخدم (Nickname) — يُحفظ في التفاصيل «اسم المستخدم». */
+  nick: string
   phone: string
   email: string
   birthday: string
@@ -129,6 +131,7 @@ export function formOf(p?: Person, entity = false): PersonForm {
     additional: p ? [...(p.additionalCategoryNames ?? [])] : [],
     name: p?.fullName ?? '',
     fnd: v('الرقم التعريفي'),
+    nick: v('اسم المستخدم'),
     phone: v('رقم الهاتف'),
     email: v('البريد الإلكتروني'),
     birthday: v(isEntity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'),
@@ -348,6 +351,7 @@ export async function createPerson(f: PersonForm, linkDetails?: Record<string, s
     Object.assign(details, docDetails(f, entity))
     if (linkDetails) Object.assign(details, linkDetails)
     if (!entity && f.fnd.trim()) details['الرقم التعريفي'] = f.fnd.trim()
+    if (!entity && f.nick.trim()) details['اسم المستخدم'] = f.nick.trim().replace(/^@+/, '')
     const stamp = today()
     const person: Item = {
       fullName: name,
@@ -397,6 +401,7 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
       if (changed(k)) details[label] = String(f[k]).trim()
     }
     if (!entity) setDetail('fnd', 'الرقم التعريفي')
+    if (!entity && changed('nick')) details['اسم المستخدم'] = f.nick.trim().replace(/^@+/, '')
     setDetail('phone', 'رقم الهاتف')
     setDetail('email', 'البريد الإلكتروني')
     setDetail('birthday', entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد')
@@ -432,6 +437,7 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
       ['typeKey', entity ? 'نوع الجهة' : 'النوع'],
       ['customType', entity ? 'نوع الجهة' : 'النوع'],
       ['fnd', 'الرقم التعريفي'],
+      ['nick', 'اسم المستخدم'],
       ['phone', 'رقم الهاتف'],
       ['email', 'البريد الإلكتروني'],
       ['birthday', entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'],

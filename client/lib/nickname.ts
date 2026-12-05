@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import { supabase } from './supabase'
+import { useSession } from './session'
 
 /**
   الاسم المختصر (Nickname) — مثل التطبيق (FundlyAccount):
@@ -68,4 +70,11 @@ export async function findByNickname(raw: string): Promise<{ fnd: string; name: 
   } catch {
     return null
   }
+}
+
+/** اسمي المختصر للعرض (رأس الإعدادات و«المزيد») — يُحفظ في ذاكرة React Query. */
+export function useMyNickname(): string {
+  const { user } = useSession()
+  const q = useQuery({ queryKey: ['my-nickname', user?.id], enabled: !!user, queryFn: myNickname, staleTime: 60_000 })
+  return q.data ?? ''
 }

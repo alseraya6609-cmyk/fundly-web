@@ -209,6 +209,8 @@ function LinkCard({ item, sent }: { item: RequestCardItem; sent: boolean }) {
             ['من', item.from],
             ['إلى', item.toName],
             ['المبلغ', item.amount],
+            ['المسدد', item.paid],
+            ['المتبقي', item.remaining],
           ] as const
         )
           .filter(([, v]) => !!v)

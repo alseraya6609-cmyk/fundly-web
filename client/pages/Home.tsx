@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlarmClock, ArrowDownLeft, LayoutGrid, Rows3, ArrowUpRight, Bell, Building2, CalendarDays, ClipboardList, FileText, FilterX, Inbox, LayoutDashboard, ListFilter, Plus, UsersRound, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
+import { AlarmClock, LayoutGrid, Rows3, Building2, CalendarDays, ClipboardList, FileText, FilterX, Inbox, LayoutDashboard, ListFilter, Plus, UsersRound, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { useAssets, useInbox, usePeople, usePersonal, useShared, useStore } from '@/lib/data'
@@ -10,7 +10,7 @@ import { useMetrics } from '@/lib/metrics'
 import { useRequestLists } from '@/lib/requestsList'
 import { imageSrc } from '@/lib/settingsWrite'
 import { Chevron, IconBadge, SectionTitle } from '@/components/ui'
-import { QuickAccessSheet, PINS_KEY, parsePins } from '@/components/QuickAccess'
+import { QuickAccessSheet } from '@/components/QuickAccess'
 import { useQueryClient } from '@tanstack/react-query'
 import { mutateStore } from '@/lib/storeWrite'
 
@@ -71,7 +71,6 @@ export default function Home() {
   const name =
     String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name?.trim() || ''
   const photo = String(store.data?.['settings_profile_photo'] ?? '')
-  const pins = parsePins(store.data?.[PINS_KEY])
 
   // ترتيب الأقسام وإخفاؤها كما اختارها المستخدم في التطبيق، ثم ما أخفته الإدارة.
   const order = useMemo<ModuleId[]>(() => {
@@ -104,7 +103,8 @@ export default function Home() {
       count: shared.data?.length,
     },
     assets: {
-      title: 'العقارات والأنشطة التجارية والمركبات',
+      // بسطرين كاملًا (ملف المالك).
+      title: 'العقارات والمركبات والأنشطة التجارية',
       subtitle: 'تسجيل وإدارة الممتلكات',
       icon: Building2,
       color: MODULE_COLORS.assets,
@@ -136,17 +136,14 @@ export default function Home() {
           <div className="absolute -end-16 -top-16 size-56 rounded-full bg-white/5" />
           <div className="absolute -bottom-20 start-10 size-44 rounded-full bg-white/5" />
         </div>
-        {/* السطر الأول: «الحياة أسهل بكثير» والتقويم والتنبيهات والمنبّه. */}
+        {/* السطر الأول: «الحياة أسهل بكثير» والتقويم والمنبّه. */}
         <div className="relative flex items-center gap-2">
           <p className="min-w-0 flex-1 text-[16px] font-extrabold leading-relaxed text-white/90">{t('الحياة أسهل بكثير')}</p>
           <Link to="/calendar" aria-label={t('التقويم الذكي')} title={t('التقويم')} className={headerIcon}>
             <CalendarDays className="size-5" />
           </Link>
-          <Link to="/notifications" aria-label={t('الإشعارات')} title={t('التنبيهات')} className={cn(headerIcon, 'relative')}>
-            <Bell className="size-5" />
-            {incoming > 0 && <span className="absolute end-1.5 top-1.5 size-2 rounded-full border border-white bg-danger" />}
-          </Link>
-          <Link to="/me?group=organization" aria-label={t('المتابعة والتذكير')} title={t('المنبّه')} data-testid="home-alarm" className={headerIcon}>
+          {/* التنبيهات صارت في الشريط السفلي. المنبّه يفتح صفحة «منبّه» مباشرة. */}
+          <Link to={`/me?add=${encodeURIComponent('منبّه')}`} aria-label={t('المنبّه')} title={t('المنبّه')} data-testid="home-alarm" className={headerIcon}>
             <AlarmClock className="size-5" />
           </Link>
         </div>
@@ -255,50 +252,31 @@ export default function Home() {
               <X className="size-3.5" />
             </button>
           )}
-          {/* ثلاثة مستطيلات رمادية: ملخص شامل، الوصول السريع، الطلبات. */}
+          {/* ثلاثة مستطيلات رمادية بأيقونات رمادية: ملخص شامل، الوصول السريع
+              (المثبّتات داخله)، الطلبات بعددها فقط. */}
           <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-            <Link to="/summary" data-testid="home-summary" className="flex min-h-[132px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
-              <IconBadge icon={LayoutDashboard} color="#0A5A50" size={46} solid />
+            <Link to="/summary" data-testid="home-summary" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
+              <GrayIcon icon={LayoutDashboard} />
               <span className="text-[15px] font-extrabold leading-tight text-brand-dark">{t('ملخص شامل')}</span>
-              <span className="text-[11.5px] font-bold text-muted">{t('عرض البيانات')}</span>
             </Link>
-            <button type="button" data-testid="home-quick" onClick={() => setQuickOpen(true)} className="flex min-h-[132px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
-              <span className="grid size-[46px] place-items-center rounded-inner border border-brand/30 bg-brand-soft text-brand-dark">
-                <Plus className="size-7" />
-              </span>
+            <button type="button" data-testid="home-quick" onClick={() => setQuickOpen(true)} className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
+              <GrayIcon icon={Plus} small />
               <span className="text-[15px] font-extrabold leading-tight text-brand-dark">{t('الوصول السريع')}</span>
-              <span className="text-[11.5px] font-bold text-muted">{pins.length ? `${t('المثبتة')}: ${pins.length}` : t('ثبّت ما تستخدمه كثيرًا')}</span>
             </button>
-            <div data-testid="home-requests" className="flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-card bg-surface px-2 py-3 text-center">
-              <Link to="/requests" className="flex flex-col items-center gap-2">
-                <IconBadge icon={Inbox} color="#A6691A" size={46} />
-                <span className="text-[15px] font-extrabold leading-tight text-brand-dark">
-                  {t('الطلبات')} ({incoming + outgoing})
-                </span>
-              </Link>
-              <Link to="/requests?f=mine" className={cn('flex items-center gap-1 text-[11.5px] font-extrabold hover:underline', incoming ? 'text-danger' : 'text-muted')}>
-                <ArrowDownLeft className="size-3.5" />
-                {t('الواردة')}: {incoming}
-              </Link>
-              <Link to="/requests?f=others" className="flex items-center gap-1 text-[11.5px] font-extrabold text-muted hover:underline">
-                <ArrowUpRight className="size-3.5" />
-                {t('الصادرة')}: {outgoing}
-              </Link>
-            </div>
+            <Link to="/requests" data-testid="home-requests" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card bg-surface px-2 py-3 text-center hover:bg-line/70">
+              <GrayIcon icon={Inbox} />
+              <span className="text-[15px] font-extrabold leading-tight text-brand-dark">
+                {t('الطلبات')} ({incoming + outgoing})
+              </span>
+            </Link>
           </div>
-          {pins.length > 0 && (
-            <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1">
-              {pins.map((p) => (
-                <button key={p.id} type="button" onClick={() => setQuickOpen(true)} className="shrink-0 rounded-inner bg-surface px-3 py-2 text-[12.5px] font-extrabold text-title hover:bg-line">
-                  {p.title}
-                </button>
-              ))}
-            </div>
-          )}
           <QuickAccessSheet open={quickOpen} onClose={() => setQuickOpen(false)} />
 
           <div className="flex items-center justify-between gap-2">
-            <SectionTitle>{t('أدواتي')}</SectionTitle>
+            <div>
+              <SectionTitle>{t('أدواتي')}</SectionTitle>
+              <p data-testid="home-tools-subtitle" className="-mt-2 mb-3 text-[12px] font-bold text-muted">{t('إدارة شؤونك المالية والإدارية')}</p>
+            </div>
             <div className="mt-3 flex items-center gap-1 rounded-full bg-surface p-1 ring-1 ring-line">
               {(
                 [
@@ -328,37 +306,29 @@ export default function Home() {
             {!store.isPending && shownOrder.map((id) => {
               const m = modules[id]
               return (
-                <Link key={id} to={m.to} data-testid={`home-module-${id}`} className={cn('card flex gap-3 p-4 transition-colors hover:bg-line/70', grid ? 'flex-col' : 'flex-col sm:flex-row sm:items-center')}>
-                  <div className={cn('flex gap-2', grid ? 'items-start justify-between' : 'min-w-0 flex-1 items-center gap-3')}>
+                <Link key={id} to={m.to} data-testid={`home-module-${id}`} className={cn('card flex gap-3 p-4 transition-colors hover:bg-line/70', grid ? 'min-h-[190px] flex-col' : 'flex-col sm:flex-row sm:items-center')}>
+                  {/* الأيقونة والعنوان (بسطرين إن لزم) وسطره الرمادي؛ السهم صار بجانب «مالية تحتاج متابعة». */}
+                  <div className={cn('flex gap-3', grid ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
                     <IconBadge icon={m.icon} color={m.color} size={46} solid />
-                    {grid ? (
-                      <Chevron className="mt-1" />
-                    ) : (
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[15px] font-extrabold leading-snug text-title">{t(m.title)}</p>
-                        <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
-                      </div>
-                    )}
-                  </div>
-                  {grid && (
-                    <div className="-mt-1">
-                      <p className="text-[15px] font-extrabold leading-snug text-title">{t(m.title)}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className={cn('line-clamp-2 font-extrabold leading-snug text-title', grid ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]')}>{t(m.title)}</p>
                       <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
                     </div>
-                  )}
-                  <div className={cn('grid grid-cols-2 gap-2', !grid && 'sm:w-[300px] sm:shrink-0')}>
+                  </div>
+                  <div className={cn('mt-auto flex flex-col gap-1', !grid && 'sm:mt-0 sm:w-[300px] sm:shrink-0')}>
                     {(
                       [
                         ['مالية تحتاج متابعة', Wallet, '#A6691A', follow[id][0]],
                         ['مستندات تحتاج متابعة', FileText, '#0A5A50', follow[id][1]],
                       ] as const
-                    ).map(([label, Icon, color, n]) => (
-                      <div key={label} className="card-inner flex flex-col gap-1 px-2.5 py-2">
-                        <span className="text-[11px] leading-snug text-sub">{t(label)}</span>
-                        <span className="flex items-center gap-1.5">
-                          <span className="text-[17px] font-extrabold text-title">{metricsLoading ? '…' : n}</span>
-                          <Icon className="size-4" style={{ color }} />
+                    ).map(([label, Icon, color, n], i) => (
+                      <div key={label} data-testid={`home-follow-${id}-${i}`} className="flex items-center gap-1.5">
+                        <Icon className="size-4 shrink-0" style={{ color }} />
+                        {/* بسطر واحد: يصغر الخط في المربعات الضيقة بدل القطع. */}
+                        <span className={cn('min-w-0 flex-1 whitespace-nowrap font-extrabold text-body', grid ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]')}>
+                          {t(label)}: <span className={grid ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>{metricsLoading ? '…' : n}</span>
                         </span>
+                        {i === 0 ? <Chevron className={grid ? 'size-4 shrink-0' : 'shrink-0'} /> : <span className={cn('shrink-0', grid ? 'w-4' : 'w-5')} />}
                       </div>
                     ))}
                   </div>
@@ -425,5 +395,14 @@ function SearchResults({ query }: { query: string }) {
         </div>
       )}
     </div>
+  )
+}
+
+/** أيقونة رمادية في مربع رمادي (المستطيلات الثلاثة في الرئيسية). */
+function GrayIcon({ icon: Icon, small }: { icon: LucideIcon; small?: boolean }) {
+  return (
+    <span className="grid size-[50px] place-items-center rounded-[16px] bg-[#E3E9E7] text-[#6B7A77]">
+      <Icon className={small ? 'size-5' : 'size-[26px]'} strokeWidth={small ? 2.4 : 2} />
+    </span>
   )
 }

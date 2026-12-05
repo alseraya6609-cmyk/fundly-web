@@ -7,6 +7,7 @@ import {
   ArrowUp,
   Bell,
   Building2,
+  Cake,
   Camera,
   ChevronDown,
   ChevronUp,
@@ -39,7 +40,8 @@ import { useStore } from '@/lib/data'
 import { ContractTermsPage } from '@/components/ContractTerms'
 import { cn } from '@/lib/format'
 import { errorText, supabase } from '@/lib/supabase'
-import { cleanNickname, myNickname, nicknameProblem, setNickname } from '@/lib/nickname'
+import { cleanNickname, myNickname, nicknameProblem, setNickname, useMyNickname } from '@/lib/nickname'
+import { BirthdaySheet } from '@/components/Birthday'
 import { StoreError } from '@/lib/storeWrite'
 import {
   CALENDARS,
@@ -80,7 +82,7 @@ import { reminderSettings } from '@/lib/notify'
 import { signatureStrokes } from '@/lib/lease'
 import { Confirm } from '@/components/Confirm'
 import { AlarmSettingsBox, NotificationsCard } from '@/components/Notifier'
-import { Empty, ErrorBox, Loading, PageHeader, SectionTitle, Sheet } from '@/components/ui'
+import { Chevron, Empty, ErrorBox, Loading, PageHeader, SectionTitle, Sheet } from '@/components/ui'
 import { SITE } from './Gates'
 
 /*
@@ -186,17 +188,37 @@ function SettingsHub() {
   const currencyLabel = String(d['settings_currency'] ?? '')
   const suffix = CURRENCIES.find(([k]) => k === currencyLabel)?.[1] ?? ''
   const lead = LEAD_TIMES.find(([, n]) => n === reminderSettings(d).leadDays)?.[0] ?? ''
+  const birthday = String(d['settings_profile_birthday'] ?? '').trim()
+  const [showBirthday, setShowBirthday] = useState(false)
+  const nickname = useMyNickname()
   return (
     <div>
       <PageHeader icon={SettingsIcon} color="#0A5A50" title="الإعدادات" />
-      <Link to="/settings/profile" className="card mb-3 flex items-center gap-3 p-4 hover:bg-line/60">
-        {photo ? <img src={imageSrc(photo)} alt="" className="size-14 rounded-full object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand"><UserRound className="size-7" /></span>}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] font-extrabold text-title">{name || t('صاحب الحساب')}</span>
-          <span className="block text-[12px] text-sub">{t('عرض وتعديل البيانات الشخصية')}</span>
-          {profile?.fnd_id && <span className="ltr mt-0.5 block text-[12px] font-bold text-gold-dark">{profile.fnd_id}</span>}
-        </span>
-      </Link>
+      {/* الاسم، وتحته الرقم التعريفي وبجانبه اسم المستخدم (تلقائيًا)، وتحتهما
+          تاريخ الميلاد زرًّا يفتح معلوماته. البريد في «البيانات الشخصية» وحدها. */}
+      <div className="card mb-3 p-4">
+        <Link to="/settings/profile" data-testid="settings-profile-header" className="flex items-center gap-3 rounded-inner hover:bg-line/40">
+          {photo ? <img src={imageSrc(photo)} alt="" className="size-14 rounded-full object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand"><UserRound className="size-7" /></span>}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[17px] font-extrabold text-title">{name || t('صاحب الحساب')}</span>
+            <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
+              {profile?.fnd_id && <span data-testid="profile-header-fnd" className="ltr font-extrabold text-brand">{profile.fnd_id}</span>}
+              {nickname && <span data-testid="profile-header-nickname" className="ltr font-bold text-muted">@{nickname}</span>}
+            </span>
+          </span>
+          <Chevron />
+        </Link>
+        <button
+          type="button"
+          data-testid="profile-header-birthday"
+          onClick={() => (birthday ? setShowBirthday(true) : navigate('/settings/profile'))}
+          className="mt-3 flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
+        >
+          <Cake className="size-4" />
+          {birthday ? `${t('تاريخ الميلاد')}: ${birthday}` : t('أضف تاريخ ميلادك')}
+        </button>
+        <BirthdaySheet open={showBirthday} onClose={() => setShowBirthday(false)} raw={birthday} name={name} />
+      </div>
       <div className="flex flex-col gap-2">
         <LinkRow to="/settings/profile" icon={UserRound} title="البيانات الشخصية" subtitle="الاسم والصورة ووسائل التواصل" />
         <LinkRow to="/settings/notifications" icon={Bell} title="التنبيهات والتذكير" subtitle={`${t('وقت التذكير الافتراضي')}: ${lead ? t(lead) : `${t('قبل')} ${reminderSettings(d).leadDays} ${t('يوم')}`}`} />
@@ -235,6 +257,7 @@ function ProfileSettings() {
   const { profile } = useSession()
   const store = useStore()
   const refresh = useRefresh()
+  const qc = useQueryClient()
   const [form, setForm] = useState<ProfileInput | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<{ text: string; tone: 'ok' | 'error' } | null>(null)
@@ -293,6 +316,7 @@ function ProfileSettings() {
         const saved = await setNickname(nick)
         setSavedNick(saved)
         setNick(saved)
+        void qc.invalidateQueries({ queryKey: ['my-nickname'] })
       }
       await saveProfile(store.data, form)
       await refresh()

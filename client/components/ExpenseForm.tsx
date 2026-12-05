@@ -9,6 +9,7 @@ import { POT, hasBudget, iAmManager, memberNames, remaining, withoutFnd } from '
 import { publicName as publicNameOf } from '@/lib/requestsWrite'
 import { EXPENSE_CATEGORIES, EXPENSE_METHODS, SharedError, activeOn, addSharedExpense, myMemberName, needsApproval, parseMoney } from '@/lib/sharedWrite'
 import { Sheet } from './ui'
+import { exchangeRate, rateText as rateTextOf } from '@/lib/exchangeRates'
 import { Confirm } from './Confirm'
 import { ReceiptPicker } from './SharedDetails'
 import { FileError, uploadDeviceFile } from '@/lib/files'
@@ -59,6 +60,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
   const [amountText, setAmountText] = useState('')
   const [cur, setCur] = useState(currency)
   const [rateText, setRateText] = useState('')
+  const [rateLoading, setRateLoading] = useState(false)
   const [method, setMethod] = useState('بالتساوي')
   const [date, setDate] = useState(dmy(new Date()))
   const [included, setIncluded] = useState<Set<string>>(() => new Set(members.filter((m) => activeOn(details, m, new Date()))))
@@ -125,11 +127,8 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
   }
 
   function ask() {
-    const problem = !name.trim()
-      ? 'اكتب اسم المصروف'
-      : !category
-        ? 'اختر فئة المصروف'
-        : amount <= 0
+    // اسم المصروف وفئته اختياريان؛ المبلغ وحده إلزامي (ملف المالك).
+    const problem = amount <= 0
           ? 'اكتب مبلغ المصروف'
           : !payer
             ? 'اختر من دفع المصروف'
@@ -155,8 +154,8 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
       const status = await addSharedExpense(
         entry,
         {
-          description: name,
-          category,
+          description: name.trim() || sub || category || 'مصروف',
+          category: category || 'مصروفات أخرى',
           subcategory: sub,
           amount,
           currency: foreign ? cur : '',
@@ -175,7 +174,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
       )
       await qc.invalidateQueries({ queryKey: ['shared'] })
       setConfirming(false)
-      onDone(status === 'معتمد' ? 'تمت إضافة المصروف بنجاح' : 'أُرسل المصروف لموافقة المسؤول')
+      onDone(status === 'معتمد' ? 'تم حفظ المصروف' : 'تم حفظ المصروف — أُرسل لموافقة المسؤول')
     } catch (e) {
       setSaveError(e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
     } finally {
@@ -192,11 +191,11 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('اسم المصروف')} *</span>
+          <span className="text-[12px] font-bold text-sub">{t('اسم المصروف')}</span>
           <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('فئة المصروف')} *</span>
+          <span className="text-[12px] font-bold text-sub">{t('فئة المصروف')}</span>
           <select
             value={category}
             onChange={(e) => {
@@ -240,7 +239,23 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('عملة المصروف')}</span>
-          <select value={cur} onChange={(e) => setCur(e.target.value)} className={inputClass}>
+          <select
+            value={cur}
+            onChange={(e) => {
+              const next = e.target.value
+              setCur(next)
+              setRateText('')
+              // يُحوَّل تلقائيًا إلى عملة الالتزام بسعر اليوم (قابل للتعديل).
+              if (next !== currency) {
+                setRateLoading(true)
+                exchangeRate(next, currency).then((r) => {
+                  setRateLoading(false)
+                  if (r) setRateText((cur2) => cur2 || rateTextOf(r))
+                })
+              }
+            }}
+            className={inputClass}
+          >
             {[currency, ...CURRENCIES.filter((c) => c !== currency)].map((c) => (
               <option key={c} value={c}>
                 {t(c)}
@@ -255,7 +270,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
             </span>
             <input dir="ltr" inputMode="decimal" value={rateText} onChange={(e) => setRateText(e.target.value)} className={inputClass} />
             <span className="text-[11px] text-muted">
-              {rate > 0 ? `${t('يعادل')} ${fmt(amount * rate)} ${t(currency)}` : t('اكتب سعر الصرف ليُحسب ما يعادله بعملة الالتزام')}
+              {rateLoading ? t('جارٍ جلب سعر الصرف…') : rate > 0 ? `${t('يعادل')} ${fmt(amount * rate)} ${t(currency)}` : t('اكتب سعر الصرف ليُحسب ما يعادله بعملة الالتزام')}
             </span>
           </label>
         )}

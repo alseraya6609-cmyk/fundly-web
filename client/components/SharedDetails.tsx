@@ -60,6 +60,8 @@ import {
   total,
   totalsByCategory,
   withoutFnd,
+  awaitingCount,
+  managerEntry,
 } from '@/lib/shared'
 import { startOfToday } from '@/lib/metrics'
 import { FileButton } from './FileButton'
@@ -145,7 +147,7 @@ export function SharedDetails({
   const shownName = publicNameOf(store.data, profile?.display_name ?? '')
   const myNames = [fullName, shownName].filter(Boolean)
   // بانتظار موافقة الأعضاء: لا يُستعمل الالتزام (لا مصروفات ولا مساهمات) حتى يوافق الجميع.
-  const waiting = entry ? pendingInviteCount(details, entry.created_at, fnd) : 0
+  const waiting = entry ? awaitingCount(details, entry.created_at, fnd) : 0
   const writable = !!entry && !['مؤرشف', 'ملغاة', 'محذوف'].includes(entry.status) && waiting === 0
   const manager = writable && iAmManager(details, fnd, myNames)
   const [deciding, setDeciding] = useState<{ kind: 'expense' | 'contribution'; id: string; label: string; approve: boolean } | null>(null)
@@ -183,7 +185,8 @@ export function SharedDetails({
     ? {
         manager,
         addBudget: isLumpSum(details) ? () => setBudgetOpen(true) : undefined,
-        settle: () => setSettleOpen(true),
+        // «تسوية الحساب» للمسؤول وحده (العضو لا يراها إطلاقًا)، وبعد موافقة الجميع.
+        settle: manager ? () => setSettleOpen(true) : undefined,
         canDelete: (e) => canDeleteExpense(e, manager, myNames),
         deleteExpense: (id, label) => {
           setError('')
@@ -1287,7 +1290,9 @@ function LedgerView({
                 <span className="font-bold text-ink">{money(e.amount, cur)}</span>
               </div>
               <p className="text-[11px] text-muted">
-                {t('دفع')}: {shown(e.payer)} · {e.date} · {t(e.category)} · {t(e.method)}
+                {t('دفع')}: {shown(e.payer)}
+                {/* المسؤول: «(المسؤول)» بجانب اسمه. */}
+                {e.payer !== POT && !!managerEntry(details) && shown(e.payer) === shown(managerEntry(details)) ? ` (${t('المسؤول')})` : ''} · {e.date} · {t(e.category)} · {t(e.method)}
                 {e.status !== 'معتمد' && <span className={e.status === PENDING ? 'font-bold text-gold-dark' : 'font-bold text-danger'}> · {t(e.status)}</span>}
               </p>
               {e.receipt && <FileButton className="mt-1" file={{ localPath: e.receipt }} label="الفاتورة" />}

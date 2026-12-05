@@ -57,6 +57,7 @@ const INTERNAL = new Set<string>([
   K.adminFeesTaxable,
   K.adminFeesTaxRate,
   K.contractScope,
+  K.leaseReminder,
   K.leaseReminderDays,
   K.licenseReminder,
   K.licenseReminderDays,

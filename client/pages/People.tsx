@@ -81,6 +81,21 @@ export default function People() {
   const openName = params.get('name')
   const open = openIndex !== null ? all[Number(openIndex)] : openName ? all.find((p) => String(p.fullName ?? '').trim() === openName.trim()) : undefined
 
+  // «إضافة مستند» من صفحة المستندات (?open=…&doc=1): نموذج الشخص على «إرفاق مستندات».
+  const [addDoc, setAddDoc] = useState(false)
+  const wantsDoc = params.get('doc') === '1' && !!open
+  useEffect(() => {
+    if (!wantsDoc || !open) return
+    if (!isFrozen(open)) {
+      setAddDoc(true)
+      setEditing(open)
+    }
+    const next = new URLSearchParams(params)
+    next.delete('doc')
+    setParams(next, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsDoc])
+
   async function runAction() {
     if (!open || !action) return
     setBusy(true)
@@ -114,7 +129,8 @@ export default function People() {
       <ModuleLinks modules={['الأفراد والجهات', 'الالتزامات الشخصية']} />
 
       {/* «أنا» داخل الأفراد والجهات كما في التطبيق */}
-      {!moduleHidden(hidden, 'personal') && (
+      {/* «الأشخاص» يعرض الأشخاص وحدهم بلا «أنا» (لها شريحتها). */}
+      {!moduleHidden(hidden, 'personal') && filter !== 'people' && (
         <Link to="/me" className="card mb-4 flex items-center gap-3 p-4 hover:bg-line/70">
           <IconBadge icon={UserRound} color={MODULE_COLORS.personal} size={48} solid />
           <div className="min-w-0 flex-1">
@@ -150,7 +166,7 @@ export default function People() {
       </div>
       {/* البحث تحت الفئات (كالتطبيق). */}
       <div className="mt-3">
-        <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+        <SearchField value={search} onChange={setSearch} placeholder="ابحث عن الأشخاص" />
       </div>
 
       <SectionTitle count={list.length}>{t('الأفراد والجهات')}</SectionTitle>
@@ -270,7 +286,7 @@ export default function People() {
                     )}
                   </div>
                   {linked.length === 0 ? (
-                    <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-muted">{t('لا توجد بنود مرتبطة بعد.')}</p>
+                    <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-muted">{t('لا توجد بنود مرتبطة بعد — أضف من «+» هنا، أو سجّل في «أنا» أو الالتزامات المشتركة أو العقارات أو الأنشطة التجارية والمركبات لكي تظهر هنا')}</p>
                   ) : (
                     <div className="flex flex-col gap-2">
                       {linked.map((e) => (
@@ -376,13 +392,16 @@ export default function People() {
       <PersonEditor
         open={adding || !!editing}
         person={editing ?? undefined}
+        addDoc={addDoc && !!editing}
         onClose={() => {
           setAdding(false)
           setEditing(null)
+          setAddDoc(false)
         }}
         onSaved={(message) => {
           setAdding(false)
           setEditing(null)
+          setAddDoc(false)
           setParams({})
           flash(message)
         }}

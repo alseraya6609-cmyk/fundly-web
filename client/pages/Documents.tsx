@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Building2,
   Car,
@@ -8,8 +9,11 @@ import {
   FolderInput,
   FolderOpen,
   LayoutGrid,
+  FolderPlus,
   MoreHorizontal,
+  Plus,
   StickyNote,
+  Upload,
   Store,
   UserRound,
   Users,
@@ -22,7 +26,11 @@ import { DOC_MODULES, daysLeft, hasFile, isExpired, isExpiringSoon, needsFollowu
 import { date, matches } from '@/lib/format'
 import { Chevron, Chip, Empty, IconBadge, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
 import { useQueryClient } from '@tanstack/react-query'
-import { NOTES_FOLDER_ID, copyFileToGeneral, copyGeneralItems, descendantsOf, moveGeneralItems } from '@/lib/generalDocsWrite'
+import { NOTES_FOLDER_ID, addGeneralItem, copyFileToGeneral, copyGeneralItems, descendantsOf, moveGeneralItems } from '@/lib/generalDocsWrite'
+import { useAssets, usePeople, useShared } from '@/lib/data'
+import { FileError, uploadDeviceFile } from '@/lib/files'
+import { namedFile } from '@/components/DocName'
+import { errorText } from '@/lib/supabase'
 import { docDisplayName } from '@/lib/data'
 import { FileButton } from '@/components/FileButton'
 
@@ -177,7 +185,205 @@ export default function Documents() {
           )}
         </>
       )}
+      {/* «+ إضافة» زر عائم أسفل يسار الصفحة: في الصفحة الرئيسية للمستندات
+          مجلد/ملف/ملاحظة في «عام»، وداخل قسم «إضافة مستند» بنموذج القسم نفسه. */}
+      <DocsAddButton module={browsing ? null : module} folder={folder} onNotice={setNotice} />
     </div>
+  )
+}
+
+const ASSET_CATEGORY: Record<string, string[]> = {
+  العقارات: ['real_estate', 'project'],
+  'الأنشطة التجارية': ['business', 'activity'],
+  'المركبات ووسائل النقل': ['equipment'],
+}
+
+function DocsAddButton({ module, folder, onNotice }: { module: string | null; folder: string | null; onNotice: (n: { text: string; error?: boolean }) => void }) {
+  const { t } = useI18n()
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  const people = usePeople()
+  const shared = useShared()
+  const assets = useAssets()
+  const [menu, setMenu] = useState(false)
+  const [naming, setNaming] = useState<'folder' | 'note' | null>(null)
+  const [name, setName] = useState('')
+  const [text, setText] = useState('')
+  const [picking, setPicking] = useState(false)
+  const [search, setSearch] = useState('')
+  const [busy, setBusy] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  const done = async (message: string) => {
+    await qc.invalidateQueries({ queryKey: ['store'] })
+    onNotice({ text: t(message) })
+  }
+  const fail = (e: unknown) => onNotice({ text: e instanceof FileError ? t(e.message) : t(errorText(e)), error: true })
+
+  async function upload(file: File | undefined) {
+    const named = await namedFile(file)
+    if (!named) return
+    setBusy(true)
+    try {
+      const stored = await uploadDeviceFile(named)
+      const image = /^image\//.test(named.type) || /\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(named.name)
+      await addGeneralItem({ type: image ? 'image' : 'file', name: named.name.replace(/\.[^.]+$/, ''), path: stored, parentId: folder })
+      await done('تمت الإضافة')
+    } catch (e) {
+      fail(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function saveNamed() {
+    const kind = naming
+    if (!kind) return
+    setBusy(true)
+    try {
+      await addGeneralItem({ type: kind, name, text, parentId: folder })
+      setNaming(null)
+      await done(kind === 'note' ? 'تم حفظ الملاحظة في مجلد «ملاحظات»' : 'تمت الإضافة')
+    } catch (e) {
+      fail(e)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // «إضافة مستند» داخل قسم: العنصر ثم نموذج المستند في صفحة قسمه (كالتطبيق).
+  type Target = { key: string; label: string; sub: string; to: string }
+  const targets: Target[] = useMemo(() => {
+    if (!module) return []
+    if (module === PERSONAL) return []
+    if (module === PEOPLE) {
+      const out: Target[] = [{ key: 'me', label: 'أنا', sub: 'مستند شخصي', to: `/me?add=${encodeURIComponent('مستند')}` }]
+      ;(people.data ?? []).forEach((p, i) => out.push({ key: `p${i}`, label: p.fullName, sub: p.roleTitle || p.categoryName || '', to: `/people?open=${i}&doc=1` }))
+      return out
+    }
+    if (module === 'الالتزامات المشتركة')
+      return (shared.data ?? []).map((e) => ({ key: e.id, label: e.title, sub: e.entry_type, to: `/shared?open=${encodeURIComponent(e.id)}&doc=1` }))
+    const cats = ASSET_CATEGORY[module] ?? []
+    return (assets.data ?? [])
+      .filter((a) => a.id && cats.includes(a.category))
+      .map((a) => ({ key: a.id!, label: a.title, sub: a.sub_type ?? '', to: `/assets?open=${encodeURIComponent(a.id!)}&doc=1` }))
+  }, [module, people.data, shared.data, assets.data])
+
+  const press = () => {
+    if (!module) return setMenu(true)
+    if (module === PERSONAL) return navigate(`/me?add=${encodeURIComponent('مستند')}`)
+    setSearch('')
+    setPicking(true)
+  }
+  const shownTargets = targets.filter((x) => matches(search, x.label, x.sub))
+
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="general-docs-add"
+        disabled={busy}
+        onClick={press}
+        // أسفل يسار الصفحة (فوق الشريط السفلي في الجوال).
+        className="fixed bottom-24 left-4 z-30 flex h-12 items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-extrabold text-white shadow-lg hover:bg-brand-dark disabled:opacity-60 print:hidden lg:bottom-8 lg:left-8"
+      >
+        <Plus className="size-5" />
+        {t(module ? 'إضافة مستند' : 'إضافة')}
+      </button>
+      <input
+        ref={fileInput}
+        type="file"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          void upload(file)
+        }}
+      />
+      <Sheet open={menu} onClose={() => setMenu(false)}>
+        <p className="text-[18px] font-extrabold text-title">{t('إضافة')}</p>
+        <div className="mt-3">
+          {(
+            [
+              ['folder', 'مجلد', FolderPlus],
+              ['file', 'ملف أو صورة', Upload],
+              ['note', 'ملاحظة', StickyNote],
+            ] as const
+          ).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              data-testid={`general-add-${key}`}
+              onClick={() => {
+                setMenu(false)
+                if (key === 'file') return fileInput.current?.click()
+                setName('')
+                setText('')
+                setNaming(key)
+              }}
+              className="flex w-full items-center gap-3 border-b border-line py-3 text-start text-[14px] font-bold text-title last:border-b-0 hover:bg-surface/60"
+            >
+              <Icon className="size-5 text-brand" />
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      </Sheet>
+      <Sheet open={!!naming} onClose={() => setNaming(null)}>
+        <p className="text-[17px] font-extrabold text-title">{t(naming === 'note' ? 'ملاحظة' : 'مجلد جديد')}</p>
+        <input
+          autoFocus
+          data-testid="general-add-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={t(naming === 'note' ? 'العنوان' : 'اسم المجلد')}
+          className="mt-3 h-12 w-full rounded-field border border-line bg-field px-3 text-[14px] text-title outline-none focus:border-brand"
+        />
+        {naming === 'note' && (
+          <textarea
+            data-testid="general-add-text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={6}
+            placeholder={t('اكتب الملاحظة')}
+            className="mt-3 w-full rounded-field border border-line bg-field p-3 text-[14px] text-title outline-none focus:border-brand"
+          />
+        )}
+        <button type="button" data-testid="general-add-save" disabled={busy} onClick={saveNamed} className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+          {t('حفظ')}
+        </button>
+      </Sheet>
+      <Sheet open={picking} onClose={() => setPicking(false)}>
+        <p className="text-[17px] font-extrabold text-title">{t('أين تضيف المستند؟')}</p>
+        <div className="mt-3">
+          <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+        </div>
+        <div className="mt-2 max-h-[50vh] overflow-y-auto">
+          {shownTargets.length === 0 ? (
+            <p className="py-6 text-center text-[13px] text-muted">{t('لا توجد عناصر في هذا القسم بعد')}</p>
+          ) : (
+            shownTargets.map((x) => (
+              <button
+                key={x.key}
+                type="button"
+                data-testid="docs-add-target"
+                onClick={() => {
+                  setPicking(false)
+                  navigate(x.to)
+                }}
+                className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60"
+              >
+                <span className="min-w-0 flex-1">
+                  <span dir="auto" className="block truncate text-[14px] font-extrabold text-title">{x.label}</span>
+                  {x.sub && <span className="block truncate text-[11.5px] text-muted">{t(x.sub)}</span>}
+                </span>
+                <Chevron className="size-4" />
+              </button>
+            ))
+          )}
+        </div>
+      </Sheet>
+    </>
   )
 }
 
@@ -408,7 +614,8 @@ function GeneralDocs({
                     </span>
                     <span className="text-[11px] text-muted">{count ? `${count} ${t('عنصر')}` : t('لا عناصر')}</span>
                   </button>
-                  <div className="absolute end-0 top-0">{options(item)}</div>
+                  {/* «•••» تحت المجلد. */}
+                  <div className="flex justify-center">{options(item)}</div>
                 </div>
               )
             return (
@@ -418,7 +625,6 @@ function GeneralDocs({
                 onClick={isFolder ? () => setFolder(item.id) : undefined}
                 className="card relative flex flex-col items-center gap-2 p-4 text-center hover:bg-line/70"
               >
-                <div className="absolute end-1 top-1">{options(item)}</div>
                 <Icon className="size-9" style={{ color: isFolder ? '#F2A93F' : '#0A5A50' }} fill={isFolder ? '#F2A93F33' : 'none'} />
                 <p dir="auto" className="break-words text-[13px] font-extrabold text-title">
                   {t(item.name)}
@@ -431,6 +637,8 @@ function GeneralDocs({
                 )}
                 {expiry && <p className="text-[11px] text-muted">{t('تاريخ الانتهاء')}: {date(expiry)}</p>}
                 {!isFolder && !isNote && item.path && <FileButton file={{ localPath: item.path }} label="فتح" />}
+                {/* «•••» تحت كل صورة وملف: نقل إلى مجلد أو نسخ. */}
+                {options(item)}
               </div>
             )
           })}

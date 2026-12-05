@@ -11,6 +11,7 @@ import { sharedLabel } from '@/lib/catalog'
 import { publicName } from '@/lib/requestsWrite'
 import { isValidFnd, nameForFnd, normalizeFnd } from '@/lib/personalWrite'
 import { parseMoney, withoutFnd } from '@/lib/shared'
+import { upsertDirectoryPerson } from '@/lib/peopleWrite'
 import {
   APPROVAL_KEY,
   BUDGET_ALERT_KEY,
@@ -33,8 +34,8 @@ import {
 } from '@/lib/sharedForm'
 import { Confirm } from './Confirm'
 import { fndIn } from './FndCopy'
-import { Sheet } from './ui'
-import { NicknameButton, useFndOrNickname } from './FndPick'
+import { SearchField, Sheet } from './ui'
+import { FndOrNicknameField, NicknameButton, useFndOrNickname } from './FndPick'
 import { AttachmentPreview, namedFile } from '@/components/DocName'
 
 /*
@@ -154,9 +155,8 @@ export function MemberPicker({
           </>
         )}
       </div>
-      <div className="relative mt-3">
-        <Search className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted" />
-        <input dir="auto" value={search} placeholder={t('ابحث في الأفراد')} onChange={(e) => setSearch(e.target.value)} className={cn(inputClass, 'ps-9')} />
+      <div className="mt-3">
+        <SearchField value={search} onChange={setSearch} placeholder="ابحث في الأفراد" />
       </div>
       <div className="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto">
         {q && !names.includes(q) && !exclude.includes(q) && (
@@ -211,7 +211,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   const [v, setV] = useState<SharedValues>(start)
   // الاسم الظاهر للآخرين لمقدم الطلب (فارغ = اسمه في الملف الشخصي).
   const mine = (n: string) => !!n && (n === meEntry || (!!fnd && (fndIn(n) === fnd || n.endsWith(`(${fnd})`))))
-  const [requesterName, setRequesterName] = useState(() => (mine(start.manager) && start.manager !== meEntry ? withoutFnd(start.manager) : ''))
+  const [requesterName, setRequesterName] = useState(() => (mine(start.manager) && start.manager !== meEntry ? withoutFnd(start.manager) : !entry ? shownName : ''))
   function renameRequester(typed: string) {
     setRequesterName(typed)
     const name = typed.trim()
@@ -232,6 +232,9 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   // خانتا العضو الجديد: «الطرف الآخر» و«الرقم التعريفي للطرف الآخر».
   const [newName, setNewName] = useState('')
   const [newFnd, setNewFnd] = useState('')
+  // يُفرَّغ حقل الرقم/اسم المستخدم بعد كل إضافة.
+  const [addGen, setAddGen] = useState(0)
+  const [savePerson, setSavePerson] = useState(false)
   useEffect(() => {
     const id = normalizeFnd(newFnd)
     if (!isValidFnd(id) || id === fnd) return
@@ -277,8 +280,19 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       const order = base.order.length ? [...base.order, entry] : base.order
       return { ...base, members: [...base.members, entry], order }
     })
+    // «حفظ العضو في الأشخاص لمشاركته لاحقًا» — باختياره.
+    if (savePerson) {
+      upsertDirectoryPerson({
+        fullName: name,
+        typeKey: 'person_other',
+        categoryName: 'أخرى',
+        details: isValidFnd(id) ? { 'الرقم التعريفي': id } : {},
+        sourceNote: 'عضو في التزام مشترك',
+      }).catch(() => {})
+    }
     setNewName('')
     setNewFnd('')
+    setAddGen((g) => g + 1)
   }
   function removePerson(name: string) {
     setV((x) => {
@@ -372,14 +386,18 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       )
     if (f.kind === 'roscaInfo')
       return (
-        <div key={f.label} className="col-span-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
-          {t('المساهمة على الشخص')}: {people.length && total > 0 ? money(total / people.length, t(v.select['العملة'] || currency)) : '—'} · {t('عدد الدورات')}: {people.length}
-          {/* الجمعية: المستلم في كل دورة يأخذ إجمالي المساهمة كاملًا. */}
-          {people.length > 0 && total > 0 && (
-            <p className="mt-0.5 text-[11.5px] font-bold text-sub">
+        <div key={f.label} data-testid="rosca-info" className="col-span-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
+          {/* أولًا ما يستلمه كل عضو في دوره (إجمالي المساهمة كاملًا)، ثم حصة كل عضو. */}
+          {people.length > 0 && total > 0 ? (
+            <>
               {t('يستلم كل عضو')} {money(total, t(v.select['العملة'] || currency))} {t('كاملًا في دوره')}
-            </p>
+            </>
+          ) : (
+            t('يستلم كل عضو في دوره إجمالي المساهمة')
           )}
+          <p className="mt-0.5 text-[11.5px] font-bold text-sub">
+            {t('المساهمة على الشخص')}: {people.length && total > 0 ? money(total / people.length, t(v.select['العملة'] || currency)) : '—'} · {t('عدد الدورات')}: {people.length}
+          </p>
         </div>
       )
     if (f.kind === 'collect')
@@ -457,7 +475,6 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 <p className="mt-1.5 text-[11.5px] font-bold text-muted" data-testid="team-requester-fnd">
                   {t('الرقم التعريفي')}: <span dir="ltr">{fnd}</span>
                 </p>
-                {!requesterName.trim() && <p className="text-[10.5px] font-bold text-muted">{t('إن تركته فارغًا يظهر اسمك في الملف الشخصي')}</p>}
               </>
             )}
             {f.kind === 'team' && lump && v.manager && !isRosca && (
@@ -479,10 +496,18 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           {people.map((n, i) => (isRosca || n !== v.manager) && (
             <div key={n} data-testid="team-member" className="flex flex-wrap items-center gap-2 rounded-inner bg-field px-3 py-2">
               {isRosca && <span className="grid size-6 place-items-center rounded-full bg-white text-[11px] font-extrabold text-brand">{i + 1}</span>}
-              {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('عضو')}</span>}
-              <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink" dir="auto">
-                {memberShown(n)}
-                {n === v.manager && <span className="ms-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">{t('المسؤول')}</span>}
+              {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('العضو')}</span>}
+              <span className="min-w-0 flex-1" dir="auto">
+                <span className="block truncate text-[13px] font-bold text-ink">
+                  {n !== v.manager && fndIn(n) ? `${t('الاسم')}: ` : ''}
+                  {n === v.manager || !fndIn(n) ? memberShown(n) : withoutFnd(n) || fndIn(n)}
+                  {n === v.manager && <span className="ms-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">{t('المسؤول')}</span>}
+                </span>
+                {n !== v.manager && fndIn(n) && (
+                  <span className="block text-[11px] font-bold text-muted" data-testid="team-member-fnd">
+                    {t('الرقم التعريفي')}: <span dir="ltr">{fndIn(n)}</span>
+                  </span>
+                )}
               </span>
               {f.kind === 'team' && lump && (isRosca || n !== v.manager) && (
                 <input
@@ -533,7 +558,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           )}
           {/* ٢) و٣) الطرف الآخر ورقمه التعريفي تحت بعض، ثم «+ إضافة عضو» (كأسماء القرعة). */}
           <div data-testid="team-add" className="flex flex-col gap-2 rounded-inner bg-field p-2.5">
-            <p className="text-[13px] font-extrabold text-title">{t('عضو')}</p>
+            <p className="text-[13px] font-extrabold text-title">{t('العضو')}</p>
             <div className="flex gap-2">
               <input
                 dir="auto"
@@ -559,25 +584,20 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 <UserPlus className="size-5" />
               </button>
             </div>
-            <div className="flex gap-2">
-              <input
-                dir="ltr"
-                data-testid="team-new-fnd"
-                value={newFnd}
-                placeholder={t('اكتب لإرسال طلب انضمام')}
-                aria-label={t('الرقم التعريفي')}
-                onChange={(e) => setNewFnd(e.target.value)}
-                className={cn(inputClass, 'bg-white')}
-              />
-              {/* أو بالاسم المختصر (Nickname): يُكتب رقمه واسمه. */}
-              <NicknameButton
-                className="bg-white"
-                onPick={(id, name) => {
-                  setNewFnd(id)
-                  setNewName(name)
-                }}
-              />
-            </div>
+            {/* الرقم التعريفي أو اسم المستخدم — واحدة منهما (كالتطبيق). */}
+            <FndOrNicknameField
+              key={addGen}
+              testId="team-new-fnd"
+              value={newFnd}
+              onChange={setNewFnd}
+              onName={(name) => setNewName((cur) => cur.trim() ? cur : name)}
+              fndLabel="الرقم التعريفي"
+              nickLabel="اسم المستخدم"
+            />
+            <label className="flex items-center gap-2 text-[12px] font-bold text-body">
+              <input type="checkbox" data-testid="team-save-person" checked={savePerson} onChange={(e) => setSavePerson(e.target.checked)} className="size-4 accent-[#0E7161]" />
+              {t('حفظ العضو في الأشخاص لمشاركته لاحقًا')}
+            </label>
             <button
               type="button"
               data-testid="team-add-button"
@@ -589,7 +609,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
               className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
             >
               <Plus className="size-4" />
-              {t('إضافة عضو')}
+              {t(people.length > 1 || v.members.length > 0 ? 'إضافة عضو آخر' : 'إضافة عضو')}
             </button>
           </div>
         </div>

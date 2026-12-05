@@ -78,6 +78,17 @@ export function pendingInviteCount(details: D, createdAt: string | null | undefi
   return pendingInvitees(details, createdAt, me).length
 }
 
+/**
+ * من لم يرد بعد على الدعوة (ودعوته سارية) كما يراه أي عضو: عند المنشئ كل من
+ * لم يرد، وعند عضو قبِل غيرُه ممن لم يرد — فلا يُستعمل الالتزام حتى يوافق الجميع.
+ */
+export function awaitingCount(details: D, createdAt: string | null | undefined, me: string): number {
+  const creator = str(details['معرف المنشئ'])
+  if (!me || !creator) return 0
+  if (creator === me) return pendingInvitees(details, createdAt, me).length
+  return pendingInvitees(details, createdAt, creator).filter((n) => !n.includes(me)).length
+}
+
 /** أسماء الأعضاء (بأرقامهم) الذين لم يردوا على دعوة المنشئ [me] ودعوتهم سارية. */
 export function pendingInvitees(details: D, createdAt: string | null | undefined, me: string): string[] {
   if (!me || str(details['معرف المنشئ']) !== me) return []

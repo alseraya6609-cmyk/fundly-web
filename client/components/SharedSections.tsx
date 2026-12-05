@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Circle, ClipboardList, FileText, Loader2, MapPin, Paperclip, Pencil, Plus, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
@@ -211,6 +212,17 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
   const [task, setTask] = useState<{ mode: 'done' | 'delete'; at: number; e: SimpleEntry } | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // «إضافة مستند» من صفحة المستندات (?open=<الالتزام>&doc=1): نموذج المستند هنا مباشرة.
+  const [params, setParams] = useSearchParams()
+  const wantsDoc = params.get('doc') === '1' && params.get('open') === entry.id
+  useEffect(() => {
+    if (!wantsDoc) return
+    if (writable) setForm({ section: DOCS_KEY_SHARED, kind: 'مستند' })
+    const next = new URLSearchParams(params)
+    next.delete('doc')
+    setParams(next, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantsDoc])
 
   const sections = [
     { key: FOLLOW_KEY_SHARED, title: 'المتابعة والتخطيط', icon: ClipboardList, empty: 'لا توجد عناصر متابعة أو مهام بعد' },

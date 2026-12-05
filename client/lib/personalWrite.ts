@@ -76,6 +76,8 @@ const DISTINCT_TIMES: Record<string, string> = { 'وقت إضافي': 'وقت ا
 // ---------------- الإسناد بالرقم التعريفي (الدين والعهدة) ----------------
 
 export const DEBT_ID_LABEL = 'الرقم التعريفي للطرف الثاني'
+/** «مقدم الطلب» في الدين: الاسم الذي يظهر للطرف الآخر. */
+export const REQUESTER_LABEL = 'مقدم الطلب'
 export const CUSTODY_ID_LABEL = 'الرقم التعريفي للمستلم'
 export const CUSTODY_APPROVAL_LABEL = 'اعتماد المصروفات'
 export const CUSTODY_APPROVAL_REQUIRED = 'بموافقة صاحب العهدة'
@@ -117,7 +119,8 @@ function withAssignment(type: string, details: Record<string, string>, holderNam
     else delete out[key]
   }
   put('عهدة_مالك_المعرّف', me.fnd)
-  put('عهدة_مالك_الاسم', me.name)
+  // الدين: اسم «مقدم الطلب» كما كتبه، وإلا الاسم الظاهر للآخرين.
+  put('عهدة_مالك_الاسم', (details[REQUESTER_LABEL] ?? '').trim() || me.name)
   put('عهدة_مسندة_إلى', holderId)
   put('عهدة_المسند_إليه_الاسم', holderName)
   put('عهدة_حالة_الإسناد', 'بانتظار القبول')
@@ -231,7 +234,7 @@ export function isVisible(field: FormField, values: Values): boolean {
   }
   if (field.label === 'التذكير قبل الموعد' && 'تفعيل التذكيرات' in values) return values['تفعيل التذكيرات'] === 'نعم'
   if (field.label === 'كل كم' && 'الغفوة' in values && values['الغفوة'] !== 'نعم') return false
-  if (['التكرار', 'وقت التذكير', 'الغفوة', 'كل كم', 'نوع التنبيه'].includes(field.label) && 'تفعيل تذكير' in values) return values['تفعيل تذكير'] === 'نعم'
+  if (['التكرار', 'وقت التذكير', 'نوع التنبيه'].includes(field.label) && 'تفعيل تذكير' in values) return values['تفعيل تذكير'] === 'نعم'
   if ((field.label === 'التكرار' || field.label === 'اليوم') && 'تفعيل عملية متكررة' in values)
     return values['تفعيل عملية متكررة'] === 'نعم'
   return true

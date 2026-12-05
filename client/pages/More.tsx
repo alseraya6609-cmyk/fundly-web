@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Archive, Bell, CalendarDays, Dices, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Gavel, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
+import { Archive, AtSign, Bell, CalendarDays, Dices, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Gavel, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
 import { LANGS, useI18n, type Lang } from '@/lib/i18n'
 import { WEB_VERSION, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
 import { cn } from '@/lib/format'
-import { Chevron, IconBadge, InfoRow, PageHeader, SectionTitle } from '@/components/ui'
+import { Chevron, IconBadge, PageHeader, SectionTitle } from '@/components/ui'
 import { SITE, StoreLinks } from './Gates'
 import { NotificationsCard } from '@/components/Notifier'
 import { imageSrc } from '@/lib/settingsWrite'
+import { useMyNickname } from '@/lib/nickname'
 
 /** اختيار اللغة — اللغات الخمس نفسها في التطبيق. */
 export function LanguagePicker({ compact = false }: { compact?: boolean }) {
@@ -54,14 +55,25 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
 
 export default function More() {
   const { t, lang } = useI18n()
-  const { user, profile, signOut } = useSession()
+  const { profile, signOut } = useSession()
   const store = useStore()
   const [copied, setCopied] = useState(false)
   const q = lang === 'ar' ? '' : `?lang=${lang}`
 
   const name = String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name || ''
-  const phone = String(store.data?.['settings_profile_phone'] ?? '').trim() || profile?.phone || ''
   const photo = String(store.data?.['settings_profile_photo'] ?? '')
+
+  const nickname = useMyNickname()
+  const [nickCopied, setNickCopied] = useState(false)
+  async function copyNick() {
+    try {
+      await navigator.clipboard.writeText(nickname)
+      setNickCopied(true)
+      setTimeout(() => setNickCopied(false), 1500)
+    } catch {
+      // الحافظة غير متاحة: لا شيء.
+    }
+  }
 
   async function copyId() {
     if (!profile?.fnd_id) return
@@ -108,11 +120,21 @@ export default function More() {
             <Chevron className="size-3.5" />
           </Link>
         </div>
-        <div className="card-inner mt-4 px-4">
-          <InfoRow label="البريد الإلكتروني" value={user?.email} ltr />
-          <InfoRow label="رقم الهاتف" value={phone} ltr />
-        </div>
       </div>
+      {/* اسم المستخدم في مستطيل مستقل تحت الرقم التعريفي، للنسخ: يضيفك به الآخرون أيضًا.
+          البريد والهاتف في «البيانات الشخصية» وحدها. */}
+      {nickname && (
+        <div data-testid="more-nickname" className="card mt-2 flex items-center gap-3 p-4">
+          <IconBadge icon={AtSign} color="#0A5A50" size={40} />
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-bold text-sub">{t('اسم المستخدم')}</p>
+            <p className="ltr text-start text-[15px] font-extrabold text-title">@{nickname}</p>
+          </div>
+          <button type="button" data-testid="more-nickname-copy" onClick={copyNick} aria-label={t('نسخ')} className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface">
+            {nickCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
+          </button>
+        </div>
+      )}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {(

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Plus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
@@ -38,10 +38,13 @@ export default function Calendar() {
   const loading = calendar.loading
   // المهام والتذكيرات وحدها («المتابعة والتذكير» وما أُضيف في الكلندر).
   const items = useMemo(() => calendar.items.filter((i) => groupOf(i) === GROUP_FOLLOW), [calendar.items])
-  // «من يوم إلى يوم».
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
-  const ranged = !!from && !!to
+  // الفترة من التقويم نفسه: ضغط مطوّل على أول يوم (أو Shift مع الضغط) ثم
+  // ضغطة على آخر يوم — كالتطبيق، بلا خانتي «من/إلى».
+  const [range, setRange] = useState<[Date, Date] | null>(null)
+  const [anchor, setAnchor] = useState<Date | null>(null)
+  const ranged = !!range
+  const pressTimer = useRef<number | null>(null)
+  const longPressed = useRef(false)
   const today = new Date()
   const [month, setMonth] = useState(new Date(today.getFullYear(), today.getMonth(), 1))
   const [selected, setSelected] = useState<Date | null>(new Date(today.getFullYear(), today.getMonth(), today.getDate()))
@@ -61,11 +64,45 @@ export default function Calendar() {
   const filtered = (list: CalItem[]) =>
     group ? list.filter((i) => (group === 'متأخر' ? isOverdue(i) : group === 'مهمة' || group === 'تذكير' ? kindGroup(i) === group : groupOf(i) === group)) : list
   const dayOnly = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
-  const inRange = (i: CalItem) => {
-    const a = new Date(`${from}T00:00:00`).getTime()
-    const b = new Date(`${to}T00:00:00`).getTime()
-    const d = dayOnly(i.date)
-    return d >= Math.min(a, b) && d <= Math.max(a, b)
+  const dayInRange = (day: Date) => !!range && dayOnly(day) >= dayOnly(range[0]) && dayOnly(day) <= dayOnly(range[1])
+  const inRange = (i: CalItem) => dayInRange(i.date)
+  const startRange = (day: Date) => {
+    setAnchor(day)
+    setRange(null)
+    setSelected(day)
+  }
+  const tapDay = (day: Date, shift: boolean) => {
+    if (longPressed.current) {
+      longPressed.current = false
+      return
+    }
+    // Shift مع الضغط على الحاسوب: بداية الفترة من اليوم المختار.
+    const start = anchor ?? (shift ? selected : null)
+    if (start && !sameDay(start, day)) {
+      setRange(dayOnly(start) < dayOnly(day) ? [start, day] : [day, start])
+      setAnchor(null)
+      setSelected(null)
+      return
+    }
+    setAnchor(null)
+    setRange(null)
+    setSelected(selected && sameDay(day, selected) && !anchor ? null : day)
+  }
+  const pressDown = (day: Date) => {
+    longPressed.current = false
+    if (pressTimer.current) window.clearTimeout(pressTimer.current)
+    pressTimer.current = window.setTimeout(() => {
+      longPressed.current = true
+      startRange(day)
+    }, 500)
+  }
+  const pressEnd = () => {
+    if (pressTimer.current) window.clearTimeout(pressTimer.current)
+    pressTimer.current = null
+  }
+  const clearRange = () => {
+    setRange(null)
+    setAnchor(null)
   }
   // الأحدث أولًا: بالتاريخ ثم الوقت.
   const dayItems = filtered(ranged ? items.filter(inRange) : selected ? items.filter((i) => sameDay(i.date, selected)) : inMonth).sort(
@@ -85,9 +122,9 @@ export default function Calendar() {
           type="button"
           data-testid="calendar-add"
           onClick={() => setAdding(true)}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-full bg-brand px-6 text-[14px] font-extrabold text-white hover:bg-brand-dark"
+          className="flex h-9 items-center justify-center gap-1 rounded-full bg-brand px-4 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
         >
-          <Plus className="size-5" />
+          <Plus className="size-4" />
           {t('مهمة أو تذكير')}
         </button>
       </div>
@@ -140,25 +177,31 @@ export default function Calendar() {
                 {cells.map((day) => {
                   const own = day.getMonth() === month.getMonth()
                   const its = filtered(items.filter((i) => sameDay(i.date, day)))
-                  const isSel = selected && sameDay(day, selected)
+                  const isSel = (!ranged && selected && sameDay(day, selected)) || (anchor && sameDay(day, anchor)) || dayInRange(day)
                   const isToday = sameDay(day, today)
                   return (
                     <button
                       key={day.toISOString()}
                       type="button"
-                      onClick={() => {
-                        setFrom('')
-                        setTo('')
-                        setSelected(isSel ? null : day)
-                      }}
+                      data-testid={`calendar-day-${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`}
+                      onClick={(e) => tapDay(day, e.shiftKey)}
+                      onPointerDown={() => pressDown(day)}
+                      onPointerUp={pressEnd}
+                      onPointerLeave={pressEnd}
+                      onContextMenu={(e) => e.preventDefault()}
                       className={cn(
-                        'flex h-12 flex-col items-center justify-center rounded-inner text-[13px] font-bold transition-colors',
+                        'flex h-12 select-none flex-col items-center justify-center rounded-inner text-[13px] font-bold transition-colors',
                         !own && 'opacity-35',
                         isSel ? 'bg-brand text-white' : its.length ? 'bg-brand-tint text-title' : 'text-title hover:bg-line',
-                        isToday && !isSel && 'ring-2 ring-gold',
                       )}
                     >
-                      {day.getDate()}
+                      {/* اليوم الحالي داخل دائرة. */}
+                      <span
+                        data-today={isToday ? '1' : undefined}
+                        className={cn('grid size-6 place-items-center rounded-full', isToday && (isSel ? 'border-2 border-white' : 'border-2 border-brand'))}
+                      >
+                        {day.getDate()}
+                      </span>
                       <span className="mt-0.5 flex h-1.5 gap-0.5">
                         {its.slice(0, 3).map((i) => (
                           <span key={i.key} className="size-1.5 rounded-full" style={{ background: isSel ? '#fff' : colorOf(i) }} />
@@ -168,7 +211,8 @@ export default function Calendar() {
                   )
                 })}
               </div>
-              <p className="mt-4 mb-2 text-[13px] font-extrabold text-title">{t('دليل الألوان')}</p>
+              <p className="mt-2 text-center text-[11px] text-muted">{t('لتحديد فترة: اضغط مطولًا على أول يوم ثم على آخر يوم')}</p>
+              <p className="mt-3 mb-2 text-[13px] font-extrabold text-title">{t('دليل الألوان')}</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5">
                 {LEGEND.filter(([, c]) => c === COLORS.overdue || c === COLORS.high || c === COLORS.follow).map(([label, color]) => (
                   <span key={label} className="flex items-center gap-1.5 text-[11px] text-sub">
@@ -181,22 +225,17 @@ export default function Calendar() {
           </div>
 
           <div>
-            {/* اختيار فترة «من يوم إلى يوم». */}
-            <div className="card mb-3 flex flex-wrap items-end gap-2 p-3">
-              <label className="flex min-w-[130px] flex-1 flex-col gap-1 text-[12px] font-bold text-sub">
-                {t('من')}
-                <input type="date" data-testid="calendar-from" value={from} onChange={(e) => { setFrom(e.target.value); setSelected(null) }} className="h-10 rounded-inner border border-line bg-white px-2 text-[13px] text-title" />
-              </label>
-              <label className="flex min-w-[130px] flex-1 flex-col gap-1 text-[12px] font-bold text-sub">
-                {t('إلى')}
-                <input type="date" data-testid="calendar-to" value={to} onChange={(e) => { setTo(e.target.value); setSelected(null) }} className="h-10 rounded-inner border border-line bg-white px-2 text-[13px] text-title" />
-              </label>
-              {(from || to) && (
-                <button type="button" onClick={() => { setFrom(''); setTo('') }} aria-label={t('مسح الفترة')} className="grid size-10 place-items-center rounded-inner bg-surface text-body hover:bg-line">
-                  <X className="size-4" />
+            {(ranged || anchor) && (
+              <div className="mb-3 flex items-center justify-between gap-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand">
+                <span data-testid="calendar-range-label">
+                  {range ? `${t('من')} ${date(range[0])} ${t('إلى')} ${date(range[1])}` : t('اضغط على آخر يوم في الفترة')}
+                </span>
+                <button type="button" data-testid="calendar-range-clear" onClick={clearRange} className="flex items-center gap-1 text-[12px] hover:underline">
+                  <X className="size-3.5" />
+                  {t('مسح الفترة')}
                 </button>
-              )}
-            </div>
+              </div>
+            )}
             <div className="flex flex-wrap gap-2">
               <Chip active={!group} label="الكل" count={inMonth.length} onClick={() => setGroup(null)} />
               <Chip active={group === 'مهمة'} label="مهمة" count={inMonth.filter((i) => kindGroup(i) === 'مهمة').length} onClick={() => setGroup('مهمة')} />
@@ -204,7 +243,7 @@ export default function Calendar() {
               <Chip active={group === 'متأخر'} label="متأخر" count={items.filter(isOverdue).length} onClick={() => setGroup('متأخر')} />
             </div>
             <SectionTitle count={dayItems.length}>
-              {ranged ? `${t('من')} ${date(new Date(`${from}T00:00:00`))} ${t('إلى')} ${date(new Date(`${to}T00:00:00`))}` : selected ? date(selected) : `${t(MONTHS[month.getMonth()])} ${month.getFullYear()}`}
+              {range ? `${t('من')} ${date(range[0])} ${t('إلى')} ${date(range[1])}` : selected ? date(selected) : `${t(MONTHS[month.getMonth()])} ${month.getFullYear()}`}
             </SectionTitle>
             {dayItems.length === 0 ? (
               <Empty icon={CalendarDays} text="لا توجد عناصر في هذا اليوم" />

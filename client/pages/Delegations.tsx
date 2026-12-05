@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BadgeCheck, CheckCircle2, Eye, History, LogIn, LogOut, MoreVertical, Pin, Plus, ShieldCheck, Undo2, UserCheck, UserPlus } from 'lucide-react'
+import { AtSign, BadgeCheck, ChevronDown, ChevronUp, CheckCircle2, Eye, History, LogIn, LogOut, MoreVertical, Pin, Plus, ShieldCheck, Undo2, UserCheck, UserPlus } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { usePeople, useStore } from '@/lib/data'
@@ -61,8 +61,8 @@ import {
   delegatePresence,
   delegationVisits,
 } from '@/lib/delegations'
-import { Chip, Empty, ErrorBox, Loading, PageHeader, Sheet } from '@/components/ui'
-import { NicknameButton } from '@/components/FndPick'
+import { Chip, Empty, ErrorBox, Loading, PageHeader, SearchField, Sheet } from '@/components/ui'
+import { FndPickSheet } from '@/components/FndPick'
 import { Confirm } from '@/components/Confirm'
 
 const input = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
@@ -865,6 +865,9 @@ function DelegationForm({
   const [checked, setChecked] = useState('')
   const [looking, setLooking] = useState(false)
   const [picking, setPicking] = useState(false)
+  // «شخص جديد» أو «تغيير»: الرقم التعريفي أو اسم المستخدم.
+  const [askingFnd, setAskingFnd] = useState(false)
+  const [subsOpen, setSubsOpen] = useState(true)
   const presetMain = presetTarget ? (presetTarget.kind === 'personal' ? 'الالتزامات الشخصية' : presetTarget.kind === 'shared' ? 'الالتزامات المشتركة' : 'العقارات والأنشطة والمركبات') : null
   const [main, setMain] = useState(presetMain ?? mainScopeOf(existing?.scope ?? null))
   const [subs, setSubs] = useState<string[]>(existing ? subScopesOf(existing.scope) : presetTarget ? [presetTarget.sub] : [])
@@ -1037,19 +1040,24 @@ function DelegationForm({
         </button>
       </div>
       {!received && (
-        <label className="mt-3 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('الرقم التعريفي للمفوَّض (إلزامي — به يصله التفويض)')}</span>
-          <div className="flex gap-2">
-            <input dir="ltr" value={fnd} placeholder="FND-XXXX-XXXX" onChange={(e) => setFnd(e.target.value)} className={input} />
-            {/* أو بالاسم المختصر (Nickname). */}
-            <NicknameButton onPick={(id) => setFnd(id)} />
-          </div>
-          {looking && <span className="text-[11.5px] text-muted">{t('جارٍ التحقق من صاحب الرقم...')}</span>}
-          {!looking && owner && (
-            <span className="flex items-center gap-1 text-[11.5px] font-bold text-brand">
-              <BadgeCheck className="size-3.5" />
-              {t('الرقم التعريفي يخص')} {owner} — {t('تأكد أنه المفوَّض الصحيح')}
-            </span>
+        <div className="mt-3 flex flex-col gap-1">
+          {/* بلا خانة رقم منفصلة: سطر الرقم وصاحبه مع «تغيير»، أو زر إضافته (كالتطبيق). */}
+          {isValidFnd(normalizeFnd(fnd)) ? (
+            <div data-testid="delegate-fnd-line" className="flex items-center gap-2 rounded-inner border border-brand/40 bg-brand-soft/50 px-3 py-2.5">
+              <BadgeCheck className="size-5 shrink-0 text-brand" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-extrabold text-brand">{looking ? t('جارٍ التحقق من صاحب الرقم...') : owner || normalizeFnd(fnd)}</span>
+                <span className="block text-[11.5px] font-bold text-muted" dir="ltr">{normalizeFnd(fnd)}</span>
+              </span>
+              <button type="button" onClick={() => setAskingFnd(true)} className="h-9 shrink-0 rounded-inner border border-brand bg-white px-3 text-[12px] font-extrabold text-brand">
+                {t('تغيير')}
+              </button>
+            </div>
+          ) : (
+            <button type="button" data-testid="delegate-fnd-add" onClick={() => setAskingFnd(true)} className="flex h-12 items-center justify-center gap-2 rounded-field border border-dashed border-brand text-[12.5px] font-extrabold text-brand">
+              <AtSign className="size-4" />
+              {t('أضف الرقم التعريفي أو اسم المستخدم (به يصله التفويض)')}
+            </button>
           )}
           {!looking && checked && owner === null && <span className="text-[11.5px] font-bold text-danger">{t('لم يُعثر على صاحب هذا الرقم — تأكد منه')}</span>}
           {answerLabel && (
@@ -1057,7 +1065,7 @@ function DelegationForm({
               {t(answerLabel === 'accepted' ? 'قبِل المفوَّض هذا التفويض' : answerLabel === 'rejected' ? 'رفض المفوَّض هذا التفويض' : 'بانتظار قبول المفوَّض')}
             </span>
           )}
-        </label>
+        </div>
       )}
 
       {section('2. نطاق التفويض')}
@@ -1079,8 +1087,17 @@ function DelegationForm({
       </select>
       {(SUB_SCOPES[main] ?? []).length > 0 && (
         <>
-          <p className="mt-2 text-[11.5px] text-muted">{t('أقسام فرعية داخل النطاق (اتركها فارغة = النطاق كاملًا)')}</p>
-          <div className="mt-1 flex flex-col gap-1.5">
+          {/* سهم يطوي الأقسام الفرعية، ومطويةً يظهر عددها. */}
+          <button type="button" data-testid="delegation-subs-toggle" onClick={() => setSubsOpen((o) => !o)} className="mt-2 flex w-full items-center gap-2 text-start">
+            <span className="flex-1 text-[11.5px] text-muted">{t('أقسام فرعية داخل النطاق (اتركها فارغة = النطاق كاملًا)')}</span>
+            {!subsOpen && (
+              <span data-testid="delegation-subs-count" className="text-[11.5px] font-extrabold text-brand">
+                {(SUB_SCOPES[main] ?? []).length} {t('عناصر')}
+              </span>
+            )}
+            {subsOpen ? <ChevronUp className="size-4 text-brand" /> : <ChevronDown className="size-4 text-brand" />}
+          </button>
+          {subsOpen && <div className="mt-1 flex flex-col gap-1.5">
             {(SUB_SCOPES[main] ?? []).map((s) => {
               const on = subs.includes(s)
               const count = targets.filter((x) => x.sub === s).length
@@ -1104,7 +1121,7 @@ function DelegationForm({
                 </div>
               )
             })}
-          </div>
+          </div>}
         </>
       )}
 
@@ -1211,8 +1228,31 @@ function DelegationForm({
         onConfirm={save}
         onCancel={() => setConfirming(false)}
       />
+      <FndPickSheet
+        open={askingFnd}
+        title="شخص جديد — بالرقم التعريفي أو اسم المستخدم"
+        onClose={() => setAskingFnd(false)}
+        onPick={(id, owner) => {
+          setFnd(id)
+          if (!name.trim() && owner && owner !== id) setName(owner)
+        }}
+      />
       <Sheet open={picking} onClose={() => setPicking(false)}>
         <p className="text-[17px] font-extrabold text-title">{t('جلب من الأفراد')}</p>
+        {!received && (
+          <button
+            type="button"
+            data-testid="delegate-new-person"
+            onClick={() => {
+              setPicking(false)
+              setAskingFnd(true)
+            }}
+            className="mt-3 flex w-full items-center gap-2 rounded-inner border border-brand px-3 py-2.5 text-start text-[13px] font-extrabold text-brand"
+          >
+            <UserPlus className="size-4" />
+            {t('شخص جديد — بالرقم التعريفي أو اسم المستخدم')}
+          </button>
+        )}
         <div className="mt-3 flex max-h-96 flex-col gap-1 overflow-y-auto">
           {peopleList.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>}
           {peopleList.map((p) => {
@@ -1268,7 +1308,9 @@ function TargetsPicker({ main, sub, uid, selected, onClose, onDone }: { main: st
         {t('عناصر محددة')} — {t(sub)}
       </p>
       <p className="mt-0.5 text-[11.5px] text-muted">{t('اتركها فارغة ليشمل التفويض القسم كاملًا.')}</p>
-      <input dir="auto" value={search} placeholder={t('بحث')} onChange={(e) => setSearch(e.target.value)} className={cn(input, 'mt-3')} />
+      <div className="mt-3">
+        <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+      </div>
       <div className="mt-2 flex max-h-96 flex-col gap-1 overflow-y-auto">
         {q.isLoading ? (
           <Loading />

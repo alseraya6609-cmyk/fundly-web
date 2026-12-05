@@ -24,6 +24,7 @@ import {
   type ReportDocument,
   type ReportFilter,
   type SavedReport,
+  type SummaryItem,
 } from '@/lib/reports'
 import { Chip, Empty, ErrorBox, IconBadge, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
 import { ReportPreview } from '@/components/ReportPreview'
@@ -42,6 +43,32 @@ import { archiveReport, createReport, deleteReport, defaultReportTitle, restoreR
 
 const LIST_FILTERS = ['الأحدث أولاً', 'آخر أسبوع', 'آخر شهر', 'مخصص']
 const ASSET_MODULES = ['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']
+
+/** أقسام الصفحة في «إنشاء تقرير»: «الأفراد والجهات» و«الالتزامات الشخصية» = «الأشخاص» (_reportModulesOf). */
+function reportModulesOf(modules: string[]): string[] {
+  const out: string[] = []
+  for (const m of modules) {
+    const mapped = m === 'الأفراد والجهات' || m === 'الالتزامات الشخصية' ? PEOPLE_MODULE : m
+    if (!out.includes(mapped)) out.push(mapped)
+  }
+  return out
+}
+
+/** أسماء الأصول في كل قسم ووحداتها كما تظهر في بنود العقود («الأصل · الوحدة»). */
+function assetOptionsOf(items: SummaryItem[]): Record<string, string[]> {
+  const byScope: Record<string, string> = { العقارات: 'العقارات', 'الأنشطة التجارية': 'الأنشطة التجارية', 'آليات ومعدات': 'المركبات ووسائل النقل' }
+  const out: Record<string, string[]> = {}
+  for (const i of items) {
+    const module = byScope[i.scope]
+    const title = i.title.trim()
+    if (!module || !title) continue
+    if (i.section !== 'العقود' && title.includes(' · ')) continue
+    const list = (out[module] ??= [])
+    if (!list.includes(title)) list.push(title)
+  }
+  for (const list of Object.values(out)) list.sort((a, b) => a.localeCompare(b, 'ar'))
+  return out
+}
 
 const toInput = (d: Date | null) =>
   d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : ''
@@ -117,11 +144,12 @@ function NewReport({
   error,
   onClose,
   onCreate,
-  itemOptions = [],
+  assetOptions = {},
   peopleOptions = [],
   modules = [],
 }: {
-  itemOptions?: [string, string][]
+  /** العقارات/الأنشطة/المركبات: أسماء الأصول ووحداتها («الأصل · الوحدة»). */
+  assetOptions?: Record<string, string[]>
   /** الأشخاص بلا الجهات: (الاسم، النوع). */
   peopleOptions?: [string, string][]
   modules?: string[]
@@ -196,6 +224,8 @@ function NewReport({
         </div>
       </div>
       <div className="mt-4 grid gap-3">
+        {/* عنوان التقرير في أول الصفحة (ملف المالك). */}
+        <TextInput label={archive ? 'عنوان الأرشيف (اختياري)' : 'عنوان التقرير (اختياري)'} value={title} onChange={setTitle} />
         <Select
           label="القسم"
           value={module}
@@ -205,6 +235,7 @@ function NewReport({
             setMainCat('')
             setSub('')
             setKind('')
+            setItem('')
             if (!statusesFor(v).includes(status)) setStatus('')
           }}
         />
@@ -256,31 +287,36 @@ function NewReport({
             <TextInput label={ASSET_MODULES.includes(module) ? 'مواقع وأماكن' : 'المكان'} value={place} onChange={setPlace} />
           </div>
         )}
-        <p className="mt-1 text-[13px] font-extrabold text-title">{t(archive ? 'بيانات الأرشيف' : 'بيانات التقرير')}</p>
-        <TextInput label={archive ? 'عنوان الأرشيف (اختياري)' : 'عنوان التقرير (اختياري)'} value={title} onChange={setTitle} />
-        {/* «كلمة بحث داخل البيانات» في البحث في الأرشيف وحده (حُذفت من إنشاء التقرير). */}
-        {/* تقرير على عنصر محدد؛ وفي «الأشخاص › أشخاص»: «من هذا الشخص» بأسماء النوع المختار (أو كل الأشخاص). */}
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t(peopleModule && mainCat === 'أشخاص' ? 'من هذا الشخص (اختياري)' : 'عنصر محدد (اختياري)')}</span>
-          <span className="relative block">
-            <Search className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted" />
+        {/* بلا «عنصر محدد» العام: «من هذا الشخص» في الأشخاص، والعقار/الوحدة أو النشاط أو المركبة في الأصول. */}
+        {peopleModule && mainCat === 'أشخاص' && (
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] font-bold text-sub">{t('من هذا الشخص (اختياري)')}</span>
             <input
               list="report-item-options"
               data-testid="report-item"
               value={item}
               onChange={(e) => setItem(e.target.value)}
               placeholder={t('ابحث')}
-              className="h-12 w-full rounded-field border border-line bg-field ps-9 pe-3 text-[13px] font-bold text-title outline-none focus:border-gold"
+              className="h-12 w-full rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title outline-none focus:border-gold"
             />
-          </span>
-          <datalist id="report-item-options">
-            {(peopleModule && mainCat === 'أشخاص' ? personList : itemOptions).map(([title, scope]) => (
-              <option key={title} value={title}>
-                {t(scope)}
-              </option>
-            ))}
-          </datalist>
-        </label>
+            <datalist id="report-item-options">
+              {personList.map(([title, type]) => (
+                <option key={title} value={title}>
+                  {t(type)}
+                </option>
+              ))}
+            </datalist>
+          </label>
+        )}
+        {ASSET_MODULES.includes(module) && (
+          <Select
+            label={module === 'العقارات' ? 'العقار أو الوحدة المحددة (اختياري)' : module === 'الأنشطة التجارية' ? 'النشاط المحدد (اختياري)' : 'المركبة المحددة (اختياري)'}
+            value={item}
+            options={assetOptions[module] ?? []}
+            onChange={setItem}
+            empty="الكل"
+          />
+        )}
         {peopleModule && mainCat !== 'أنا' && <Select label="نوع التقرير" value={kind} options={meCategories} onChange={setKind} empty="الكل" />}
         {archive && <TextInput label="كلمة بحث داخل البيانات (اختياري)" value={query} onChange={setQuery} />}
         {archive && <TextInput label="سبب الأرشفة (اختياري)" value={reason} onChange={setReason} />}
@@ -438,7 +474,20 @@ export default function Reports() {
   // من صفحة قسم (?m=): تقاريره وأرشيفه وحده، والإنشاء على أقسامه.
   const [params] = useSearchParams()
   const pageModules = (params.get('m') ?? '').split('|').filter(Boolean)
-  const ofPage = (r: SavedReport) => !pageModules.length || pageModules.includes(r.type)
+  const pageAll = [...pageModules, ...reportModulesOf(pageModules)]
+  const chartItems = useMemo(() => {
+    if (!pageModules.length) return items
+    const scopes = new Set<string>()
+    for (const m of pageModules) {
+      if (m === 'الأفراد والجهات' || m === 'الالتزامات الشخصية') {
+        scopes.add('الأفراد والجهات')
+        scopes.add('الالتزامات الشخصية')
+      } else scopes.add(m === 'المركبات ووسائل النقل' ? 'آليات ومعدات' : m)
+    }
+    return items.filter((i) => scopes.has(i.scope))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, params])
+  const ofPage = (r: SavedReport) => !pageModules.length || pageAll.includes(r.type)
   const recent = (saved.data?.recent ?? []).filter(ofPage)
   const archived = (saved.data?.archived ?? []).filter(ofPage)
   const source = tab === 'recent' ? recent : archived
@@ -541,6 +590,9 @@ export default function Reports() {
         </button>
       </div>
 
+      {/* رسمان دائريان: الدخل مقابل المصروف، والمستندات (نشطة/قاربت/منتهية) — لبيانات أقسام الصفحة. */}
+      {tab === 'recent' && !loading && <ReportPieCharts items={chartItems} />}
+
       <div className="mt-4">
         <SearchField value={search} onChange={setSearch} placeholder={tab === 'recent' ? 'ابحث في التقارير' : 'ابحث في الأرشيف'} />
       </div>
@@ -613,8 +665,8 @@ export default function Reports() {
           error={error}
           onClose={() => setCreating(false)}
           onCreate={create}
-          modules={pageModules}
-          itemOptions={[...new Map(items.filter((i) => i.title.trim()).map((i) => [i.title.trim(), scopeLabel(i.scope)] as [string, string])).entries()]}
+          modules={reportModulesOf(pageModules)}
+          assetOptions={assetOptionsOf(items)}
           peopleOptions={[
             ...new Map(
               items.filter((i) => i.scope === 'الأفراد والجهات' && i.section !== 'الجهات والشركات' && i.title.trim()).map((i) => [i.title.trim(), i.type] as [string, string]),
@@ -645,6 +697,83 @@ export default function Reports() {
         }}
       />
       <ReportPreview doc={preview} onClose={() => setPreview(null)} />
+    </div>
+  )
+}
+
+/** _ReportPieCharts: الدخل مقابل المصروف، والمستندات بحسب انتهائها. */
+function ReportPieCharts({ items }: { items: SummaryItem[] }) {
+  const closed = new Set(['ملغاة', 'ملغى', 'محذوف', 'مؤرشف'])
+  let income = 0
+  let expense = 0
+  let active = 0
+  let soon = 0
+  let expired = 0
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  for (const i of items) {
+    if (closed.has(i.status.trim())) continue
+    if (i.type.includes('إيراد') || i.type.includes('دخل')) income += Math.abs(i.amount)
+    else if (i.type.includes('مصروف') || i.type === 'غرامة') expense += Math.abs(i.amount)
+    if (i.type.includes('مستند') || i.section.includes('مستند') || i.type === 'ضمانات') {
+      const end = i.date ? new Date(i.date.getFullYear(), i.date.getMonth(), i.date.getDate()) : null
+      if (end && end < today) expired++
+      else if (end && (end.getTime() - today.getTime()) / 86400000 <= 30) soon++
+      else active++
+    }
+  }
+  return (
+    <div data-testid="report-pie-charts" className="mt-4 grid grid-cols-2 gap-2.5">
+      <PieCard
+        title="الدخل مقابل المصروف"
+        money
+        slices={[
+          ['الدخل', income, '#0E7161'],
+          ['المصروف', expense, '#C4392E'],
+        ]}
+      />
+      <PieCard
+        title="المستندات"
+        slices={[
+          ['نشطة', active, '#0E7161'],
+          ['قاربت على الانتهاء', soon, '#F2A93F'],
+          ['منتهية', expired, '#C4392E'],
+        ]}
+      />
+    </div>
+  )
+}
+
+function PieCard({ title, slices, money }: { title: string; slices: [string, number, string][]; money?: boolean }) {
+  const { t } = useI18n()
+  const total = slices.reduce((sum, [, v]) => sum + v, 0)
+  const r = 42
+  const c = 2 * Math.PI * r
+  let offset = 0
+  return (
+    <div className="flex flex-col items-center rounded-card border border-line bg-white p-3">
+      <p className="text-center text-[12.5px] font-extrabold text-title">{t(title)}</p>
+      <svg viewBox="0 0 104 104" className="mt-2 size-[104px] -rotate-90" role="img" aria-label={t(title)}>
+        <circle cx="52" cy="52" r={r} fill="none" stroke="#E4EAE8" strokeWidth="18" />
+        {total > 0 &&
+          slices.map(([label, v, color]) => {
+            if (v <= 0) return null
+            const len = (v / total) * c
+            const el = <circle key={label} cx="52" cy="52" r={r} fill="none" stroke={color} strokeWidth="18" strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-offset} />
+            offset += len
+            return el
+          })}
+      </svg>
+      {total === 0 && <p className="mt-1 text-[11px] font-bold text-muted">{t('لا بيانات')}</p>}
+      <div className="mt-2 flex w-full flex-col gap-1">
+        {slices.map(([label, v, color]) => (
+          <div key={label} className="flex items-center gap-1.5 text-[11px] font-bold text-sub">
+            <span className="size-2.5 shrink-0 rounded-full" style={{ background: color }} />
+            <span className="min-w-0 flex-1 truncate">{t(label)}</span>
+            <span className="font-extrabold text-title">{money ? v.toLocaleString('en-US') : v}</span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

@@ -373,13 +373,26 @@ export const FORMS: Record<string, EntryForm> = {
         ]
       },
       {
+        "label": "مقدم الطلب",
+        "kind": "text",
+        "isPrimary": true,
+        "hint": "الاسم الذي سيظهر للآخرين"
+      },
+      {
         "label": "اسم الجهة",
         "kind": "text",
         "required": true,
         "isPrimary": true,
         "isTitle": true,
-        "hint": "مثال: أحمد",
-        "display": "اسم الشخص / الجهة"
+        "hint": "الاسم الذي سيظهر للآخرين",
+        "display": "الطرف الآخر"
+      },
+      {
+        "label": "الرقم التعريفي للطرف الثاني",
+        "kind": "text",
+        "isPrimary": true,
+        "hint": "اختياري — FND-XXXX-XXXX",
+        "display": "الرقم التعريفي للطرف الآخر"
       },
       {
         "label": "المبلغ",
@@ -422,12 +435,6 @@ export const FORMS: Record<string, EntryForm> = {
         "label": "البريد الإلكتروني",
         "kind": "text",
         "isPrimary": true
-      },
-      {
-        "label": "الرقم التعريفي للطرف الثاني",
-        "kind": "text",
-        "hint": "اختياري — FND-XXXX-XXXX",
-        "display": "الرقم التعريفي للربط بالدين / السلفة"
       },
       {
         "label": "يتطلب موافقة المالك",
@@ -955,6 +962,24 @@ export const FORMS: Record<string, EntryForm> = {
         "half": true
       },
       {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ],
+        "display": "غفوة"
+      },
+      {
+        "label": "كل كم",
+        "kind": "number",
+        "isPrimary": true,
+        "half": true,
+        "display": "كل (دقيقة)"
+      },
+      {
         "label": "تفعيل تذكير",
         "kind": "toggle",
         "isPrimary": true
@@ -987,28 +1012,6 @@ export const FORMS: Record<string, EntryForm> = {
         ]
       },
       {
-        "label": "الغفوة",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "لا",
-          "نعم"
-        ]
-      },
-      {
-        "label": "كل كم",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "5 دقائق",
-          "10 دقائق",
-          "15 دقيقة",
-          "30 دقيقة"
-        ]
-      },
-      {
         "label": "نوع التنبيه",
         "kind": "select",
         "isPrimary": true,
@@ -1021,10 +1024,6 @@ export const FORMS: Record<string, EntryForm> = {
           "لحن",
           "صوت الإشعار المعتاد"
         ]
-      },
-      {
-        "label": "ملاحظات",
-        "kind": "multiline"
       }
     ]
   },
@@ -1061,6 +1060,24 @@ export const FORMS: Record<string, EntryForm> = {
         "half": true
       },
       {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ],
+        "display": "غفوة"
+      },
+      {
+        "label": "كل كم",
+        "kind": "number",
+        "isPrimary": true,
+        "half": true,
+        "display": "كل (دقيقة)"
+      },
+      {
         "label": "تفعيل تذكير",
         "kind": "toggle",
         "isPrimary": true
@@ -1093,28 +1110,6 @@ export const FORMS: Record<string, EntryForm> = {
         ]
       },
       {
-        "label": "الغفوة",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "لا",
-          "نعم"
-        ]
-      },
-      {
-        "label": "كل كم",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "5 دقائق",
-          "10 دقائق",
-          "15 دقيقة",
-          "30 دقيقة"
-        ]
-      },
-      {
         "label": "نوع التنبيه",
         "kind": "select",
         "isPrimary": true,
@@ -1127,10 +1122,6 @@ export const FORMS: Record<string, EntryForm> = {
           "لحن",
           "صوت الإشعار المعتاد"
         ]
-      },
-      {
-        "label": "ملاحظات",
-        "kind": "multiline"
       }
     ]
   },
@@ -1167,6 +1158,24 @@ export const FORMS: Record<string, EntryForm> = {
         "half": true
       },
       {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ],
+        "display": "غفوة"
+      },
+      {
+        "label": "كل كم",
+        "kind": "number",
+        "isPrimary": true,
+        "half": true,
+        "display": "كل (دقيقة)"
+      },
+      {
         "label": "تفعيل تذكير",
         "kind": "toggle",
         "isPrimary": true
@@ -1199,28 +1208,6 @@ export const FORMS: Record<string, EntryForm> = {
         ]
       },
       {
-        "label": "الغفوة",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "لا",
-          "نعم"
-        ]
-      },
-      {
-        "label": "كل كم",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "5 دقائق",
-          "10 دقائق",
-          "15 دقيقة",
-          "30 دقيقة"
-        ]
-      },
-      {
         "label": "نوع التنبيه",
         "kind": "select",
         "isPrimary": true,
@@ -1233,10 +1220,6 @@ export const FORMS: Record<string, EntryForm> = {
           "لحن",
           "صوت الإشعار المعتاد"
         ]
-      },
-      {
-        "label": "ملاحظات",
-        "kind": "multiline"
       }
     ]
   },
@@ -1273,6 +1256,24 @@ export const FORMS: Record<string, EntryForm> = {
         "half": true
       },
       {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ],
+        "display": "غفوة"
+      },
+      {
+        "label": "كل كم",
+        "kind": "number",
+        "isPrimary": true,
+        "half": true,
+        "display": "كل (دقيقة)"
+      },
+      {
         "label": "تفعيل تذكير",
         "kind": "toggle",
         "isPrimary": true
@@ -1305,28 +1306,6 @@ export const FORMS: Record<string, EntryForm> = {
         ]
       },
       {
-        "label": "الغفوة",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "لا",
-          "نعم"
-        ]
-      },
-      {
-        "label": "كل كم",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "5 دقائق",
-          "10 دقائق",
-          "15 دقيقة",
-          "30 دقيقة"
-        ]
-      },
-      {
         "label": "نوع التنبيه",
         "kind": "select",
         "isPrimary": true,
@@ -1339,10 +1318,6 @@ export const FORMS: Record<string, EntryForm> = {
           "لحن",
           "صوت الإشعار المعتاد"
         ]
-      },
-      {
-        "label": "ملاحظات",
-        "kind": "multiline"
       }
     ]
   },
@@ -1379,6 +1354,24 @@ export const FORMS: Record<string, EntryForm> = {
         "half": true
       },
       {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ],
+        "display": "غفوة"
+      },
+      {
+        "label": "كل كم",
+        "kind": "number",
+        "isPrimary": true,
+        "half": true,
+        "display": "كل (دقيقة)"
+      },
+      {
         "label": "تفعيل تذكير",
         "kind": "toggle",
         "isPrimary": true
@@ -1408,28 +1401,6 @@ export const FORMS: Record<string, EntryForm> = {
           "أسبوعي",
           "شهري",
           "مخصص"
-        ]
-      },
-      {
-        "label": "الغفوة",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "لا",
-          "نعم"
-        ]
-      },
-      {
-        "label": "كل كم",
-        "kind": "select",
-        "isPrimary": true,
-        "half": true,
-        "options": [
-          "5 دقائق",
-          "10 دقائق",
-          "15 دقيقة",
-          "30 دقيقة"
         ]
       },
       {
@@ -2085,6 +2056,76 @@ export const FORMS: Record<string, EntryForm> = {
       {
         "label": "ملاحظات",
         "kind": "multiline"
+      }
+    ]
+  },
+  "منبّه": {
+    "label": "تذكير",
+    "subtitle": "منبّه بموعد",
+    "fields": [
+      {
+        "label": "العنوان",
+        "kind": "text",
+        "required": true,
+        "isPrimary": true,
+        "isTitle": true,
+        "display": "الموضوع"
+      },
+      {
+        "label": "التاريخ",
+        "kind": "date",
+        "required": true,
+        "isPrimary": true,
+        "half": true
+      },
+      {
+        "label": "الوقت",
+        "kind": "time",
+        "required": true,
+        "isPrimary": true,
+        "half": true
+      },
+      {
+        "label": "وقت التذكير",
+        "kind": "select",
+        "isPrimary": true,
+        "options": [
+          "مخصص بالأيام",
+          "مخصص بالساعات"
+        ],
+        "display": "التذكير قبل الموعد"
+      },
+      {
+        "label": "الغفوة",
+        "kind": "select",
+        "isPrimary": true,
+        "half": true,
+        "options": [
+          "لا",
+          "نعم"
+        ],
+        "display": "غفوة"
+      },
+      {
+        "label": "كل كم",
+        "kind": "number",
+        "isPrimary": true,
+        "half": true,
+        "display": "كل (دقيقة)"
+      },
+      {
+        "label": "نوع التنبيه",
+        "kind": "select",
+        "isPrimary": true,
+        "options": [
+          "الرنة الافتراضية",
+          "جرس",
+          "رنين هادئ",
+          "منبّه رقمي",
+          "نبض سريع",
+          "لحن",
+          "صوت الإشعار المعتاد"
+        ]
       }
     ]
   },

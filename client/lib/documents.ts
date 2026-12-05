@@ -60,7 +60,7 @@ function personalSection(type: string): string {
 function sharedSection(entryType: string): string {
   const t = entryType.trim()
   if (t === 'مشاركات مشتركة' || t === 'اللقاءات') return 'مشاركات مشتركة'
-  if (t === 'الرحلة / السفر') return 'رحلة وسفر'
+  if (t === 'الرحلة / السفر') return 'رحلة'
   if (t === 'جمعية مالية') return 'تحديد أدوار'
   return t || 'أخرى'
 }

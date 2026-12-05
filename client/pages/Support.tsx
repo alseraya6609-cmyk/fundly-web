@@ -64,7 +64,7 @@ function SentNotice({ subject, number, onClose }: { subject: string; number: str
           </p>
         )}
         <p className="mt-2 text-[12.5px] leading-relaxed text-body">
-          {t('سيصلك الرد في «الطلبات» مع إشعار، وتجد البلاغ وحالته في «بلاغاتي» أسفل هذه الصفحة.')}
+          {t('سيصلك الرد في «التنبيهات» (طلبات الدعم) مع إشعار، وتجد البلاغ وحالته في «بلاغاتي» أسفل هذه الصفحة.')}
         </p>
         <p className="mt-3 text-[12px] text-muted">{t('وللتواصل المباشر مع الدعم الفني بالبريد:')}</p>
         <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="block text-[13px] font-extrabold text-brand underline">
@@ -127,7 +127,7 @@ export default function Support() {
       <PageHeader icon={LifeBuoy} color="#0A5A50" title="إرسال بلاغ أو اقتراح" />
       <div className="card p-4">
         <p className="text-[12.5px] font-bold leading-relaxed text-body">
-          {t('اكتب المشكلة أو الاقتراح، ويصلك رد فريق الدعم في «الطلبات» وإشعارًا على الجوال.')}
+          {t('اكتب المشكلة أو الاقتراح، ويصلك رد فريق الدعم في «التنبيهات» (طلبات الدعم) وإشعارًا على الجوال.')}
         </p>
         <label className="mt-3 block">
           <span className="mb-1 block text-[12px] font-bold text-sub">{t('نوع البلاغ')}</span>

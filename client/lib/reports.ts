@@ -340,7 +340,7 @@ export const PERIODS = ['اليوم', 'أمس', 'غدًا', 'آخر 7 أيام',
 export const SELECT_STATUSES = ['الأحدث أولاً', 'نشط', 'قريبة الاستحقاق', 'مستحقة', 'متأخرة', 'مكتملة']
 const ASSET_EXTRA_STATUSES = ['ملغاة', 'مسودة', 'تنتهي قريبًا', 'منتهية']
 export const statusesFor = (module: string) =>
-  ['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل'].includes(module) ? [...SELECT_STATUSES, ...ASSET_EXTRA_STATUSES] : SELECT_STATUSES
+  ['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل'].includes(module) ? [...SELECT_STATUSES, ...ASSET_EXTRA_STATUSES] : [...SELECT_STATUSES, 'منتهية']
 
 export const AMOUNT_ORDERS = ['أعلى مبلغًا', 'أقل مبلغًا']
 export const PAYMENT_METHODS = ['نقدًا', 'تحويل بنكي', 'بطاقة بنكية', 'محفظة إلكترونية', 'أخرى']
@@ -578,7 +578,8 @@ export function applyReportFilter(items: SummaryItem[], filter: ReportFilter): S
   const picked = (filter.item ?? '').trim()
   const out = items.filter((item) => {
     // عنصر محدد: هو نفسه، أو ما يخصه (اسمه في الوصف أو الطرف).
-    if (picked && item.title.trim() !== picked && !item.subtitle.includes(picked) && item.person.trim() !== picked) return false
+    // والأصل المختار يشمل وحداته وعقودها («الأصل · الوحدة»).
+    if (picked && item.title.trim() !== picked && !item.title.trim().startsWith(`${picked} · `) && !item.subtitle.includes(picked) && item.person.trim() !== picked) return false
     if (filter.module === PEOPLE_MODULE) {
       // «الأشخاص»: «أنا» (الالتزامات الشخصية) والأفراد بلا الجهات.
       const mine = item.scope === SCOPE.personal

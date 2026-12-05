@@ -19,6 +19,7 @@ import {
   CUSTODY_ID_LABEL,
   CUSTOM,
   DEBT_ID_LABEL,
+  REQUESTER_LABEL,
   FORMS,
   LEGACY_STATUSES,
   LEAD_DAYS,
@@ -51,7 +52,7 @@ import {
 import { Sheet } from './ui'
 import { Confirm } from './Confirm'
 import { GeoFieldButton, PlaceModes } from './PlaceModes'
-import { NicknameButton } from './FndPick'
+import { FndOrNicknameField, NicknameButton, PeoplePickSheet } from './FndPick'
 import { AttachmentPreview, namedFile } from '@/components/DocName'
 
 const GEO_FIELD = 'الموقع الجغرافي'
@@ -296,16 +297,6 @@ function FieldInput({
   )
 }
 
-/** «سيظهر اسمك للآخرين…» (fndNameHint). */
-function FndHint({ name }: { name: string }) {
-  const { t } = useI18n()
-  return (
-    <span className="text-[11px] leading-relaxed text-muted">
-      {t('سيظهر اسمك للآخرين حسب إعدادات ملفك الشخصي')}: «{name}»
-    </span>
-  )
-}
-
 /** يجلب اسم صاحب الرقم التعريفي إن كان صحيحًا (fundly_name_by_fnd). */
 function useFndName(raw: string, me: string, onName: (name: string) => void) {
   const [found, setFound] = useState('')
@@ -330,22 +321,36 @@ function useFndName(raw: string, me: string, onName: (name: string) => void) {
   return found
 }
 
-/** الدين: الرقم التعريفي للطرف الثاني (اختياري) يجلب اسمه إلى «اسم الجهة». */
-function DebtIdField({ field, values, set, me }: { field: FormField; values: Values; set: (l: string, v: string) => void; me: { fnd: string; name: string } }) {
-  const { t } = useI18n()
+/** الدين: الرقم التعريفي أو اسم المستخدم للطرف الآخر (اختياري) — يجلب اسمه
+    إلى «الطرف الآخر» إن كان فارغًا، و«جلب من الأفراد» يكتب الاسم والرقم. */
+function DebtIdField({ field, values, set }: { field: FormField; values: Values; set: (l: string, v: string) => void }) {
   const value = values[field.label] ?? ''
-  useFndName(value, me.fnd, (name) => {
-    if ((values['اسم الجهة'] ?? '').trim() !== name) set('اسم الجهة', name)
-  })
+  const nameRef = useRef(values['اسم الجهة'] ?? '')
+  nameRef.current = values['اسم الجهة'] ?? ''
+  const { t } = useI18n()
+  const [picking, setPicking] = useState(false)
   return (
-    <Label field={field}>
-      <div className="flex gap-2">
-        <input dir="ltr" value={value} placeholder={field.hint ? t(field.hint) : undefined} onChange={(e) => set(field.label, e.target.value)} className={inputClass} />
-        {/* أو بالاسم المختصر (Nickname): يُكتب رقمه ويُجلب اسمه. */}
-        <NicknameButton onPick={(id) => set(field.label, id)} />
-      </div>
-      {/* «سيظهر اسمك للآخرين…» حُذفت من الدين بطلب المالك. */}
-    </Label>
+    <div className="col-span-2 flex flex-col gap-1">
+      <FndOrNicknameField
+        testId="debt-party-fnd"
+        value={value}
+        onChange={(fnd) => set(field.label, fnd)}
+        onName={(name) => {
+          if (!nameRef.current.trim()) set('اسم الجهة', name)
+        }}
+      />
+      <button type="button" data-testid="debt-party-people" onClick={() => setPicking(true)} className="h-10 self-start rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand">
+        {t('جلب من الأفراد')}
+      </button>
+      <PeoplePickSheet
+        open={picking}
+        onClose={() => setPicking(false)}
+        onPick={(name, fnd) => {
+          if (name) set('اسم الجهة', name)
+          if (fnd) set(field.label, fnd)
+        }}
+      />
+    </div>
   )
 }
 
@@ -367,7 +372,6 @@ function CustodyRecipient({ values, set, me }: { values: Values; set: (l: string
           {/* أو بالاسم المختصر (Nickname). */}
           <NicknameButton onPick={(fnd) => set(CUSTODY_ID_LABEL, fnd)} />
         </div>
-        <FndHint name={me.name} />
       </label>
       {found ? (
         <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-brand-mid">
@@ -509,7 +513,10 @@ function FormBody({
     const init = initialValues(form, entry ?? copyFrom, currency, { newCourse, sameVisit: !entry && !!copyFrom })
     // القيم المعبّأة مسبقًا (من تفاصيل فرد) لحقول النموذج وحدها.
     if (!entry && prefill) for (const [k, v] of Object.entries(prefill)) if (k in init.values) init.values[k] = v
+    // «مقدم الطلب» في الدين الجديد: الاسم الظاهر للآخرين، ويُعدَّل.
+    if (!entry && REQUESTER_LABEL in init.values && !init.values[REQUESTER_LABEL]) init.values[REQUESTER_LABEL] = me.name
     return init
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, entry, copyFrom, newCourse, currency, prefill])
   const [values, setValues] = useState<Values>(start.values)
   const [custom, setCustomState] = useState<Values>(start.custom)
@@ -593,7 +600,7 @@ function FormBody({
           form.label === 'عهدة مالية' && field.label === 'اسم المستلم' ? (
             <CustodyRecipient key={field.label} values={values} set={set} me={me} />
           ) : field.label === DEBT_ID_LABEL ? (
-            <DebtIdField key={field.label} field={field} values={values} set={set} me={me} />
+            <DebtIdField key={field.label} field={field} values={values} set={set} />
           ) : (
             <span key={field.label} className="contents">
               <FieldInput form={form} field={field} values={values} custom={custom} set={set} setCustom={setCustom} />
