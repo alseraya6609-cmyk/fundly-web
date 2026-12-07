@@ -29,6 +29,18 @@ const capitalized = (name: string) =>
     .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
     .join(' ')
 
+/** ألوان بطاقات «أدواتي» (صورة المالك): أزرق، أخضر، برتقالي. */
+const TILE_COLORS = { people: '#3D6FE3', shared: '#1E9E78', assets: '#F28A2E' } as const
+
+/** Color.lerp كما في التطبيق: من a إلى b بنسبة t. */
+function lerp(a: string, b: string, t: number) {
+  const c = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+  const x = c(a)
+  const y = c(b)
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`
+}
+const tint = (color: string, t: number) => lerp('#ffffff', color, t)
+
 export default function Home() {
   const { t } = useI18n()
   const { profile, hidden } = useSession()
@@ -90,7 +102,7 @@ export default function Home() {
       title: 'الأشخاص',
       subtitle: 'تسجيل ومتابعة',
       icon: UserRound,
-      color: MODULE_COLORS.people,
+      color: TILE_COLORS.people,
       to: '/people',
       count: people.data ? people.data.length + (personal.data?.length ?? 0) : undefined,
     },
@@ -98,7 +110,7 @@ export default function Home() {
       title: 'الالتزامات المشتركة',
       subtitle: 'شارك الآخرين واحفظ حقوقك',
       icon: UsersRound,
-      color: MODULE_COLORS.shared,
+      color: TILE_COLORS.shared,
       to: '/shared',
       count: shared.data?.length,
     },
@@ -107,7 +119,7 @@ export default function Home() {
       title: 'العقارات / المركبات / الأنشطة التجارية',
       subtitle: 'تسجيل وإدارة الممتلكات',
       icon: Building2,
-      color: MODULE_COLORS.assets,
+      color: TILE_COLORS.assets,
       to: '/assets',
       count: assets.data?.length,
     },
@@ -315,10 +327,19 @@ export default function Home() {
             {!store.isPending && shownOrder.map((id) => {
               const m = modules[id]
               return (
-                <Link key={id} to={m.to} data-testid={`home-module-${id}`} className={cn('card flex gap-3 p-4 transition-colors hover:bg-line/70', grid ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center')}>
+                <Link
+                  key={id}
+                  to={m.to}
+                  data-testid={`home-module-${id}`}
+                  // صورة المالك: البطاقة كلها بلون القسم الفاتح وحدّ رفيع منه.
+                  style={{ background: `linear-gradient(180deg, ${tint(m.color, 0.05)}, ${tint(m.color, 0.11)})`, borderColor: tint(m.color, 0.24) }}
+                  className={cn('flex gap-3 rounded-card border p-4 transition-[filter] hover:brightness-[0.97]', grid ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center')}
+                >
                   {/* الأيقونة والعنوان (بسطرين إن لزم) وسطره الرمادي؛ السهم صار بجانب «مالية تحتاج متابعة». */}
                   <div className={cn('flex gap-3', grid ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
-                    <IconBadge icon={m.icon} color={m.color} size={46} solid />
+                    <span className="grid size-[46px] shrink-0 place-items-center rounded-icon text-white" style={{ background: `linear-gradient(135deg, ${lerp(m.color, '#ffffff', 0.14)}, ${lerp(m.color, '#000000', 0.08)})` }}>
+                      <m.icon className="size-[23px]" strokeWidth={2} />
+                    </span>
                     <div className="min-w-0 flex-1">
                       <p className={cn('line-clamp-3 font-extrabold leading-snug text-title', grid ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]')}>{t(m.title)}</p>
                       <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
