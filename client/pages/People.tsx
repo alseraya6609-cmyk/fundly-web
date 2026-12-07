@@ -7,7 +7,7 @@ import { moduleHidden, useSession } from '@/lib/session'
 import { useCurrency, usePeople, usePersonal, type Person } from '@/lib/data'
 import { MODULE_COLORS } from '@/lib/catalog'
 import { date, matches, money } from '@/lib/format'
-import { Chevron, Chip, Empty, ErrorBox, IconBadge, InfoRow, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
+import { Chip, Empty, ErrorBox, InfoRow, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
 import { EntryCard } from '@/components/EntryCard'
 import { FileButton } from '@/components/FileButton'
 import { PersonEditor } from '@/components/PersonEditor'
@@ -28,7 +28,7 @@ const num = (v: unknown) => {
 export default function People() {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const { hidden, profile } = useSession()
+  const { hidden } = useSession()
   const people = usePeople()
   const personal = usePersonal()
   const currency = useCurrency()
@@ -128,28 +128,7 @@ export default function People() {
       <PageHeader icon={Users} color={MODULE_COLORS.people} title="الأفراد والجهات" subtitle="سجل الأفراد والجهات ومستنداتهم والتزاماتهم" />
       <ModuleLinks modules={['الأفراد والجهات', 'الالتزامات الشخصية']} />
 
-      {/* «أنا» داخل الأفراد والجهات كما في التطبيق */}
-      {/* «الأشخاص» يعرض الأشخاص وحدهم بلا «أنا» (لها شريحتها). */}
-      {!moduleHidden(hidden, 'personal') && filter !== 'people' && (
-        <Link to="/me" className="card mb-4 flex items-center gap-3 p-4 hover:bg-line/70">
-          <IconBadge icon={UserRound} color={MODULE_COLORS.personal} size={48} solid />
-          <div className="min-w-0 flex-1">
-            <p className="text-[17px] font-extrabold text-title">{t('أنا')}</p>
-            <p className="text-[12px] text-sub">
-              {t('صاحب الحساب')}
-              {profile?.fnd_id ? (
-                <>
-                  {' · '}
-                  <span className="ltr">{profile.fnd_id}</span>
-                </>
-              ) : null}
-            </p>
-          </div>
-          <span className="rounded-full bg-brand-soft px-3 py-1 text-[13px] font-extrabold text-brand">{personal.data?.length ?? '…'}</span>
-          <Chevron />
-        </Link>
-      )}
-
+      {/* بطاقة «أنا» لا تظهر بين الأشخاص: «أنا» فئة رئيسية لها شريحتها (ملف المالك). */}
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />

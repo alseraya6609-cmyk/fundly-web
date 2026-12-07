@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import type { Entry } from './data'
-import { POT, balances, cycleCollected, cycleComplete, cycleShareOf, expenses, hasBudget, iAmManager, memberNames, memberNets, memberPaid, members as membersOf, paidBy, parseMoney, remaining, roscaParseDate, roscaPlan, settlements, settleTransfers, withoutFnd } from './shared'
+import { POT, ROSCA_PENDING, ROSCA_REJECTED, balances, cycleCollected, cycleComplete, cycleShareOf, expenses, hasBudget, iAmManager, memberNames, memberNets, memberPaid, members as membersOf, paidBy, parseMoney, remaining, roscaParseDate, roscaPlan, settlements, settleTransfers, withoutFnd } from './shared'
 import { stampInvites } from './requestsWrite'
 
 /*
@@ -434,9 +434,10 @@ function cycleAt(data: CycleMap, index: number): Record<string, unknown> {
   return e && typeof e === 'object' && !Array.isArray(e) ? { ...(e as Record<string, unknown>) } : {}
 }
 
-function paymentJson(p: { id: string; member: string; amount: number; date: string; note: string; receipt?: string }) {
+function paymentJson(p: { id: string; member: string; amount: number; date: string; note: string; receipt?: string; status?: string }) {
   const row: Record<string, unknown> = { id: p.id, member: p.member, amount: p.amount, date: p.date, note: p.note }
   if (p.receipt) row.receipt = p.receipt
+  if (p.status) row.status = p.status
   return row
 }
 
@@ -492,12 +493,13 @@ function cycleOf(details: Record<string, string>, index: number) {
 }
 
 /** تسجيل مساهمة عضو في دورة. */
-export async function addRoscaPayment(entry: Entry, index: number, member: string, amount: number, date: string, note: string, receipt = '') {
+/** pending: عضو غير المسؤول — «بانتظار الموافقة» حتى يعتمدها المسؤول (ملف المالك). */
+export async function addRoscaPayment(entry: Entry, index: number, member: string, amount: number, date: string, note: string, receipt = '', pending = false) {
   if (!(amount > 0)) throw new SharedError('اكتب مبلغ المساهمة')
   await mutateRosca(entry, (details) => {
     const { names } = cycleOf(details, index)
     if (!names.includes(member)) throw new SharedError('لم يعد هذا العضو في الجمعية')
-    const row = paymentJson({ id: String(Date.now()), member, amount, date, note: note.trim(), receipt })
+    const row = paymentJson({ id: String(Date.now()), member, amount, date, note: note.trim(), receipt, status: pending ? ROSCA_PENDING : '' })
     return { [CYCLES_KEY]: withPayments(details, index, [row]) }
   })
 }
@@ -522,6 +524,28 @@ export async function roscaMarkAllPaid(entry: Entry, index: number): Promise<num
     return { [CYCLES_KEY]: withPayments(details, index, rows) }
   })
   return count
+}
+
+/** اعتماد مساهمة معلّقة أو رفضها (للمسؤول). */
+export async function decideRoscaPayment(entry: Entry, index: number, paymentId: string, approve: boolean, me: string, myNames: string[]) {
+  await mutateRosca(entry, (details) => {
+    if (!iAmManager(details, me, myNames)) throw new SharedError('هذا الإجراء للمسؤول وحده')
+    const data = cyclesOf(details)
+    const cycle = cycleAt(data, index)
+    const rows = Array.isArray(cycle.payments) ? (cycle.payments as Record<string, unknown>[]) : []
+    let found = false
+    cycle.payments = rows.map((r) => {
+      if (!r || typeof r !== 'object' || String(r.id ?? '') !== paymentId) return r
+      found = true
+      const next = { ...r }
+      delete next.status
+      if (!approve) next.status = ROSCA_REJECTED
+      return next
+    })
+    if (!found) throw new SharedError('لم تعد هذه المساهمة موجودة')
+    data[String(index)] = cycle
+    return { [CYCLES_KEY]: JSON.stringify(data) }
+  })
 }
 
 /** حذف مساهمة (للمسؤول). */
@@ -916,9 +940,12 @@ export function roscaRemoveBlocked(details: Record<string, unknown>, name: strin
 
 export const roscaTurnOf = (details: Record<string, unknown>, name: string) => roscaPlan(details, memberNames(details)).cycles.find((c) => c.receiver === name)?.index ?? null
 
-export async function roscaRemoveMember(entry: Entry, name: string, me: string, myNames: string[]) {
+/** self: العضو يغادر تحديد الأدوار بنفسه — بلا دفعات ولا استلام (ملف المالك). */
+export async function roscaRemoveMember(entry: Entry, name: string, me: string, myNames: string[], self = false) {
   await mutateRosca(entry, (details) => {
-    if (!iAmManager(details, me, myNames)) throw new SharedError('هذا الإجراء للمسؤول وحده')
+    if (!self && !iAmManager(details, me, myNames)) throw new SharedError('هذا الإجراء للمسؤول وحده')
+    if (self && iAmManager(details, me, myNames)) throw new SharedError('المسؤول لا يغادر — احذف الالتزام بدل ذلك')
+    if (self && roscaRemoveBlocked(details, name)) throw new SharedError('سجّلت دفعات أو استلمت دورك، فلا تغادر قبل التسوية مع المسؤول')
     if (!roscaRemovable(details).includes(name)) throw new SharedError('لم يعد هذا العضو في الجمعية')
     if (roscaRemoveBlocked(details, name)) throw new SharedError('لا يمكن إلغاء عضو سجّل دفعات أو استلم دوره')
     const plan = roscaPlan(details, memberNames(details))

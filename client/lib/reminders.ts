@@ -18,6 +18,10 @@ export type Reminder = {
   time?: string
   /** تنبيه قبل الموعد بالدقائق. */
   leadMinutes?: number
+  /** نوع بند «المتابعة والتخطيط» للأصل (مهمة، تذكير…). */
+  kind?: string
+  /** تكرار بند المتابعة. */
+  repeat?: string
 }
 
 /** reminderDaysFromLabel */

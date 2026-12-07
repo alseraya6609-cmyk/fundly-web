@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 import type { AssetEntry, UnitPayment } from './data'
 import { changeReminders, isoOf, reminderDays } from './reminders'
+import { reminderLeadMinutes } from './metrics'
 
 /*
   سجلات الأصل (project_asset_entries) كما في التطبيق
@@ -11,7 +12,7 @@ import { changeReminders, isoOf, reminderDays } from './reminders'
   المالية والإيجارات لا تُحذف — تُعدَّل فقط.
 */
 
-export type AssetField = { label: string; numeric?: boolean; date?: boolean; multiline?: boolean; file?: boolean; options?: string[]; required?: boolean; display?: string }
+export type AssetField = { label: string; numeric?: boolean; date?: boolean; time?: boolean; multiline?: boolean; file?: boolean; options?: string[]; required?: boolean; display?: string }
 export type AssetGroup = { key: string; kind: string; title: string; addTitle?: string; fields: AssetField[] }
 
 export const FILE_FIELD = 'الملف المرفق'
@@ -40,7 +41,7 @@ export const ASSET_GROUPS_W: AssetGroup[] = [
     key: 'maintenance',
     kind: 'maintenance',
     title: 'الصيانة',
-    fields: [{ label: 'وصف العطل' }, { label: 'الأولوية' }, { label: 'تاريخ الطلب', date: true }, { label: 'تاريخ التنفيذ', date: true }, { label: 'التكلفة', numeric: true }, { label: 'الفني / المقاول' }],
+    fields: [{ label: 'وصف العطل' }, { label: 'الأولوية' }, { label: 'تاريخ الطلب', date: true, required: true }, { label: 'تاريخ التنفيذ', date: true }, { label: 'التكلفة', numeric: true }, { label: 'الفني / المقاول' }],
   },
   {
     key: 'rental',
@@ -92,7 +93,17 @@ export const ASSET_GROUPS_W: AssetGroup[] = [
     key: 'follow',
     kind: 'rental',
     title: 'المتابعة والتخطيط',
-    fields: [{ label: 'العنوان', required: true }, { label: 'نوع المتابعة', options: FOLLOW_KINDS, required: true }, { label: 'التاريخ', date: true }, { label: 'التفاصيل', multiline: true }],
+    fields: [
+      { label: 'العنوان', required: true },
+      { label: 'نوع المتابعة', options: FOLLOW_KINDS, required: true },
+      { label: 'التاريخ', date: true },
+      { label: 'الوقت', time: true },
+      { label: 'التكرار', options: ['بدون تكرار', 'يومي', 'أسبوعي', 'شهري'] },
+      // كنموذج التطبيق: «تفعيل تذكير» ثم كم قبل الموعد.
+      { label: 'تفعيل تذكير', options: ['نعم', 'لا'] },
+      { label: 'وقت التذكير', options: ['قبل يوم', 'قبل 12 ساعة', 'قبل ساعة'] },
+      { label: 'التفاصيل', multiline: true },
+    ],
   },
 ]
 
@@ -124,12 +135,38 @@ async function uid() {
 async function syncReminder(group: AssetGroup, data: Record<string, string>, assetTitle: string) {
   const id = data['_reminder_id'] ?? ''
   if (!id) return
+  // «المتابعة والتخطيط»: موعد البند (التاريخ + الوقت) وتنبيه قبله إن فُعّل.
+  if ('نوع المتابعة' in data) {
+    const at = isoOf(data['التاريخ'] ?? '')
+    if (!at || (data['الحالة'] ?? '').includes('مكتمل')) {
+      await changeReminders([], [id])
+      return
+    }
+    const kind = (data['نوع المتابعة'] ?? '').trim() || 'مهمة'
+    const title = (data['العنوان'] ?? '').trim() || kind
+    const lead = (data['تفعيل تذكير'] ?? '').trim() === 'نعم' ? reminderLeadMinutes(data['وقت التذكير'] ?? '') : -1
+    const time = (data['الوقت'] ?? '').trim()
+    const repeat = (data['التكرار'] ?? '').trim()
+    await changeReminders([
+      {
+        id,
+        title: assetTitle.trim() ? `${title} — ${assetTitle.trim()}` : title,
+        module: 'العقارات والأنشطة التجارية',
+        expiryDate: at,
+        remindBeforeDays: 0,
+        ...(time ? { time } : {}),
+        ...(lead > 0 ? { leadMinutes: lead } : {}),
+        kind,
+        ...(repeat ? { repeat } : {}),
+      },
+    ])
+    return
+  }
   const expiry = isoOf(data['تاريخ الانتهاء'] ?? '')
   if (!expiry) {
     if ('تاريخ الانتهاء' in data) await changeReminders([], [id])
     return
   }
-  void assetTitle
   await changeReminders([{ id, title: data[group.fields[0].label] || group.title, module: 'العقارات والأنشطة التجارية', expiryDate: expiry, remindBeforeDays: reminderDays(data['التذكير قبل الانتهاء'] ?? '') }])
 }
 

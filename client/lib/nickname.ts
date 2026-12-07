@@ -9,7 +9,12 @@ import { useSession } from './session'
 */
 const PATTERN = /^[a-z][a-z0-9_.]{2,19}$/
 const RESERVED = new Set(['admin', 'administrator', 'fundly', 'support', 'help', 'system', 'root', 'test', 'owner', 'null', 'undefined', 'noreply', 'no_reply'])
-export const NICK_RULE = 'الاسم المختصر: من 3 إلى 20 حرفًا إنجليزيًا صغيرًا أو رقمًا أو _ أو . ويبدأ بحرف'
+export const NICK_RULE = 'اسم المستخدم: ثلاثة أحرف أو أكثر بالإنجليزية ويمكن معها أرقام، ويبدأ بحرف'
+/** شروط «اسم المستخدم» كما يقرؤها المستخدم (kNicknameRules في التطبيق). */
+export const NICK_RULES =
+  'ثلاثة أحرف أو أكثر بالإنجليزية، ويمكن معها أرقام. لا يحتاج رموزًا ولا حروفًا كبيرة. إذا حذفته أو غيّرته يصبح متاحًا لأي مستخدم آخر.'
+/** الكتابة كما تُحفظ: حروف إنجليزية صغيرة وأرقام و _ . فقط. */
+export const filterNickInput = (raw: string) => raw.toLowerCase().replace(/[^a-z0-9_.@]/g, '').slice(0, 21)
 
 /** «@Zain_99 » ← «zain_99». */
 export const cleanNickname = (raw: string) => raw.trim().replace(/^@+/, '').toLowerCase()
@@ -24,8 +29,9 @@ export function looksLikeNickname(raw: string): boolean {
 export function nicknameProblem(raw: string): string {
   const v = cleanNickname(raw)
   if (!v) return ''
-  if (v.startsWith('fnd')) return 'لا يبدأ الاسم المختصر بـ fnd'
+  if (v.startsWith('fnd')) return 'لا يبدأ اسم المستخدم بـ fnd'
   if (RESERVED.has(v)) return 'هذا الاسم محجوز — اختر اسمًا آخر'
+  if (v.length < 3) return 'اسم المستخدم: ثلاثة أحرف أو أكثر'
   if (!PATTERN.test(v) || /[._]{2}/.test(v) || /[._]$/.test(v)) return NICK_RULE
   return ''
 }
@@ -48,9 +54,9 @@ export async function setNickname(raw: string): Promise<string> {
   if (problem) throw new Error(problem)
   const { data, error } = await supabase.rpc('fundly_set_nickname', { p_nick: cleanNickname(raw) })
   if (error) {
-    if (error.message.includes('nickname_taken')) throw new Error('هذا الاسم المختصر مستخدم — اختر اسمًا آخر')
+    if (error.message.includes('nickname_taken')) throw new Error('اسم المستخدم هذا مأخوذ — اختر اسمًا آخر')
     if (error.message.includes('nickname_invalid')) throw new Error(NICK_RULE)
-    throw new Error('تعذّر حفظ الاسم المختصر — حاول مرة أخرى')
+    throw new Error('تعذّر حفظ اسم المستخدم — حاول مرة أخرى')
   }
   const v = String(data ?? '').trim()
   return v === 'null' ? '' : v

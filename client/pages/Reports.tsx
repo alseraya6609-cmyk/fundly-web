@@ -283,7 +283,7 @@ function NewReport({
         {withPayment && <Select label="طريقة الدفع" value={payment} options={PAYMENT_METHODS} onChange={setPayment} empty="الكل" />}
         {!allModules && (
           <div className="grid grid-cols-2 gap-3">
-            <TextInput label="الشخص / الجهة" value={person} onChange={setPerson} />
+            <TextInput label="أشخاص" value={person} onChange={setPerson} />
             <TextInput label={ASSET_MODULES.includes(module) ? 'مواقع وأماكن' : 'المكان'} value={place} onChange={setPlace} />
           </div>
         )}
@@ -308,14 +308,20 @@ function NewReport({
             </datalist>
           </label>
         )}
+        {/* اختيار عقار/نشاط/مركبة بعينه — بعنوان واضح فوق القائمة. */}
         {ASSET_MODULES.includes(module) && (
-          <Select
-            label={module === 'العقارات' ? 'العقار أو الوحدة المحددة (اختياري)' : module === 'الأنشطة التجارية' ? 'النشاط المحدد (اختياري)' : 'المركبة المحددة (اختياري)'}
-            value={item}
-            options={assetOptions[module] ?? []}
-            onChange={setItem}
-            empty="الكل"
-          />
+          <div data-testid="report-asset-item" className="flex flex-col gap-1.5">
+            <p className="text-[13px] font-extrabold text-title">
+              {t(module === 'العقارات' ? 'تقرير عن عقار أو وحدة محددة (اختياري)' : module === 'الأنشطة التجارية' ? 'تقرير عن نشاط محدد (اختياري)' : 'تقرير عن مركبة محددة (اختياري)')}
+            </p>
+            <Select
+              label={module === 'العقارات' ? 'اختر العقار أو الوحدة' : module === 'الأنشطة التجارية' ? 'اختر النشاط' : 'اختر المركبة'}
+              value={item}
+              options={assetOptions[module] ?? []}
+              onChange={setItem}
+              empty={module === 'العقارات' ? 'كل العقارات' : module === 'الأنشطة التجارية' ? 'كل الأنشطة' : 'كل المركبات'}
+            />
+          </div>
         )}
         {peopleModule && mainCat !== 'أنا' && <Select label="نوع التقرير" value={kind} options={meCategories} onChange={setKind} empty="الكل" />}
         {archive && <TextInput label="كلمة بحث داخل البيانات (اختياري)" value={query} onChange={setQuery} />}

@@ -105,6 +105,8 @@ export function UnitLeaseBox({
     </div>
   )
   const ended = contract ? contractEnded(contract) : false
+  // عقد محفوظ مسودة (غير ملغى ولا منتهٍ): يُكمَل أولًا وباقي الأقسام معطّلة.
+  const draft = !!contract && contract.status === 'pending' && !ended
   const totals = dueTotals(payments)
 
   return (
@@ -136,10 +138,16 @@ export function UnitLeaseBox({
             <InfoRow label="المستأجر" value={contract.tenant_name} />
             <InfoRow label="قيمة العقد" value={Number(contract.annual_rent) > 0 ? money(contract.annual_rent, t(currency)) : ''} />
             <InfoRow label="الحالة" value={t(CONTRACT_STATUS[contract.status] ?? contract.status)} />
-            {contract.status === 'pending' && editable && (
-              <button type="button" onClick={() => onLease(contract)} className="mt-2 w-full rounded-inner bg-gold/15 px-3 py-2.5 text-start text-[12px] font-bold leading-relaxed text-gold-dark">
-                {t('هذا العقد محفوظ كمسودة لنقص بعض بياناته — اضغط هنا لإكماله وتأكيد حفظه.')}
-              </button>
+            {draft && editable && (
+              <>
+                <p className="mt-2 rounded-inner bg-gold/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-gold-dark">
+                  {t('هذا العقد محفوظ كمسودة لنقص بعض بياناته — أكمل المعلومات لتفعيل باقي الأقسام.')}
+                </p>
+                {/* زر واضح لإكمال المسودة — باقي الأقسام تحته رمادية معطّلة. */}
+                <button type="button" data-testid="unit-draft-complete" onClick={() => onLease(contract)} className="mt-2 h-11 w-full rounded-field bg-gold-dark text-[13px] font-extrabold text-white">
+                  {t('إكمال المعلومات')}
+                </button>
+              </>
             )}
             {printLease && (
               <button
@@ -153,10 +161,13 @@ export function UnitLeaseBox({
             )}
             {editable && (
               <button type="button" onClick={() => onLease(contract)} className="mt-2 h-11 w-full rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark">
-                {t('العقد كامل')}
+                {t(draft ? 'العقد كامل / مسودة' : 'العقد كامل')}
               </button>
             )}
           </div>
+
+          {/* المسودة: مدة العقد والدفعات رمادية ولا تعمل حتى يكتمل العقد. */}
+          <div className={draft ? 'pointer-events-none select-none opacity-50 grayscale' : undefined} aria-disabled={draft || undefined} data-testid={draft ? 'unit-draft-locked' : undefined}>
 
           <div className="mt-3 rounded-inner border border-line p-3">
             <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
@@ -191,6 +202,7 @@ export function UnitLeaseBox({
               <ActionTile icon={FileSpreadsheet} label="مطالبة مالية" onClick={() => (setError(''), setClaim(true))} />
             </div>
           )}
+          </div>
         </>
       )}
 

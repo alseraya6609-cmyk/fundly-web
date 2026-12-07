@@ -52,8 +52,9 @@ export default function Summary() {
 
   const modules = [
     { id: 'personal', title: 'أنا', icon: UserRound, color: MODULE_COLORS.personal, to: '/me', n: personal.data?.length },
-    { id: 'shared', title: 'الالتزامات المشتركة', icon: UsersRound, color: MODULE_COLORS.shared, to: '/shared', n: shared.data?.length },
+    // «أنا» وبجانبها «الأشخاص» (ملف المالك).
     { id: 'people', title: 'الأشخاص', icon: Users, color: MODULE_COLORS.people, to: '/people', n: people.data?.length },
+    { id: 'shared', title: 'الالتزامات المشتركة', icon: UsersRound, color: MODULE_COLORS.shared, to: '/shared', n: shared.data?.length },
     { id: 'assets', title: 'إجمالي الأصول', icon: Building2, color: MODULE_COLORS.assets, to: '/assets', n: assets.data?.length },
   ].filter((m) => !moduleHidden(hidden, m.id))
 

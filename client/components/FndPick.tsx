@@ -213,7 +213,8 @@ export function FndOrNicknameField({
   const badNick = usingNick && !looksLikeNickname(nickText)
   return (
     <div className="col-span-2 flex flex-col gap-2" data-testid={testId}>
-      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+      {/* الرقم التعريفي واسم المستخدم في سطر واحد. */}
+      <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
             {t(fndLabel)}

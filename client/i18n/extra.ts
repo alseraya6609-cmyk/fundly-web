@@ -1314,6 +1314,8 @@ const rows: Row[] = [
   ['لا توجد بنود مرتبطة بعد — أضف من «+» هنا، أو سجّل في «أنا» أو الالتزامات المشتركة أو العقارات أو الأنشطة التجارية والمركبات لكي تظهر هنا', 'No linked items yet — add with “+” here, or record in “Me”, Shared commitments, Properties, Businesses or Vehicles to see them here', 'Aucun élément lié — ajoutez avec « + » ici, ou enregistrez dans « Moi », les engagements partagés, les biens, les activités ou les véhicules pour les voir ici', 'ابھی کوئی منسلک آئٹم نہیں — یہاں «+» سے شامل کریں، یا «میں»، مشترکہ وعدوں، جائیدادوں، کاروبار یا گاڑیوں میں درج کریں تاکہ یہاں نظر آئیں', '暂无关联项目——在此用“+”添加，或在“我”、共享承诺、房产、业务或车辆中记录后即显示在这里'],
   ['جارٍ جلب سعر الصرف…', 'Fetching the exchange rate…', 'Récupération du taux de change…', 'شرح تبادلہ حاصل کی جا رہی ہے…', '正在获取汇率…'],
   ['كاملًا في دوره', 'in full on their turn', 'en totalité à son tour', 'اپنی باری پر مکمل', '轮到时全额'],
+  ['تنبيهاتك هنا وحدها', 'Your alarms live here only', 'Vos alarmes sont ici uniquement', 'آپ کے الارم صرف یہاں ہیں', '您的闹钟仅在此处'],
+  ['تعذّر الحفظ — حاول مرة أخرى', 'Couldn’t save — try again', 'Échec de l’enregistrement — réessayez', 'محفوظ نہیں ہو سکا — دوبارہ کوشش کریں', '保存失败 — 请重试'],
 ]
 
 const langs = ['en', 'fr', 'ur', 'zh'] as const

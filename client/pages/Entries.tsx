@@ -14,13 +14,12 @@ import { FileButton } from '@/components/FileButton'
 import { SharedDetails } from '@/components/SharedDetails'
 import { PersonalEditor } from '@/components/PersonalEditor'
 import { Confirm } from '@/components/Confirm'
-import { archiveEntry, canEdit, custodyNumber, debtPartyLine, FORMS, paymentActions, remainingOf, trashEntry } from '@/lib/personalWrite'
+import { archiveEntry, canEdit, custodyNumber, debtPartyLine, FORMS, paymentActions, remainingOf, totalPaid, trashEntry } from '@/lib/personalWrite'
 import { publicName } from '@/lib/requestsWrite'
 import { IncreaseForm, PaymentForm } from '@/components/PaymentForm'
 import { CustodyPanel, SettleDialog } from '@/components/CustodyPanel'
 import { FollowupPanel } from '@/components/FollowupPanel'
 import { DebtRequests } from '@/components/DebtRequests'
-import { AlarmSettingsBox } from '@/components/Notifier'
 import { cancelDebt, custodyRemaining, isOwnerView, needsSettlement, settleBeforeDelete, settleCustody, type SettleMode } from '@/lib/custodyWrite'
 import { EntryError, MEDICATION_ACTIONS, logMedication } from '@/lib/personalWrite'
 import { LEDGER_TYPES, archivedForMe, inHistoryForMe } from '@/lib/sharedWrite'
@@ -132,7 +131,6 @@ function EntriesPage({
   const [newCourse, setNewCourse] = useState(false)
   const [expenseFor, setExpenseFor] = useState<Entry | null>(null)
   const [notice, setNotice] = useState('')
-  const [alarmOpen, setAlarmOpen] = useState(false)
   const flash = (message: string) => {
     setNotice(message)
     window.setTimeout(() => setNotice(''), 4000)
@@ -259,20 +257,7 @@ function EntriesPage({
           ))}
         </div>
       )}
-      {/* رنة منبّه المهام والمواعيد من صفحتها نفسها (كما في التطبيق). */}
-      {page === 'personal' && filter === 'organization' && (
-        <button
-          type="button"
-          onClick={() => setAlarmOpen(true)}
-          className="mt-2 flex h-9 items-center gap-1.5 rounded-inner border border-brand bg-white px-3 text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
-        >
-          <AlarmClock className="size-4" />
-          {t('رنة المنبّه')}
-        </button>
-      )}
-      <Sheet open={alarmOpen} onClose={() => setAlarmOpen(false)}>
-        <AlarmSettingsBox />
-      </Sheet>
+      {/* بلا «رنة المنبّه» هنا: المنبّه في الرئيسية وحده (ملف المالك). */}
 
       {/* عنوان القائمة و«+ إضافة» في سطر واحد (كالتطبيق). */}
       <div className="mb-3 mt-6 flex items-center gap-2">
@@ -587,6 +572,15 @@ function EntryDetails({
           {debtPartyLine(entry.details ?? {}, me.fnd, t)}
         </p>
       )}
+      {/* بانتظار قبول الطرف الآخر وفيه سداد سابق: من أين جاء الفرق (كالتطبيق). */}
+      {isDebt &&
+        String(entry.details?.['عهدة_حالة_الإسناد'] ?? '').trim() === 'بانتظار القبول' &&
+        totalPaid(entry.details ?? {}) > 0 && (
+          <p data-testid="debt-paid-before-request" className="mt-2 rounded-inner bg-gold-soft px-3 py-2 text-[12px] font-bold leading-relaxed text-gold-dark">
+            {t('سُدِّد')} {money(totalPaid(entry.details ?? {}))} {t('قبل إرسال الطلب، فالطلب على المتبقي')} {money(Math.max(0, Number(entry.amount || 0) - totalPaid(entry.details ?? {})))}.{' '}
+            {t('لا يُسجَّل سداد ولا زيادة حتى يقبل الطرف الآخر.')}
+          </p>
+        )}
       {entry.attachment_url && <FileButton className="mt-3" file={{ bucket, path: entry.attachment_url }} label="فتح المرفق" />}
       {editable && (
         <div className="mt-4 grid grid-cols-3 gap-2">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Circle, ClipboardList, FileText, Loader2, MapPin, Paperclip, Pencil, Plus, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
+import { CheckCircle2, Circle, ClipboardList, Eye, FileText, Loader2, MapPin, Paperclip, Pencil, Plus, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { useStore, type Entry } from '@/lib/data'
@@ -303,6 +303,12 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                       </p>
                     </button>
                     {e.extra['المرفق'] && <Paperclip className="size-4 shrink-0 text-brand" />}
+                    {/* المواقع: علامة عين تعرض الموقع وتفاصيله (ملف المالك). */}
+                    {s.key === PLACES_KEY_SHARED && (
+                      <button type="button" data-testid="shared-place-view" title={t('عرض الموقع')} aria-label={t('عرض الموقع')} onClick={() => setViewing(e)} className="p-1.5 text-brand">
+                        <Eye className="size-4" />
+                      </button>
+                    )}
                     {s.key === FOLLOW_KEY_SHARED && writable && (
                       <span className="flex shrink-0 items-center">
                         <button type="button" title={t(done ? 'إلغاء الاكتمال' : 'اكتمال')} onClick={() => (setError(''), setTask({ mode: 'done', at, e }))} className="p-1.5 text-brand">

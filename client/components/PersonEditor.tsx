@@ -159,10 +159,8 @@ function DocBlock({ doc, entity, onChange, onRemove }: { doc: DocForm; entity: b
         {entity ? (
           <input dir="auto" value={doc.name} placeholder={t('اسم الوثيقة')} onChange={(e) => set('name', e.target.value)} className={cn(inputClass, 'h-10 bg-white')} />
         ) : (
-          <label className="flex flex-1 flex-col gap-1">
-            <span className="text-[11px] font-bold text-sub">{t('الاسم')}</span>
-            <input dir="auto" data-testid="person-doc-name" value={doc.name} placeholder={t('مثال: الهوية')} onChange={(e) => set('name', e.target.value)} className={cn(inputClass, 'h-10 bg-white')} />
-          </label>
+          // بلا كلمة «الاسم»: مثال رمادي (ملف المالك).
+          <input dir="auto" data-testid="person-doc-name" aria-label={t('الاسم')} value={doc.name} placeholder={t('مثال: هوية')} onChange={(e) => set('name', e.target.value)} className={cn(inputClass, 'h-10 flex-1 bg-white')} />
         )}
         {onRemove && (
           <button type="button" aria-label={t('حذف')} onClick={onRemove} className="ms-2 grid size-9 shrink-0 place-items-center rounded-inner text-danger hover:bg-danger-soft">
@@ -278,21 +276,22 @@ function Body({ person, entity, onDone, linkDetails, addDoc }: { person?: Person
           <input dir="ltr" inputMode="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} className={inputClass} />
         </Field>
         {/* ربطه بحسابه في فوندلي: بالرقم التعريفي أو بالاسم المختصر (Nickname). */}
+        {/* الرقم التعريفي واسم المستخدم في سطر واحد (ملف المالك). */}
         {!entity && (
-          <div className="col-span-2">
+          <div className="flex flex-col gap-1">
+            <span className="text-[12px] font-bold text-sub">{t('الرقم التعريفي')}</span>
             <button
               type="button"
               data-testid="person-fnd-box"
               onClick={() => setPickingFnd(true)}
-              className={cn('flex w-full items-center gap-2 rounded-field border bg-white px-3 py-2.5 text-start', f.fnd ? 'border-brand' : 'border-brand/40')}
+              className={cn('flex h-12 w-full items-center gap-2 rounded-field border bg-field px-3 text-start', f.fnd ? 'border-brand' : 'border-line')}
             >
-              {f.fnd ? <BadgeCheck className="size-5 shrink-0 text-brand" /> : <AtSign className="size-5 shrink-0 text-brand" />}
-              <span className="min-w-0 flex-1">
-                <span className="block text-[12px] font-extrabold text-title">{t('الرقم التعريفي (اختياري)')}</span>
+              {f.fnd ? <BadgeCheck className="size-5 shrink-0 text-brand" /> : <AtSign className="size-5 shrink-0 text-muted" />}
+              <span className="min-w-0 flex-1 truncate">
                 {f.fnd ? (
-                  <span className="block text-[12.5px] font-extrabold text-brand">{fndOwner ? `${fndOwner} · ${f.fnd}` : f.fnd}</span>
+                  <span className="ltr text-[12.5px] font-extrabold text-brand">{fndOwner ? `${fndOwner} · ${f.fnd}` : f.fnd}</span>
                 ) : (
-                  <span className="block text-[11px] font-bold leading-relaxed text-muted">{t('سجّل لمشاركته لاحقًا عند رغبتك بذلك (بالرقم أو بالاسم المختصر)')}</span>
+                  <span className="ltr text-[13px] font-semibold text-muted">FND-XXXX-XXXX</span>
                 )}
               </span>
               {f.fnd && (
@@ -325,16 +324,14 @@ function Body({ person, entity, onDone, linkDetails, addDoc }: { person?: Person
           </div>
         )}
         {!entity && (
-          <Field label="اسم المستخدم (اختياري)">
+          <Field label="اسم المستخدم (اختياري)" wide={false}>
             <input dir="ltr" data-testid="person-nick" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={f.nick} placeholder="@username" onChange={(e) => set('nick', e.target.value)} className={inputClass} />
           </Field>
         )}
-        <Field label="البريد الإلكتروني" wide={false}>
-          <input dir="ltr" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} className={inputClass} />
-        </Field>
-        {!entity && (
-          <Field label="الجنسية" wide={false}>
-            <input dir="auto" value={f.nationality} onChange={(e) => set('nationality', e.target.value)} className={inputClass} />
+        {/* البريد للجهة هنا؛ وللشخص مع الجنسية داخل «حقول إضافية» (ملف المالك). */}
+        {entity && (
+          <Field label="البريد الإلكتروني" wide={false}>
+            <input dir="ltr" type="email" value={f.email} onChange={(e) => set('email', e.target.value)} className={inputClass} />
           </Field>
         )}
         {entity ? (
@@ -381,6 +378,12 @@ function Body({ person, entity, onDone, linkDetails, addDoc }: { person?: Person
             <FoldButton title="حقول إضافية" open={extraOpen} onClick={() => setExtraOpen(!extraOpen)} />
             {extraOpen && (
               <>
+        <Field label="البريد الإلكتروني" wide={false}>
+          <input dir="ltr" type="email" data-testid="person-email" value={f.email} onChange={(e) => set('email', e.target.value)} className={inputClass} />
+        </Field>
+        <Field label="الجنسية" wide={false}>
+          <input dir="auto" value={f.nationality} onChange={(e) => set('nationality', e.target.value)} className={inputClass} />
+        </Field>
         <Field label={entity ? 'نوع الجهة' : 'النوع'} >
           <select
             value={f.typeKey}
@@ -558,10 +561,10 @@ export function PersonEditor({ open, person, onClose, onSaved, linkDetails, addD
     <Sheet open={open} onClose={onClose}>
       {entity === null ? (
         <div>
-          <p className="text-[18px] font-extrabold text-title">{t('إضافة فرد / جهة')}</p>
+          <p className="text-[18px] font-extrabold text-title">{t('إضافة شخص')}</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {[
-              { value: false, label: 'إضافة فرد', icon: UserRound },
+              { value: false, label: 'إضافة شخص', icon: UserRound },
               { value: true, label: 'إضافة جهة', icon: Building },
             ].map((x) => (
               <button

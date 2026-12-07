@@ -489,7 +489,10 @@ function scopeOfModule(module: string): string | null {
   }
 }
 
-export const scopeLabel = (scope: string) => (scope === SCOPE.equipment ? 'المركبات ووسائل النقل' : scope)
+/** «الأشخاص» بدل «الأفراد والجهات» في التقارير (reportScopeLabel). */
+export const scopeLabel = (scope: string) => (scope === SCOPE.equipment ? 'المركبات ووسائل النقل' : scope === SCOPE.people ? 'الأشخاص' : scope)
+/** ترتيب الأقسام في التقرير (الأشخاص في موضع «الأفراد والجهات»). */
+const scopeRankLabel = (scope: string) => (scope === SCOPE.people ? scope : scopeLabel(scope))
 
 // ---------------- الحالة ----------------
 
@@ -947,7 +950,7 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
     if (showScope) {
       // «الكل»: كل قسم بعنوانه وجدوله ومجموعه، مفصولة عن بعضها (كالتطبيق).
       h.push(`<section class="block"><div class="sec-title">${T('التفاصيل')} <small>(${items.length})</small></div></section>`)
-      const scopes = [...new Set(items.map((i) => i.scope))].sort((a, b) => rankIn(REPORT_MODULES, scopeLabel(a)) - rankIn(REPORT_MODULES, scopeLabel(b)))
+      const scopes = [...new Set(items.map((i) => i.scope))].sort((a, b) => rankIn(REPORT_MODULES, scopeRankLabel(a)) - rankIn(REPORT_MODULES, scopeRankLabel(b)))
       for (const scope of scopes) {
         const idx = items.map((it, i) => (it.scope === scope ? i : -1)).filter((i) => i >= 0)
         const subtotal = idx.reduce((s, i) => s + items[i].amount, 0)

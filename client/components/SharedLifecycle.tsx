@@ -28,6 +28,8 @@ import {
   recordMemberJoin,
   recordMemberLeave,
   removedForMe,
+  roscaRemoveBlocked,
+  roscaRemoveMember,
   setSharedArchived,
   sharedWithOthers,
 } from '@/lib/sharedWrite'
@@ -58,7 +60,7 @@ function useMe() {
 
 const fail = (e: unknown, fallback = 'تعذّر الحفظ. حاول مرة أخرى.') => (e instanceof SharedError ? e.message : errorText(e) || fallback)
 
-type Step = 'history' | 'reason' | 'leave' | 'approve' | 'block' | 'archive' | null
+type Step = 'history' | 'reason' | 'leave' | 'roscaLeave' | 'roscaBlocked' | 'approve' | 'block' | 'archive' | null
 
 /** أزرار «أرشفة» و«حذف / مغادرة المشاركة» مع نوافذها. */
 export function SharedActions({ entry, currency, onChanged }: { entry: Entry; currency: string; onChanged: (message: string) => void }) {
@@ -96,6 +98,11 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
   function startDelete() {
     setError('')
     if (cancelled && !manager) return setStep(hasUnsettled(entry) ? 'history' : 'approve')
+    // تحديد الأدوار: العضو يغادر ما لم يدفع ولم يستلم، فيُحذف من الأعضاء (ملف المالك).
+    if (!manager && circle) {
+      const mine = myMemberName(details, me.fnd, me.myNames)
+      if (mine) return setStep(roscaRemoveBlocked(details, mine) ? 'roscaBlocked' : 'roscaLeave')
+    }
     if (!manager) return setStep(myAccountOpen(entry, myMemberName(details, me.fnd, me.myNames)) ? 'history' : 'leave')
     if (hasUnsettled(entry)) return setStep('history')
     setReason('')
@@ -236,6 +243,33 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
         busy={busy}
         error={error}
         onConfirm={() => run(async () => void (await markMine(entry, REMOVED_KEY, me.fnd, true)), 'غادرت الالتزام')}
+        onCancel={() => setStep(null)}
+      />
+      <Confirm
+        open={step === 'roscaLeave'}
+        title="مغادرة المشاركة"
+        message={`${t('هل تريد مغادرة')} «${title}»؟ ${t('تُحذف من الأعضاء وتُبنى الدورات بالباقين، ويصل المسؤول إشعار.')}`}
+        confirmLabel="مغادرة"
+        danger
+        busy={busy}
+        error={error}
+        onConfirm={() =>
+          run(async () => {
+            const mine = myMemberName(details, me.fnd, me.myNames)
+            if (mine) await roscaRemoveMember(entry, mine, me.fnd, me.myNames, true)
+            await markMine(entry, REMOVED_KEY, me.fnd, true)
+          }, 'غادرت الالتزام')
+        }
+        onCancel={() => setStep(null)}
+      />
+      <Confirm
+        open={step === 'roscaBlocked'}
+        title="مغادرة المشاركة"
+        message={`${t('سجّلت دفعات أو استلمت دورك في')} «${title}»، ${t('فلا تغادر قبل التسوية مع المسؤول')}.`}
+        confirmLabel="حسنًا"
+        busy={false}
+        error=""
+        onConfirm={() => setStep(null)}
         onCancel={() => setStep(null)}
       />
       <Confirm

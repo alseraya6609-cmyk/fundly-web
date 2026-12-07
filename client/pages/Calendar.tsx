@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlarmClock, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Plus, X } from 'lucide-react'
+import { AlarmClock, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, ClipboardList, Plus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { COLORS, GROUP_FOLLOW, LEGEND, colorOf, groupOf, isOverdue, kindOf, sameDay, useCalendar, type CalItem } from '@/lib/calendar'
 import { cn, date } from '@/lib/format'
@@ -42,6 +42,8 @@ export default function Calendar() {
   // ضغطة على آخر يوم — كالتطبيق، بلا خانتي «من/إلى».
   const [range, setRange] = useState<[Date, Date] | null>(null)
   const [anchor, setAnchor] = useState<Date | null>(null)
+  // «تحديد فترة من / إلى»: الضغطة الأولى أول يوم والثانية آخر يوم.
+  const [rangeMode, setRangeMode] = useState(false)
   const ranged = !!range
   const pressTimer = useRef<number | null>(null)
   const longPressed = useRef(false)
@@ -77,9 +79,14 @@ export default function Calendar() {
       return
     }
     // Shift مع الضغط على الحاسوب: بداية الفترة من اليوم المختار.
+    if (rangeMode && !anchor) {
+      startRange(day)
+      return
+    }
     const start = anchor ?? (shift ? selected : null)
     if (start && !sameDay(start, day)) {
       setRange(dayOnly(start) < dayOnly(day) ? [start, day] : [day, start])
+      setRangeMode(false)
       setAnchor(null)
       setSelected(null)
       return
@@ -103,6 +110,9 @@ export default function Calendar() {
   const clearRange = () => {
     setRange(null)
     setAnchor(null)
+    setRangeMode(false)
+    // يعود اليوم الحالي مختارًا وتحته ما فيه.
+    setSelected(new Date(today.getFullYear(), today.getMonth(), today.getDate()))
   }
   // الأحدث أولًا: بالتاريخ ثم الوقت.
   const dayItems = filtered(ranged ? items.filter(inRange) : selected ? items.filter((i) => sameDay(i.date, selected)) : inMonth).sort(
@@ -211,7 +221,22 @@ export default function Calendar() {
                   )
                 })}
               </div>
-              <p className="mt-2 text-center text-[11px] text-muted">{t('لتحديد فترة: اضغط مطولًا على أول يوم ثم على آخر يوم')}</p>
+              {/* تاريخان من التقويم نفسه: «تحديد فترة» ثم أول يوم ثم آخر يوم (أو ضغط مطوّل). */}
+              <div className="mt-3 flex justify-center">
+                <button
+                  type="button"
+                  data-testid="calendar-range-mode"
+                  onClick={() => {
+                    setRangeMode((v) => !v)
+                    setAnchor(null)
+                    if (!rangeMode) setRange(null)
+                  }}
+                  className={cn('flex h-9 items-center gap-1.5 rounded-full border border-line px-4 text-[12.5px] font-extrabold text-brand', rangeMode ? 'bg-brand-soft' : 'bg-white')}
+                >
+                  {rangeMode ? <X className="size-4" /> : <CalendarRange className="size-4" />}
+                  {t(rangeMode ? (anchor ? 'اضغط آخر يوم في الفترة' : 'اضغط أول يوم في الفترة') : 'تحديد فترة من / إلى')}
+                </button>
+              </div>
               <p className="mt-3 mb-2 text-[13px] font-extrabold text-title">{t('دليل الألوان')}</p>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5">
                 {LEGEND.filter(([, c]) => c === COLORS.overdue || c === COLORS.high || c === COLORS.follow).map(([label, color]) => (

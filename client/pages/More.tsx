@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Archive, AtSign, Bell, CalendarDays, Dices, ReceiptText, Check, Copy, Ellipsis, FileBarChart, FileText, Gavel, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
+import { Archive, AtSign, Bell, CalendarDays, Dices, ReceiptText, Check, Copy, Ellipsis, Pencil, FileBarChart, FileText, Gavel, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
 import { LANGS, useI18n, type Lang } from '@/lib/i18n'
 import { WEB_VERSION, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
@@ -10,6 +10,7 @@ import { SITE, StoreLinks } from './Gates'
 import { NotificationsCard } from '@/components/Notifier'
 import { imageSrc } from '@/lib/settingsWrite'
 import { useMyNickname } from '@/lib/nickname'
+import { NicknameEditor } from '@/components/NicknameEditor'
 
 /** اختيار اللغة — اللغات الخمس نفسها في التطبيق. */
 export function LanguagePicker({ compact = false }: { compact?: boolean }) {
@@ -65,6 +66,7 @@ export default function More() {
 
   const nickname = useMyNickname()
   const [nickCopied, setNickCopied] = useState(false)
+  const [nickOpen, setNickOpen] = useState(false)
   async function copyNick() {
     try {
       await navigator.clipboard.writeText(nickname)
@@ -123,18 +125,33 @@ export default function More() {
       </div>
       {/* اسم المستخدم في مستطيل مستقل تحت الرقم التعريفي، للنسخ: يضيفك به الآخرون أيضًا.
           البريد والهاتف في «البيانات الشخصية» وحدها. */}
-      {nickname && (
-        <div data-testid="more-nickname" className="card mt-2 flex items-center gap-3 p-4">
-          <IconBadge icon={AtSign} color="#0A5A50" size={40} />
-          <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-bold text-sub">{t('اسم المستخدم')}</p>
+      {/* دائمًا: مسجّلًا يُنسخ ويُعدَّل، وغير مسجّل «اسم المستخدم (اختياري)» ويُسجَّل من هنا. */}
+      <div data-testid="more-nickname" className="card mt-2 flex items-center gap-3 p-4">
+        <IconBadge icon={AtSign} color="#0A5A50" size={40} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-bold text-sub">{t('اسم المستخدم (اختياري)')}</p>
+          {nickname ? (
             <p className="ltr text-start text-[15px] font-extrabold text-title">@{nickname}</p>
-          </div>
+          ) : (
+            <p className="text-[12px] font-bold text-body">{t('سجّل اسمًا يضيفك به الآخرون بدل الرقم التعريفي')}</p>
+          )}
+        </div>
+        {nickname && (
           <button type="button" data-testid="more-nickname-copy" onClick={copyNick} aria-label={t('نسخ')} className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface">
             {nickCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
           </button>
-        </div>
-      )}
+        )}
+        {nickname ? (
+          <button type="button" data-testid="more-nickname-edit" onClick={() => setNickOpen(true)} aria-label={t('تعديل')} className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface">
+            <Pencil className="size-4" />
+          </button>
+        ) : (
+          <button type="button" data-testid="more-nickname-set" onClick={() => setNickOpen(true)} className="rounded-full bg-brand-soft px-3 py-1.5 text-[12.5px] font-extrabold text-brand">
+            {t('تسجيل')}
+          </button>
+        )}
+      </div>
+      {nickOpen && <NicknameEditor open current={nickname} onClose={() => setNickOpen(false)} />}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         {(

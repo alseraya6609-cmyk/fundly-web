@@ -23,7 +23,7 @@ import {
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { DOC_MODULES, daysLeft, hasFile, isExpired, isExpiringSoon, needsFollowup, parseDate, useDocuments, type AppDocument, type GeneralDoc } from '@/lib/documents'
-import { date, matches } from '@/lib/format'
+import { cn, date, matches } from '@/lib/format'
 import { Chevron, Chip, Empty, IconBadge, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { NOTES_FOLDER_ID, addGeneralItem, copyFileToGeneral, copyGeneralItems, descendantsOf, moveGeneralItems } from '@/lib/generalDocsWrite'
@@ -561,6 +561,67 @@ function GeneralDocs({
       setBusy(false)
     }
   }
+  // سحب عنصر وإفلاته على مجلد يُدخله فيه؛ والضغط المطوّل (الجوال) يفتح «نقل إلى مجلد».
+  const dragId = useRef<string | null>(null)
+  const [dropOn, setDropOn] = useState<string | null>(null)
+  const pressTimer = useRef<number | null>(null)
+  const moveInto = async (id: string, dest: GeneralDoc) => {
+    if (id === dest.id || descendantsOf(items, id).has(dest.id)) return
+    setBusy(true)
+    try {
+      await moveGeneralItems([id], dest.id)
+      await qc.invalidateQueries({ queryKey: ['store'] })
+      onNotice({ text: `${t('تم النقل إلى')} «${t(dest.name)}»` })
+    } catch (e) {
+      onNotice({ text: t(String((e as Error)?.message ?? e)), error: true })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const dragProps = (item: GeneralDoc) =>
+    item.id === NOTES_FOLDER_ID
+      ? {}
+      : {
+          draggable: true,
+          onDragStart: (e: React.DragEvent) => {
+            dragId.current = item.id
+            e.dataTransfer.effectAllowed = 'move'
+          },
+          onDragEnd: () => {
+            dragId.current = null
+            setDropOn(null)
+          },
+          onPointerDown: (e: React.PointerEvent) => {
+            if (e.pointerType === 'mouse') return
+            if (pressTimer.current) window.clearTimeout(pressTimer.current)
+            pressTimer.current = window.setTimeout(() => {
+              setTarget(item)
+              setMode('move')
+            }, 550)
+          },
+          onPointerUp: () => pressTimer.current && window.clearTimeout(pressTimer.current),
+          onPointerLeave: () => pressTimer.current && window.clearTimeout(pressTimer.current),
+          onPointerMove: () => pressTimer.current && window.clearTimeout(pressTimer.current),
+          onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+        }
+  const dropProps = (folderItem: GeneralDoc) =>
+    folderItem.id === NOTES_FOLDER_ID
+      ? {}
+      : {
+          onDragOver: (e: React.DragEvent) => {
+            if (!dragId.current || dragId.current === folderItem.id) return
+            e.preventDefault()
+            setDropOn(folderItem.id)
+          },
+          onDragLeave: () => setDropOn((v) => (v === folderItem.id ? null : v)),
+          onDrop: (e: React.DragEvent) => {
+            e.preventDefault()
+            const id = dragId.current
+            dragId.current = null
+            setDropOn(null)
+            if (id) void moveInto(id, folderItem)
+          },
+        }
   const options = (item: GeneralDoc) =>
     item.id === NOTES_FOLDER_ID ? null : (
       <button
@@ -606,7 +667,7 @@ function GeneralDocs({
             // المجلد كبير بلا مستطيل حوله (كمجلدات الجوال)، واسمه وعدد ما فيه تحته.
             if (isFolder)
               return (
-                <div key={item.id} className="relative">
+                <div key={item.id} className={cn('relative rounded-inner', dropOn === item.id && 'ring-2 ring-brand')} {...dragProps(item)} {...dropProps(item)}>
                   <button type="button" data-testid="general-folder" onClick={() => setFolder(item.id)} className="flex w-full flex-col items-center gap-1 rounded-inner p-2 text-center hover:bg-surface">
                     <Folder className="size-20" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
                     <span dir="auto" className="line-clamp-2 break-words text-[13px] font-extrabold text-title">
@@ -623,6 +684,8 @@ function GeneralDocs({
                 key={item.id}
                 role={isFolder ? 'button' : undefined}
                 onClick={isFolder ? () => setFolder(item.id) : undefined}
+                data-testid="general-file"
+                {...dragProps(item)}
                 className="card relative flex flex-col items-center gap-2 p-4 text-center hover:bg-line/70"
               >
                 <Icon className="size-9" style={{ color: isFolder ? '#F2A93F' : '#0A5A50' }} fill={isFolder ? '#F2A93F33' : 'none'} />

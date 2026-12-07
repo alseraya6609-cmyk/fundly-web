@@ -177,7 +177,7 @@ export function MemberPicker({
 }
 
 /** تحديد الأدوار: «المساهمة» (المفتاح المحفوظ «إجمالي المساهمة» كما هو). */
-const FIELD_DISPLAY: Record<string, string> = { 'إجمالي المساهمة': 'المساهمة' }
+const FIELD_DISPLAY: Record<string, string> = { 'إجمالي المساهمة': 'إجمالي المساهمات' }
 
 function Label({ field, children, wide }: { field: SharedField; children: React.ReactNode; wide?: boolean }) {
   const { t } = useI18n()
@@ -232,6 +232,8 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   // خانتا العضو الجديد: «الطرف الآخر» و«الرقم التعريفي للطرف الآخر».
   const [newName, setNewName] = useState('')
   const [newFnd, setNewFnd] = useState('')
+  /** «المساهمة» تُكتب مع العضو نفسه قبل إضافته (مع الدفعة المقطوعة). */
+  const [newShare, setNewShare] = useState('')
   // يُفرَّغ حقل الرقم/اسم المستخدم بعد كل إضافة.
   const [addGen, setAddGen] = useState(0)
   const [savePerson, setSavePerson] = useState(false)
@@ -278,7 +280,8 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
     setV((x) => {
       const base = x.manager ? x : { ...x, manager: meEntry, order: x.order.length ? [meEntry, ...x.order] : x.order }
       const order = base.order.length ? [...base.order, entry] : base.order
-      return { ...base, members: [...base.members, entry], order }
+      const share = newShare.trim()
+      return { ...base, members: [...base.members, entry], order, shares: share ? { ...base.shares, [entry]: share } : base.shares }
     })
     // «حفظ العضو في الأشخاص لمشاركته لاحقًا» — باختياره.
     if (savePerson) {
@@ -292,6 +295,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
     }
     setNewName('')
     setNewFnd('')
+    setNewShare('')
     setAddGen((g) => g + 1)
   }
   function removePerson(name: string) {
@@ -396,7 +400,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             t('يستلم كل عضو في دوره إجمالي المساهمة')
           )}
           <p className="mt-0.5 text-[11.5px] font-bold text-sub">
-            {t('المساهمة على الشخص')}: {people.length && total > 0 ? money(total / people.length, t(v.select['العملة'] || currency)) : '—'} · {t('عدد الدورات')}: {people.length}
+            {t('يدفع كل عضو في كل دورة')}: {people.length && total > 0 ? money(total / people.length, t(v.select['العملة'] || currency)) : '—'} · {t('عدد الدورات')}: {people.length}
           </p>
         </div>
       )
@@ -564,7 +568,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 dir="auto"
                 data-testid="team-new-name"
                 value={newName}
-                placeholder={t('الاسم الظاهر للآخرين')}
+                placeholder={t('اسم العضو')}
                 aria-label={t('الاسم')}
                 onChange={(e) => setNewName(e.target.value)}
                 className={cn(inputClass, 'bg-white')}
@@ -594,6 +598,19 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
               fndLabel="الرقم التعريفي"
               nickLabel="اسم المستخدم"
             />
+            {/* المساهمة مع العضو نفسه، قبل إضافته. */}
+            {lump && (
+              <input
+                dir="ltr"
+                inputMode="decimal"
+                data-testid="team-new-share"
+                value={newShare}
+                placeholder={t('المساهمة')}
+                aria-label={t('المساهمة')}
+                onChange={(e) => setNewShare(e.target.value)}
+                className={cn(inputClass, 'bg-white')}
+              />
+            )}
             <label className="flex items-center gap-2 text-[12px] font-bold text-body">
               <input type="checkbox" data-testid="team-save-person" checked={savePerson} onChange={(e) => setSavePerson(e.target.checked)} className="size-4 accent-[#0E7161]" />
               {t('حفظ العضو في الأشخاص لمشاركته لاحقًا')}
@@ -606,10 +623,10 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 if (needsTotal) return setError('أدخل المساهمة أولًا')
                 addInline()
               }}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+              className="flex h-11 w-full items-center justify-center gap-1.5 rounded-field bg-[#E3E7E6] text-[13.5px] font-extrabold text-title hover:bg-[#D8DDDC]"
             >
               <Plus className="size-4" />
-              {t(people.length > 1 || v.members.length > 0 ? 'إضافة عضو آخر' : 'إضافة عضو')}
+              {t('إضافة عضو آخر')}
             </button>
           </div>
         </div>

@@ -138,12 +138,16 @@ export default function Home() {
         </div>
         {/* السطر الأول: «الحياة أسهل بكثير» والتقويم والمنبّه. */}
         <div className="relative flex items-center gap-2">
-          <p className="min-w-0 flex-1 text-[16px] font-extrabold leading-relaxed text-white/90">{t('الحياة أسهل بكثير')}</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-[16px] font-extrabold leading-relaxed text-white/90">{t('الحياة أسهل بكثير')}</p>
+            {/* سطر تعريفي تحتها (ملف المالك). */}
+            <p data-testid="home-tagline-sub" className="text-[12px] font-semibold leading-snug text-white/75">{t('تسجيل وإدارة أموالك ومستنداتك في مكان واحد')}</p>
+          </div>
           <Link to="/calendar" aria-label={t('التقويم الذكي')} title={t('التقويم')} className={headerIcon}>
             <CalendarDays className="size-5" />
           </Link>
-          {/* التنبيهات صارت في الشريط السفلي. المنبّه يفتح صفحة «منبّه» مباشرة. */}
-          <Link to={`/me?add=${encodeURIComponent('منبّه')}`} aria-label={t('المنبّه')} title={t('المنبّه')} data-testid="home-alarm" className={headerIcon}>
+          {/* المنبّه صفحة مستقلة (تنبيهاتها لا تظهر في «أنا» ولا في أي قسم). */}
+          <Link to="/alarms" aria-label={t('المنبّه')} title={t('المنبّه')} data-testid="home-alarm" className={headerIcon}>
             <AlarmClock className="size-5" />
           </Link>
         </div>
@@ -254,7 +258,11 @@ export default function Home() {
           )}
           {/* ثلاثة مستطيلات فاتحة بأيقونات رمادية — أخف من بطاقات «أدواتي» (ملف المالك):
               ملخص شامل، الوصول السريع (المثبّتات داخله)، الطلبات بعددها فقط. */}
-          <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+          {/* «نظرة سريعة» فوق المستطيلات الثلاثة. */}
+          <div data-testid="home-quick-look-title">
+            <SectionTitle bar={false}>{t('نظرة سريعة')}</SectionTitle>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <Link to="/summary" data-testid="home-summary" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface">
               <GrayIcon icon={LayoutDashboard} />
               <span className="text-[14px] font-bold leading-tight text-body">{t('ملخص شامل')}</span>
@@ -307,7 +315,7 @@ export default function Home() {
             {!store.isPending && shownOrder.map((id) => {
               const m = modules[id]
               return (
-                <Link key={id} to={m.to} data-testid={`home-module-${id}`} className={cn('card flex gap-3 p-4 transition-colors hover:bg-line/70', grid ? 'min-h-[190px] flex-col' : 'flex-col sm:flex-row sm:items-center')}>
+                <Link key={id} to={m.to} data-testid={`home-module-${id}`} className={cn('card flex gap-3 p-4 transition-colors hover:bg-line/70', grid ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center')}>
                   {/* الأيقونة والعنوان (بسطرين إن لزم) وسطره الرمادي؛ السهم صار بجانب «مالية تحتاج متابعة». */}
                   <div className={cn('flex gap-3', grid ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
                     <IconBadge icon={m.icon} color={m.color} size={46} solid />
@@ -329,7 +337,8 @@ export default function Home() {
                         <span className={cn('min-w-0 flex-1 whitespace-nowrap font-extrabold text-body', grid ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]')}>
                           {t(label)}: <span className={grid ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>{metricsLoading ? '…' : n}</span>
                         </span>
-                        {i === 0 ? <Chevron className={grid ? 'size-4 shrink-0' : 'shrink-0'} /> : <span className={cn('shrink-0', grid ? 'w-4' : 'w-5')} />}
+                        {/* السهم في مكانه، أكبر ومرفوع قليلًا. */}
+                        {i === 0 ? <Chevron className="-mt-1.5 size-6 shrink-0" /> : <span className="w-6 shrink-0" />}
                       </div>
                     ))}
                   </div>

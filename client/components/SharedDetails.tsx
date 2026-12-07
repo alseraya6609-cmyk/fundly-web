@@ -13,6 +13,7 @@ import {
   addRoscaPayment,
   decideLedgerItem,
   deleteRoscaPayment,
+  decideRoscaPayment,
   isLumpSum,
   joinOf,
   leaveOf,
@@ -73,6 +74,7 @@ const STATUS_COLOR: Record<string, string> = {
   مكتملة: '#0A5A50',
   متأخرة: '#C4392E',
   جارية: '#CE8422',
+  مستحقة: '#A6691A',
   قادمة: '#8C9A97',
 }
 
@@ -709,6 +711,73 @@ function CircleView({
           {t('تسجيل مساهمة')}
         </button>
       )}
+      {/* مساهمات الأعضاء بانتظار موافقة المسؤول (ملف المالك). */}
+      {rosca && (() => {
+        const rows = plan.cycles.flatMap((c) =>
+          c.pending.filter((p) => rosca.manager || rosca.myNames.some((n) => n && p.member.includes(n)) || (!!rosca.fnd && p.member.includes(rosca.fnd))).map((p) => ({ c, p })),
+        )
+        if (!rows.length) return null
+        return (
+          <div data-testid="rosca-pending" className="mt-3 rounded-field border border-gold/40 bg-gold-soft p-3">
+            <p className="text-[13px] font-extrabold text-gold-dark">
+              {rosca.manager ? `${t('مساهمات بانتظار موافقتك')} (${rows.length})` : t('مساهماتك بانتظار موافقة المسؤول')}
+            </p>
+            {rows.map(({ c, p }) => (
+              <div key={`${c.index}-${p.id}`} className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
+                <span className="min-w-0 flex-1 font-bold text-title">
+                  {shown(p.member)} — {money(p.amount, cur)} — {t('الدورة')} {c.index}
+                  {p.date ? ` · ${p.date}` : ''}
+                </span>
+                {p.receipt && <FileButton file={{ localPath: p.receipt }} label="المرفق" />}
+                {rosca.manager && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true)
+                        setError('')
+                        try {
+                          await decideRoscaPayment(rosca.entry, c.index, p.id, true, rosca.fnd, rosca.myNames)
+                          await qc.invalidateQueries({ queryKey: ['shared'] })
+                          rosca.onChanged('تم اعتماد المساهمة')
+                        } catch (e) {
+                          setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+                        } finally {
+                          setBusy(false)
+                        }
+                      }}
+                      className="h-8 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white"
+                    >
+                      {t('موافقة')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true)
+                        setError('')
+                        try {
+                          await decideRoscaPayment(rosca.entry, c.index, p.id, false, rosca.fnd, rosca.myNames)
+                          await qc.invalidateQueries({ queryKey: ['shared'] })
+                          rosca.onChanged('تم رفض المساهمة')
+                        } catch (e) {
+                          setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+                        } finally {
+                          setBusy(false)
+                        }
+                      }}
+                      className="h-8 rounded-inner border border-danger px-3 text-[12px] font-extrabold text-danger"
+                    >
+                      {t('رفض')}
+                    </button>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )
+      })()}
       <Block title="الدورات" count={plan.cycles.length}>
         {plan.cycles.map((c) => {
           const status = cycleStatus(plan, c, today)
@@ -831,6 +900,7 @@ function CircleView({
           startIndex={form.index}
           member={form.member}
           pickCycle={form.pickCycle}
+          pendingApproval={!rosca.manager}
           onClose={() => setForm(null)}
           onDone={(message) => {
             setForm(null)
@@ -920,6 +990,7 @@ function RoscaPaymentForm({
   startIndex,
   member,
   pickCycle,
+  pendingApproval = false,
   onClose,
   onDone,
 }: {
@@ -931,6 +1002,8 @@ function RoscaPaymentForm({
   startIndex: number
   member?: string
   pickCycle: boolean
+  /** عضو غير المسؤول: المساهمة «بانتظار الموافقة» حتى يعتمدها المسؤول. */
+  pendingApproval?: boolean
   onClose: () => void
   onDone: (message: string) => void
 }) {
@@ -966,10 +1039,10 @@ function RoscaPaymentForm({
     setError('')
     try {
       const receipt = file ? await uploadDeviceFile(file) : ''
-      await addRoscaPayment(entry, index, payer, amount, dmy, note, receipt)
+      await addRoscaPayment(entry, index, payer, amount, dmy, note, receipt, pendingApproval)
       await qc.invalidateQueries({ queryKey: ['shared'] })
       setConfirming(false)
-      onDone('تم تسجيل المساهمة بنجاح')
+      onDone(pendingApproval ? 'أُرسلت المساهمة إلى المسؤول — تُحسب بعد موافقته' : 'تم تسجيل المساهمة بنجاح')
     } catch (e) {
       setError(e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
     } finally {

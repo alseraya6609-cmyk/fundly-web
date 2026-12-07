@@ -8,6 +8,7 @@ import { useCalendar } from '@/lib/calendar'
 import { askPermission, dueReminders, freshInbox, inboxNotice, notifyPermission, planReminders, reminderSettings, showNotice } from '@/lib/notify'
 import { registerWebPush, setPushLanguage, webPushConfigured, type PushState } from '@/lib/webPush'
 import { ALARM_EVENT, DEFAULT_TONE, TONES, alarmSettings, playAlarm, ringing, saveAlarmSettings, stopAlarm, type AlarmSettings } from '@/lib/alarm'
+import { planAlarms, useAlarms } from '@/lib/alarms'
 
 /*
   الإشعارات في الموقع (FundlyNotifications / FundlyPush في التطبيق):
@@ -59,6 +60,30 @@ function ReminderNotifier({ userId }: { userId: string }) {
     const id = window.setInterval(tick, 60_000)
     return () => window.clearInterval(id)
   }, [planned, userId, navigate])
+  return null
+}
+
+/** «المنبّه» في الرئيسية: يرنّ في وقته والموقع مفتوح (والإشعار إن سُمح به)، كل 15 ثانية. */
+function AlarmNotifier({ userId }: { userId: string }) {
+  const { t } = useI18n()
+  const navigate = useNavigate()
+  const alarms = useAlarms()
+  useEffect(() => {
+    if (!alarms.data?.length) return
+    const tick = () => {
+      const planned = planAlarms(alarms.data ?? [], new Date(), t)
+      for (const p of dueReminders(userId, planned, new Date(), 5)) {
+        showNotice(`${p.key}@${p.at.getTime()}`, p.title, p.body, () => {
+          stopAlarm()
+          navigate('/alarms')
+        })
+        playAlarm(p.title)
+      }
+    }
+    tick()
+    const id = window.setInterval(tick, 15_000)
+    return () => window.clearInterval(id)
+  }, [alarms.data, userId, navigate, t])
   return null
 }
 
@@ -116,6 +141,7 @@ export function Notifier() {
   return (
     <>
       {user && permission === 'granted' && <ReminderNotifier userId={user.id} />}
+      {user && <AlarmNotifier userId={user.id} />}
       <AlarmBar />
     </>
   )

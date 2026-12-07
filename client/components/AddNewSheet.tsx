@@ -57,8 +57,9 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
         types: on('assets')
           ? [
               { key: 'asset-property', label: 'عقار', icon: Building2, to: '/assets?add=property' },
-              { key: 'asset-business', label: 'نشاط تجاري', icon: Store, to: '/assets?add=activity' },
+              // بالترتيب: عقار، مركبة، نشاط تجاري (ملف المالك).
               { key: 'asset-vehicle', label: 'مركبة', icon: Car, to: '/assets?add=vehicle' },
+              { key: 'asset-business', label: 'نشاط تجاري', icon: Store, to: '/assets?add=activity' },
             ]
           : [],
       },

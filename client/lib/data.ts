@@ -599,7 +599,7 @@ export function useCalendarRecords() {
   return { ...store, data }
 }
 
-export type SavedReminder = { id: string; title: string; module: string; expiryDate: string; remindBeforeDays?: number; time?: string; leadMinutes?: number }
+export type SavedReminder = { id: string; title: string; module: string; expiryDate: string; remindBeforeDays?: number; time?: string; leadMinutes?: number; kind?: string; repeat?: string }
 
 /** تذكيرات الانتهاء المحفوظة (AppRemindersStore ← app_expiry_reminders_v1). */
 export function useSavedReminders() {

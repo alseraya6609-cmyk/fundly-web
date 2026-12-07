@@ -478,14 +478,19 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
       const expiry = r.expiryDate ? new Date(r.expiryDate) : null
       if (!expiry || Number.isNaN(expiry.getTime())) continue
       const day = new Date(expiry.getFullYear(), expiry.getMonth(), expiry.getDate())
-      if (assetModules.has(r.module) && !r.id.includes('payment') && !r.id.startsWith('vehicle_hourly_end_') && day <= in30) assetsDocs += 1
+      const kind = String(r.kind ?? '').trim()
+      // بنود «المتابعة والتخطيط» للأصل مواعيد لا مستندات.
+      if (!kind && assetModules.has(r.module) && !r.id.includes('payment') && !r.id.startsWith('vehicle_hourly_end_') && day <= in30) assetsDocs += 1
+      const rep = kind ? String(r.repeat ?? '').trim() : ''
+      const recurring = !!rep && !rep.includes('بدون') && !rep.includes('لا يتكرر')
       cal.push(
         item({
           title: r.title,
           module: r.module,
-          date: day,
+          date: recurring ? nextOccurrence(day, rep, today) : day,
           sourceId: r.id,
-          entryType: savedReminderKind(r.id, r.title),
+          ...(recurring ? { repeat: rep } : {}),
+          entryType: kind || savedReminderKind(r.id, r.title),
           remindBeforeDays: Number(r.remindBeforeDays ?? 0) || 0,
           // الإيجار بالساعات: ساعة الانتهاء والتنبيه قبلها بالدقائق.
           ...(r.time ? { time: String(r.time) } : {}),
@@ -580,6 +585,8 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
             entryType: kind,
             time: str(extra['الوقت']),
             repeat: recurring ? repeat : '',
+            // «تفعيل تذكير» + «وقت التذكير»: تنبيه قبل الموعد.
+            leadMinutes: str(extra['تفعيل تذكير']) === 'نعم' ? reminderLeadMinutes(str(extra['وقت التذكير'])) : -1,
             to,
           }),
         )

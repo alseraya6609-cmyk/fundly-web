@@ -40,7 +40,8 @@ import { useStore } from '@/lib/data'
 import { ContractTermsPage } from '@/components/ContractTerms'
 import { cn } from '@/lib/format'
 import { errorText, supabase } from '@/lib/supabase'
-import { cleanNickname, myNickname, nicknameProblem, setNickname, useMyNickname } from '@/lib/nickname'
+import { NICK_RULES, cleanNickname, filterNickInput, myNickname, nicknameProblem, setNickname, useMyNickname } from '@/lib/nickname'
+import { NicknameEditor } from '@/components/NicknameEditor'
 import { BirthdaySheet } from '@/components/Birthday'
 import { StoreError } from '@/lib/storeWrite'
 import {
@@ -191,23 +192,30 @@ function SettingsHub() {
   const birthday = String(d['settings_profile_birthday'] ?? '').trim()
   const [showBirthday, setShowBirthday] = useState(false)
   const nickname = useMyNickname()
+  const [nickOpen, setNickOpen] = useState(false)
+  // أول حرف من كل كلمة كبير (الأسماء بالإنجليزية).
+  const capitalize = (v: string) => v.split(' ').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
   return (
     <div>
       <PageHeader icon={SettingsIcon} color="#0A5A50" title="الإعدادات" />
       {/* الاسم، وتحته الرقم التعريفي وبجانبه اسم المستخدم (تلقائيًا)، وتحتهما
           تاريخ الميلاد زرًّا يفتح معلوماته. البريد في «البيانات الشخصية» وحدها. */}
       <div className="card mb-3 p-4">
-        <Link to="/settings/profile" data-testid="settings-profile-header" className="flex items-center gap-3 rounded-inner hover:bg-line/40">
+        {/* بلا سهم ولا رابط: «البيانات الشخصية» تحته للعرض والتعديل. */}
+        <div data-testid="settings-profile-header" className="flex items-center gap-3">
           {photo ? <img src={imageSrc(photo)} alt="" className="size-14 rounded-full object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand"><UserRound className="size-7" /></span>}
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[17px] font-extrabold text-title">{name || t('صاحب الحساب')}</span>
+            <span className="block truncate text-[17px] font-extrabold text-title">{name ? capitalize(name) : t('صاحب الحساب')}</span>
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
               {profile?.fnd_id && <span data-testid="profile-header-fnd" className="ltr font-extrabold text-brand">{profile.fnd_id}</span>}
-              {nickname && <span data-testid="profile-header-nickname" className="ltr font-bold text-muted">@{nickname}</span>}
+              {/* بجانب الرقم: اسم المستخدم، أو «اسم المستخدم (اختياري)» يُضغط لتسجيله. */}
+              <button type="button" data-testid="profile-header-nickname" onClick={() => setNickOpen(true)} className={nickname ? 'ltr font-bold text-muted' : 'text-[12px] font-extrabold text-brand-mid underline'}>
+                {nickname ? `@${nickname}` : t('اسم المستخدم (اختياري)')}
+              </button>
             </span>
           </span>
-          <Chevron />
-        </Link>
+        </div>
+        {nickOpen && <NicknameEditor open current={nickname} onClose={() => setNickOpen(false)} />}
         <button
           type="button"
           data-testid="profile-header-birthday"
@@ -409,7 +417,7 @@ function ProfileSettings() {
             <input dir="auto" value={form.family} placeholder={t('اسم القبيلة أو العائلة')} onChange={(e) => set({ family: e.target.value })} className={inputClass} />
           </Field>
           {/* الاسم المختصر (Nickname) — مثل سناب شات: يضيفك به الآخرون بدل الرقم التعريفي. */}
-          <Field label="الاسم المختصر (Nickname)">
+          <Field label="اسم المستخدم (اختياري)">
             <div className="relative">
               <AtSign className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted" />
               <input
@@ -419,12 +427,12 @@ function ProfileSettings() {
                 autoCorrect="off"
                 spellCheck={false}
                 value={nick}
-                placeholder={t('مثل: zain_99')}
-                onChange={(e) => setNick(e.target.value)}
+                placeholder="zain99"
+                onChange={(e) => setNick(filterNickInput(e.target.value))}
                 className={cn(inputClass, 'pe-9')}
               />
             </div>
-            <span className="text-[11px] leading-relaxed text-muted">{t('يضيفك به الآخرون بدل الرقم التعريفي. من 3 إلى 20 حرفًا إنجليزيًا صغيرًا أو رقمًا أو _ أو . ويبدأ بحرف، ولا يتكرر لشخصين.')}</span>
+            <span className="text-[11px] leading-relaxed text-muted">{t(`يضيفك به الآخرون بدل الرقم التعريفي. ${NICK_RULES}`)}</span>
           </Field>
           {/* «اسمي الظاهر للآخرين» حُذف كما في التطبيق: مرسل الطلب يحدد الاسم. */}
           <Field label="البريد الإلكتروني">

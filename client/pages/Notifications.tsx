@@ -62,6 +62,17 @@ export function useUnreadAlerts(): number {
   }, [metrics.calendarItems, settings.enabled, settings.leadDays, settings.expiry, store.data])
 }
 
+/** لحظة وصول التنبيه: موعده إن حلّ، وإلا بداية التذكير قبله. */
+function alertMoment(item: CalItem, defaultLead: number) {
+  const now = Date.now()
+  const due = item.date.getTime()
+  if (due <= now) return due
+  if (item.leadMinutes >= 0) return Math.min(now, due - item.leadMinutes * 60_000)
+  const lead = item.remindBeforeDays >= 0 ? item.remindBeforeDays : defaultLead
+  const from = new Date(item.date.getFullYear(), item.date.getMonth(), item.date.getDate() - lead).getTime()
+  return Math.min(now, from)
+}
+
 export default function Notifications() {
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -69,7 +80,8 @@ export default function Notifications() {
   const { user } = useSession()
   const store = useStore()
   const { loading, metrics } = useMetrics()
-  const [tab, setTab] = useState<Tab>('all')
+  // يُفتح على «غير المقروء» (ملف المالك)، و«الكل» بضغطة.
+  const [tab, setTab] = useState<Tab>('unread')
   const [error, setError] = useState('')
   const tickets = useQuery({
     queryKey: ['support', user?.id, 'center'],
@@ -94,7 +106,8 @@ export default function Notifications() {
     const today = new Date()
     return metrics.calendarItems
       .filter((i) => isAlertDue(i, today, settings.leadDays, settings.expiry) && !dismissed.has(keyFor(i)))
-      .sort((a, b) => a.date.getTime() - b.date.getTime())
+      // الأحدث أولًا (ملف المالك): بلحظة وصول التنبيه لا بتاريخ الموعد.
+      .sort((a, b) => alertMoment(b, settings.leadDays) - alertMoment(a, settings.leadDays) || a.date.getTime() - b.date.getTime())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [metrics.calendarItems, settings.enabled, settings.leadDays, settings.expiry, store.data])
 

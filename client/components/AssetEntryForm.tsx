@@ -45,9 +45,15 @@ export function AssetEntryForm({
 }) {
   const { t } = useI18n()
   const qc = useQueryClient()
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(group.fields.map((f) => [f.label, String(entry?.data?.[f.label] ?? '')])),
-  )
+  const [values, setValues] = useState<Record<string, string>>(() => {
+    const init: Record<string, string> = Object.fromEntries(group.fields.map((f) => [f.label, String(entry?.data?.[f.label] ?? '')]))
+    // «تاريخ الطلب» في الصيانة الجديدة: اليوم، ويمكن تغييره (ملف المالك).
+    if (!entry && 'تاريخ الطلب' in init && !init['تاريخ الطلب']) {
+      const now = new Date()
+      init['تاريخ الطلب'] = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`
+    }
+    return init
+  })
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
@@ -135,7 +141,7 @@ export function AssetEntryForm({
               </div>
             )
           return (
-            <label key={f.label} className={cn('flex flex-col gap-1', (f.multiline || !(f.date || f.numeric)) && 'col-span-2')}>
+            <label key={f.label} className={cn('flex flex-col gap-1', (f.multiline || !(f.date || f.time || f.numeric)) && 'col-span-2')}>
               {label}
               {f.options ? (
                 <select value={v} onChange={(e) => set(f.label, e.target.value)} className={inputClass}>
@@ -146,6 +152,8 @@ export function AssetEntryForm({
                     </option>
                   ))}
                 </select>
+              ) : f.time ? (
+                <input type="time" dir="ltr" value={v} onChange={(e) => set(f.label, e.target.value)} className={inputClass} />
               ) : f.date ? (
                 <input type="date" value={toInputDate(v)} onChange={(e) => set(f.label, fromInputDate(e.target.value))} className={inputClass} />
               ) : f.multiline ? (

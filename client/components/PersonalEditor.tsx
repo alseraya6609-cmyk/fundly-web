@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { BadgeCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Loader2, Paperclip, Plus, X } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Loader2, Paperclip, Plus, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { revealField } from '@/lib/reveal'
 import { cn } from '@/lib/format'
@@ -52,7 +52,7 @@ import {
 import { Sheet } from './ui'
 import { Confirm } from './Confirm'
 import { GeoFieldButton, PlaceModes } from './PlaceModes'
-import { FndOrNicknameField, NicknameButton, PeoplePickSheet } from './FndPick'
+import { FndOrNicknameField, PeoplePickSheet } from './FndPick'
 import { AttachmentPreview, namedFile } from '@/components/DocName'
 
 const GEO_FIELD = 'الموقع الجغرافي'
@@ -362,23 +362,21 @@ function CustodyRecipient({ values, set, me }: { values: Values; set: (l: string
   const approval = (values[CUSTODY_APPROVAL_LABEL] ?? '') === CUSTODY_APPROVAL_REQUIRED
   return (
     <div className="col-span-2 flex flex-col gap-2">
-      <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">
-          {t('المستلم (الرقم التعريفي)')}
-          <span className="text-danger"> *</span>
-        </span>
-        <div className="flex gap-2">
-          <input dir="ltr" value={id} placeholder="FND-XXXX-XXXX" onChange={(e) => set(CUSTODY_ID_LABEL, e.target.value)} className={inputClass} />
-          {/* أو بالاسم المختصر (Nickname). */}
-          <NicknameButton onPick={(fnd) => set(CUSTODY_ID_LABEL, fnd)} />
-        </div>
-      </label>
-      {found ? (
-        <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-brand-mid">
-          <BadgeCheck className="size-4" />
-          {t('المستلم')}: {found}
-        </p>
-      ) : (
+      <span className="text-[12.5px] font-extrabold text-title">
+        {t('المستلم')}
+        <span className="text-danger"> *</span>
+      </span>
+      {/* الرقم التعريفي أو اسم المستخدم في سطر واحد (واحد منهما). */}
+      <FndOrNicknameField
+        testId="custody-holder-fnd"
+        value={id}
+        onChange={(fnd) => set(CUSTODY_ID_LABEL, fnd)}
+        onName={(name) => set('اسم المستلم', name)}
+        fndLabel="الرقم التعريفي"
+        nickLabel="اسم المستخدم"
+      />
+      {/* اسم صاحب الرقم يظهر تحت الخانتين؛ رقم جديد بلا اسم: يُكتب مرة. */}
+      {found ? null : (
         isValidFnd(normalizeFnd(id)) && (
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">

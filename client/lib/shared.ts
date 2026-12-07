@@ -86,7 +86,8 @@ export function awaitingCount(details: D, createdAt: string | null | undefined, 
   const creator = str(details['معرف المنشئ'])
   if (!me || !creator) return 0
   if (creator === me) return pendingInvitees(details, createdAt, me).length
-  return pendingInvitees(details, createdAt, creator).filter((n) => !n.includes(me)).length
+  // دعوتي أنا لم أقبلها بعد تُعدّ أيضًا: لا مصروف قبل القبول (ملف المالك).
+  return pendingInvitees(details, createdAt, creator).length
 }
 
 /** أسماء الأعضاء (بأرقامهم) الذين لم يردوا على دعوة المنشئ [me] ودعوتهم سارية. */
@@ -360,13 +361,19 @@ export function settleTransfers(d: D, memberList: string[]): Transfer[] {
 
 // ---------------- RoscaLedger ----------------
 
-export type RoscaPayment = { id: string; member: string; amount: number; date: string; note: string; receipt: string }
+/** status: '' معتمدة، «بانتظار الموافقة» من عضو غير المسؤول حتى يعتمدها، «مرفوضة». */
+export type RoscaPayment = { id: string; member: string; amount: number; date: string; note: string; receipt: string; status: string }
+export const ROSCA_PENDING = 'بانتظار الموافقة'
+export const ROSCA_REJECTED = 'مرفوضة'
 
 export type RoscaCycle = {
   index: number
   dueDate: Date | null
   receiver: string
+  /** المعتمدة وحدها (تُحسب في الدفع والتحصيل). */
   payments: RoscaPayment[]
+  /** بانتظار موافقة المسؤول — لا تُحسب حتى تُعتمد. */
+  pending: RoscaPayment[]
   share: number
   membersCount: number
   payoutDate: string
@@ -442,15 +449,18 @@ export function roscaPlan(details: D, memberList: string[]): RoscaPlan {
   const cycles: RoscaCycle[] = []
   for (let i = 1; i <= count; i++) {
     const saved = (data[String(i)] && typeof data[String(i)] === 'object' ? data[String(i)] : {}) as Record<string, unknown>
-    const payments = (Array.isArray(saved['payments']) ? (saved['payments'] as Record<string, unknown>[]) : [])
+    const all = (Array.isArray(saved['payments']) ? (saved['payments'] as Record<string, unknown>[]) : [])
       .filter((p) => p && typeof p === 'object')
-      .map((p) => ({ id: str(p['id']), member: str(p['member']), amount: num(p['amount']), date: str(p['date']), note: str(p['note']), receipt: str(p['receipt']) }))
+      .map((p) => ({ id: str(p['id']), member: str(p['member']), amount: num(p['amount']), date: str(p['date']), note: str(p['note']), receipt: str(p['receipt']), status: str(p['status']) }))
+    const payments = all.filter((p) => p.status !== ROSCA_PENDING && p.status !== ROSCA_REJECTED)
+    const pending = all.filter((p) => p.status === ROSCA_PENDING)
     const savedReceiver = str(saved['receiver'])
     cycles.push({
       index: i,
       dueDate: start ? cycleDate(start, frequency, i - 1) : null,
       receiver: savedReceiver || (memberList.length >= i ? memberList[i - 1] : ''),
       payments,
+      pending,
       share,
       membersCount: memberList.length,
       payoutDate: str(saved['payout']),
@@ -464,6 +474,8 @@ export function roscaPlan(details: D, memberList: string[]): RoscaPlan {
 export function cycleStatus(plan: RoscaPlan, c: RoscaCycle, today: Date): string {
   if (cycleComplete(c)) return 'مكتملة'
   if (c.dueDate && c.dueDate < today) return 'متأخرة'
+  // حلّ موعدها اليوم ولم تكتمل: «مستحقة» (ملف المالك).
+  if (c.dueDate && c.dueDate.getTime() === new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) return 'مستحقة'
   if (!plan.current || c.index !== plan.current.index) return 'قادمة'
   return 'جارية'
 }

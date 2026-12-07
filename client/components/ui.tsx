@@ -88,7 +88,7 @@ export function SearchField({
   const { t } = useI18n()
   return (
     // شكل البحث الموحّد في كل الصفحات (AppSearchBox في التطبيق).
-    <label data-testid="search-field" className="flex h-[52px] items-center gap-3 rounded-[18px] border border-line bg-white px-4 shadow-[0_4px_14px_rgba(2,46,42,0.06)] focus-within:border-gold">
+    <label data-testid="search-field" className="flex h-[52px] items-center gap-3 rounded-[18px] border border-[#ECEFEE] bg-white px-4 shadow-[0_4px_14px_rgba(2,46,42,0.06)]">
       <Search className="size-5 shrink-0 text-muted" />
       <input
         value={value}
