@@ -44,6 +44,7 @@ import {
   yearOf,
   type Draft,
   type Receipt,
+  shownStatusOf,
 } from '@/lib/salary'
 import { Chip, Empty, ErrorBox, Loading, PageHeader, SearchField, Sheet } from '@/components/ui'
 import { Confirm } from '@/components/Confirm'
@@ -153,7 +154,7 @@ export default function Salary() {
                 </span>
                 <span className="flex flex-col items-end gap-1">
                   <span className="text-[13px] font-extrabold text-ink">{moneyOf(r.paid, r.currency, t)}</span>
-                  <span className={cn('rounded-full px-2 py-0.5 text-[10.5px] font-extrabold', STATUS_TONE[r.status] ?? 'bg-surface text-sub')}>{t(r.status)}</span>
+                  <span className={cn('rounded-full px-2 py-0.5 text-[10.5px] font-extrabold', STATUS_TONE[r.status] ?? 'bg-surface text-sub')}>{shownStatusOf(r, tab === 0, t)}</span>
                 </span>
               </button>
             ))}
@@ -249,7 +250,7 @@ function ReceiptDetails({ r, asOwner, onEdit, onPrint, onDone }: { r: Receipt; a
         <div className="flex items-center gap-2">
           <ReceiptText className="size-5" />
           <p className="flex-1 text-[13px] font-extrabold">{t(isSalary(r) ? 'سند قبض راتب' : 'سند قبض')}</p>
-          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold">{t(r.status)}</span>
+          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold">{shownStatusOf(r, asOwner, t)}</span>
         </div>
         <p className="mt-2 text-[18px] font-extrabold">{titleOf(r, t)}</p>
         <p className="mt-2 text-[11.5px] opacity-80">{t('المبلغ المدفوع')}</p>

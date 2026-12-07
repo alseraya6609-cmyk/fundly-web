@@ -110,6 +110,14 @@ export function periodLabel(r: Receipt, tr: (x: string) => string = (x) => x): s
   return `${tr(MONTHS[m - 1])} ${y}`
 }
 /** «راتب مارس 2026» أو بيان السند العام. */
+/** الحالة كما تُعرض (ملف المالك): «بانتظار توقيع الطرف الآخر» / «بانتظار توقيعك»، و«تم التوقيع على راتب شهر …». */
+export function shownStatusOf(r: Receipt, asOwner = true, tr: (x: string) => string = (x) => x): string {
+  if (r.status === PENDING && r.sign_mode === SIGN_REMOTE) return tr(asOwner ? 'بانتظار توقيع الطرف الآخر' : 'بانتظار توقيعك')
+  if (r.status === APPROVED && r.sign_mode !== SIGN_NONE && String(r.signature ?? '').trim())
+    return isSalary(r) ? `${tr('تم التوقيع على راتب شهر')} ${periodLabel(r, tr)}` : tr('تم التوقيع على السند')
+  return tr(r.status)
+}
+
 export function titleOf(r: Receipt, tr: (x: string) => string = (x) => x): string {
   return isSalary(r) ? `${tr('راتب')} ${periodLabel(r, tr)}` : r.description.trim() || tr('سند قبض')
 }

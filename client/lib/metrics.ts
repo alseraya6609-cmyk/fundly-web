@@ -245,6 +245,23 @@ export function entryOutcomeStatus(type: string, due: Date | null, details: Reco
   return null
 }
 
+/** أنواع حالتها من تاريخها وحده (ملف المالك، _datedStatusTypes في التطبيق). */
+const DATED_STATUS_TYPES = new Set(['المصروفات الشخصية', 'مصروف', 'إيراد', 'غرامة', 'دين / قرض / سلفة', 'ديون', 'قسط'])
+const CLOSED_PERSONAL = new Set(['مكتملة', 'مؤرشف', 'ملغاة', 'تمت التسوية', 'محذوف', 'مجمّدة'])
+
+/** _shownStatus لهذه الأنواع: بتاريخ نشطة / متأخرة / مكتملة، وبلا تاريخ '' (بلا حالة). null: نوع آخر. */
+export function datedTypeStatus(type: string, stored: string, dueRaw: unknown, details: Record<string, unknown>, total: number): string | null {
+  if (!DATED_STATUS_TYPES.has(type)) return null
+  if (CLOSED_PERSONAL.has(stored)) return stored
+  const today = startOfToday()
+  const due = parseDay(dueRaw)
+  const outcome = entryOutcomeStatus(type, due, details, total, today)
+  if (outcome) return outcome
+  if (!due) return ''
+  const follow = entryFollowDate(type, due, details, today)
+  return follow && follow < today ? 'متأخرة' : 'نشطة'
+}
+
 /** reminderLeadMinutes: «قبل ساعة» / «قبل N ساعة|يوم» بالدقائق. */
 export function reminderLeadMinutes(raw: string) {
   const s = latinDigits(raw.trim())

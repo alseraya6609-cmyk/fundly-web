@@ -125,6 +125,14 @@ export default function Home() {
     },
   }
   const shownOrder = moduleFilter === 'all' ? order : order.filter((id) => id === moduleFilter)
+  // ثلاثة أعمدة في الشاشة الكبيرة (lg): لا يبقى قسم وحده فلا تُعرَّض البطاقة الأخيرة.
+  const [largeScreen, setLargeScreen] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    const on = () => setLargeScreen(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
 
   // الطلبات: الواردة (بانتظار ردك أو اعتمادك) والصادرة (ما أرسلته).
   const incoming = (inbox.data?.length ?? 0) + lists.approvals.length
@@ -324,8 +332,11 @@ export default function Home() {
             {/* قبل وصول إعدادات الحساب لا تُرسم الأقسام الافتراضية، وإلا ظهر المخفي منها ثم اختفى. */}
             {store.isPending &&
               DEFAULT_ORDER.map((id) => <div key={id} aria-hidden className="card h-[178px] animate-pulse bg-line/60" />)}
-            {!store.isPending && shownOrder.map((id) => {
+            {!store.isPending && shownOrder.map((id, idx) => {
               const m = modules[id]
+              // القسم الأخير إن بقي وحده في المربعات: 80% من عرض السطر في المنتصف بشكل بطاقة القائمة (ملف المالك).
+              const wide = grid && !largeScreen && shownOrder.length % 2 === 1 && idx === shownOrder.length - 1
+              const g = grid && !wide
               return (
                 <Link
                   key={id}
@@ -333,19 +344,19 @@ export default function Home() {
                   data-testid={`home-module-${id}`}
                   // صورة المالك: البطاقة كلها بلون القسم الفاتح وحدّ رفيع منه.
                   style={{ background: `linear-gradient(180deg, ${tint(m.color, 0.05)}, ${tint(m.color, 0.11)})`, borderColor: tint(m.color, 0.24) }}
-                  className={cn('flex gap-3 rounded-card border p-4 transition-[filter] hover:brightness-[0.97]', grid ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center')}
+                  className={cn('flex gap-3 rounded-card border p-4 transition-[filter] hover:brightness-[0.97]', wide && 'col-span-2 w-[80%] justify-self-center', g ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center')}
                 >
                   {/* الأيقونة والعنوان (بسطرين إن لزم) وسطره الرمادي؛ السهم صار بجانب «مالية تحتاج متابعة». */}
-                  <div className={cn('flex gap-3', grid ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
+                  <div className={cn('flex gap-3', g ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
                     <span className="grid size-[46px] shrink-0 place-items-center rounded-icon text-white" style={{ background: `linear-gradient(135deg, ${lerp(m.color, '#ffffff', 0.14)}, ${lerp(m.color, '#000000', 0.08)})` }}>
                       <m.icon className="size-[23px]" strokeWidth={2} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className={cn('line-clamp-3 font-extrabold leading-snug text-title', grid ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]')}>{t(m.title)}</p>
+                      <p className={cn('line-clamp-3 font-extrabold leading-snug text-title', g ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]')}>{t(m.title)}</p>
                       <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
                     </div>
                   </div>
-                  <div className={cn('mt-auto flex flex-col gap-1', !grid && 'sm:mt-0 sm:w-[300px] sm:shrink-0')}>
+                  <div className={cn('mt-auto flex flex-col gap-1', !g && 'sm:mt-0 sm:w-[300px] sm:shrink-0')}>
                     {(
                       [
                         ['مالية تحتاج متابعة', Wallet, '#A6691A', follow[id][0]],
@@ -355,8 +366,8 @@ export default function Home() {
                       <div key={label} data-testid={`home-follow-${id}-${i}`} className="flex items-center gap-1.5">
                         <Icon className="size-4 shrink-0" style={{ color }} />
                         {/* بسطر واحد: يصغر الخط في المربعات الضيقة بدل القطع. */}
-                        <span className={cn('min-w-0 flex-1 whitespace-nowrap font-extrabold text-body', grid ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]')}>
-                          {t(label)}: <span className={grid ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>{metricsLoading ? '…' : n}</span>
+                        <span className={cn('min-w-0 flex-1 whitespace-nowrap font-extrabold text-body', g ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]')}>
+                          {t(label)}: <span className={g ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>{metricsLoading ? '…' : n}</span>
                         </span>
                         {/* السهم في مكانه، أكبر ومرفوع قليلًا. */}
                         {i === 0 ? <Chevron className="-mt-1.5 size-6 shrink-0" /> : <span className="w-6 shrink-0" />}

@@ -94,7 +94,7 @@ export function useRequestLists() {
     }
     for (const r of salary.data?.mine ?? []) {
       if (r.status !== SALARY_PENDING) continue
-      sent.push({ key: `r-${r.id}`, title: titleOf(r), label: 'بانتظار اعتماد', value: r.employee_name, to: `/salary?open=${r.id}`, at: r.created_at ?? '', kind: 'سند قبض', from: 'أنت', toName: r.employee_name })
+      sent.push({ key: `r-${r.id}`, title: titleOf(r), label: r.sign_mode === 'remote' ? 'بانتظار توقيع الطرف الآخر' : 'بانتظار اعتماد', value: r.employee_name, to: `/salary?open=${r.id}`, at: r.created_at ?? '', kind: 'سند قبض', from: 'أنت', toName: r.employee_name })
     }
     // تفويض أرسلتُه بالرقم التعريفي ولم يرد عليه المفوَّض بعد.
     for (const d of delegations.data ?? []) {

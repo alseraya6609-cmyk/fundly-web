@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AlarmClock, Archive, Ban, CheckCircle2, ClipboardList, FileText, HandCoins, LayoutGrid, Pencil, Plus, Receipt, RotateCcw, Trash2, TrendingUp, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
+import { AlarmClock, Archive, BadgeCheck, Ban, CheckCircle2, ClipboardList, FileText, HandCoins, LayoutGrid, Pencil, Plus, Receipt, RotateCcw, Table2, Trash2, TrendingUp, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useI18n } from '@/lib/i18n'
 import { encodeTarget, personalTarget } from '@/lib/delegations'
@@ -33,10 +33,17 @@ import { ModuleLinks } from '@/components/ModuleLinks'
 import { SHARED_FORMS } from '@/lib/sharedForm'
 import { iAmManager } from '@/lib/shared'
 import { errorText } from '@/lib/supabase'
+import { datedTypeStatus } from '@/lib/metrics'
 
 type Group = { key: string; label: string; icon: LucideIcon }
 
 /** صفحة «أنا» — الالتزامات الشخصية (personal_entries). */
+/** مصروف راتب (_isSalaryExpense في التطبيق): تصنيفه «رواتب» أو من سند قبض راتب. */
+function isSalaryExpense(e: Entry) {
+  const d = e.details ?? {}
+  return String(d['التصنيف الرئيسي'] ?? '').trim() === 'رواتب' || (String(d['سند القبض'] ?? '').trim() !== '' && e.title.startsWith('راتب'))
+}
+
 export function Personal() {
   const q = usePersonal()
   return (
@@ -149,11 +156,44 @@ function EntriesPage({
           (filter === 'all' || groupOf(e) === filter) &&
           matches(search, e.title, e.entry_type, typeLabel(e)) &&
           (!side ||
-            (side === 'passwords' ? e.entry_type === 'كلمات سر' : side === 'medicines' ? e.entry_type === 'أدوية' : e.entry_type === 'عهدة مالية' && custodyRole(e.details, fnd).role === side)),
+            (side === 'salary'
+              ? isSalaryExpense(e)
+              : side === 'passwords'
+                ? e.entry_type === 'كلمات سر'
+                : side === 'medicines'
+                  ? e.entry_type === 'أدوية'
+                  : e.entry_type === 'عهدة مالية' && custodyRole(e.details, fnd).role === side)),
       ),
     [shownAll, filter, search, groupOf, typeLabel, side, fnd],
   )
   const open = all.find((e) => e.id === params.get('open'))
+  const salaryPdf = useRecordShare()
+  /** «جدول الرواتب»: الاسم والبيان والمبلغ والتاريخ والحالة لكل راتب معروض. */
+  const salaryTableDoc = (rows: Entry[], letterhead: boolean) => {
+    const total = rows.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)
+    return {
+      title: t('جدول الرواتب'),
+      subtitle: 'SALARIES',
+      letterhead,
+      sections: [
+        {
+          title: t('الرواتب'),
+          pairs: [
+            [t('العدد'), String(rows.length)],
+            [t('الإجمالي'), money(total, t(currency))],
+          ] as [string, string][],
+          heads: ['الاسم', 'البيان', 'المبلغ', 'التاريخ', 'الحالة'].map((h) => t(h)),
+          rows: rows.map((e) => [
+            String(e.details?.['الفرد المرتبط'] ?? e.details?.['جهة الصرف'] ?? '—'),
+            e.title.split(' — ')[0],
+            money(e.amount, t(currencyOf(e.details, currency))),
+            e.due_date ? date(e.due_date) : '—',
+            t(e.status),
+          ]),
+        },
+      ],
+    }
+  }
 
   // «+ إضافة جديدة» في الرئيسية: ?add= يفتح نموذج الإضافة ثم يُحذف من الرابط.
   useEffect(() => {
@@ -230,6 +270,32 @@ function EntriesPage({
               {t(label)}
             </button>
           ))}
+        </div>
+      )}
+      {/* «مالية»: «راتب» يحصر كل ما دُفع راتبًا، ومعه «جدول الرواتب PDF» (ملف المالك). */}
+      {page === 'personal' && filter === 'financial' && (
+        <div className="mt-3 flex items-center gap-2">
+          <button
+            type="button"
+            data-testid="side-salary"
+            aria-pressed={side === 'salary'}
+            onClick={() => setSide(side === 'salary' ? '' : 'salary')}
+            className={
+              side === 'salary'
+                ? 'flex h-10 items-center gap-1.5 rounded-inner border-[1.4px] border-brand bg-brand-soft px-4 text-[12.5px] font-extrabold text-brand'
+                : 'flex h-10 items-center gap-1.5 rounded-inner border border-line bg-white px-4 text-[12.5px] font-extrabold text-title hover:bg-field'
+            }
+          >
+            <BadgeCheck className="size-4" />
+            {t('راتب')}
+          </button>
+          {side === 'salary' && (
+            <button type="button" data-testid="salary-table" onClick={() => salaryPdf.start((letterhead) => salaryTableDoc(list, letterhead))} className="flex h-10 items-center gap-1.5 rounded-inner px-3 text-[12.5px] font-extrabold text-brand hover:bg-brand-soft">
+              <Table2 className="size-4" />
+              {t('جدول الرواتب PDF')}
+            </button>
+          )}
+          {salaryPdf.ui}
         </div>
       )}
       {/* «المتابعة والتذكير»: إضافة مهمة أو تذكير من الصفحة نفسها. */}
@@ -871,7 +937,13 @@ function EntryDetails({
         {Number(entry.amount) > 0 && <InfoRow label="المبلغ" value={money(entry.amount, t(currencyOf(entry.details, currency)))} />}
         {(money$.pay || money$.increase) && <InfoRow label="المتبقي" value={money(remainingOf(entry), t(ownCurrency))} />}
         <InfoRow label="التاريخ" value={date(entry.due_date)} />
-        <InfoRow label="الحالة" value={(page === 'personal' && assignmentPendingLabel(entry, me.fnd, t)) || t(entry.status)} />
+        {(() => {
+          // المصروف والإيراد والغرامة والدين والقسط: الحالة من التاريخ، وبلا تاريخ بلا حالة.
+          const pending = page === 'personal' ? assignmentPendingLabel(entry, me.fnd, t) : ''
+          const dated = page === 'personal' && !pending ? datedTypeStatus(entry.entry_type, entry.status, entry.due_date, entry.details ?? {}, Number(entry.amount) || 0) : null
+          if (dated === '') return null
+          return <InfoRow label="الحالة" value={pending || t(dated ?? entry.status)} />
+        })()}
         {fields.map(([key, value]) => (
           <InfoRow
             key={key}
