@@ -16,16 +16,35 @@ import { namedFile } from '@/components/DocName'
   المرفق الأول أو يُضاف بجانبه.
 */
 
-const SAVED: Record<string, string> = { مهمة: 'المهمة', موعد: 'الموعد', عادة: 'العادة', تذكير: 'التذكير', ملاحظات: 'الملاحظات', ملاحظة: 'الملاحظة', مستند: 'المستند' }
+const SAVED: Record<string, string> = {
+  مهمة: 'المهمة',
+  موعد: 'الموعد',
+  عادة: 'العادة',
+  تذكير: 'التذكير',
+  ملاحظات: 'الملاحظات',
+  ملاحظة: 'الملاحظة',
+  مستند: 'المستند',
+}
 const saved = (type: string) => SAVED[type] ?? type
-const fieldClass = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
+const fieldClass =
+  'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
 const toDmy = (v: string) => {
   if (!v) return ''
   const [y, m, d] = v.split('-').map((x) => parseInt(x, 10))
   return `${d}/${m}/${y}`
 }
 
-function FollowupForm({ entry, type, onClose, onDone }: { entry: Entry; type: string; onClose: () => void; onDone: (m: string) => void }) {
+function FollowupForm({
+  entry,
+  type,
+  onClose,
+  onDone,
+}: {
+  entry: Entry
+  type: string
+  onClose: () => void
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [title, setTitle] = useState('')
@@ -39,7 +58,13 @@ function FollowupForm({ entry, type, onClose, onDone }: { entry: Entry; type: st
     setBusy(true)
     setError('')
     try {
-      await addFollowup(entry, { النوع: type, العنوان: title, التفاصيل: details, التاريخ: toDmy(dateValue), الوقت: time })
+      await addFollowup(entry, {
+        النوع: type,
+        العنوان: title,
+        التفاصيل: details,
+        التاريخ: toDmy(dateValue),
+        الوقت: time,
+      })
       await qc.invalidateQueries({ queryKey: ['personal'] })
       setConfirming(false)
       onDone(`${t('تم حفظ')} ${t(saved(type))} ${t('بنجاح')}`)
@@ -64,7 +89,14 @@ function FollowupForm({ entry, type, onClose, onDone }: { entry: Entry; type: st
         </label>
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('التفاصيل')}</span>
-          <textarea rows={2} dir="auto" value={details} placeholder={`${t('أوصف')} ${t(type)}`} onChange={(e) => setDetails(e.target.value)} className={`${fieldClass} h-auto py-3`} />
+          <textarea
+            rows={2}
+            dir="auto"
+            value={details}
+            placeholder={`${t('أوصف')} ${t(type)}`}
+            onChange={(e) => setDetails(e.target.value)}
+            className={`${fieldClass} h-auto py-3`}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
@@ -75,7 +107,9 @@ function FollowupForm({ entry, type, onClose, onDone }: { entry: Entry; type: st
           <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={fieldClass} />
         </label>
       </div>
-      {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && !confirming && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -104,7 +138,15 @@ function FollowupForm({ entry, type, onClose, onDone }: { entry: Entry; type: st
   )
 }
 
-export function FollowupPanel({ entry, canWrite, onChanged }: { entry: Entry; canWrite: boolean; onChanged: (m: string) => void }) {
+export function FollowupPanel({
+  entry,
+  canWrite,
+  onChanged,
+}: {
+  entry: Entry
+  canWrite: boolean
+  onChanged: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const rows = followupsOf(entry.details ?? {})
@@ -139,7 +181,9 @@ export function FollowupPanel({ entry, canWrite, onChanged }: { entry: Entry; ca
             <div key={i} className="card-inner flex items-start justify-between gap-2 px-3 py-2">
               <div className="min-w-0">
                 <p className="text-[12.5px] font-extrabold text-ink">
-                  <span className="me-1.5 rounded-full bg-brand-soft px-2 py-0.5 text-[10.5px] text-brand">{t(r['النوع'] || 'أخرى')}</span>
+                  <span className="me-1.5 rounded-full bg-brand-soft px-2 py-0.5 text-[10.5px] text-brand">
+                    {t(r['النوع'] || 'أخرى')}
+                  </span>
                   <span dir="auto">{r['العنوان']}</span>
                 </p>
                 {r['التفاصيل'] && (
@@ -147,10 +191,19 @@ export function FollowupPanel({ entry, canWrite, onChanged }: { entry: Entry; ca
                     {r['التفاصيل']}
                   </p>
                 )}
-                {(r['التاريخ'] || r['الوقت']) && <p className="mt-0.5 text-[11px] text-muted">{[r['التاريخ'], r['الوقت']].filter(Boolean).join(' ')}</p>}
+                {(r['التاريخ'] || r['الوقت']) && (
+                  <p className="mt-0.5 text-[11px] text-muted">
+                    {[r['التاريخ'], r['الوقت']].filter(Boolean).join(' ')}
+                  </p>
+                )}
               </div>
               {canWrite && (
-                <button type="button" aria-label={t('حذف من المتابعة')} onClick={() => (setError(''), setRemoving(r))} className="grid size-8 shrink-0 place-items-center rounded-inner text-danger hover:bg-danger-soft">
+                <button
+                  type="button"
+                  aria-label={t('حذف من المتابعة')}
+                  onClick={() => (setError(''), setRemoving(r))}
+                  className="grid size-8 shrink-0 place-items-center rounded-inner text-danger hover:bg-danger-soft"
+                >
                   <Trash2 className="size-4" />
                 </button>
               )}
@@ -161,7 +214,12 @@ export function FollowupPanel({ entry, canWrite, onChanged }: { entry: Entry; ca
       {canWrite && (
         <div className="mt-2 flex flex-wrap gap-2">
           {FOLLOWUP_TYPES.map((x) => (
-            <button key={x} type="button" onClick={() => setType(x)} className="flex h-9 items-center gap-1 rounded-inner border border-line bg-white px-3 text-[12.5px] font-bold text-ink hover:border-brand hover:text-brand">
+            <button
+              key={x}
+              type="button"
+              onClick={() => setType(x)}
+              className="flex h-9 items-center gap-1 rounded-inner border border-line bg-white px-3 text-[12.5px] font-bold text-ink hover:border-brand hover:text-brand"
+            >
               <Plus className="size-3.5" />
               {t(x)}
             </button>
@@ -184,7 +242,14 @@ export function FollowupPanel({ entry, canWrite, onChanged }: { entry: Entry; ca
           </label>
         </div>
       )}
-      {type && <FollowupForm entry={entry} type={type} onClose={() => setType(null)} onDone={(m) => (setType(null), onChanged(m))} />}
+      {type && (
+        <FollowupForm
+          entry={entry}
+          type={type}
+          onClose={() => setType(null)}
+          onDone={(m) => (setType(null), onChanged(m))}
+        />
+      )}
       <Confirm
         open={!!removing}
         title="حذف من المتابعة"

@@ -10,7 +10,8 @@ import { Sheet } from './ui'
 
 // date.weekday في Dart يبدأ بالاثنين؛ getDay في JS يبدأ بالأحد.
 const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
-const fmt = (d: Date) => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
+const fmt = (d: Date) =>
+  `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
 
 export type BirthdayInfo = { birth: Date; next: Date; age: number; daysLeft: number }
 
@@ -26,7 +27,12 @@ export function birthdayInfo(raw: string): BirthdayInfo | null {
   let age = today.getFullYear() - year
   const had = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day)
   if (!had) age -= 1
-  return { birth: new Date(year, month - 1, day), next, age: Math.max(age, 0), daysLeft: Math.round((next.getTime() - today.getTime()) / 86_400_000) }
+  return {
+    birth: new Date(year, month - 1, day),
+    next,
+    age: Math.max(age, 0),
+    daysLeft: Math.round((next.getTime() - today.getTime()) / 86_400_000),
+  }
 }
 
 function zodiac(d: Date): [string, string] {
@@ -47,8 +53,22 @@ function zodiac(d: Date): [string, string] {
   return ['الحوت', '♓']
 }
 
-const STONES = ['العقيق الأحمر', 'الجمشت', 'الأكوامارين', 'الألماس', 'الزمرد', 'اللؤلؤ', 'الياقوت الأحمر', 'الزبرجد', 'الياقوت الأزرق', 'الأوبال', 'التوباز', 'الفيروز']
-const seasonOf = (m: number) => ([3, 4, 5].includes(m) ? 'ربيع' : [6, 7, 8].includes(m) ? 'صيف' : [9, 10, 11].includes(m) ? 'خريف' : 'شتاء')
+const STONES = [
+  'العقيق الأحمر',
+  'الجمشت',
+  'الأكوامارين',
+  'الألماس',
+  'الزمرد',
+  'اللؤلؤ',
+  'الياقوت الأحمر',
+  'الزبرجد',
+  'الياقوت الأزرق',
+  'الأوبال',
+  'التوباز',
+  'الفيروز',
+]
+const seasonOf = (m: number) =>
+  [3, 4, 5].includes(m) ? 'ربيع' : [6, 7, 8].includes(m) ? 'صيف' : [9, 10, 11].includes(m) ? 'خريف' : 'شتاء'
 function countdown(n: number) {
   if (n === 0) return 'اليوم'
   if (n === 1) return 'باقي يوم واحد'
@@ -56,7 +76,17 @@ function countdown(n: number) {
   return n <= 10 ? `باقي ${n} أيام` : `باقي ${n} يومًا`
 }
 
-export function BirthdaySheet({ open, onClose, raw, name }: { open: boolean; onClose: () => void; raw: string; name: string }) {
+export function BirthdaySheet({
+  open,
+  onClose,
+  raw,
+  name,
+}: {
+  open: boolean
+  onClose: () => void
+  raw: string
+  name: string
+}) {
   const { t } = useI18n()
   const info = birthdayInfo(raw)
   const [sign, symbol] = info ? zodiac(info.birth) : ['', '']
@@ -79,7 +109,9 @@ export function BirthdaySheet({ open, onClose, raw, name }: { open: boolean; onC
           <p className="py-6 text-center text-[14px] font-bold text-sub">{t('لم تسجّل تاريخ ميلادك بعد')}</p>
         ) : (
           <>
-            <p className="text-center text-[19px] font-extrabold text-title">{info.daysLeft === 0 ? `${t('كل عام وأنت بخير')}${name ? ` ${name}` : ''}` : t('تاريخ الميلاد')}</p>
+            <p className="text-center text-[19px] font-extrabold text-title">
+              {info.daysLeft === 0 ? `${t('كل عام وأنت بخير')}${name ? ` ${name}` : ''}` : t('تاريخ الميلاد')}
+            </p>
             <div className="mt-4 flex flex-col gap-2">
               {rows.map(([Icon, label, value]) => (
                 <div key={label} className="card-inner flex items-center gap-3 px-3 py-2.5">

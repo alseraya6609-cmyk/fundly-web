@@ -35,7 +35,9 @@ const mapOf = (v: unknown): Record<string, unknown> => {
 
 /** parseMoney في التطبيق: أرقام عربية وفواصل. */
 export function parseMoney(raw: unknown): number {
-  let text = String(raw ?? '').trim().replace(/\s/g, '')
+  let text = String(raw ?? '')
+    .trim()
+    .replace(/\s/g, '')
   const ar = '٠١٢٣٤٥٦٧٨٩'
   const fa = '۰۱۲۳۴۵۶۷۸۹'
   for (let i = 0; i < 10; i++) text = text.split(ar[i]).join(String(i)).split(fa[i]).join(String(i))
@@ -110,7 +112,10 @@ export function pendingInvitees(details: D, createdAt: string | null | undefined
 
 /** المسؤول كما في «الأعضاء» (أو المفاتيح القديمة). */
 export function managerEntry(details: D): string {
-  return members(details).find((m) => m.role === 'مسؤول' || m.role === 'مدير')?.name ?? str(details['مدير الرحلة'] ?? details['المسؤول'])
+  return (
+    members(details).find((m) => m.role === 'مسؤول' || m.role === 'مدير')?.name ??
+    str(details['مدير الرحلة'] ?? details['المسؤول'])
+  )
 }
 
 /** «الاسم · FND-…» */
@@ -170,7 +175,7 @@ export function expenses(details: D): Expense[] {
       shares: Object.fromEntries(Object.entries(rawShares).map(([k, v]) => [k, num(v)])),
       note: str(j['note']),
       receipt: str(j['receipt']),
-      category: !category ? 'مصروفات أخرى' : LEGACY_CATEGORIES[category] ?? category,
+      category: !category ? 'مصروفات أخرى' : (LEGACY_CATEGORIES[category] ?? category),
       subcategory: str(j['subcategory']),
       status: str(j['status']) || APPROVED,
       submittedBy: str(j['submittedBy']),
@@ -200,8 +205,24 @@ export function shareOf(e: Expense): Record<string, number> {
   }
 }
 
-export type Settlement = { id: string; from: string; to: string; amount: number; date: string; note: string; receipt: string }
-export type Contribution = { id: string; member: string; amount: number; date: string; note: string; status: string; receipt: string }
+export type Settlement = {
+  id: string
+  from: string
+  to: string
+  amount: number
+  date: string
+  note: string
+  receipt: string
+}
+export type Contribution = {
+  id: string
+  member: string
+  amount: number
+  date: string
+  note: string
+  status: string
+  receipt: string
+}
 
 export const settlements = (details: D): Settlement[] =>
   listOf(details['سجل التسويات']).map((j) => ({
@@ -241,7 +262,9 @@ export function baseShares(details: D): Record<string, number> {
 export const total = (d: D) => approvedExpenses(d).reduce((s, e) => s + e.amount, 0)
 
 export function budget(d: D) {
-  return Object.values(baseShares(d)).reduce((s, v) => s + v, 0) + approvedContributions(d).reduce((s, c) => s + c.amount, 0)
+  return (
+    Object.values(baseShares(d)).reduce((s, v) => s + v, 0) + approvedContributions(d).reduce((s, c) => s + c.amount, 0)
+  )
 }
 
 export const hasBudget = (d: D) => budget(d) > 0.01
@@ -307,7 +330,10 @@ export function memberNets(d: D, memberList: string[]): Record<string, number> {
   }
   const matched = Math.min(positive, negative)
   return Object.fromEntries(
-    Object.entries(raw).map(([k, v]) => [k, v > 0 ? (positive <= 0 ? 0 : (v * matched) / positive) : negative <= 0 ? 0 : (v * matched) / negative]),
+    Object.entries(raw).map(([k, v]) => [
+      k,
+      v > 0 ? (positive <= 0 ? 0 : (v * matched) / positive) : negative <= 0 ? 0 : (v * matched) / negative,
+    ]),
   )
 }
 
@@ -315,7 +341,9 @@ export type Transfer = { from: string; to: string; amount: number }
 
 function simplify(bal: Record<string, number>): Transfer[] {
   const eps = 0.01
-  const creditors = Object.entries(bal).filter(([, v]) => v > eps).sort((a, b) => b[1] - a[1])
+  const creditors = Object.entries(bal)
+    .filter(([, v]) => v > eps)
+    .sort((a, b) => b[1] - a[1])
   const debtors = Object.entries(bal)
     .filter(([, v]) => v < -eps)
     .map(([k, v]) => [k, -v] as [string, number])
@@ -362,7 +390,15 @@ export function settleTransfers(d: D, memberList: string[]): Transfer[] {
 // ---------------- RoscaLedger ----------------
 
 /** status: '' معتمدة، «بانتظار الموافقة» من عضو غير المسؤول حتى يعتمدها، «مرفوضة». */
-export type RoscaPayment = { id: string; member: string; amount: number; date: string; note: string; receipt: string; status: string }
+export type RoscaPayment = {
+  id: string
+  member: string
+  amount: number
+  date: string
+  note: string
+  receipt: string
+  status: string
+}
 export const ROSCA_PENDING = 'بانتظار الموافقة'
 export const ROSCA_REJECTED = 'مرفوضة'
 
@@ -420,7 +456,8 @@ export function cycleTarget(c: RoscaCycle) {
 }
 export const cycleCollected = (c: RoscaCycle) => c.payments.reduce((s, p) => s + p.amount, 0)
 export const cycleRemaining = (c: RoscaCycle) => Math.max(0, cycleTarget(c) - cycleCollected(c))
-export const paidBy = (c: RoscaCycle, m: string) => c.payments.filter((p) => p.member === m).reduce((s, p) => s + p.amount, 0)
+export const paidBy = (c: RoscaCycle, m: string) =>
+  c.payments.filter((p) => p.member === m).reduce((s, p) => s + p.amount, 0)
 export function memberPaid(c: RoscaCycle, m: string) {
   const paid = paidBy(c, m)
   const due = cycleShareOf(c, m)
@@ -429,14 +466,21 @@ export function memberPaid(c: RoscaCycle, m: string) {
 }
 export const cycleComplete = (c: RoscaCycle) => (cycleTarget(c) > 0 ? cycleRemaining(c) <= 0.01 : c.payments.length > 0)
 
-export type RoscaPlan = { cycles: RoscaCycle[]; members: string[]; share: number; frequency: string; current: RoscaCycle | null }
+export type RoscaPlan = {
+  cycles: RoscaCycle[]
+  members: string[]
+  share: number
+  frequency: string
+  current: RoscaCycle | null
+}
 
 export function roscaPlan(details: D, memberList: string[]): RoscaPlan {
   const data = mapOf(details['سجل دورات الجمعية'])
   const frequency = str(details['تكرار المساهمة']) || 'شهري'
   const start = roscaParseDate(details['تاريخ البداية'])
   const totalAmount = num(details['إجمالي المساهمة'])
-  const share = totalAmount > 0 && memberList.length ? totalAmount / memberList.length : num(details['المساهمة على الشخص'])
+  const share =
+    totalAmount > 0 && memberList.length ? totalAmount / memberList.length : num(details['المساهمة على الشخص'])
   let memberShares: Record<string, number> = {}
   for (const [k, v] of Object.entries(mapOf(details['تقسيم الأعضاء']))) {
     const amount = parseFloat(String(v))
@@ -448,10 +492,21 @@ export function roscaPlan(details: D, memberList: string[]): RoscaPlan {
   if (count <= 0) count = Object.keys(data).length
   const cycles: RoscaCycle[] = []
   for (let i = 1; i <= count; i++) {
-    const saved = (data[String(i)] && typeof data[String(i)] === 'object' ? data[String(i)] : {}) as Record<string, unknown>
+    const saved = (data[String(i)] && typeof data[String(i)] === 'object' ? data[String(i)] : {}) as Record<
+      string,
+      unknown
+    >
     const all = (Array.isArray(saved['payments']) ? (saved['payments'] as Record<string, unknown>[]) : [])
       .filter((p) => p && typeof p === 'object')
-      .map((p) => ({ id: str(p['id']), member: str(p['member']), amount: num(p['amount']), date: str(p['date']), note: str(p['note']), receipt: str(p['receipt']), status: str(p['status']) }))
+      .map((p) => ({
+        id: str(p['id']),
+        member: str(p['member']),
+        amount: num(p['amount']),
+        date: str(p['date']),
+        note: str(p['note']),
+        receipt: str(p['receipt']),
+        status: str(p['status']),
+      }))
     const payments = all.filter((p) => p.status !== ROSCA_PENDING && p.status !== ROSCA_REJECTED)
     const pending = all.filter((p) => p.status === ROSCA_PENDING)
     const savedReceiver = str(saved['receiver'])
@@ -475,7 +530,8 @@ export function cycleStatus(plan: RoscaPlan, c: RoscaCycle, today: Date): string
   if (cycleComplete(c)) return 'مكتملة'
   if (c.dueDate && c.dueDate < today) return 'متأخرة'
   // حلّ موعدها اليوم ولم تكتمل: «مستحقة» (ملف المالك).
-  if (c.dueDate && c.dueDate.getTime() === new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) return 'مستحقة'
+  if (c.dueDate && c.dueDate.getTime() === new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime())
+    return 'مستحقة'
   if (!plan.current || c.index !== plan.current.index) return 'قادمة'
   return 'جارية'
 }

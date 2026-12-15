@@ -1,11 +1,54 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Archive, Ban, Building2, CheckCircle2, DoorOpen, FileSearch, LayoutGrid, MoreVertical, Pencil, Plus, Snowflake, Trash2, UserCheck, UserCog, UserRoundCheck, Table2, ListChecks } from 'lucide-react'
+import {
+  Archive,
+  Ban,
+  Building2,
+  CheckCircle2,
+  DoorOpen,
+  FileSearch,
+  LayoutGrid,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Snowflake,
+  Trash2,
+  UserCheck,
+  UserCog,
+  UserRoundCheck,
+  Table2,
+  ListChecks,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
-import { ARCHIVED, assetMeta, assetUnits, useCurrency, type Asset, type AssetEntry, type UnitContract, type UnitPayment } from '@/lib/data'
-import { DELEGATED_LABEL, allowsEntryKind, allowsSection, canAdd, canDelete, canEdit, canPay, canWrite, delegatedOf, sectionsOnly, usePageAssets, usePageContracts, usePageEntries, usePagePayments, type DelegatedAsset } from '@/lib/delegatedAssets'
+import {
+  ARCHIVED,
+  assetMeta,
+  assetUnits,
+  useCurrency,
+  type Asset,
+  type AssetEntry,
+  type UnitContract,
+  type UnitPayment,
+} from '@/lib/data'
+import {
+  DELEGATED_LABEL,
+  allowsEntryKind,
+  allowsSection,
+  canAdd,
+  canDelete,
+  canEdit,
+  canPay,
+  canWrite,
+  delegatedOf,
+  sectionsOnly,
+  usePageAssets,
+  usePageContracts,
+  usePageEntries,
+  usePagePayments,
+  type DelegatedAsset,
+} from '@/lib/delegatedAssets'
 import { DelegationCard } from '@/components/DelegatedAsset'
 import { ModuleLinks } from '@/components/ModuleLinks'
 import {
@@ -28,7 +71,16 @@ import { Chip, Empty, ErrorBox, InfoRow, Loading, PageHeader, SearchField, Secti
 import { EntryCard } from '@/components/EntryCard'
 import { Confirm } from '@/components/Confirm'
 import { AssetEntryForm } from '@/components/AssetEntryForm'
-import { ASSET_GROUPS_W, AssetError, FILE_FIELD, canDeleteEntry, deleteEntry, groupOf, payExtra, type AssetGroup } from '@/lib/assetWrite'
+import {
+  ASSET_GROUPS_W,
+  AssetError,
+  FILE_FIELD,
+  canDeleteEntry,
+  deleteEntry,
+  groupOf,
+  payExtra,
+  type AssetGroup,
+} from '@/lib/assetWrite'
 import { errorText } from '@/lib/supabase'
 import { VehicleForm, VehicleTypePicker } from '@/components/VehicleForm'
 import { vehicleClassOf, vehicleDraftOf, vehicleTypeOf } from '@/lib/vehicleWrite'
@@ -37,12 +89,39 @@ import { PropertyWizard } from '@/components/PropertyWizard'
 import { AddUnitsNow, PropertyEditor } from '@/components/PropertyEditor'
 import { SettleRent } from '@/components/SettleRent'
 import { unitIcon } from '@/components/PropertyParts'
-import { PROPERTY_TYPE_KEY, archiveUnit, decodeUnits, toggleUnitFreeze, unitHasOpenContract, unitInfoRows, unitIsLive, unitKey, type PropertyUnit } from '@/lib/propertyWrite'
+import {
+  PROPERTY_TYPE_KEY,
+  archiveUnit,
+  decodeUnits,
+  toggleUnitFreeze,
+  unitHasOpenContract,
+  unitInfoRows,
+  unitIsLive,
+  unitKey,
+  type PropertyUnit,
+} from '@/lib/propertyWrite'
 import { LeaseForm, type Renewal } from '@/components/LeaseForm'
-import { CancelContractFlow, LeaseRowAdd, PaymentForm, UnitLeaseBox, currentContract, leaseHasData } from '@/components/UnitLease'
+import {
+  CancelContractFlow,
+  LeaseRowAdd,
+  PaymentForm,
+  UnitLeaseBox,
+  currentContract,
+  leaseHasData,
+} from '@/components/UnitLease'
 import { contractClosed } from '@/lib/leaseActions'
 import { payStatusLabel } from '@/components/UnitReceipt'
-import { MultiUnitCard, MultiUnitSheet, PropertyFollowUp, UnitMaintList, maintIsOpen, unitGroups, unitMaintOpen, unitMaintRows, type FollowData } from '@/components/PropertyFollow'
+import {
+  MultiUnitCard,
+  MultiUnitSheet,
+  PropertyFollowUp,
+  UnitMaintList,
+  maintIsOpen,
+  unitGroups,
+  unitMaintOpen,
+  unitMaintRows,
+  type FollowData,
+} from '@/components/PropertyFollow'
 import { ActivityLeaseBox, activityPrefill, branchPrefill } from '@/components/ActivityLease'
 import { ActivityBranches, ActivityEditSheet, ActivityEmployees } from '@/components/ActivityParts'
 import { VehicleLeaseBox, vehicleLeaseMode, vehicleTermsTemplate } from '@/components/VehicleLease'
@@ -71,13 +150,19 @@ export default function Assets() {
   const flash = (message: string) => {
     // المفوَّض حفظ شيئًا في عنصر فوّضه صاحبه: يُقال له إن صاحبه أُشعر.
     const d = delegatedOf(params.get('open'))
-    setNotice(d && message ? `${t(message)} — ${t('تم الحفظ وإشعار')} ${d.ownerName.trim() || d.ownerFnd} ${t('بما قمت به')}` : message)
+    setNotice(
+      d && message
+        ? `${t(message)} — ${t('تم الحفظ وإشعار')} ${d.ownerName.trim() || d.ownerFnd} ${t('بما قمت به')}`
+        : message,
+    )
     window.setTimeout(() => setNotice(''), 4000)
   }
 
   const groups = ASSET_GROUPS.filter((g) => !ADMIN_TITLE[g.key] || !hidden.has(`category:assets:${ADMIN_TITLE[g.key]}`))
   // المؤرشف مكانه الأرشيف.
-  const visible = (assets.data ?? []).filter((a) => a.status !== ARCHIVED && groups.some((g) => g.key === assetGroup(a.category)))
+  const visible = (assets.data ?? []).filter(
+    (a) => a.status !== ARCHIVED && groups.some((g) => g.key === assetGroup(a.category)),
+  )
   // الفرع يظهر داخل نشاطه الرئيسي (قسم «الفروع») كالوحدة داخل عقارها.
   const all = visible.filter((a) => !isBranch(a))
   // ما فوّضته أنا لغيري (وسم «فوّضت غيري بإدارته»)، وما وصلني ولم أقبله.
@@ -90,7 +175,11 @@ export default function Assets() {
       all.filter(
         (a) =>
           (filter === 'all' ||
-            (filter === DELEGATED_LABEL ? !!delegatedOf(a.id) : filter === OUTGOING_LABEL ? outgoing.has(a.id) : assetGroup(a.category) === filter)) &&
+            (filter === DELEGATED_LABEL
+              ? !!delegatedOf(a.id)
+              : filter === OUTGOING_LABEL
+                ? outgoing.has(a.id)
+                : assetGroup(a.category) === filter)) &&
           matches(search, a.title, a.sub_type, a.location_or_type, a.owner, a.tenant),
       ),
     [all, filter, search, outgoing],
@@ -110,7 +199,9 @@ export default function Assets() {
   const [editing, setEditing] = useState<{ asset: Asset; type?: string; focusKey?: string } | null>(null)
   const [editingActivity, setEditingActivity] = useState<Asset | null>(null)
   const [addingBranch, setAddingBranch] = useState<Asset | null>(null)
-  const [vehicleLease, setVehicleLease] = useState<{ asset: Asset; existing?: UnitContract; renewal?: Renewal } | null>(null)
+  const [vehicleLease, setVehicleLease] = useState<{ asset: Asset; existing?: UnitContract; renewal?: Renewal } | null>(
+    null,
+  )
 
   // «+ إضافة جديدة» في الرئيسية: ?add=property|activity|vehicle يفتح نموذج
   // الإضافة ثم يُحذف من الرابط.
@@ -128,7 +219,11 @@ export default function Assets() {
   if (moduleHidden(hidden, 'assets')) {
     return (
       <>
-        <PageHeader icon={Building2} color={MODULE_COLORS.assets} title="العقارات / الأنشطة التجارية / المركبات ووسائل النقل" />
+        <PageHeader
+          icon={Building2}
+          color={MODULE_COLORS.assets}
+          title="العقارات / الأنشطة التجارية / المركبات ووسائل النقل"
+        />
         <Empty icon={Building2} text="غير متاح حاليًا" />
       </>
     )
@@ -144,7 +239,11 @@ export default function Assets() {
       />
       <ModuleLinks modules={['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']} />
       {/* البحث في العقود: برقم العقد الفريد، وبالفترة، وبالحالة. */}
-      <Link to="/contracts" data-testid="contracts-search-open" className="mb-3 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-line bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+      <Link
+        to="/contracts"
+        data-testid="contracts-search-open"
+        className="mb-3 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-line bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft"
+      >
         <FileSearch className="size-4" />
         {t('البحث في العقود')}
       </Link>
@@ -157,14 +256,45 @@ export default function Assets() {
 
       <SectionTitle>{t('الفئات')}</SectionTitle>
       <div className="flex flex-wrap gap-2">
-        <Chip active={filter === 'all'} label="الكل" icon={LayoutGrid} count={all.length} onClick={() => setFilter('all')} />
+        <Chip
+          active={filter === 'all'}
+          label="الكل"
+          icon={LayoutGrid}
+          count={all.length}
+          onClick={() => setFilter('all')}
+        />
         {groups.map((g) => {
           const n = all.filter((a) => assetGroup(a.category) === g.key).length
           if (!n) return null
-          return <Chip key={g.key} active={filter === g.key} label={g.label} icon={g.icon} count={n} onClick={() => setFilter(g.key)} />
+          return (
+            <Chip
+              key={g.key}
+              active={filter === g.key}
+              label={g.label}
+              icon={g.icon}
+              count={n}
+              onClick={() => setFilter(g.key)}
+            />
+          )
         })}
-        {delegatedCount > 0 && <Chip active={filter === DELEGATED_LABEL} label={DELEGATED_LABEL} icon={UserCheck} count={delegatedCount} onClick={() => setFilter(DELEGATED_LABEL)} />}
-        {outgoingCount > 0 && <Chip active={filter === OUTGOING_LABEL} label={OUTGOING_LABEL} icon={UserCog} count={outgoingCount} onClick={() => setFilter(OUTGOING_LABEL)} />}
+        {delegatedCount > 0 && (
+          <Chip
+            active={filter === DELEGATED_LABEL}
+            label={DELEGATED_LABEL}
+            icon={UserCheck}
+            count={delegatedCount}
+            onClick={() => setFilter(DELEGATED_LABEL)}
+          />
+        )}
+        {outgoingCount > 0 && (
+          <Chip
+            active={filter === OUTGOING_LABEL}
+            label={OUTGOING_LABEL}
+            icon={UserCog}
+            count={outgoingCount}
+            onClick={() => setFilter(OUTGOING_LABEL)}
+          />
+        )}
       </div>
       {/* البحث تحت الفئات (كالتطبيق). */}
       <div className="mt-3">
@@ -208,11 +338,21 @@ export default function Assets() {
                 color={group?.color ?? MODULE_COLORS.assets}
                 title={a.title}
                 type={[t(a.sub_type), a.location_or_type].filter(Boolean).join(' · ')}
-                badge={isCancelledAsset(a) && pendingFollowUps(a.id, entries.data ?? []) > 0 ? 'ملغي - تحتاج متابعة' : a.status ? a.status : undefined}
+                badge={
+                  isCancelledAsset(a) && pendingFollowUps(a.id, entries.data ?? []) > 0
+                    ? 'ملغي - تحتاج متابعة'
+                    : a.status
+                      ? a.status
+                      : undefined
+                }
                 badgeDanger={isCancelledAsset(a) && pendingFollowUps(a.id, entries.data ?? []) > 0}
                 meta={
                   [
-                    delegatedOf(a.id) ? t(DELEGATED_LABEL) : outgoingBadge(outgoing.get(a.id)) ? t(outgoingBadge(outgoing.get(a.id))!) : '',
+                    delegatedOf(a.id)
+                      ? t(DELEGATED_LABEL)
+                      : outgoingBadge(outgoing.get(a.id))
+                        ? t(outgoingBadge(outgoing.get(a.id))!)
+                        : '',
                     a.end_date ? `${t('تاريخ الانتهاء')}: ${date(a.end_date)}` : '',
                   ]
                     .filter(Boolean)
@@ -228,7 +368,10 @@ export default function Assets() {
       <Sheet open={!!open} onClose={() => setParams({})}>
         {open && (
           <div>
-            <p className="text-[12px] font-bold" style={{ color: ASSET_GROUPS.find((g) => g.key === assetGroup(open.category))?.color }}>
+            <p
+              className="text-[12px] font-bold"
+              style={{ color: ASSET_GROUPS.find((g) => g.key === assetGroup(open.category))?.color }}
+            >
               {t(isBranch(open) ? 'فرع' : (ASSET_GROUPS.find((g) => g.key === assetGroup(open.category))?.label ?? ''))}
             </p>
             <div className="mt-1 flex items-start justify-between gap-2">
@@ -240,7 +383,12 @@ export default function Assets() {
                   isCancelledAsset(open) || (openDelegation && !(openDelegation.wholeAsset && canEdit(openDelegation)))
                     ? undefined
                     : assetGroup(open.category) === 'equipment'
-                      ? () => setVehicle({ vehicleClass: vehicleClassOf(open), vehicleType: vehicleTypeOf(open), asset: open })
+                      ? () =>
+                          setVehicle({
+                            vehicleClass: vehicleClassOf(open),
+                            vehicleType: vehicleTypeOf(open),
+                            asset: open,
+                          })
                       : open.category === 'real_estate'
                         ? () => setEditing({ asset: open })
                         : assetGroup(open.category) === 'activity'
@@ -290,11 +438,22 @@ export default function Assets() {
               />
             )}
             {sectionsOnly(openDelegation) && (
-              <p className="mt-3 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub" data-testid="delegated-sections">
+              <p
+                className="mt-3 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub"
+                data-testid="delegated-sections"
+              >
                 {t('مفوَّض على أقسام:')} {openDelegation!.sections!.map((x) => t(x)).join('، ')}
               </p>
             )}
-            {allowsSection(openDelegation, 'الوحدات') && <AssetUnits asset={open} delegation={openDelegation} outgoing={outgoing.get(open.id)} onEditUnit={(type, focusKey) => setEditing({ asset: open, type, focusKey })} onDone={flash} />}
+            {allowsSection(openDelegation, 'الوحدات') && (
+              <AssetUnits
+                asset={open}
+                delegation={openDelegation}
+                outgoing={outgoing.get(open.id)}
+                onEditUnit={(type, focusKey) => setEditing({ asset: open, type, focusKey })}
+                onDone={flash}
+              />
+            )}
             {assetGroup(open.category) === 'activity' && (
               <ActivityLeaseBox
                 asset={open}
@@ -323,17 +482,39 @@ export default function Assets() {
               />
             )}
             {assetGroup(open.category) === 'activity' && (
-              <ActivityEmployees asset={open} editable={!isCancelledAsset(open) && open.status !== ARCHIVED && canWrite(openDelegation)} canRemove={canDelete(openDelegation)} onDone={flash} />
+              <ActivityEmployees
+                asset={open}
+                editable={!isCancelledAsset(open) && open.status !== ARCHIVED && canWrite(openDelegation)}
+                canRemove={canDelete(openDelegation)}
+                onDone={flash}
+              />
             )}
             {(assetGroup(open.category) === 'activity' || assetGroup(open.category) === 'equipment') && (
-              <AnnexesBox asset={open} vehicle={assetGroup(open.category) === 'equipment'} editable={!isCancelledAsset(open) && open.status !== ARCHIVED && canWrite(openDelegation)} onDone={flash} />
+              <AnnexesBox
+                asset={open}
+                vehicle={assetGroup(open.category) === 'equipment'}
+                editable={!isCancelledAsset(open) && open.status !== ARCHIVED && canWrite(openDelegation)}
+                onDone={flash}
+              />
             )}
-            {allowsSection(openDelegation, 'الأفراد والجهات') && <AssetPeopleBox asset={open} editable={!isCancelledAsset(open) && open.status !== ARCHIVED && !openDelegation} onDone={flash} />}
+            {allowsSection(openDelegation, 'الأفراد والجهات') && (
+              <AssetPeopleBox
+                asset={open}
+                editable={!isCancelledAsset(open) && open.status !== ARCHIVED && !openDelegation}
+                onDone={flash}
+              />
+            )}
             {!sectionsOnly(openDelegation) && <AssetLogBox asset={open} />}
-            {(allowsSection(openDelegation, 'الوحدات') || allowsSection(openDelegation, 'الحركات المالية')) && <AssetContracts asset={open} delegation={openDelegation} />}
+            {(allowsSection(openDelegation, 'الوحدات') || allowsSection(openDelegation, 'الحركات المالية')) && (
+              <AssetContracts asset={open} delegation={openDelegation} />
+            )}
             <AssetRecords asset={open} delegation={openDelegation} onChanged={(m) => (setParams({}), flash(m))} />
             <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-              {t(openDelegation ? 'ما تحفظه هنا يُحفظ باسم المالك ويصله إشعاره.' : 'التعديل هنا يحفظ في حسابك ويظهر في التطبيق.')}
+              {t(
+                openDelegation
+                  ? 'ما تحفظه هنا يُحفظ باسم المالك ويصله إشعاره.'
+                  : 'التعديل هنا يحفظ في حسابك ويظهر في التطبيق.',
+              )}
             </p>
           </div>
         )}
@@ -355,7 +536,10 @@ export default function Assets() {
           asset={activityLease.asset}
           propertyType=""
           renewal={activityLease.renewal}
-          activity={{ classOptions: activityClasses, prefill: activityLease.renewal ? undefined : activityPrefill(activityLease.asset) }}
+          activity={{
+            classOptions: activityClasses,
+            prefill: activityLease.renewal ? undefined : activityPrefill(activityLease.asset),
+          }}
           onClose={() => setActivityLease(null)}
           onDone={(m) => {
             setActivityLease(null)
@@ -376,7 +560,11 @@ export default function Assets() {
       {addingBranch && (
         <LeaseForm
           propertyType=""
-          activity={{ classOptions: activityClasses, prefill: branchPrefill(addingBranch), branch: { parent: addingBranch, count: branchesOf(visible, addingBranch.id).length } }}
+          activity={{
+            classOptions: activityClasses,
+            prefill: branchPrefill(addingBranch),
+            branch: { parent: addingBranch, count: branchesOf(visible, addingBranch.id).length },
+          }}
           onClose={() => setAddingBranch(null)}
           onDone={(m) => {
             setAddingBranch(null)
@@ -390,7 +578,10 @@ export default function Assets() {
           propertyType=""
           existing={vehicleLease.existing}
           renewal={vehicleLease.renewal}
-          vehicle={vehicleLeaseMode(vehicleLease.asset, vehicleLease.existing || vehicleLease.renewal ? undefined : vehicleTermsTemplate(vehicleLease.asset))}
+          vehicle={vehicleLeaseMode(
+            vehicleLease.asset,
+            vehicleLease.existing || vehicleLease.renewal ? undefined : vehicleTermsTemplate(vehicleLease.asset),
+          )}
           onClose={() => setVehicleLease(null)}
           onDone={(m) => {
             setVehicleLease(null)
@@ -449,7 +640,17 @@ export default function Assets() {
 }
 
 /** قائمة الثلاث نقاط: تعديل (المركبة)، إلغاء، أرشفة — بتأكيد كما في التطبيق. */
-function AssetMenu({ asset, delegation, onEdit, onDone }: { asset: Asset; delegation: DelegatedAsset | null; onEdit?: () => void; onDone: (message: string, leave: boolean) => void }) {
+function AssetMenu({
+  asset,
+  delegation,
+  onEdit,
+  onDone,
+}: {
+  asset: Asset
+  delegation: DelegatedAsset | null
+  onEdit?: () => void
+  onDone: (message: string, leave: boolean) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const contracts = usePageContracts()
@@ -477,7 +678,12 @@ function AssetMenu({ asset, delegation, onEdit, onDone }: { asset: Asset; delega
   )
   return (
     <>
-      <button type="button" aria-label={t('خيارات')} onClick={() => setMenu(true)} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-sub hover:text-brand">
+      <button
+        type="button"
+        aria-label={t('خيارات')}
+        onClick={() => setMenu(true)}
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-sub hover:text-brand"
+      >
         <MoreVertical className="size-5" />
       </button>
       <Sheet open={menu} onClose={() => setMenu(false)}>
@@ -507,7 +713,11 @@ function AssetMenu({ asset, delegation, onEdit, onDone }: { asset: Asset; delega
         <p className="mt-3 whitespace-pre-line text-[13px] font-bold text-sub" dir="auto">
           {blocked}
         </p>
-        <button type="button" onClick={() => setBlocked('')} className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white">
+        <button
+          type="button"
+          onClick={() => setBlocked('')}
+          className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white"
+        >
           {t('حسنًا')}
         </button>
       </Sheet>
@@ -597,16 +807,26 @@ const KINDS: [string, string][] = [
   ['document', 'المستندات'],
 ]
 
-
 /** سجلات الأصل مقسّمة بالنوع، مع الإضافة والتعديل والحذف كما في التطبيق. */
-function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegation: DelegatedAsset | null; onChanged: (m: string) => void }) {
+function AssetRecords({
+  asset,
+  delegation,
+  onChanged,
+}: {
+  asset: Asset
+  delegation: DelegatedAsset | null
+  onChanged: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const entries = usePageEntries()
   // المفوَّض على أقسام يرى سجلات أقسامه فقط (fundly_entry_sections).
   const mine = (entries.data ?? []).filter((e) => e.asset_id === asset.id && allowsEntryKind(delegation, e.kind))
   // صيانة الوحدات محفوظة داخل كل وحدة: تظهر في «الصيانة» أيضًا (_propertyMaintenanceList).
-  const liveUnits = asset.category === 'real_estate' && (!delegation || delegation.wholeAsset) ? decodeUnits(asset.units_json).filter(unitIsLive) : []
+  const liveUnits =
+    asset.category === 'real_estate' && (!delegation || delegation.wholeAsset)
+      ? decodeUnits(asset.units_json).filter(unitIsLive)
+      : []
   const unitMaintCount = liveUnits.reduce((n, u) => n + unitMaintRows(u).length, 0)
   const kinds = KINDS.filter(([k]) => mine.some((e) => e.kind === k) || (k === 'maintenance' && unitMaintCount > 0))
   const [kind, setKind] = useState<string | null>(null)
@@ -629,7 +849,8 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
   const [error, setError] = useState('')
   const active = kind ?? kinds[0]?.[0] ?? null
   // سجلات الأصل للمفوَّض على الأصل كاملًا (سياسة الخادم بالأصل لا بالوحدة).
-  const writable = !['مؤرشف', 'محذوف'].includes(asset.status) && (!delegation || delegation.wholeAsset || sectionsOnly(delegation))
+  const writable =
+    !['مؤرشف', 'محذوف'].includes(asset.status) && (!delegation || delegation.wholeAsset || sectionsOnly(delegation))
   const groups = ASSET_GROUPS_W.filter((g) => allowsEntryKind(delegation, g.kind))
   // «إضافة مستند» من صفحة المستندات (?open=<الأصل>&doc=1): نموذج مستند الأصل نفسه مباشرة.
   const [params, setParams] = useSearchParams()
@@ -655,7 +876,11 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
           {t('السجلات')}
         </p>
         {writable && canAdd(delegation) && groups.length > 0 && (
-          <button type="button" onClick={() => setMenu(true)} className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark">
+          <button
+            type="button"
+            onClick={() => setMenu(true)}
+            className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
+          >
             <Plus className="size-4" />
             {t('إضافة')}
           </button>
@@ -687,8 +912,17 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
           <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
             {active === 'maintenance' && unitMaintCount > 0 && (
               <>
-                <UnitMaintList units={liveUnits} onOpenUnit={(u) => window.dispatchEvent(new CustomEvent(OPEN_UNIT_EVENT, { detail: { assetId: asset.id, key: unitKey(u) } }))} />
-                {mine.some((e) => e.kind === 'maintenance') && <p className="mt-1 text-[12.5px] font-extrabold text-gold-dark">{t('صيانة العقار')}</p>}
+                <UnitMaintList
+                  units={liveUnits}
+                  onOpenUnit={(u) =>
+                    window.dispatchEvent(
+                      new CustomEvent(OPEN_UNIT_EVENT, { detail: { assetId: asset.id, key: unitKey(u) } }),
+                    )
+                  }
+                />
+                {mine.some((e) => e.kind === 'maintenance') && (
+                  <p className="mt-1 text-[12.5px] font-extrabold text-gold-dark">{t('صيانة العقار')}</p>
+                )}
               </>
             )}
             {mine
@@ -698,8 +932,16 @@ function AssetRecords({ asset, delegation, onChanged }: { asset: Asset; delegati
                 <AssetRecord
                   key={e.id}
                   entry={e}
-                  onEdit={writable && canEdit(delegation) && groupOf(e) ? () => setForm({ group: groupOf(e)!, entry: e }) : undefined}
-                  onDelete={writable && canDelete(delegation) && canDeleteEntry(e) ? () => (setError(''), setRemoving(e)) : undefined}
+                  onEdit={
+                    writable && canEdit(delegation) && groupOf(e)
+                      ? () => setForm({ group: groupOf(e)!, entry: e })
+                      : undefined
+                  }
+                  onDelete={
+                    writable && canDelete(delegation) && canDeleteEntry(e)
+                      ? () => (setError(''), setRemoving(e))
+                      : undefined
+                  }
                 />
               ))}
           </div>
@@ -773,7 +1015,8 @@ function AssetRecord({ entry, onEdit, onDelete }: { entry: AssetEntry; onEdit?: 
   const { t } = useI18n()
   const data = entry.data ?? {}
   const pairs = Object.entries(data).filter(
-    ([k, v]) => !k.startsWith('_') && !k.startsWith('##') && k !== FILE_FIELD && v !== null && v !== '' && typeof v !== 'object',
+    ([k, v]) =>
+      !k.startsWith('_') && !k.startsWith('##') && k !== FILE_FIELD && v !== null && v !== '' && typeof v !== 'object',
   )
   const file = String(data[FILE_FIELD] ?? '').trim()
   return (
@@ -791,13 +1034,21 @@ function AssetRecord({ entry, onEdit, onDelete }: { entry: AssetEntry; onEdit?: 
       {(onEdit || onDelete) && (
         <div className="mt-2 flex gap-2">
           {onEdit && (
-            <button type="button" onClick={onEdit} className="flex h-8 items-center gap-1 rounded-inner bg-brand-soft px-3 text-[12px] font-extrabold text-brand">
+            <button
+              type="button"
+              onClick={onEdit}
+              className="flex h-8 items-center gap-1 rounded-inner bg-brand-soft px-3 text-[12px] font-extrabold text-brand"
+            >
               <Pencil className="size-3.5" />
               {t('تعديل')}
             </button>
           )}
           {onDelete && (
-            <button type="button" onClick={onDelete} className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger">
+            <button
+              type="button"
+              onClick={onDelete}
+              className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger"
+            >
               <Trash2 className="size-3.5" />
               {t('حذف')}
             </button>
@@ -812,10 +1063,17 @@ export const OPEN_UNIT_EVENT = 'fundly-open-unit'
 export const RECORDS_KIND_EVENT = 'fundly-records-kind'
 
 /** _openAssetFollowUpBox: مستحقات العقود القائمة، والعقود المنتهية أو القريبة، والمستندات، والصيانة. */
-function propertyFollow(asset: Asset, units: PropertyUnit[], contracts: UnitContract[], payments: UnitPayment[], entries: AssetEntry[]): FollowData {
+function propertyFollow(
+  asset: Asset,
+  units: PropertyUnit[],
+  contracts: UnitContract[],
+  payments: UnitPayment[],
+  entries: AssetEntry[],
+): FollowData {
   const mine = contracts.filter((c) => c.asset_id === asset.id)
   const byId = new Map(mine.map((c) => [c.id, c]))
-  const nameOf = (c: UnitContract) => (c.unit_name ?? '').trim() || units.find((u) => unitKey(u) === c.unit_key)?.name || ''
+  const nameOf = (c: UnitContract) =>
+    (c.unit_name ?? '').trim() || units.find((u) => unitKey(u) === c.unit_key)?.name || ''
   const dues = payments
     .filter((p) => {
       const c = byId.get(p.contract_id)
@@ -841,7 +1099,10 @@ function propertyFollow(asset: Asset, units: PropertyUnit[], contracts: UnitCont
   }
   const docs = entries
     .filter((e) => e.asset_id === asset.id && e.kind === 'document' && docNeedsAttention(e))
-    .map((e) => ({ name: String((e.data ?? {})['اسم المستند'] ?? '').trim(), expiry: String((e.data ?? {})['تاريخ الانتهاء'] ?? '').trim() }))
+    .map((e) => ({
+      name: String((e.data ?? {})['اسم المستند'] ?? '').trim(),
+      expiry: String((e.data ?? {})['تاريخ الانتهاء'] ?? '').trim(),
+    }))
   return { dues, contracts: ending, docs, maint: units.filter(unitMaintOpen) }
 }
 
@@ -866,7 +1127,12 @@ function AssetUnits({
   const units = decodeUnits(asset.units_json).filter(unitIsLive)
   const [unit, setUnit] = useState<PropertyUnit | null>(null)
   const [adding, setAdding] = useState<'units' | 'facilities' | null>(null)
-  const [leasing, setLeasing] = useState<{ unit?: PropertyUnit; existing?: UnitContract; renewal?: Renewal; multi?: { key: string; name: string }[] } | null>(null)
+  const [leasing, setLeasing] = useState<{
+    unit?: PropertyUnit
+    existing?: UnitContract
+    renewal?: Renewal
+    multi?: { key: string; name: string }[]
+  } | null>(null)
   const allContracts = usePageContracts()
   const allPayments = usePagePayments()
   const allEntries = usePageEntries()
@@ -876,7 +1142,9 @@ function AssetUnits({
     const onOpen = (e: Event) => {
       const d = (e as CustomEvent<{ assetId: string; key: string }>).detail
       if (d?.assetId !== asset.id) return
-      const u = decodeUnits(asset.units_json).filter(unitIsLive).find((x) => unitKey(x) === d.key)
+      const u = decodeUnits(asset.units_json)
+        .filter(unitIsLive)
+        .find((x) => unitKey(x) === d.key)
       if (u) (setMultiOpen(null), setUnit(u))
     }
     window.addEventListener(OPEN_UNIT_EVENT, onOpen)
@@ -894,20 +1162,38 @@ function AssetUnits({
   const annexes = Object.entries((asset.annexes ?? {}) as Record<string, unknown>).filter(([, v]) => Number(v) > 0)
   if (!units.length && !editable) return null
   const statuses = [...new Set(units.map((u) => u.status).filter(Boolean))]
-  const vacantUnits = units.filter((u) => !(allContracts.data ?? []).some((c) => c.asset_id === asset.id && c.unit_key === unitKey(u) && !contractClosed(c)) && !(u.status ?? '').includes('ملغ'))
+  const vacantUnits = units.filter(
+    (u) =>
+      !(allContracts.data ?? []).some(
+        (c) => c.asset_id === asset.id && c.unit_key === unitKey(u) && !contractClosed(c),
+      ) && !(u.status ?? '').includes('ملغ'),
+  )
   // _openMultiUnitContractForm: الوحدات بلا عقد قائم.
   const startMulti = () => {
     setUnit(null)
     if (vacantUnits.length < 2) setMultiError('يلزم وجود وحدتين شاغرتين على الأقل لإنشاء عقد متعدد الوحدات')
     else (setMultiError(''), setLeasing({ multi: vacantUnits.map((u) => ({ key: unitKey(u), name: u.name })) }))
   }
-  const contractOf = (u: PropertyUnit) => (allContracts.data ?? []).find((c) => c.asset_id === asset.id && c.unit_key === unitKey(u) && !contractClosed(c))
+  const contractOf = (u: PropertyUnit) =>
+    (allContracts.data ?? []).find((c) => c.asset_id === asset.id && c.unit_key === unitKey(u) && !contractClosed(c))
   const shownUnits = units.filter((u) => {
     const c = contractOf(u)
     if (unitState === 'متعدد الوحدات') {
       if (!(c?.group_key ?? '').trim()) return false
-    } else if (unitState !== 'الكل' && (unitState === 'ملغاة' ? !(u.status ?? '').includes('ملغ') : u.status !== unitState)) return false
-    return matches(unitQuery, u.name, u.unitNumber, u.type, u.status, c?.tenant_name ?? '', c ? contractNumberOf(c) : '')
+    } else if (
+      unitState !== 'الكل' &&
+      (unitState === 'ملغاة' ? !(u.status ?? '').includes('ملغ') : u.status !== unitState)
+    )
+      return false
+    return matches(
+      unitQuery,
+      u.name,
+      u.unitNumber,
+      u.type,
+      u.status,
+      c?.tenant_name ?? '',
+      c ? contractNumberOf(c) : '',
+    )
   })
   // العقد متعدد الوحدات بطاقة واحدة تفتح صفحته (_MultiUnitContractPage).
   const groups = unitGroups(units, contractOf)
@@ -919,7 +1205,9 @@ function AssetUnits({
     const u = units.find((x) => unitKey(x) === key) ?? (name ? units.find((x) => x.name === name) : undefined)
     if (u) setUnit(u)
   }
-  const follow = property ? propertyFollow(asset, units, allContracts.data ?? [], allPayments.data ?? [], allEntries.data ?? []) : null
+  const follow = property
+    ? propertyFollow(asset, units, allContracts.data ?? [], allPayments.data ?? [], allEntries.data ?? [])
+    : null
   return (
     <div className="mt-5">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -929,7 +1217,11 @@ function AssetUnits({
           <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{units.length}</span>
         </p>
         {canGrow && (
-          <button type="button" onClick={() => setAdding('units')} className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand">
+          <button
+            type="button"
+            onClick={() => setAdding('units')}
+            className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
+          >
             <Plus className="size-4" />
             {t('إضافة وحدة')}
           </button>
@@ -940,7 +1232,9 @@ function AssetUnits({
           data={follow}
           onOpenUnitKey={openUnitKey}
           onOpenUnit={setUnit}
-          onOpenRecords={(kind) => window.dispatchEvent(new CustomEvent(RECORDS_KIND_EVENT, { detail: { assetId: asset.id, kind } }))}
+          onOpenRecords={(kind) =>
+            window.dispatchEvent(new CustomEvent(RECORDS_KIND_EVENT, { detail: { assetId: asset.id, kind } }))
+          }
         />
       )}
       {/* أول صفحة البناية: «عقد وحدة واحدة» و«عقد متعدد الوحدات». */}
@@ -988,21 +1282,34 @@ function AssetUnits({
                 className="card-inner flex items-center gap-2 px-3 py-2.5 text-start hover:ring-1 hover:ring-brand"
               >
                 <DoorOpen className="size-4 text-brand" />
-                <span dir="auto" className="flex-1 text-[13px] font-extrabold text-title">{u.name || u.unitNumber}</span>
+                <span dir="auto" className="flex-1 text-[13px] font-extrabold text-title">
+                  {u.name || u.unitNumber}
+                </span>
                 <span className="text-[11px] text-muted">{t(u.type)}</span>
               </button>
             ))}
           </div>
         )}
       </Sheet>
-      {multiError && <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(multiError)}</p>}
-      {statuses.length > 1 && <p className="mb-2 text-[12px] text-sub">{statuses.map((st) => `${t(st)}: ${units.filter((u) => u.status === st).length}`).join(' · ')}</p>}
+      {multiError && (
+        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(multiError)}</p>
+      )}
+      {statuses.length > 1 && (
+        <p className="mb-2 text-[12px] text-sub">
+          {statuses.map((st) => `${t(st)}: ${units.filter((u) => u.status === st).length}`).join(' · ')}
+        </p>
+      )}
       {units.length > 1 && (
         <div className="mb-2 flex items-center gap-2">
           <div className="min-w-0 flex-1">
             <SearchField value={unitQuery} onChange={setUnitQuery} placeholder="ابحث عن وحدة" />
           </div>
-          <select data-testid="units-state" value={unitState} onChange={(e) => setUnitState(e.target.value)} className="h-11 rounded-field border border-line bg-white px-2 text-[12.5px] font-extrabold text-brand">
+          <select
+            data-testid="units-state"
+            value={unitState}
+            onChange={(e) => setUnitState(e.target.value)}
+            className="h-11 rounded-field border border-line bg-white px-2 text-[12.5px] font-extrabold text-brand"
+          >
             {['الكل', 'شاغرة', 'مؤجرة', 'مسودة', 'ملغاة', 'متعدد الوحدات'].map((x) => (
               <option key={x} value={x}>
                 {t(x)}
@@ -1011,7 +1318,11 @@ function AssetUnits({
           </select>
         </div>
       )}
-      {units.length > 0 && shownUnits.length === 0 && <p className="rounded-inner bg-surface px-3 py-3 text-center text-[12.5px] font-bold text-muted">{t('لا توجد وحدات مطابقة للبحث أو الفلتر.')}</p>}
+      {units.length > 0 && shownUnits.length === 0 && (
+        <p className="rounded-inner bg-surface px-3 py-3 text-center text-[12.5px] font-bold text-muted">
+          {t('لا توجد وحدات مطابقة للبحث أو الفلتر.')}
+        </p>
+      )}
       {shownGroups.length > 0 && (
         <div className="mb-2 flex flex-col gap-2">
           {shownGroups.map((g) => (
@@ -1025,16 +1336,28 @@ function AssetUnits({
             const i = units.indexOf(u)
             const Icon = unitIcon(u.type)
             return (
-              <button key={i} type="button" onClick={() => setUnit(u)} className="card-inner px-3 py-2 text-start hover:ring-1 hover:ring-brand">
+              <button
+                key={i}
+                type="button"
+                onClick={() => setUnit(u)}
+                className="card-inner px-3 py-2 text-start hover:ring-1 hover:ring-brand"
+              >
                 <p dir="auto" className="flex items-center gap-1.5 text-[13px] font-extrabold text-title">
                   <Icon className="size-3.5 shrink-0 text-brand" />
                   <span className="truncate">{u.name || u.unitNumber || t('وحدة')}</span>
                 </p>
-                <p className="text-[11px] text-muted">{[u.type, u.status].filter(Boolean).map((x) => t(x)).join(' · ')}</p>
+                <p className="text-[11px] text-muted">
+                  {[u.type, u.status]
+                    .filter(Boolean)
+                    .map((x) => t(x))
+                    .join(' · ')}
+                </p>
                 {/* _unitDelegationLabel: مفوَّض أنا، أو فوّضت هذه الوحدة لغيري. */}
                 {(delegation || unitOutgoingBadge(outgoing, u.unitNumber ?? '', u.name ?? '', i)) && (
                   <p className="mt-0.5 text-[10.5px] font-extrabold text-mod-people">
-                    {t(delegation ? DELEGATED_LABEL : unitOutgoingBadge(outgoing, u.unitNumber ?? '', u.name ?? '', i)!)}
+                    {t(
+                      delegation ? DELEGATED_LABEL : unitOutgoingBadge(outgoing, u.unitNumber ?? '', u.name ?? '', i)!,
+                    )}
                   </p>
                 )}
               </button>
@@ -1050,7 +1373,11 @@ function AssetUnits({
               {t('المرافق العامة')}
             </p>
             {canGrow && (
-              <button type="button" onClick={() => setAdding('facilities')} className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand">
+              <button
+                type="button"
+                onClick={() => setAdding('facilities')}
+                className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
+              >
                 <Plus className="size-4" />
                 {t('إضافة')}
               </button>
@@ -1103,10 +1430,16 @@ function AssetUnits({
             units.length > 1
               ? () => {
                   // _openMultiUnitContractForm: الوحدات بلا عقد قائم.
-                  const vacant = units.filter((u) => !(allContracts.data ?? []).some((c) => c.asset_id === asset.id && c.unit_key === unitKey(u) && !contractClosed(c)))
+                  const vacant = units.filter(
+                    (u) =>
+                      !(allContracts.data ?? []).some(
+                        (c) => c.asset_id === asset.id && c.unit_key === unitKey(u) && !contractClosed(c),
+                      ),
+                  )
                   setUnit(null)
                   if (vacant.length < 2) setMultiError('يلزم وجود وحدتين شاغرتين على الأقل لإنشاء عقد متعدد الوحدات')
-                  else (setMultiError(''), setLeasing({ multi: vacant.map((u) => ({ key: unitKey(u), name: u.name })) }))
+                  else
+                    (setMultiError(''), setLeasing({ multi: vacant.map((u) => ({ key: unitKey(u), name: u.name })) }))
                 }
               : undefined
           }
@@ -1116,7 +1449,14 @@ function AssetUnits({
           }}
         />
       )}
-      {adding && <AddUnitsNow asset={asset} facilitiesOnly={adding === 'facilities'} onClose={() => setAdding(null)} onSaved={() => {}} />}
+      {adding && (
+        <AddUnitsNow
+          asset={asset}
+          facilitiesOnly={adding === 'facilities'}
+          onClose={() => setAdding(null)}
+          onSaved={() => {}}
+        />
+      )}
       {leasing && (
         <LeaseForm
           asset={asset}
@@ -1189,7 +1529,12 @@ function UnitSheet({
     }
   }
   const action = (label: string, Icon: typeof Pencil, onClick: () => void, danger = false) => (
-    <button type="button" disabled={busy} onClick={onClick} className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-inner border border-line bg-white px-2 text-[12.5px] font-extrabold hover:border-brand disabled:opacity-60 ${danger ? 'text-danger' : 'text-ink'}`}>
+    <button
+      type="button"
+      disabled={busy}
+      onClick={onClick}
+      className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-inner border border-line bg-white px-2 text-[12.5px] font-extrabold hover:border-brand disabled:opacity-60 ${danger ? 'text-danger' : 'text-ink'}`}
+    >
       <Icon className="size-4" />
       {t(label)}
     </button>
@@ -1204,7 +1549,11 @@ function UnitSheet({
       </h3>
       <div className="mt-3">
         {/* المسودة حالة الإيجار لا حالة الوحدة: «حالة الإيجار: مسودة». */}
-        {contract?.status === 'pending' && !contractClosed(contract) ? <InfoRow label="حالة الإيجار" value={t('مسودة')} /> : <InfoRow label="الحالة" value={t(unit.status)} />}
+        {contract?.status === 'pending' && !contractClosed(contract) ? (
+          <InfoRow label="حالة الإيجار" value={t('مسودة')} />
+        ) : (
+          <InfoRow label="الحالة" value={t(unit.status)} />
+        )}
         {unitInfoRows(unit).map(([k, v]) => (
           <InfoRow key={k} label={k} value={v} />
         ))}
@@ -1213,17 +1562,30 @@ function UnitSheet({
         <div className="mt-4 flex gap-2">
           {/* تعديل الوحدة من شاشة العقار: للمفوَّض على العقار كاملًا. */}
           {(!delegation || delegation.wholeAsset) && action('تعديل', Pencil, onEdit)}
-          {action(frozen ? 'إلغاء التجميد' : 'تجميد', Snowflake, () => run(() => toggleUnitFreeze(asset.id, key), frozen ? 'أُلغي تجميد الوحدة' : 'جُمّدت الوحدة'))}
+          {action(frozen ? 'إلغاء التجميد' : 'تجميد', Snowflake, () =>
+            run(() => toggleUnitFreeze(asset.id, key), frozen ? 'أُلغي تجميد الوحدة' : 'جُمّدت الوحدة'),
+          )}
           {/* الأرشفة لصاحب العقار وحده. */}
-          {!delegation && action('أرشفة', Archive, () => {
-            setError('')
-            if (contract && unitHasOpenContract(asset.id, key, contracts.data ?? [])) setCancelFirst(true)
-            else setArchiving(true)
-          })}
+          {!delegation &&
+            action('أرشفة', Archive, () => {
+              setError('')
+              if (contract && unitHasOpenContract(asset.id, key, contracts.data ?? [])) setCancelFirst(true)
+              else setArchiving(true)
+            })}
         </div>
       )}
-      {error && !archiving && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-      <UnitLeaseBox asset={asset} unit={unit} editable={editable} onLease={onLease} onRenew={onRenew} onMulti={onMulti} onDone={onDone} />
+      {error && !archiving && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
+      <UnitLeaseBox
+        asset={asset}
+        unit={unit}
+        editable={editable}
+        onLease={onLease}
+        onRenew={onRenew}
+        onMulti={onMulti}
+        onDone={onDone}
+      />
       <UnitLogBox unit={unit} />
       {cancelFirst && contract && (
         <CancelContractFlow
@@ -1236,7 +1598,12 @@ function UnitSheet({
           onDone={() => {
             setCancelFirst(false)
             void run(
-              () => archiveUnit(asset.id, key, (contracts.data ?? []).filter((c) => c.id !== contract.id)),
+              () =>
+                archiveUnit(
+                  asset.id,
+                  key,
+                  (contracts.data ?? []).filter((c) => c.id !== contract.id),
+                ),
               `${t('أُرشفت')} ${unit.name} — ${t('تجدها في صفحة «الأرشيف»')}`,
             )
           }}
@@ -1248,7 +1615,12 @@ function UnitSheet({
         message={`«${unit.name}» — ${t('ستُنقل الوحدة إلى الأرشيف وتجدها في صفحة «الأرشيف». هل تريد الأرشفة؟')}`}
         busy={busy}
         error={error}
-        onConfirm={() => run(() => archiveUnit(asset.id, key, contracts.data ?? []), `${t('أُرشفت')} ${unit.name} — ${t('تجدها في صفحة «الأرشيف»')}`)}
+        onConfirm={() =>
+          run(
+            () => archiveUnit(asset.id, key, contracts.data ?? []),
+            `${t('أُرشفت')} ${unit.name} — ${t('تجدها في صفحة «الأرشيف»')}`,
+          )
+        }
         onCancel={() => setArchiving(false)}
       />
     </Sheet>
@@ -1281,7 +1653,12 @@ function UnitsFinanceTable({ contracts, payments }: { contracts: UnitContract[];
       byUnit.set(unit, kinds)
     }
   }
-  if (!byUnit.size) return <p className="text-[11.5px] font-bold leading-relaxed text-sub">{t('لا توجد دفعات بعد — يظهر الجدول عند إضافة عقد أو دفعة.')}</p>
+  if (!byUnit.size)
+    return (
+      <p className="text-[11.5px] font-bold leading-relaxed text-sub">
+        {t('لا توجد دفعات بعد — يظهر الجدول عند إضافة عقد أو دفعة.')}
+      </p>
+    )
   const rows: { cells: string[]; strong?: boolean }[] = []
   const deposits: { cells: string[]; strong?: boolean }[] = []
   let all = [0, 0]
@@ -1297,7 +1674,11 @@ function UnitsFinanceTable({ contracts, payments }: { contracts: UnitContract[];
       rows.push({ cells: [unit, t(label), money(v[0]), money(v[1]), money(Math.max(0, v[0] - v[1]))] })
       u = [u[0] + v[0], u[1] + v[1]]
     }
-    if (u[0] > 0 || u[1] > 0) rows.push({ cells: [unit, t('إجمالي الوحدة'), money(u[0]), money(u[1]), money(Math.max(0, u[0] - u[1]))], strong: true })
+    if (u[0] > 0 || u[1] > 0)
+      rows.push({
+        cells: [unit, t('إجمالي الوحدة'), money(u[0]), money(u[1]), money(Math.max(0, u[0] - u[1]))],
+        strong: true,
+      })
     all = [all[0] + u[0], all[1] + u[1]]
     const d = kinds[PAY.deposit]
     if (d) {
@@ -1305,8 +1686,15 @@ function UnitsFinanceTable({ contracts, payments }: { contracts: UnitContract[];
       dep = [dep[0] + d[0], dep[1] + d[1]]
     }
   }
-  rows.push({ cells: [t('الكل'), t('الإجمالي'), money(all[0]), money(all[1]), money(Math.max(0, all[0] - all[1]))], strong: true })
-  if (deposits.length) deposits.push({ cells: [t('الإجمالي'), money(dep[0]), money(dep[1]), money(Math.max(0, dep[0] - dep[1]))], strong: true })
+  rows.push({
+    cells: [t('الكل'), t('الإجمالي'), money(all[0]), money(all[1]), money(Math.max(0, all[0] - all[1]))],
+    strong: true,
+  })
+  if (deposits.length)
+    deposits.push({
+      cells: [t('الإجمالي'), money(dep[0]), money(dep[1]), money(Math.max(0, dep[0] - dep[1]))],
+      strong: true,
+    })
   const table = (title: string, heads: string[], body: { cells: string[]; strong?: boolean }[]) => (
     <div className="mb-3">
       <p className="mb-1.5 text-[12.5px] font-extrabold text-brand">{t(title)}</p>
@@ -1325,7 +1713,14 @@ function UnitsFinanceTable({ contracts, payments }: { contracts: UnitContract[];
             {body.map((r, i) => (
               <tr key={i} className={r.strong ? 'bg-brand-soft/60' : ''}>
                 {r.cells.map((c, k) => (
-                  <td key={k} dir="auto" className={cn('border border-line px-2 py-1.5', r.strong ? 'font-extrabold text-title' : 'font-semibold text-ink')}>
+                  <td
+                    key={k}
+                    dir="auto"
+                    className={cn(
+                      'border border-line px-2 py-1.5',
+                      r.strong ? 'font-extrabold text-title' : 'font-semibold text-ink',
+                    )}
+                  >
                     {c}
                   </td>
                 ))}
@@ -1360,7 +1755,8 @@ function AssetContracts({ asset, delegation }: { asset: Asset; delegation: Deleg
     setDone(m)
     window.setTimeout(() => setDone(''), 4000)
   }
-  const refresh = () => Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+  const refresh = () =>
+    Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
   const live = mine.filter((c) => c.status !== 'cancelled')
   const writable = asset.status !== ARCHIVED && !isCancelledAsset(asset) && canPay(delegation)
   const startAdd = () => {
@@ -1370,7 +1766,10 @@ function AssetContracts({ asset, delegation }: { asset: Asset; delegation: Deleg
   }
   // نقطة حمراء: مستحق مالي (مستحقة أو متأخرة) على عقد قائم معتمد (_isCurrentDue).
   const hasDue = mine.some(
-    (c) => c.status !== 'pending' && !contractClosed(c) && (payments.data ?? []).some((p) => p.contract_id === c.id && ['مستحقة', 'متأخرة'].includes(payStatusLabel(p))),
+    (c) =>
+      c.status !== 'pending' &&
+      !contractClosed(c) &&
+      (payments.data ?? []).some((p) => p.contract_id === c.id && ['مستحقة', 'متأخرة'].includes(payStatusLabel(p))),
   )
   const box = 'mt-3 rounded-inner border border-line bg-white p-3'
   return (
@@ -1417,14 +1816,18 @@ function AssetContracts({ asset, delegation }: { asset: Asset; delegation: Deleg
                         {c.unit_name || c.unit_key}
                         {c.tenant_name ? ` — ${c.tenant_name}` : ''}
                       </p>
-                      <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">{t(CONTRACT_STATUS[c.status] ?? c.status)}</span>
+                      <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
+                        {t(CONTRACT_STATUS[c.status] ?? c.status)}
+                      </span>
                     </div>
                     <p className="mt-0.5 text-[11px] text-muted">
-                      {date(c.start_date)} — {date(c.end_date)} · {t('الإيجار السنوي')}: {money(c.annual_rent, t(currency))} · {t(c.payment_cycle)}
+                      {date(c.start_date)} — {date(c.end_date)} · {t('الإيجار السنوي')}:{' '}
+                      {money(c.annual_rent, t(currency))} · {t(c.payment_cycle)}
                     </p>
                     {pays.length > 0 && (
                       <p className="mt-0.5 text-[11px] text-sub">
-                        {t('المدفوع')}: {money(paid, t(currency))} · {t('المتبقي')}: {money(Math.max(0, due - paid), t(currency))}
+                        {t('المدفوع')}: {money(paid, t(currency))} · {t('المتبقي')}:{' '}
+                        {money(Math.max(0, due - paid), t(currency))}
                       </p>
                     )}
                   </summary>
@@ -1440,7 +1843,11 @@ function AssetContracts({ asset, delegation }: { asset: Asset; delegation: Deleg
                               {left > 0.009 ? `${t('المتبقي')}: ${money(left)}` : t('مسددة')}
                             </span>
                             {left > 0.009 && asset.status !== ARCHIVED && canPay(delegation) && (
-                              <button type="button" onClick={() => setPaying(p)} className="h-7 rounded-inner bg-brand px-2.5 text-[11.5px] font-extrabold text-white hover:bg-brand-dark">
+                              <button
+                                type="button"
+                                onClick={() => setPaying(p)}
+                                className="h-7 rounded-inner bg-brand px-2.5 text-[11.5px] font-extrabold text-white hover:bg-brand-dark"
+                              >
                                 {t('تسجيل السداد')}
                               </button>
                             )}
@@ -1456,7 +1863,12 @@ function AssetContracts({ asset, delegation }: { asset: Asset; delegation: Deleg
         )}
       </div>
       {writable && (
-        <button type="button" data-testid="asset-add-payment" onClick={startAdd} className="mt-2.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+        <button
+          type="button"
+          data-testid="asset-add-payment"
+          onClick={startAdd}
+          className="mt-2.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft"
+        >
           <Plus className="size-4" />
           {t('إضافة دفعة')}
         </button>
@@ -1507,7 +1919,14 @@ function AssetContracts({ asset, delegation }: { asset: Asset; delegation: Deleg
           }}
         />
       )}
-      {paying && <SettleRent payment={paying} currency={currency} onClose={() => setPaying(null)} onDone={(m) => (setPaying(null), setDone(m), window.setTimeout(() => setDone(''), 4000))} />}
+      {paying && (
+        <SettleRent
+          payment={paying}
+          currency={currency}
+          onClose={() => setPaying(null)}
+          onDone={(m) => (setPaying(null), setDone(m), window.setTimeout(() => setDone(''), 4000))}
+        />
+      )}
     </div>
   )
 }

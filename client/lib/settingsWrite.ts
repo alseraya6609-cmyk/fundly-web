@@ -78,7 +78,11 @@ export type ProfileInput = {
 export function profileProblem(p: ProfileInput): string | null {
   if (!p.given.trim()) return 'أدخل الاسم أولًا'
   if (!isValidNameParts(p.given)) return 'اكتب اسمك'
-  const missing = [!p.birthday.trim() && 'تاريخ الميلاد', !p.phone.trim() && 'رقم الهاتف', !p.city.trim() && 'المدينة'].filter(Boolean) as string[]
+  const missing = [
+    !p.birthday.trim() && 'تاريخ الميلاد',
+    !p.phone.trim() && 'رقم الهاتف',
+    !p.city.trim() && 'المدينة',
+  ].filter(Boolean) as string[]
   if (missing.length) return `أكمل الحقول الإلزامية: ${missing.join('، ')}`
   const email = p.email.trim()
   if (email && !email.includes('@')) return 'صيغة البريد الإلكتروني غير صحيحة'
@@ -185,14 +189,18 @@ export const HOME_TITLES: Record<string, string> = {
 export function normalizeOrder(order: unknown): string[] {
   const list = Array.isArray(order) ? order.map(String) : []
   const out: string[] = []
-  for (const id of [...list, ...HOME_SECTIONS]) if ((HOME_SECTIONS as readonly string[]).includes(id) && !out.includes(id)) out.push(id)
+  for (const id of [...list, ...HOME_SECTIONS])
+    if ((HOME_SECTIONS as readonly string[]).includes(id) && !out.includes(id)) out.push(id)
   return out
 }
 
 export async function saveHomeLayout(order: string[], hidden: string[]) {
   const clean = normalizeOrder(order)
   await mutateStore('home_layout_order_v2', () => ({ t: 'l', v: clean }))
-  await mutateStore('home_layout_hidden_v1', () => ({ t: 'l', v: hidden.filter((h) => (HOME_SECTIONS as readonly string[]).includes(h)) }))
+  await mutateStore('home_layout_hidden_v1', () => ({
+    t: 'l',
+    v: hidden.filter((h) => (HOME_SECTIONS as readonly string[]).includes(h)),
+  }))
 }
 
 export type PageCategory = { title: string; items: string[] }
@@ -259,7 +267,13 @@ export const PAD_HEIGHT = 165
 export type Point = [number, number]
 
 export const saveSignature = (strokes: Point[][]) =>
-  mutateStore('user_signature_strokes_v1', () => s(strokes.length ? JSON.stringify(strokes.map((st) => st.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]))) : ''))
+  mutateStore('user_signature_strokes_v1', () =>
+    s(
+      strokes.length
+        ? JSON.stringify(strokes.map((st) => st.map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10])))
+        : '',
+    ),
+  )
 export const saveStamp = (base64: string) => mutateStore('user_stamp_image_v1', () => s(base64))
 export const saveLogo = (base64: string) => mutateStore('user_logo_image_v1', () => s(base64))
 
@@ -298,7 +312,9 @@ export async function imageToBase64(file: File, maxWidth = 900, quality = 0.88):
 
 /** نوع صورة base64 من أول بايتاتها — لعرضها. */
 export const imageSrc = (base64: string) =>
-  base64 ? `data:${base64.startsWith('iVBOR') ? 'image/png' : base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png'};base64,${base64}` : ''
+  base64
+    ? `data:${base64.startsWith('iVBOR') ? 'image/png' : base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png'};base64,${base64}`
+    : ''
 
 // ---------------- كلمة المرور وحذف الحساب ----------------
 
@@ -319,14 +335,18 @@ export async function changePassword(current: string, next: string) {
  * الحساب وكل سجلاته. الخروج بعدها على عاتق المستدعي.
  */
 export async function deleteMyAccount() {
-  const serverMessage = (error: { code?: string; message?: string }, other: string) => (error.code === 'P0001' && error.message ? error.message : other)
+  const serverMessage = (error: { code?: string; message?: string }, other: string) =>
+    error.code === 'P0001' && error.message ? error.message : other
   const check = await supabase.rpc('fundly_delete_my_account', { p_check_only: true })
-  if (check.error) throw new SettingsError(serverMessage(check.error, 'حذف الحساب غير متاح الآن — حاول لاحقًا أو راسل الدعم من «تواصل معنا»'))
+  if (check.error)
+    throw new SettingsError(
+      serverMessage(check.error, 'حذف الحساب غير متاح الآن — حاول لاحقًا أو راسل الدعم من «تواصل معنا»'),
+    )
   // ملفاته في المخزن (FundlyFiles.deleteAllMine): ما يفشل حذفه لا يوقف الحذف.
   try {
     const storage = supabase.storage.from(FILES_BUCKET)
     const names: string[] = []
-    for (let offset = 0; names.length < 20000; ) {
+    for (let offset = 0; names.length < 20000;) {
       const { data, error } = await storage.list('', { limit: 100, offset })
       if (error || !data) break
       for (const o of data) if (o.id) names.push(o.name)
@@ -338,7 +358,8 @@ export async function deleteMyAccount() {
     // يكمل بحذف الحساب.
   }
   const done = await supabase.rpc('fundly_delete_my_account', { p_check_only: false })
-  if (done.error) throw new SettingsError(serverMessage(done.error, 'تعذّر حذف الحساب — حاول مرة أخرى، أو راسل الدعم من «تواصل معنا»'))
+  if (done.error)
+    throw new SettingsError(serverMessage(done.error, 'تعذّر حذف الحساب — حاول مرة أخرى، أو راسل الدعم من «تواصل معنا»'))
 }
 
 // ---------------- الأسئلة الشائعة ----------------
@@ -346,7 +367,14 @@ export async function deleteMyAccount() {
 export type Faq = { question: string; answer: string }
 
 export async function loadFaq(): Promise<Faq[]> {
-  const { data, error } = await supabase.from('fundly_faq').select('question, answer, sort_order').eq('published', true).order('sort_order')
+  const { data, error } = await supabase
+    .from('fundly_faq')
+    .select('question, answer, sort_order')
+    .eq('published', true)
+    .order('sort_order')
   if (error) throw error
-  return ((data ?? []) as { question: string | null; answer: string | null }[]).map((r) => ({ question: r.question ?? '', answer: r.answer ?? '' }))
+  return ((data ?? []) as { question: string | null; answer: string | null }[]).map((r) => ({
+    question: r.question ?? '',
+    answer: r.answer ?? '',
+  }))
 }

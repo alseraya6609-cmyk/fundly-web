@@ -1,6 +1,18 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Archive, Bell, BellRing, CalendarDays, Ellipsis, FileBarChart, FileText, House, LayoutDashboard, Plus, type LucideIcon } from 'lucide-react'
+import {
+  Archive,
+  Bell,
+  BellRing,
+  CalendarDays,
+  Ellipsis,
+  FileBarChart,
+  FileText,
+  House,
+  LayoutDashboard,
+  Plus,
+  type LucideIcon,
+} from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
@@ -25,7 +37,15 @@ export function AppShell() {
   // «+» كالتطبيق: في الرئيسية (الأقسام الثلاثة) وفي صفحة كل قسم (أشياؤه فقط)،
   // ويختفي في المستندات والتنبيهات والمزيد وبقية الصفحات.
   const section: AddSection | null | undefined =
-    pathname === '/' ? null : pathname === '/people' || pathname === '/me' ? 'people' : pathname === '/shared' ? 'shared' : pathname === '/assets' ? 'assets' : undefined
+    pathname === '/'
+      ? null
+      : pathname === '/people' || pathname === '/me'
+        ? 'people'
+        : pathname === '/shared'
+          ? 'shared'
+          : pathname === '/assets'
+            ? 'assets'
+            : undefined
   const canAdd = section !== undefined
   // الشريط السفلي كالتطبيق: الرئيسية، المستندات، «+» مرتفع في المنتصف،
   // التنبيهات، المزيد. الشريط الجانبي فيه كل الصفحات و«إضافة جديدة» أعلاه.
@@ -115,7 +135,12 @@ export function AppShell() {
             >
               {({ isActive }) => (
                 <>
-                  <span className={cn('relative grid h-7 w-10 place-items-center transition-colors', isActive ? 'text-brand' : 'text-muted')}>
+                  <span
+                    className={cn(
+                      'relative grid h-7 w-10 place-items-center transition-colors',
+                      isActive ? 'text-brand' : 'text-muted',
+                    )}
+                  >
                     <item.icon className="size-[22px]" strokeWidth={isActive ? 2.4 : 1.8} />
                     {!!item.badge && (
                       <span className="absolute -top-1 -end-1 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
@@ -123,7 +148,12 @@ export function AppShell() {
                       </span>
                     )}
                   </span>
-                  <span className={cn('px-0.5 text-center text-[11px] leading-tight', isActive ? 'font-extrabold text-brand-dark' : 'text-muted')}>
+                  <span
+                    className={cn(
+                      'px-0.5 text-center text-[11px] leading-tight',
+                      isActive ? 'font-extrabold text-brand-dark' : 'text-muted',
+                    )}
+                  >
                     {t(item.label)}
                   </span>
                   <span className={cn('mt-0.5 h-[3px] w-8 rounded-full', isActive ? 'bg-brand' : 'bg-transparent')} />

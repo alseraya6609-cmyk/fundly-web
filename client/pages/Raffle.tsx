@@ -49,7 +49,8 @@ function stamp(at: string) {
   return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`
 }
 
-const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
+const esc = (v: string) =>
+  v.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 
 export default function Raffle() {
   const { t, dir } = useI18n()
@@ -128,7 +129,9 @@ export default function Raffle() {
 
   /** PDF النتيجة كما يبنيه التطبيق (_shareResultPdf). */
   const pdf = (list: string[], at: string) => {
-    const rows = list.map((n, i) => `<tr${i === 0 ? ' class="win"' : ''}><td>${i + 1}</td><td>${esc(n)}</td></tr>`).join('')
+    const rows = list
+      .map((n, i) => `<tr${i === 0 ? ' class="win"' : ''}><td>${i + 1}</td><td>${esc(n)}</td></tr>`)
+      .join('')
     const html = `<!DOCTYPE html><html dir="${dir}"><head><meta charset="utf-8"><style>
 @page{size:A4;margin:15mm 14mm}
 body{font-family:Cairo,Tahoma,sans-serif;color:#022E2A;margin:0}
@@ -151,7 +154,11 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
       <PageHeader icon={Dices} color="#A6691A" title="القرعة" subtitle="اختيار عشوائي بين الأسماء" />
 
       {notice && (
-        <div role="status" data-testid="raffle-notice" className={`mb-3 rounded-inner px-4 py-3 text-[13px] font-bold ${notice.error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand-dark'}`}>
+        <div
+          role="status"
+          data-testid="raffle-notice"
+          className={`mb-3 rounded-inner px-4 py-3 text-[13px] font-bold ${notice.error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand-dark'}`}
+        >
           {notice.text}
         </div>
       )}
@@ -184,11 +191,23 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
               </div>
             ))}
           </div>
-          <button type="button" data-testid="raffle-add" disabled={spinning} onClick={() => setNames((list) => [...list, ''])} className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-brand hover:underline">
+          <button
+            type="button"
+            data-testid="raffle-add"
+            disabled={spinning}
+            onClick={() => setNames((list) => [...list, ''])}
+            className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-brand hover:underline"
+          >
             <Plus className="size-4" />
             {t('إضافة اسم')}
           </button>
-          <button type="button" data-testid="raffle-draw" disabled={spinning} onClick={spin} className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+          <button
+            type="button"
+            data-testid="raffle-draw"
+            disabled={spinning}
+            onClick={spin}
+            className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+          >
             {t('تنفيذ القرعة')}
           </button>
         </div>
@@ -227,7 +246,9 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
             <div className="mt-4 w-full" data-testid="raffle-result">
               <div className="flex items-center justify-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-brand-dark">
                 <Trophy className="size-5" />
-                <span className="text-[15px] font-extrabold" dir="auto">{result[0]}</span>
+                <span className="text-[15px] font-extrabold" dir="auto">
+                  {result[0]}
+                </span>
               </div>
               <ol className="mt-2 flex flex-col gap-1">
                 {result.slice(1).map((name, i) => (
@@ -238,11 +259,22 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                 ))}
               </ol>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <button type="button" data-testid="raffle-save" disabled={currentSaved} onClick={save} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+                <button
+                  type="button"
+                  data-testid="raffle-save"
+                  disabled={currentSaved}
+                  onClick={save}
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+                >
                   <Save className="size-4" />
                   {t(currentSaved ? 'تم الحفظ' : 'حفظ النتيجة')}
                 </button>
-                <button type="button" data-testid="raffle-pdf" onClick={() => pdf(result, localIso())} className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-white text-[13px] font-extrabold text-brand ring-1 ring-line hover:bg-surface">
+                <button
+                  type="button"
+                  data-testid="raffle-pdf"
+                  onClick={() => pdf(result, localIso())}
+                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-white text-[13px] font-extrabold text-brand ring-1 ring-line hover:bg-surface"
+                >
                   <FileDown className="size-4" />
                   {t('مشاركة PDF')}
                 </button>
@@ -273,10 +305,23 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <button type="button" aria-label={t('مشاركة PDF')} title={t('مشاركة PDF')} onClick={() => pdf(item.names, item.at)} className="grid size-9 place-items-center rounded-full text-brand hover:bg-surface">
+                  <button
+                    type="button"
+                    aria-label={t('مشاركة PDF')}
+                    title={t('مشاركة PDF')}
+                    onClick={() => pdf(item.names, item.at)}
+                    className="grid size-9 place-items-center rounded-full text-brand hover:bg-surface"
+                  >
                     <FileDown className="size-4" />
                   </button>
-                  <button type="button" data-testid="raffle-saved-delete" aria-label={t('حذف')} title={t('حذف')} onClick={() => setConfirmDelete(i)} className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger">
+                  <button
+                    type="button"
+                    data-testid="raffle-saved-delete"
+                    aria-label={t('حذف')}
+                    title={t('حذف')}
+                    onClick={() => setConfirmDelete(i)}
+                    className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger"
+                  >
                     <Trash2 className="size-4" />
                   </button>
                 </div>
@@ -285,10 +330,19 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-inner bg-danger-soft px-3 py-2">
                   <span className="text-[12.5px] font-bold text-danger">{t('هل تريد حذف هذه النتيجة المحفوظة؟')}</span>
                   <span className="flex gap-2">
-                    <button type="button" onClick={() => setConfirmDelete(null)} className="text-[12.5px] font-bold text-body">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(null)}
+                      className="text-[12.5px] font-bold text-body"
+                    >
                       {t('إلغاء')}
                     </button>
-                    <button type="button" data-testid="raffle-saved-delete-yes" onClick={() => remove(i)} className="text-[12.5px] font-extrabold text-danger">
+                    <button
+                      type="button"
+                      data-testid="raffle-saved-delete-yes"
+                      onClick={() => remove(i)}
+                      className="text-[12.5px] font-extrabold text-danger"
+                    >
                       {t('حذف')}
                     </button>
                   </span>

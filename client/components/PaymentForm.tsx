@@ -4,7 +4,15 @@ import { useI18n } from '@/lib/i18n'
 import { errorText } from '@/lib/supabase'
 import { money } from '@/lib/format'
 import type { Entry } from '@/lib/data'
-import { EntryError, addPayment, debtOtherParty, increaseDebt, remainingOf, validatePayment, type Me } from '@/lib/personalWrite'
+import {
+  EntryError,
+  addPayment,
+  debtOtherParty,
+  increaseDebt,
+  remainingOf,
+  validatePayment,
+  type Me,
+} from '@/lib/personalWrite'
 import { FileError } from '@/lib/files'
 import { ReceiptPicker } from './SharedDetails'
 import { Confirm } from './Confirm'
@@ -15,7 +23,8 @@ import { Sheet } from './ui'
   الالتزام في التطبيق (_openSubscriptionPaymentForm، _openDebtIncreaseForm).
 */
 
-const fieldClass = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
+const fieldClass =
+  'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
 const today = () => {
   const n = new Date()
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
@@ -26,7 +35,19 @@ const toDmy = (v: string) => {
   return `${d}/${m}/${y}`
 }
 
-export function PaymentForm({ entry, currency, me, onClose, onDone }: { entry: Entry; currency: string; me: Me; onClose: () => void; onDone: (message: string) => void }) {
+export function PaymentForm({
+  entry,
+  currency,
+  me,
+  onClose,
+  onDone,
+}: {
+  entry: Entry
+  currency: string
+  me: Me
+  onClose: () => void
+  onDone: (message: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const isDebt = entry.entry_type === 'دين / قرض / سلفة'
@@ -48,9 +69,17 @@ export function PaymentForm({ entry, currency, me, onClose, onDone }: { entry: E
       await qc.invalidateQueries({ queryKey: ['personal'] })
       setConfirming(false)
       // دين مربوط يتطلب الموافقة: أُرسل للدائن ولم يُخصم بعد.
-      onDone(result === 'pending' ? `${t('أُرسلت الدفعة إلى')} ${debtOtherParty(entry.details ?? {}, me.fnd)} ${t('للموافقة — تُخصم من الدين بعد موافقته')}` : 'تم حفظ الدفعة بنجاح')
+      onDone(
+        result === 'pending'
+          ? `${t('أُرسلت الدفعة إلى')} ${debtOtherParty(entry.details ?? {}, me.fnd)} ${t('للموافقة — تُخصم من الدين بعد موافقته')}`
+          : 'تم حفظ الدفعة بنجاح',
+      )
     } catch (e) {
-      setError(e instanceof EntryError || e instanceof FileError ? e.message : errorText(e) || 'تعذر حفظ الدفعة. حاول مرة أخرى.')
+      setError(
+        e instanceof EntryError || e instanceof FileError
+          ? e.message
+          : errorText(e) || 'تعذر حفظ الدفعة. حاول مرة أخرى.',
+      )
     } finally {
       setBusy(false)
     }
@@ -73,23 +102,48 @@ export function PaymentForm({ entry, currency, me, onClose, onDone }: { entry: E
           <span className="text-[12px] font-bold text-sub">
             {t('مبلغ الدفعة')} ({t(currency)})
           </span>
-          <input dir="ltr" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={fieldClass} />
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className={fieldClass}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('تاريخ الدفع')}</span>
-          <input type="date" max={today()} min="2020-01-01" value={dateValue} onChange={(e) => setDateValue(e.target.value)} className={fieldClass} />
+          <input
+            type="date"
+            max={today()}
+            min="2020-01-01"
+            value={dateValue}
+            onChange={(e) => setDateValue(e.target.value)}
+            className={fieldClass}
+          />
         </label>
         {isDebt && (
           <label className="col-span-2 flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('ملاحظات')}</span>
-            <textarea rows={2} dir="auto" value={note} onChange={(e) => setNote(e.target.value)} className={`${fieldClass} h-auto py-3`} />
+            <textarea
+              rows={2}
+              dir="auto"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className={`${fieldClass} h-auto py-3`}
+            />
           </label>
         )}
         <div className="col-span-2">
-          <ReceiptPicker file={invoice} onChange={setInvoice} label={isDebt ? 'إضافة صورة من الفاتورة (اختياري)' : 'إضافة صورة من الفاتورة'} />
+          <ReceiptPicker
+            file={invoice}
+            onChange={setInvoice}
+            label={isDebt ? 'إضافة صورة من الفاتورة (اختياري)' : 'إضافة صورة من الفاتورة'}
+          />
         </div>
       </div>
-      {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && !confirming && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -114,7 +168,19 @@ export function PaymentForm({ entry, currency, me, onClose, onDone }: { entry: E
   )
 }
 
-export function IncreaseForm({ entry, currency, me, onClose, onDone }: { entry: Entry; currency: string; me: string; onClose: () => void; onDone: (message: string) => void }) {
+export function IncreaseForm({
+  entry,
+  currency,
+  me,
+  onClose,
+  onDone,
+}: {
+  entry: Entry
+  currency: string
+  me: string
+  onClose: () => void
+  onDone: (message: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [amount, setAmount] = useState('')
@@ -146,14 +212,22 @@ export function IncreaseForm({ entry, currency, me, onClose, onDone }: { entry: 
           <span className="text-[12px] font-bold text-sub">
             {t('مبلغ الزيادة')} ({t(currency)})
           </span>
-          <input dir="ltr" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={fieldClass} />
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className={fieldClass}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('سبب الزيادة')}</span>
           <input dir="auto" value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass} />
         </label>
       </div>
-      {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && !confirming && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {

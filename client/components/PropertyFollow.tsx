@@ -35,7 +35,13 @@ export function unitMaintRows(unit: PropertyUnit): Record<string, string>[] {
         const e: Record<string, string> = {}
         for (const [k, v] of Object.entries(x as Record<string, unknown>)) e[k] = v == null ? '' : String(v)
         const pick = (key: string, old: string) => ((e[key] ?? '').trim() ? e[key] : (e[old] ?? ''))
-        return { ...e, الوصف: pick('الوصف', 'وصف العطل'), المبلغ: pick('المبلغ', 'التكلفة'), 'الشركة المنفذة': pick('الشركة المنفذة', 'الفني / المقاول'), التاريخ: pick('التاريخ', 'تاريخ التنفيذ') }
+        return {
+          ...e,
+          الوصف: pick('الوصف', 'وصف العطل'),
+          المبلغ: pick('المبلغ', 'التكلفة'),
+          'الشركة المنفذة': pick('الشركة المنفذة', 'الفني / المقاول'),
+          التاريخ: pick('التاريخ', 'تاريخ التنفيذ'),
+        }
       })
   } catch {
     return []
@@ -50,7 +56,9 @@ export const unitLabel = (u: PropertyUnit) => u.name || u.unitNumber || ''
 export function UnitMaintList({ units, onOpenUnit }: { units: PropertyUnit[]; onOpenUnit: (u: PropertyUnit) => void }) {
   const { t } = useI18n()
   const currency = useCurrency()
-  const rows = units.flatMap((u) => unitMaintRows(u).map((e) => ({ u, e }))).sort((a, b) => (maintIsOpen(a.e) ? 0 : 1) - (maintIsOpen(b.e) ? 0 : 1))
+  const rows = units
+    .flatMap((u) => unitMaintRows(u).map((e) => ({ u, e })))
+    .sort((a, b) => (maintIsOpen(a.e) ? 0 : 1) - (maintIsOpen(b.e) ? 0 : 1))
   if (!rows.length) return null
   return (
     <div data-testid="unit-maint-list">
@@ -67,7 +75,9 @@ export function UnitMaintList({ units, onOpenUnit }: { units: PropertyUnit[]; on
             <Wrench className={`size-4 shrink-0 ${maintIsOpen(e) ? 'text-gold-dark' : 'text-brand'}`} />
             <span className="min-w-0 flex-1">
               <span dir="auto" className="block text-[12.5px] font-extrabold text-title">
-                {[unitLabel(u), e['الوصف'] || t('صيانة'), e['المبلغ'] ? `${e['المبلغ']} ${t(currency)}` : ''].filter(Boolean).join(' · ')}
+                {[unitLabel(u), e['الوصف'] || t('صيانة'), e['المبلغ'] ? `${e['المبلغ']} ${t(currency)}` : '']
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
               <span dir="auto" className="block text-[11px] text-muted">
                 {[maintIsOpen(e) ? t(MAINT_OPEN) : '', e['التاريخ'], e['الشركة المنفذة']].filter(Boolean).join(' · ')}
@@ -86,7 +96,10 @@ export function UnitMaintList({ units, onOpenUnit }: { units: PropertyUnit[]; on
 export type UnitGroup = { key: string; contracts: UnitContract[]; units: PropertyUnit[] }
 
 /** الوحدات التي يجمعها عقد واحد (group_key) — وحدتان فأكثر. */
-export function unitGroups(units: PropertyUnit[], contractOf: (u: PropertyUnit) => UnitContract | undefined): UnitGroup[] {
+export function unitGroups(
+  units: PropertyUnit[],
+  contractOf: (u: PropertyUnit) => UnitContract | undefined,
+): UnitGroup[] {
   const map = new Map<string, UnitGroup>()
   for (const u of units) {
     const c = contractOf(u)
@@ -105,7 +118,9 @@ const remainingOf = (p: UnitPayment) => Math.max(0, (Number(p.amount_due) || 0) 
 /** الدفعات على عقود المجموعة (بلا الملغاة)، مرتبة بالاستحقاق. */
 export function groupPayments(group: UnitGroup, payments: UnitPayment[]) {
   const ids = new Set(group.contracts.map((c) => c.id))
-  return payments.filter((p) => ids.has(p.contract_id) && p.status !== 'cancelled').sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? ''))
+  return payments
+    .filter((p) => ids.has(p.contract_id) && p.status !== 'cancelled')
+    .sort((a, b) => (a.due_date ?? '').localeCompare(b.due_date ?? ''))
 }
 
 /** الوحدة الرئيسية للعقد: التي عليها الدفعات، وإلا الأولى. */
@@ -118,7 +133,12 @@ export function MultiUnitCard({ group, onOpen }: { group: UnitGroup; onOpen: () 
   const { t } = useI18n()
   const c = group.contracts[0]
   return (
-    <button type="button" data-testid="multi-unit-card" onClick={onOpen} className="card-inner flex w-full items-center gap-2 px-3 py-2.5 text-start ring-1 ring-brand/30 hover:ring-brand">
+    <button
+      type="button"
+      data-testid="multi-unit-card"
+      onClick={onOpen}
+      className="card-inner flex w-full items-center gap-2 px-3 py-2.5 text-start ring-1 ring-brand/30 hover:ring-brand"
+    >
       <Building2 className="size-4 shrink-0 text-brand" />
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] font-extrabold text-title">
@@ -133,7 +153,14 @@ export function MultiUnitCard({ group, onOpen }: { group: UnitGroup; onOpen: () 
   )
 }
 
-const STATUS_TEXT: Record<string, string> = { active: 'نشط', expired: 'منتهي', pending: 'مسودة', late: 'متأخر', ended: 'منتهي', cancelled: 'ملغى' }
+const STATUS_TEXT: Record<string, string> = {
+  active: 'نشط',
+  expired: 'منتهي',
+  pending: 'مسودة',
+  late: 'متأخر',
+  ended: 'منتهي',
+  cancelled: 'ملغى',
+}
 
 export function MultiUnitSheet({
   assetId,
@@ -158,7 +185,9 @@ export function MultiUnitSheet({
   const list = groupPayments(group, payments)
   const main = mainUnitOf(group, list)
   const mainContract = group.contracts[group.units.indexOf(main)] ?? group.contracts[0]
-  const printLease = Object.keys(decodeLease(mainContract.notes).contract).length ? decodeLease(mainContract.notes) : null
+  const printLease = Object.keys(decodeLease(mainContract.notes).contract).length
+    ? decodeLease(mainContract.notes)
+    : null
   const total = list.reduce((s, p) => s + (Number(p.amount_due) || 0), 0)
   const paid = list.reduce((s, p) => s + (Number(p.amount_paid) || 0), 0)
   const yearly = group.contracts.reduce((s, c) => s + (Number(c.annual_rent) || 0), 0)
@@ -173,7 +202,9 @@ export function MultiUnitSheet({
     <Sheet open onClose={onClose}>
       <div data-testid="multi-unit-sheet">
         <p className="text-[12px] font-bold text-brand">{t('عقد متعدد الوحدات')}</p>
-        <h2 dir="auto" className="text-[19px] font-extrabold text-title">{title}</h2>
+        <h2 dir="auto" className="text-[19px] font-extrabold text-title">
+          {title}
+        </h2>
         {head('بيانات العقد')}
         <div className="rounded-inner border border-line px-3">
           <InfoRow label="رقم العقد" value={contractNumberOf(mainContract) || contractNumber(mainContract)} />
@@ -191,14 +222,32 @@ export function MultiUnitSheet({
           {group.units.map((u, i) => {
             const c = group.contracts[i]
             return (
-              <button key={unitKey(u)} type="button" data-testid={`multi-unit-${i}`} onClick={() => onOpenUnit(u)} className="card-inner flex items-center gap-2 px-3 py-2 text-start hover:ring-1 hover:ring-brand">
+              <button
+                key={unitKey(u)}
+                type="button"
+                data-testid={`multi-unit-${i}`}
+                onClick={() => onOpenUnit(u)}
+                className="card-inner flex items-center gap-2 px-3 py-2 text-start hover:ring-1 hover:ring-brand"
+              >
                 <span className="min-w-0 flex-1">
                   <span dir="auto" className="block text-[13px] font-extrabold text-title">
                     {unitLabel(u) || t('وحدة')}
-                    {u === main && <span className="ms-2 rounded-full bg-brand-soft px-2 py-0.5 text-[10.5px] text-brand">{t('الوحدة الرئيسية للعقد')}</span>}
+                    {u === main && (
+                      <span className="ms-2 rounded-full bg-brand-soft px-2 py-0.5 text-[10.5px] text-brand">
+                        {t('الوحدة الرئيسية للعقد')}
+                      </span>
+                    )}
                   </span>
                   <span className="block text-[11px] text-muted">
-                    {[u.type ? t(u.type) : '', u.status ? t(u.status) : '', Number(c?.annual_rent) > 0 ? `${t('الإيجار السنوي لهذه الوحدة')}: ${money(c.annual_rent, t(currency))}` : ''].filter(Boolean).join(' · ')}
+                    {[
+                      u.type ? t(u.type) : '',
+                      u.status ? t(u.status) : '',
+                      Number(c?.annual_rent) > 0
+                        ? `${t('الإيجار السنوي لهذه الوحدة')}: ${money(c.annual_rent, t(currency))}`
+                        : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
                 <ChevronLeft className="size-4 shrink-0 text-muted ltr:rotate-180" />
@@ -219,19 +268,34 @@ export function MultiUnitSheet({
             {list.map((p) => (
               <div key={p.id} className="card-inner flex items-center justify-between gap-2 px-3 py-2">
                 <span className="min-w-0">
-                  <span dir="auto" className="block text-[12.5px] font-extrabold text-title">{t(payNameOf(p))}</span>
-                  <span className="block text-[11px] text-muted">{[date(p.due_date), t(payStatusLabel(p))].filter(Boolean).join(' · ')}</span>
+                  <span dir="auto" className="block text-[12.5px] font-extrabold text-title">
+                    {t(payNameOf(p))}
+                  </span>
+                  <span className="block text-[11px] text-muted">
+                    {[date(p.due_date), t(payStatusLabel(p))].filter(Boolean).join(' · ')}
+                  </span>
                 </span>
                 <span className="text-end">
-                  <span className="block text-[12.5px] font-extrabold text-title">{money(p.amount_due, t(currency))}</span>
-                  {remainingOf(p) > 0.009 && Number(p.amount_paid) > 0 && <span className="block text-[10.5px] text-gold-dark">{t('المتبقي')}: {money(remainingOf(p), t(currency))}</span>}
+                  <span className="block text-[12.5px] font-extrabold text-title">
+                    {money(p.amount_due, t(currency))}
+                  </span>
+                  {remainingOf(p) > 0.009 && Number(p.amount_paid) > 0 && (
+                    <span className="block text-[10.5px] text-gold-dark">
+                      {t('المتبقي')}: {money(remainingOf(p), t(currency))}
+                    </span>
+                  )}
                 </span>
               </div>
             ))}
           </div>
         )}
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" data-testid="multi-unit-manage" onClick={() => onManage(main)} className="flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark">
+          <button
+            type="button"
+            data-testid="multi-unit-manage"
+            onClick={() => onManage(main)}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+          >
             <ClipboardList className="size-4" />
             {t('إدارة الإيجار')}
           </button>
@@ -239,7 +303,9 @@ export function MultiUnitSheet({
             type="button"
             data-testid="multi-unit-print"
             disabled={!printLease}
-            onClick={() => printLease && leasePrint.open({ lease: printLease, title: leasePrintTitle(printLease), assetId })}
+            onClick={() =>
+              printLease && leasePrint.open({ lease: printLease, title: leasePrintTitle(printLease), assetId })
+            }
             className="flex h-11 items-center justify-center gap-1.5 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft disabled:opacity-40"
           >
             <Printer className="size-4" />
@@ -285,8 +351,15 @@ export function PropertyFollowUp({
     </p>
   )
   const row = (text: string, onClick: () => void, testid: string) => (
-    <button type="button" data-testid={testid} onClick={go(onClick)} className="card-inner mb-1.5 flex w-full items-center gap-2 px-3 py-2 text-start hover:ring-1 hover:ring-brand">
-      <span dir="auto" className="flex-1 text-[12px] font-bold leading-relaxed text-title">{text}</span>
+    <button
+      type="button"
+      data-testid={testid}
+      onClick={go(onClick)}
+      className="card-inner mb-1.5 flex w-full items-center gap-2 px-3 py-2 text-start hover:ring-1 hover:ring-brand"
+    >
+      <span dir="auto" className="flex-1 text-[12px] font-bold leading-relaxed text-title">
+        {text}
+      </span>
       <ChevronLeft className="size-4 shrink-0 text-muted ltr:rotate-180" />
     </button>
   )
@@ -301,7 +374,11 @@ export function PropertyFollowUp({
       >
         <ClipboardList className="size-4 shrink-0" />
         <span className="flex-1 text-[13px] font-extrabold">{t('ما يحتاج متابعة')}</span>
-        <span className={`rounded-full px-2 text-[12px] font-extrabold ${count ? 'bg-danger text-white' : 'bg-white text-sub'}`}>{count}</span>
+        <span
+          className={`rounded-full px-2 text-[12px] font-extrabold ${count ? 'bg-danger text-white' : 'bg-white text-sub'}`}
+        >
+          {count}
+        </span>
         <ChevronLeft className="size-4 shrink-0 ltr:rotate-180" />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)}>
@@ -313,23 +390,46 @@ export function PropertyFollowUp({
             : data.dues.map((d) => (
                 <div key={d.payment.id}>
                   {row(
-                  [d.unit, t(payNameOf(d.payment)), money(d.payment.amount_due, t(currency)), t(payStatusLabel(d.payment)), `${t('استحقاق')} ${date(d.payment.due_date)}`].filter(Boolean).join(' · '),
-                  () => onOpenUnitKey(d.key, d.unit),
-                  'follow-due',
+                    [
+                      d.unit,
+                      t(payNameOf(d.payment)),
+                      money(d.payment.amount_due, t(currency)),
+                      t(payStatusLabel(d.payment)),
+                      `${t('استحقاق')} ${date(d.payment.due_date)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' · '),
+                    () => onOpenUnitKey(d.key, d.unit),
+                    'follow-due',
                   )}
                 </div>
               ))}
           {head('مستندات', data.docs.length)}
           {data.docs.length === 0
             ? empty('لا توجد مستندات قاربت الانتهاء.')
-            : data.docs.map((d, i) => <div key={i}>{row(`${d.name || t('مستند')} · ${t('ينتهي')} ${d.expiry}`, () => onOpenRecords('document'), 'follow-doc')}</div>)}
+            : data.docs.map((d, i) => (
+                <div key={i}>
+                  {row(
+                    `${d.name || t('مستند')} · ${t('ينتهي')} ${d.expiry}`,
+                    () => onOpenRecords('document'),
+                    'follow-doc',
+                  )}
+                </div>
+              ))}
           {data.contracts.length > 0 && (
             <>
               {head('عقود', data.contracts.length)}
               {data.contracts.map(({ contract: c, state }) => (
                 <div key={c.id}>
                   {row(
-                    [c.unit_name ?? '', c.tenant_name ?? '', t(state), c.end_date ? `${t('ينتهي')} ${date(c.end_date)}` : ''].filter((x) => x.trim()).join(' · '),
+                    [
+                      c.unit_name ?? '',
+                      c.tenant_name ?? '',
+                      t(state),
+                      c.end_date ? `${t('ينتهي')} ${date(c.end_date)}` : '',
+                    ]
+                      .filter((x) => x.trim())
+                      .join(' · '),
                     () => onOpenUnitKey(c.unit_key, c.unit_name ?? ''),
                     'follow-contract',
                   )}
@@ -341,7 +441,9 @@ export function PropertyFollowUp({
             <>
               {head('صيانة', data.maint.length)}
               {data.maint.map((u) => (
-                <div key={unitKey(u)}>{row(`${unitLabel(u)} · ${t('تحت صيانة')}`, () => onOpenUnit(u), 'follow-maint')}</div>
+                <div key={unitKey(u)}>
+                  {row(`${unitLabel(u)} · ${t('تحت صيانة')}`, () => onOpenUnit(u), 'follow-maint')}
+                </div>
               ))}
             </>
           )}

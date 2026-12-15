@@ -49,4 +49,8 @@ export async function exchangeRate(from: string, to: string): Promise<number | n
 }
 
 /** السعر للكتابة في الخانة بلا أصفار زائدة. */
-export const rateText = (r: number) => r.toFixed(r >= 1 ? 4 : 6).replace(/0+$/, '').replace(/\.$/, '')
+export const rateText = (r: number) =>
+  r
+    .toFixed(r >= 1 ? 4 : 6)
+    .replace(/0+$/, '')
+    .replace(/\.$/, '')

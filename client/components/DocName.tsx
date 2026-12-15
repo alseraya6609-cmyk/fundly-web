@@ -75,12 +75,19 @@ export function DocNameHost() {
 
   return (
     <div className="fixed inset-0 z-[70] grid place-items-center bg-brand-deep/40 p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="doc-name-title" className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="doc-name-title"
+        className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
+      >
         <p id="doc-name-title" className="flex items-center gap-2 text-[17px] font-extrabold text-title">
           <FileText className="size-5 text-brand" />
           {t('اسم المستند')}
         </p>
-        <p className="mt-2 text-[12px] leading-relaxed text-sub">{t('اكتب اسمًا تعرف به المستند دون فتحه — يظهر به في «المستندات» وداخل السجل.')}</p>
+        <p className="mt-2 text-[12px] leading-relaxed text-sub">
+          {t('اكتب اسمًا تعرف به المستند دون فتحه — يظهر به في «المستندات» وداخل السجل.')}
+        </p>
         <input
           ref={input}
           dir="auto"
@@ -102,10 +109,18 @@ export function DocNameHost() {
         />
         {error && <p className="mt-1 text-[11.5px] font-bold text-danger">{t('اكتب اسم المستند')}</p>}
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => close(null)} className="h-11 rounded-field border border-line text-[13.5px] font-extrabold text-sub hover:bg-surface">
+          <button
+            type="button"
+            onClick={() => close(null)}
+            className="h-11 rounded-field border border-line text-[13.5px] font-extrabold text-sub hover:bg-surface"
+          >
             {t('إلغاء')}
           </button>
-          <button type="button" onClick={save} className="h-11 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark">
+          <button
+            type="button"
+            onClick={save}
+            className="h-11 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
+          >
             {t('حفظ')}
           </button>
         </div>
@@ -116,7 +131,15 @@ export function DocNameHost() {
 
 /** المرفق المختار قبل الحفظ (كالتطبيق AppRemovableAttachment): مصغّر الصورة
  *  أو أيقونة الملف، وعليه × للإلغاء، وتحته خانة اسمه. */
-export function AttachmentPreview({ file, onRemove, onRename }: { file: File; onRemove: () => void; onRename: (f: File) => void }) {
+export function AttachmentPreview({
+  file,
+  onRemove,
+  onRename,
+}: {
+  file: File
+  onRemove: () => void
+  onRename: (f: File) => void
+}) {
   const { t } = useI18n()
   const [url, setUrl] = useState('')
   useEffect(() => {
@@ -156,7 +179,8 @@ export function AttachmentPreview({ file, onRemove, onRename }: { file: File; on
           defaultValue={base}
           onChange={(e) => {
             const typed = e.target.value.trim().replace(/[\\/:*?"<>|]/g, '_')
-            if (typed) onRename(new File([file], `${typed}${ext}`, { type: file.type, lastModified: file.lastModified }))
+            if (typed)
+              onRename(new File([file], `${typed}${ext}`, { type: file.type, lastModified: file.lastModified }))
           }}
           className="h-10 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title outline-none focus:border-gold"
         />

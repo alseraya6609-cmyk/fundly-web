@@ -1,6 +1,19 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, Car, ChevronLeft, ChevronRight, ClipboardList, Plane, Store, UserPlus, UserRound, UsersRound, Users, type LucideIcon } from 'lucide-react'
+import {
+  Building2,
+  Car,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Plane,
+  Store,
+  UserPlus,
+  UserRound,
+  UsersRound,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { MODULE_COLORS, PERSONAL_GROUPS } from '@/lib/catalog'
@@ -12,7 +25,11 @@ type AddGroup = { title: string; icon: LucideIcon; color: string; types: AddType
 
 /** «+» من صفحة قسم: النافذة على فئات القسم وحده (كالتطبيق). */
 export type AddSection = 'people' | 'shared' | 'assets'
-const SECTION_TITLE: Record<AddSection, string> = { people: 'الأشخاص', shared: 'الالتزامات المشتركة', assets: 'العقارات والأنشطة التجارية والمركبات' }
+const SECTION_TITLE: Record<AddSection, string> = {
+  people: 'الأشخاص',
+  shared: 'الالتزامات المشتركة',
+  assets: 'العقارات والأنشطة التجارية والمركبات',
+}
 
 /**
  * «+ إضافة جديدة» (_openAddNewSheet في التطبيق): ثلاثة مستطيلات (الأشخاص،
@@ -36,7 +53,10 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
         icon: Users,
         color: MODULE_COLORS.people,
         // فئة واحدة «أشخاص» (كما طلب المالك): تفتح «إضافة شخص» وأنواع «أنا».
-        types: on('people') || on('personal') ? [{ key: 'people', label: 'أشخاص', icon: Users, to: on('people') ? '/people?add=1' : '/me?add=1' }] : [],
+        types:
+          on('people') || on('personal')
+            ? [{ key: 'people', label: 'أشخاص', icon: Users, to: on('people') ? '/people?add=1' : '/me?add=1' }]
+            : [],
       },
       {
         title: 'الالتزامات المشتركة',
@@ -44,9 +64,24 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
         color: MODULE_COLORS.shared,
         types: on('shared')
           ? [
-              { key: 'shared-share', label: 'مشاركات', icon: UsersRound, to: `/shared?add=${encodeURIComponent('مشاركات مشتركة')}` },
-              { key: 'shared-trip', label: 'رحلة', icon: Plane, to: `/shared?add=${encodeURIComponent('الرحلة / السفر')}` },
-              { key: 'shared-roles', label: 'تحديد أدوار', icon: ClipboardList, to: `/shared?add=${encodeURIComponent('جمعية مالية')}` },
+              {
+                key: 'shared-share',
+                label: 'مشاركات',
+                icon: UsersRound,
+                to: `/shared?add=${encodeURIComponent('مشاركات مشتركة')}`,
+              },
+              {
+                key: 'shared-trip',
+                label: 'رحلة',
+                icon: Plane,
+                to: `/shared?add=${encodeURIComponent('الرحلة / السفر')}`,
+              },
+              {
+                key: 'shared-roles',
+                label: 'تحديد أدوار',
+                icon: ClipboardList,
+                to: `/shared?add=${encodeURIComponent('جمعية مالية')}`,
+              },
             ]
           : [],
       },
@@ -68,7 +103,9 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
 
   // «أنا»: أنواعها كلها في قائمة واحدة داخل النافذة.
   const personalMenu = on('personal')
-    ? ADD_MENU.filter((c) => !hidden.has(`category:personal:${PERSONAL_GROUPS.find((g) => g.key === c.group)?.label ?? c.title}`))
+    ? ADD_MENU.filter(
+        (c) => !hidden.has(`category:personal:${PERSONAL_GROUPS.find((g) => g.key === c.group)?.label ?? c.title}`),
+      )
     : []
   const reset = () => {
     setGroup(null)
@@ -81,7 +118,13 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
   }
   const Arrow = dir === 'rtl' ? ChevronLeft : ChevronRight
   const row = (key: string, label: string, Icon: LucideIcon, color: string, onClick: () => void) => (
-    <button key={key} type="button" data-testid={`add-${key}`} onClick={onClick} className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60">
+    <button
+      key={key}
+      type="button"
+      data-testid={`add-${key}`}
+      onClick={onClick}
+      className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60"
+    >
       <IconBadge icon={Icon} color={color} size={36} />
       <span className="flex-1 text-[14.5px] font-extrabold text-title">{t(label)}</span>
       <Arrow className="size-5 text-muted" />
@@ -104,7 +147,8 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
   )
   // من صفحة قسم: فئاته مباشرة، بلا رجوع إلى الأقسام الثلاثة.
   const opened = groups.find((g) => g.title === (group ?? (section ? SECTION_TITLE[section] : null))) ?? null
-  const groupKey = (g: AddGroup) => (g.title === 'الأشخاص' ? 'people' : g.title === 'الالتزامات المشتركة' ? 'shared' : 'assets')
+  const groupKey = (g: AddGroup) =>
+    g.title === 'الأشخاص' ? 'people' : g.title === 'الالتزامات المشتركة' ? 'shared' : 'assets'
   const title = step === 'personal' ? 'أنا' : opened ? opened.title : 'إضافة جديدة'
 
   return (
@@ -136,7 +180,17 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
           personalMenu.map((c) => (
             <div key={c.group} className="mt-4">
               <p className="text-[12.5px] font-extrabold text-muted">{t(c.title)}</p>
-              <div>{c.types.map((type) => row(`personal-${type}`, type, PERSONAL_GROUPS.find((g) => g.key === c.group)?.icon ?? UserRound, MODULE_COLORS.personal, () => go(`/me?add=${encodeURIComponent(type)}`)))}</div>
+              <div>
+                {c.types.map((type) =>
+                  row(
+                    `personal-${type}`,
+                    type,
+                    PERSONAL_GROUPS.find((g) => g.key === c.group)?.icon ?? UserRound,
+                    MODULE_COLORS.personal,
+                    () => go(`/me?add=${encodeURIComponent(type)}`),
+                  ),
+                )}
+              </div>
             </div>
           ))
         ) : opened ? (
@@ -144,14 +198,24 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
             {opened.title === 'الأشخاص'
               ? [
                   on('personal') &&
-                    tile('people-me', 'أنا', UserRound, opened.color, () => (personalMenu.length ? setStep('personal') : go('/me?add=1')), 'التزاماتي الشخصية'),
-                  on('people') && tile('people-person', 'الأشخاص', UserPlus, opened.color, () => go('/people?add=1'), 'إضافة شخص'),
+                    tile(
+                      'people-me',
+                      'أنا',
+                      UserRound,
+                      opened.color,
+                      () => (personalMenu.length ? setStep('personal') : go('/me?add=1')),
+                      'التزاماتي الشخصية',
+                    ),
+                  on('people') &&
+                    tile('people-person', 'الأشخاص', UserPlus, opened.color, () => go('/people?add=1'), 'إضافة شخص'),
                 ]
               : opened.types.map((type) => tile(type.key, type.label, type.icon, opened.color, () => go(type.to)))}
           </div>
         ) : (
           // مربعات متساوية الحجم (auto-rows-fr) أيًّا كان طول الاسم.
-          <div className="mt-4 grid auto-rows-fr grid-cols-3 gap-2.5">{groups.map((g) => tile(groupKey(g), g.title, g.icon, g.color, () => setGroup(g.title)))}</div>
+          <div className="mt-4 grid auto-rows-fr grid-cols-3 gap-2.5">
+            {groups.map((g) => tile(groupKey(g), g.title, g.icon, g.color, () => setGroup(g.title)))}
+          </div>
         )}
       </div>
     </Sheet>

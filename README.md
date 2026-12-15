@@ -16,8 +16,11 @@ npm run dev
 
 ```powershell
 npm run typecheck
+npm run format:check
 npm run build
 ```
+
+التنسيق بـ Prettier (`.prettierrc.json`: بلا فاصلة منقوطة، علامة تنصيص مفردة، 120 حرفًا في السطر). `npm run format` ينسّق المشروع كله، و`format:check` يفشل إن بقي ملف غير منسّق. الملف المولَّد `personalForms.gen.ts` خارج التنسيق لأنه يُكتب من السكربت.
 
 ## النشر على Netlify
 
@@ -30,8 +33,16 @@ npm run build
 الموقع يستعمل قواميس التطبيق نفسها. بعد إضافة نصوص جديدة إلى الموقع:
 
 ```powershell
-node scripts/gen-i18n.mjs C:\Users\alzai\fundly
+node scripts/gen-i18n.mjs C:\Users\alzai\fundly-owner
 ```
+
+السكربت يقرأ قواميس التطبيق من `lib/core/l10n` وأجزاءها في `translations/` (بعد إعادة هيكلة التطبيق)، أو من `lib/l10n` في نسخه السابقة. ونماذج «أنا» تُولَّد بالطريقة نفسها:
+
+```powershell
+python scripts/gen-forms.py C:\Users\alzai\fundly-owner
+```
+
+يقرأ `lib/features/personal/presentation/widgets/personal_entry_forms.dart` (أو `lib/screens/personal_commitments_screen.dart` في النسخ السابقة) ويكتب `client/lib/personalForms.gen.ts`.
 
 النصوص التي ليست في قواميس التطبيق تُضاف في `client/i18n/extra.ts`.
 

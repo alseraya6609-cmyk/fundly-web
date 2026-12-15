@@ -1,6 +1,16 @@
 import { useMemo } from 'react'
 import { useSession } from './session'
-import { custodyRole, hasMine, useAssets, useCurrency, usePeopleAll, usePersonalAll, useSharedAll, useStore, useUnitContracts } from './data'
+import {
+  custodyRole,
+  hasMine,
+  useAssets,
+  useCurrency,
+  usePeopleAll,
+  usePersonalAll,
+  useSharedAll,
+  useStore,
+  useUnitContracts,
+} from './data'
 import { contractNumberOf, contractSearchState } from './contractState'
 import {
   FINAL_STATUSES,
@@ -60,7 +70,16 @@ const TYPES_BY_SCOPE: Record<string, Record<string, string[]>> = {
 }
 
 const SECTIONS: Record<string, string[]> = {
-  [SCOPE.personal]: ['مالية', 'مستند', 'المتابعة والتخطيط', 'التفويض', 'أدوية وبيانات وكلمات سر', 'نمط الحياة', 'مواقع وأماكن', 'عهدة مالية'],
+  [SCOPE.personal]: [
+    'مالية',
+    'مستند',
+    'المتابعة والتخطيط',
+    'التفويض',
+    'أدوية وبيانات وكلمات سر',
+    'نمط الحياة',
+    'مواقع وأماكن',
+    'عهدة مالية',
+  ],
   [SCOPE.shared]: ['مالية', 'نمط الحياة', 'المتابعة والتخطيط'],
   [SCOPE.people]: ['الأفراد', 'الجهات والشركات'],
 }
@@ -107,7 +126,9 @@ export type SummaryItem = {
   canBeOverdue: boolean
 }
 
-function summaryItem(partial: Partial<SummaryItem> & Pick<SummaryItem, 'scope' | 'section' | 'type' | 'title'>): SummaryItem {
+function summaryItem(
+  partial: Partial<SummaryItem> & Pick<SummaryItem, 'scope' | 'section' | 'type' | 'title'>,
+): SummaryItem {
   return {
     amount: 0,
     date: null,
@@ -224,7 +245,12 @@ export function useSummaryItems() {
     }
 
     for (const a of assets.data ?? []) {
-      const scope = a.category === 'real_estate' ? SCOPE.realEstate : a.category === 'business' || a.category === 'activity' ? SCOPE.activities : SCOPE.equipment
+      const scope =
+        a.category === 'real_estate'
+          ? SCOPE.realEstate
+          : a.category === 'business' || a.category === 'activity'
+            ? SCOPE.activities
+            : SCOPE.equipment
       const extra = a as typeof a & { description?: string | null; serial_number?: string | null }
       out.push(
         summaryItem({
@@ -253,7 +279,12 @@ export function useSummaryItems() {
         if (seenGroups.has(group)) continue
         seenGroups.add(group)
       }
-      const scope = a.category === 'real_estate' ? SCOPE.realEstate : a.category === 'business' || a.category === 'activity' ? SCOPE.activities : SCOPE.equipment
+      const scope =
+        a.category === 'real_estate'
+          ? SCOPE.realEstate
+          : a.category === 'business' || a.category === 'activity'
+            ? SCOPE.activities
+            : SCOPE.equipment
       const number = contractNumberOf(c)
       const unit = (c.unit_name ?? '').trim()
       out.push(
@@ -292,7 +323,9 @@ export function useSummaryItems() {
           status: isEntity ? 'جهة' : 'فرد',
           person: name,
           subtitle: str(p.roleTitle),
-          searchText: [p.nickName, record.phone, record.email, record.city, record.address].filter((v) => v !== undefined && v !== null).join(' '),
+          searchText: [p.nickName, record.phone, record.email, record.city, record.address]
+            .filter((v) => v !== undefined && v !== null)
+            .join(' '),
         }),
       )
     }
@@ -326,21 +359,50 @@ function matchesSearchQuery(query: string, fields: string[]): boolean {
 
 // ---------------- ReportFilter ----------------
 
-export const REPORT_MODULES = ['الكل', 'الالتزامات الشخصية', 'الالتزامات المشتركة', 'الأفراد والجهات', 'العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']
+export const REPORT_MODULES = [
+  'الكل',
+  'الالتزامات الشخصية',
+  'الالتزامات المشتركة',
+  'الأفراد والجهات',
+  'العقارات',
+  'الأنشطة التجارية',
+  'المركبات ووسائل النقل',
+]
 
 /** «الأشخاص» في إنشاء التقرير: «أنا» والأشخاص معًا بلا الجهات (kReportPeopleModule). */
 export const PEOPLE_MODULE = 'الأشخاص'
 /** أقسام نافذة «إنشاء تقرير» العامة (kReportFilterModules). */
-export const REPORT_FILTER_MODULES = ['الكل', PEOPLE_MODULE, 'الالتزامات المشتركة', 'العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']
+export const REPORT_FILTER_MODULES = [
+  'الكل',
+  PEOPLE_MODULE,
+  'الالتزامات المشتركة',
+  'العقارات',
+  'الأنشطة التجارية',
+  'المركبات ووسائل النقل',
+]
 
 /** الفترة ▼ (kAppFilterPeriods). */
-export const PERIODS = ['اليوم', 'أمس', 'غدًا', 'آخر 7 أيام', 'بعد أسبوع', 'آخر 30 يوم', 'آخر شهرين', 'آخر 3 أشهر', 'آخر 6 أشهر', 'آخر سنة', 'مخصص']
+export const PERIODS = [
+  'اليوم',
+  'أمس',
+  'غدًا',
+  'آخر 7 أيام',
+  'بعد أسبوع',
+  'آخر 30 يوم',
+  'آخر شهرين',
+  'آخر 3 أشهر',
+  'آخر 6 أشهر',
+  'آخر سنة',
+  'مخصص',
+]
 
 /** الحالة ▼ (kAppFilterSelectStatuses)، وللأصول ما يخصها. */
 export const SELECT_STATUSES = ['الأحدث أولاً', 'نشط', 'قريبة الاستحقاق', 'مستحقة', 'متأخرة', 'مكتملة']
 const ASSET_EXTRA_STATUSES = ['ملغاة', 'مسودة', 'تنتهي قريبًا', 'منتهية']
 export const statusesFor = (module: string) =>
-  ['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل'].includes(module) ? [...SELECT_STATUSES, ...ASSET_EXTRA_STATUSES] : [...SELECT_STATUSES, 'منتهية']
+  ['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل'].includes(module)
+    ? [...SELECT_STATUSES, ...ASSET_EXTRA_STATUSES]
+    : [...SELECT_STATUSES, 'منتهية']
 
 export const AMOUNT_ORDERS = ['أعلى مبلغًا', 'أقل مبلغًا']
 export const PAYMENT_METHODS = ['نقدًا', 'تحويل بنكي', 'بطاقة بنكية', 'محفظة إلكترونية', 'أخرى']
@@ -460,11 +522,15 @@ export function describeFilter(f: ReportFilter): [string, string][] {
   if (v.status !== 'كل الحالات') out.push(['الحالة', v.status])
   if (v.amountShortcut) out.push(['المبلغ', v.amountShortcut])
   if (v.amountFrom !== null || v.amountTo !== null)
-    out.push(['نطاق المبلغ', `${v.amountFrom !== null ? v.amountFrom.toFixed(0) : '—'} ← ${v.amountTo !== null ? v.amountTo.toFixed(0) : '—'}`])
+    out.push([
+      'نطاق المبلغ',
+      `${v.amountFrom !== null ? v.amountFrom.toFixed(0) : '—'} ← ${v.amountTo !== null ? v.amountTo.toFixed(0) : '—'}`,
+    ])
   if (v.paymentMethod) out.push(['طريقة الدفع', v.paymentMethod])
   if (v.personName.trim()) out.push(['الشخص / الجهة', v.personName.trim()])
   if (v.placeName.trim()) out.push(['المكان', v.placeName.trim()])
-  if (f.item?.trim()) out.push([f.module === PEOPLE_MODULE && v.mainCategory === 'أشخاص' ? 'الشخص' : 'العنصر', f.item.trim()])
+  if (f.item?.trim())
+    out.push([f.module === PEOPLE_MODULE && v.mainCategory === 'أشخاص' ? 'الشخص' : 'العنصر', f.item.trim()])
   if (f.kind?.trim() && f.kind !== 'الكل') out.push(['نوع التقرير', f.kind.trim()])
   if (f.query.trim()) out.push(['كلمة البحث', f.query.trim()])
   return out
@@ -490,7 +556,8 @@ function scopeOfModule(module: string): string | null {
 }
 
 /** «الأشخاص» بدل «الأفراد والجهات» في التقارير (reportScopeLabel). */
-export const scopeLabel = (scope: string) => (scope === SCOPE.equipment ? 'المركبات ووسائل النقل' : scope === SCOPE.people ? 'الأشخاص' : scope)
+export const scopeLabel = (scope: string) =>
+  scope === SCOPE.equipment ? 'المركبات ووسائل النقل' : scope === SCOPE.people ? 'الأشخاص' : scope
 /** ترتيب الأقسام في التقرير (الأشخاص في موضع «الأفراد والجهات»). */
 const scopeRankLabel = (scope: string) => (scope === SCOPE.people ? scope : scopeLabel(scope))
 
@@ -504,7 +571,11 @@ function daysUntil(item: SummaryItem): number | null {
   const d = followDay(item)
   if (!d) return null
   const today = startOfToday()
-  return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000)
+  return Math.round(
+    (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
+      Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) /
+      86_400_000,
+  )
 }
 
 export type ReportState = 'active' | 'dueSoon' | 'dueToday' | 'overdue' | 'done' | 'cancelled' | 'archived'
@@ -582,7 +653,14 @@ export function applyReportFilter(items: SummaryItem[], filter: ReportFilter): S
   const out = items.filter((item) => {
     // عنصر محدد: هو نفسه، أو ما يخصه (اسمه في الوصف أو الطرف).
     // والأصل المختار يشمل وحداته وعقودها («الأصل · الوحدة»).
-    if (picked && item.title.trim() !== picked && !item.title.trim().startsWith(`${picked} · `) && !item.subtitle.includes(picked) && item.person.trim() !== picked) return false
+    if (
+      picked &&
+      item.title.trim() !== picked &&
+      !item.title.trim().startsWith(`${picked} · `) &&
+      !item.subtitle.includes(picked) &&
+      item.person.trim() !== picked
+    )
+      return false
     if (filter.module === PEOPLE_MODULE) {
       // «الأشخاص»: «أنا» (الالتزامات الشخصية) والأفراد بلا الجهات.
       const mine = item.scope === SCOPE.personal
@@ -601,7 +679,8 @@ export function applyReportFilter(items: SummaryItem[], filter: ReportFilter): S
       if (scope === null) {
         if (item.scope === SCOPE.delegations) return false
       } else if (item.scope !== scope) return false
-      if (v.mainCategory !== 'الكل' && v.mainCategory !== filter.module && !matchesCategory(item, v.mainCategory)) return false
+      if (v.mainCategory !== 'الكل' && v.mainCategory !== filter.module && !matchesCategory(item, v.mainCategory))
+        return false
       if (v.subCategory && !matchesCategory(item, v.subCategory)) return false
     }
     if (!matchesDate(v, item.date ?? item.createdAt)) return false
@@ -613,11 +692,21 @@ export function applyReportFilter(items: SummaryItem[], filter: ReportFilter): S
         if (!item.payment.trim() || PAYMENT_METHODS.some((k) => k !== 'أخرى' && item.payment.includes(k))) return false
       } else if (!item.payment.includes(v.paymentMethod)) return false
     }
-    if (v.personName.trim() && !matchesSearchQuery(v.personName, [item.person, item.title, item.searchText])) return false
+    if (v.personName.trim() && !matchesSearchQuery(v.personName, [item.person, item.title, item.searchText]))
+      return false
     if (v.placeName.trim() && !matchesSearchQuery(v.placeName, [item.subtitle, item.searchText])) return false
     if (
       filter.query.trim() &&
-      !matchesSearchQuery(filter.query, [item.title, item.subtitle, item.person, item.type, item.section, item.status, item.payment, item.searchText])
+      !matchesSearchQuery(filter.query, [
+        item.title,
+        item.subtitle,
+        item.person,
+        item.type,
+        item.section,
+        item.status,
+        item.payment,
+        item.searchText,
+      ])
     )
       return false
     return true
@@ -667,7 +756,8 @@ function parseReport(map: Record<string, unknown>): SavedReport {
       ? {
           module: str((rawFilter as Record<string, unknown>)['module']) || 'الكل',
           values:
-            (rawFilter as Record<string, unknown>)['values'] && typeof (rawFilter as Record<string, unknown>)['values'] === 'object'
+            (rawFilter as Record<string, unknown>)['values'] &&
+            typeof (rawFilter as Record<string, unknown>)['values'] === 'object'
               ? valuesFromMap((rawFilter as Record<string, Record<string, unknown>>)['values'])
               : emptyValues(),
           query: str((rawFilter as Record<string, unknown>)['query']),
@@ -705,7 +795,9 @@ export function useSavedReports() {
     }
     const pick = (key: string) => {
       const list = decoded && typeof decoded === 'object' ? (decoded as Record<string, unknown>)[key] : null
-      return Array.isArray(list) ? list.filter((r) => r && typeof r === 'object').map((r) => parseReport(r as Record<string, unknown>)) : []
+      return Array.isArray(list)
+        ? list.filter((r) => r && typeof r === 'object').map((r) => parseReport(r as Record<string, unknown>))
+        : []
     }
     return { recent: pick('recent'), archived: pick('archived') }
   }, [store.isSuccess, store.data])
@@ -761,7 +853,12 @@ export function documentFor(report: SavedReport, all: SummaryItem[], fallbackNam
 }
 
 const esc = (input: string) =>
-  input.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+  input
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 
 const BADGES: Record<ReportState, [string, string]> = {
   done: ['done', 'مكتمل'],
@@ -843,7 +940,8 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
 
   const font = (file: string, weight: number) =>
     `@font-face{font-family:'ReportCairo';font-weight:${weight};src:url(${o.origin}/fonts/${file}) format('woff2');}`
-  const kpi = (label: string, value: string, tone: string) => `<div class="kpi ${tone}"><span>${T(label)}</span><b>${value}</b></div>`
+  const kpi = (label: string, value: string, tone: string) =>
+    `<div class="kpi ${tone}"><span>${T(label)}</span><b>${value}</b></div>`
 
   const h: string[] = []
   h.push(
@@ -880,7 +978,9 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
   )
 
   // ---------- المعايير ----------
-  h.push(`<section class="criteria"><div class="sec-title">${T(doc.archive ? 'معايير الأرشيف' : 'معايير التقرير')}</div><div class="chips">`)
+  h.push(
+    `<section class="criteria"><div class="sec-title">${T(doc.archive ? 'معايير الأرشيف' : 'معايير التقرير')}</div><div class="chips">`,
+  )
   for (const [label, value] of doc.criteria) h.push(`<span class="chip"><i>${T(label)}</i>${T(value)}</span>`)
   h.push('</div></section>')
 
@@ -933,7 +1033,10 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
       const item = items[i]
       const [badgeClass, badgeLabel] = BADGES[states[i]]
       const rawStatus = item.status.trim()
-      const category = [withScope ? scopeLabel(item.scope) : '', item.type.trim() && item.type.trim() !== item.scope ? item.type.trim() : '']
+      const category = [
+        withScope ? scopeLabel(item.scope) : '',
+        item.type.trim() && item.type.trim() !== item.scope ? item.type.trim() : '',
+      ]
         .filter(Boolean)
         .map((s) => esc(o.t(s)))
         .join(' › ')
@@ -949,24 +1052,38 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
     }
     if (showScope) {
       // «الكل»: كل قسم بعنوانه وجدوله ومجموعه، مفصولة عن بعضها (كالتطبيق).
-      h.push(`<section class="block"><div class="sec-title">${T('التفاصيل')} <small>(${items.length})</small></div></section>`)
-      const scopes = [...new Set(items.map((i) => i.scope))].sort((a, b) => rankIn(REPORT_MODULES, scopeRankLabel(a)) - rankIn(REPORT_MODULES, scopeRankLabel(b)))
+      h.push(
+        `<section class="block"><div class="sec-title">${T('التفاصيل')} <small>(${items.length})</small></div></section>`,
+      )
+      const scopes = [...new Set(items.map((i) => i.scope))].sort(
+        (a, b) => rankIn(REPORT_MODULES, scopeRankLabel(a)) - rankIn(REPORT_MODULES, scopeRankLabel(b)),
+      )
       for (const scope of scopes) {
         const idx = items.map((it, i) => (it.scope === scope ? i : -1)).filter((i) => i >= 0)
         const subtotal = idx.reduce((s, i) => s + items[i].amount, 0)
-        h.push(`<section class="block group"><div class="group-title">${T(scopeLabel(scope))} <small>(${idx.length})</small></div>`, head(false))
+        h.push(
+          `<section class="block group"><div class="group-title">${T(scopeLabel(scope))} <small>(${idx.length})</small></div>`,
+          head(false),
+        )
         idx.forEach((i, n) => row(n + 1, i, false))
-        h.push(`</tbody><tfoot><tr><td colspan="6">${T('الإجمالي')}</td><td class="n">${amount(subtotal)} ${currency}</td></tr></tfoot></table></section>`)
+        h.push(
+          `</tbody><tfoot><tr><td colspan="6">${T('الإجمالي')}</td><td class="n">${amount(subtotal)} ${currency}</td></tr></tfoot></table></section>`,
+        )
       }
     } else {
-      h.push(`<section class="block"><div class="sec-title">${T('التفاصيل')} <small>(${items.length})</small></div>`, head(false))
+      h.push(
+        `<section class="block"><div class="sec-title">${T('التفاصيل')} <small>(${items.length})</small></div>`,
+        head(false),
+      )
       items.forEach((_, i) => row(i + 1, i, false))
       h.push(
         `</tbody><tfoot><tr><td colspan="6">${T('الإجمالي')}</td><td class="n">${amount(total)} ${currency}</td></tr></tfoot></table></section>`,
       )
     }
   }
-  const signature = o.signatureSvg ? `<img class="sig" alt="" src="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(o.signatureSvg)))}">` : '<i></i>'
+  const signature = o.signatureSvg
+    ? `<img class="sig" alt="" src="data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(o.signatureSvg)))}">`
+    : '<i></i>'
 
   // ---------- التوقيعات والتذييل ----------
   h.push(

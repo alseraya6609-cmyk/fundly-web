@@ -1,6 +1,31 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Archive, AtSign, Bell, CalendarDays, Dices, ReceiptText, Check, Copy, Ellipsis, Pencil, FileBarChart, FileText, Gavel, Globe, LayoutDashboard, LifeBuoy, LogOut, PenLine, QrCode, Settings, ShieldCheck, SlidersHorizontal, Smartphone, Trash2 } from 'lucide-react'
+import {
+  Archive,
+  AtSign,
+  Bell,
+  CalendarDays,
+  Dices,
+  ReceiptText,
+  Check,
+  Copy,
+  Ellipsis,
+  Pencil,
+  FileBarChart,
+  FileText,
+  Gavel,
+  Globe,
+  LayoutDashboard,
+  LifeBuoy,
+  LogOut,
+  PenLine,
+  QrCode,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Smartphone,
+  Trash2,
+} from 'lucide-react'
 import { LANGS, useI18n, type Lang } from '@/lib/i18n'
 import { WEB_VERSION, useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
@@ -43,7 +68,9 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
           onClick={() => setLang(l.code)}
           className={cn(
             'flex h-11 items-center gap-2 rounded-inner border px-4 text-[14px] font-bold',
-            lang === l.code ? 'border-brand bg-brand text-white' : 'border-line bg-white text-body hover:border-hairline',
+            lang === l.code
+              ? 'border-brand bg-brand text-white'
+              : 'border-line bg-white text-body hover:border-hairline',
           )}
         >
           {lang === l.code && <Check className="size-4" />}
@@ -104,19 +131,31 @@ export default function More() {
           <div className="min-w-0 flex-1">
             <p className="text-[12px] font-bold text-sub">{t('الرقم التعريفي')}</p>
             {profile?.fnd_id && (
-              <button type="button" onClick={copyId} className="mt-0.5 flex items-center gap-1.5 text-[13px] font-bold text-gold-dark">
+              <button
+                type="button"
+                onClick={copyId}
+                className="mt-0.5 flex items-center gap-1.5 text-[13px] font-bold text-gold-dark"
+              >
                 <span className="ltr">{profile.fnd_id}</span>
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
               </button>
             )}
             {profile?.fnd_id && (
-              <button type="button" data-testid="copy-id-hint" onClick={copyId} className="mt-1 flex items-center gap-1 text-[11.5px] font-extrabold text-brand-mid hover:underline">
+              <button
+                type="button"
+                data-testid="copy-id-hint"
+                onClick={copyId}
+                className="mt-1 flex items-center gap-1 text-[11.5px] font-extrabold text-brand-mid hover:underline"
+              >
                 <Copy className="size-3" />
                 {t(copied ? 'نُسخ الرقم التعريفي' : 'انسخ رقمك التعريفي من هنا')}
               </button>
             )}
           </div>
-          <Link to="/settings" className="flex shrink-0 items-center gap-1 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand hover:bg-brand/15">
+          <Link
+            to="/settings"
+            className="flex shrink-0 items-center gap-1 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand hover:bg-brand/15"
+          >
             <Settings className="size-4" />
             {t('الإعدادات')}
             <Chevron className="size-3.5" />
@@ -137,16 +176,33 @@ export default function More() {
           )}
         </div>
         {nickname && (
-          <button type="button" data-testid="more-nickname-copy" onClick={copyNick} aria-label={t('نسخ')} className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface">
+          <button
+            type="button"
+            data-testid="more-nickname-copy"
+            onClick={copyNick}
+            aria-label={t('نسخ')}
+            className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface"
+          >
             {nickCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
           </button>
         )}
         {nickname ? (
-          <button type="button" data-testid="more-nickname-edit" onClick={() => setNickOpen(true)} aria-label={t('تعديل')} className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface">
+          <button
+            type="button"
+            data-testid="more-nickname-edit"
+            onClick={() => setNickOpen(true)}
+            aria-label={t('تعديل')}
+            className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface"
+          >
             <Pencil className="size-4" />
           </button>
         ) : (
-          <button type="button" data-testid="more-nickname-set" onClick={() => setNickOpen(true)} className="rounded-full bg-brand-soft px-3 py-1.5 text-[12.5px] font-extrabold text-brand">
+          <button
+            type="button"
+            data-testid="more-nickname-set"
+            onClick={() => setNickOpen(true)}
+            className="rounded-full bg-brand-soft px-3 py-1.5 text-[12.5px] font-extrabold text-brand"
+          >
             {t('تسجيل')}
           </button>
         )}
@@ -173,7 +229,11 @@ export default function More() {
             ['/templates', 'قوالب المستندات والايصالات', FileText],
           ] as const
         ).map(([to, label, Icon]) => (
-          <Link key={to} to={to} className="card flex flex-col items-center gap-2 px-2 py-4 text-center hover:bg-line/70">
+          <Link
+            key={to}
+            to={to}
+            className="card flex flex-col items-center gap-2 px-2 py-4 text-center hover:bg-line/70"
+          >
             <Icon className="size-6 text-brand" />
             <span className="text-[12px] font-bold text-ink">{t(label)}</span>
           </Link>
@@ -195,7 +255,13 @@ export default function More() {
               <span className="flex-1 text-[14px] font-bold text-ink">{t(l.label)}</span>
             </Link>
           ) : (
-            <a key={l.label} href={'href' in l ? l.href : undefined} target="_blank" rel="noreferrer" className="flex items-center gap-3 px-4 py-4 hover:bg-line/60">
+            <a
+              key={l.label}
+              href={'href' in l ? l.href : undefined}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-3 px-4 py-4 hover:bg-line/60"
+            >
               <l.icon className="size-5 text-brand" />
               <span className="flex-1 text-[14px] font-bold text-ink">{t(l.label)}</span>
             </a>

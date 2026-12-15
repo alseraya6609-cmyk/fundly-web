@@ -25,7 +25,8 @@ export type Reminder = {
 }
 
 /** reminderDaysFromLabel */
-export const reminderDays = (label: string) => ({ 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 })[label] ?? 0
+export const reminderDays = (label: string) =>
+  ({ 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 })[label] ?? 0
 
 /** يوم/شهر/سنة ← تاريخ ISO محلي كما يحفظه Dart (toIso8601String). */
 export function isoOf(display: string): string | null {
@@ -43,7 +44,12 @@ export async function changeReminders(upserts: Reminder[], removeIds: string[] =
   const uid = auth.user?.id
   if (!uid) return
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('fundly_user_store').select('value, updated_at').eq('user_id', uid).eq('key', KEY).maybeSingle()
+    const { data, error } = await supabase
+      .from('fundly_user_store')
+      .select('value, updated_at')
+      .eq('user_id', uid)
+      .eq('key', KEY)
+      .maybeSingle()
     if (error) throw error
     const row = data as { value: string; updated_at: string } | null
     let list: string[] = []
@@ -75,12 +81,20 @@ export async function changeReminders(upserts: Reminder[], removeIds: string[] =
     const value = JSON.stringify({ t: 'l', v: next })
     const now = new Date().toISOString()
     if (row) {
-      const { data: saved, error: saveError } = await supabase.from('fundly_user_store').update({ value, updated_at: now }).eq('user_id', uid).eq('key', KEY).eq('updated_at', row.updated_at).select('key')
+      const { data: saved, error: saveError } = await supabase
+        .from('fundly_user_store')
+        .update({ value, updated_at: now })
+        .eq('user_id', uid)
+        .eq('key', KEY)
+        .eq('updated_at', row.updated_at)
+        .select('key')
       if (saveError) throw saveError
       if (saved && saved.length) return
     } else {
       if (!upserts.length) return
-      const { error: insertError } = await supabase.from('fundly_user_store').insert({ user_id: uid, key: KEY, value, updated_at: now })
+      const { error: insertError } = await supabase
+        .from('fundly_user_store')
+        .insert({ user_id: uid, key: KEY, value, updated_at: now })
       if (!insertError) return
       if (String((insertError as { code?: string }).code) !== '23505') throw insertError
     }

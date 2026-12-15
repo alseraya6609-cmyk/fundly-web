@@ -31,7 +31,10 @@ export type AlarmSettings = { tone: string; insistent: boolean }
 export function alarmSettings(): AlarmSettings {
   try {
     const tone = localStorage.getItem(TONE_KEY) ?? INITIAL_TONE
-    return { tone: TONES.some((x) => x.id === tone) ? tone : INITIAL_TONE, insistent: localStorage.getItem(INSISTENT_KEY) === '1' }
+    return {
+      tone: TONES.some((x) => x.id === tone) ? tone : INITIAL_TONE,
+      insistent: localStorage.getItem(INSISTENT_KEY) === '1',
+    }
   } catch {
     return { tone: INITIAL_TONE, insistent: false }
   }

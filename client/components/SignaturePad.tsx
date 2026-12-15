@@ -16,14 +16,34 @@ export function SignatureView({ strokes, className = '' }: { strokes: Stroke[]; 
         st.length === 1 ? (
           <circle key={i} cx={st[0][0]} cy={st[0][1]} r={0.006} fill="#0F1F1C" />
         ) : (
-          <polyline key={i} points={st.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#0F1F1C" strokeWidth={0.012} strokeLinecap="round" strokeLinejoin="round" />
+          <polyline
+            key={i}
+            points={st.map(([x, y]) => `${x},${y}`).join(' ')}
+            fill="none"
+            stroke="#0F1F1C"
+            strokeWidth={0.012}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         ),
       )}
     </svg>
   )
 }
 
-export function SignaturePad({ open, title, subtitle, onClose, onDone }: { open: boolean; title: string; subtitle: string; onClose: () => void; onDone: (strokes: Stroke[]) => void }) {
+export function SignaturePad({
+  open,
+  title,
+  subtitle,
+  onClose,
+  onDone,
+}: {
+  open: boolean
+  title: string
+  subtitle: string
+  onClose: () => void
+  onDone: (strokes: Stroke[]) => void
+}) {
   const { t } = useI18n()
   const box = useRef<HTMLDivElement>(null)
   const [strokes, setStrokes] = useState<Stroke[]>([])
@@ -66,7 +86,11 @@ export function SignaturePad({ open, title, subtitle, onClose, onDone }: { open:
         <SignatureView strokes={strokes} className="pointer-events-none size-full" />
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2">
-        <button type="button" onClick={() => setStrokes([])} className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-line text-[13.5px] font-extrabold text-ink">
+        <button
+          type="button"
+          onClick={() => setStrokes([])}
+          className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-line text-[13.5px] font-extrabold text-ink"
+        >
           <Eraser className="size-4" />
           {t('مسح')}
         </button>

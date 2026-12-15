@@ -1,6 +1,18 @@
 import { useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, CheckCheck, FileText, Gift, Handshake, Paperclip, PlusCircle, Repeat, Trash2, Undo2, X } from 'lucide-react'
+import {
+  Check,
+  CheckCheck,
+  FileText,
+  Gift,
+  Handshake,
+  Paperclip,
+  PlusCircle,
+  Repeat,
+  Trash2,
+  Undo2,
+  X,
+} from 'lucide-react'
 import { useStore, type Entry } from '@/lib/data'
 import { errorText } from '@/lib/supabase'
 import { publicName as publicNameOf } from '@/lib/requestsWrite'
@@ -78,7 +90,17 @@ const STATUS_COLOR: Record<string, string> = {
   قادمة: '#8C9A97',
 }
 
-function Block({ title, count, action, children }: { title: string; count?: number; action?: ReactNode; children: ReactNode }) {
+function Block({
+  title,
+  count,
+  action,
+  children,
+}: {
+  title: string
+  count?: number
+  action?: ReactNode
+  children: ReactNode
+}) {
   const { t } = useI18n()
   return (
     <div className="mt-5">
@@ -152,7 +174,12 @@ export function SharedDetails({
   const waiting = entry ? awaitingCount(details, entry.created_at, fnd) : 0
   const writable = !!entry && !['مؤرشف', 'ملغاة', 'محذوف'].includes(entry.status) && waiting === 0
   const manager = writable && iAmManager(details, fnd, myNames)
-  const [deciding, setDeciding] = useState<{ kind: 'expense' | 'contribution'; id: string; label: string; approve: boolean } | null>(null)
+  const [deciding, setDeciding] = useState<{
+    kind: 'expense' | 'contribution'
+    id: string
+    label: string
+    approve: boolean
+  } | null>(null)
   const [budgetOpen, setBudgetOpen] = useState(false)
   const [settleOpen, setSettleOpen] = useState(false)
   const [removingExpense, setRemovingExpense] = useState<{ id: string; label: string } | null>(null)
@@ -200,7 +227,10 @@ export function SharedDetails({
   return (
     <div>
       {waiting > 0 && (
-        <p data-testid="shared-waiting" className="mb-3 rounded-inner bg-gold-soft px-4 py-3 text-[12.5px] font-bold text-gold-dark">
+        <p
+          data-testid="shared-waiting"
+          className="mb-3 rounded-inner bg-gold-soft px-4 py-3 text-[12.5px] font-bold text-gold-dark"
+        >
           {t('بانتظار موافقة')} ({waiting}) — {t('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء')}
         </p>
       )}
@@ -219,7 +249,8 @@ export function SharedDetails({
           {list.map((m, i) => {
             const id = fndIn(m.name)
             const reply = id ? replies[id]?.state : ''
-            const state = reply === 'accepted' ? 'قبِل' : reply === 'rejected' ? 'رفض' : reply === 'cancelled' ? 'أُلغيت الدعوة' : ''
+            const state =
+              reply === 'accepted' ? 'قبِل' : reply === 'rejected' ? 'رفض' : reply === 'cancelled' ? 'أُلغيت الدعوة' : ''
             return (
               <div key={i} className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                 <span dir="auto" className="text-[13px] font-bold text-ink">
@@ -245,7 +276,14 @@ export function SharedDetails({
           shown={shown}
           rosca={
             writable && entry
-              ? { entry, manager, fnd, myNames, currency: String(details['العملة'] ?? '').trim() || currency, onChanged: (m) => onChanged?.(m) }
+              ? {
+                  entry,
+                  manager,
+                  fnd,
+                  myNames,
+                  currency: String(details['العملة'] ?? '').trim() || currency,
+                  onChanged: (m) => onChanged?.(m),
+                }
               : undefined
           }
         />
@@ -343,7 +381,15 @@ export function SharedDetails({
 }
 
 /** زر إرفاق صورة الإيصال/الفاتورة (يُرفع عند الحفظ). */
-export function ReceiptPicker({ file, onChange, label }: { file: File | null; onChange: (f: File | null) => void; label: string }) {
+export function ReceiptPicker({
+  file,
+  onChange,
+  label,
+}: {
+  file: File | null
+  onChange: (f: File | null) => void
+  label: string
+}) {
   const { t } = useI18n()
   return (
     <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand px-3 text-[13px] font-extrabold text-brand hover:bg-brand-soft">
@@ -416,7 +462,9 @@ export function SettleForm({
       setConfirming(false)
       onDone(fully ? 'تمت تسوية الحساب بالكامل — الحالة: مكتملة' : 'تم تسجيل التسوية')
     } catch (e) {
-      setError(e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(
+        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+      )
     } finally {
       setBusy(false)
     }
@@ -426,24 +474,43 @@ export function SettleForm({
   const pdf = useRecordShare()
   const today = new Date()
   const sharePdf = () =>
-    pdf.start(() => settlementDoc(entry, selected, `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`, { t, currency: cur, memberList: names }), false)
+    pdf.start(
+      () =>
+        settlementDoc(entry, selected, `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`, {
+          t,
+          currency: cur,
+          memberList: names,
+        }),
+      false,
+    )
 
   return (
     <Sheet open onClose={onClose}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[18px] font-extrabold text-title">{t('تسوية الحساب')}</p>
-        <button type="button" onClick={sharePdf} title={t('مشاركة كمستند PDF')} aria-label={t('مشاركة كمستند PDF')} className="grid size-9 place-items-center rounded-full bg-surface text-brand hover:bg-line">
+        <button
+          type="button"
+          onClick={sharePdf}
+          title={t('مشاركة كمستند PDF')}
+          aria-label={t('مشاركة كمستند PDF')}
+          className="grid size-9 place-items-center rounded-full bg-surface text-brand hover:bg-line"
+        >
           <FileText className="size-4" />
         </button>
       </div>
       {pdf.ui}
       {transfers.length === 0 ? (
-        <p className="mt-4 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">{t('الحساب مسوّى — لا توجد مبالغ معلّقة بين الأعضاء')}</p>
+        <p className="mt-4 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
+          {t('الحساب مسوّى — لا توجد مبالغ معلّقة بين الأعضاء')}
+        </p>
       ) : (
         <>
           <div className="mt-4 flex flex-col gap-2 rounded-inner bg-surface p-2">
             {transfers.map((tr, i) => (
-              <div key={i} className={`card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px] ${selected.includes(tr) ? '' : 'opacity-50'}`}>
+              <div
+                key={i}
+                className={`card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px] ${selected.includes(tr) ? '' : 'opacity-50'}`}
+              >
                 <span dir="auto" className="text-ink">
                   <b>{shown(tr.from)}</b> {t('يدفع إلى')} <b>{shown(tr.to)}</b>
                 </span>
@@ -476,7 +543,9 @@ export function SettleForm({
           <div className="mt-4">
             <ReceiptPicker file={file} onChange={setFile} label="فواتير تسديد الحساب إن وُجدت" />
           </div>
-          {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+          {error && !confirming && (
+            <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          )}
           <button
             type="button"
             disabled={!selected.length}
@@ -490,7 +559,15 @@ export function SettleForm({
           </button>
         </>
       )}
-      <Confirm open={confirming} title="تأكيد" message={t('هل تريد تسجيل التسوية؟')} busy={busy} error={error} onConfirm={save} onCancel={() => setConfirming(false)} />
+      <Confirm
+        open={confirming}
+        title="تأكيد"
+        message={t('هل تريد تسجيل التسوية؟')}
+        busy={busy}
+        error={error}
+        onConfirm={save}
+        onCancel={() => setConfirming(false)}
+      />
     </Sheet>
   )
 }
@@ -525,7 +602,9 @@ function BudgetForm({
   const [file, setFile] = useState<File | null>(null)
   const [member, setMember] = useState(members[0] ?? '')
   const [amountText, setAmountText] = useState('')
-  const [dateValue, setDateValue] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`)
+  const [dateValue, setDateValue] = useState(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+  )
   const [note, setNote] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -533,7 +612,8 @@ function BudgetForm({
   const amount = parseMoney(amountText)
   const [y, m, d] = dateValue.split('-').map((x) => parseInt(x, 10))
   const dmy = dateValue ? `${d}/${m}/${y}` : ''
-  const fieldClass = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
+  const fieldClass =
+    'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
 
   async function save() {
     setBusy(true)
@@ -546,7 +626,9 @@ function BudgetForm({
       const added = `${shown(member)} ${t('أضاف')} ${money(amount, cur)} ${t('كميزانية إضافية')}`
       onDone(status === 'معتمد' ? added : `${added} — ${t('أُرسلت لموافقة المسؤول')}`)
     } catch (e) {
-      setError(e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(
+        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+      )
     } finally {
       setBusy(false)
     }
@@ -574,7 +656,13 @@ function BudgetForm({
           <span className="text-[12px] font-bold text-sub">
             {t('المبلغ')} * ({t(cur)})
           </span>
-          <input dir="ltr" inputMode="decimal" value={amountText} onChange={(e) => setAmountText(e.target.value)} className={fieldClass} />
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={amountText}
+            onChange={(e) => setAmountText(e.target.value)}
+            className={fieldClass}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
@@ -582,13 +670,25 @@ function BudgetForm({
         </label>
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('ملاحظة')}</span>
-          <textarea rows={2} dir="auto" value={note} onChange={(e) => setNote(e.target.value)} className={`${fieldClass} h-auto py-3`} />
+          <textarea
+            rows={2}
+            dir="auto"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className={`${fieldClass} h-auto py-3`}
+          />
         </label>
         <div className="col-span-2">
-          <ReceiptPicker file={file} onChange={setFile} label={manager ? 'إرفاق صورة الإيصال' : 'إرفاق صورة الإيصال *'} />
+          <ReceiptPicker
+            file={file}
+            onChange={setFile}
+            label={manager ? 'إرفاق صورة الإيصال' : 'إرفاق صورة الإيصال *'}
+          />
         </div>
       </div>
-      {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && !confirming && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -624,11 +724,19 @@ function DecideButtons({ onApprove, onReject }: { onApprove: () => void; onRejec
   const { t } = useI18n()
   return (
     <span className="mt-1.5 flex gap-2">
-      <button type="button" onClick={onApprove} className="flex h-8 items-center gap-1 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        onClick={onApprove}
+        className="flex h-8 items-center gap-1 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white hover:bg-brand-dark"
+      >
         <Check className="size-3.5" />
         {t('موافقة')}
       </button>
-      <button type="button" onClick={onReject} className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger hover:bg-danger/15">
+      <button
+        type="button"
+        onClick={onReject}
+        className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger hover:bg-danger/15"
+      >
         <X className="size-3.5" />
         {t('رفض')}
       </button>
@@ -636,7 +744,14 @@ function DecideButtons({ onApprove, onReject }: { onApprove: () => void; onRejec
   )
 }
 
-type RoscaActions = { entry: Entry; manager: boolean; fnd: string; myNames: string[]; currency: string; onChanged: (message: string) => void }
+type RoscaActions = {
+  entry: Entry
+  manager: boolean
+  fnd: string
+  myNames: string[]
+  currency: string
+  onChanged: (message: string) => void
+}
 
 type RoscaTask =
   | { kind: 'markAll'; index: number; count: number }
@@ -675,11 +790,33 @@ function CircleView({
     setError('')
     try {
       if (task.kind === 'markAll') await roscaMarkAllPaid(rosca.entry, task.index)
-      else if (task.kind === 'delete') await deleteRoscaPayment(rosca.entry, task.index, task.id, rosca.fnd, rosca.myNames)
-      else if (task.kind === 'receiver') await roscaChangeReceiver(rosca.entry, task.index, task.picked, { me: rosca.fnd, myNames: rosca.myNames, tr: t })
-      else await roscaTogglePayout(rosca.entry, task.index, { cancel: true, recordUnpaid: false, me: rosca.fnd, myNames: rosca.myNames, currency: rosca.currency, tr: t })
+      else if (task.kind === 'delete')
+        await deleteRoscaPayment(rosca.entry, task.index, task.id, rosca.fnd, rosca.myNames)
+      else if (task.kind === 'receiver')
+        await roscaChangeReceiver(rosca.entry, task.index, task.picked, {
+          me: rosca.fnd,
+          myNames: rosca.myNames,
+          tr: t,
+        })
+      else
+        await roscaTogglePayout(rosca.entry, task.index, {
+          cancel: true,
+          recordUnpaid: false,
+          me: rosca.fnd,
+          myNames: rosca.myNames,
+          currency: rosca.currency,
+          tr: t,
+        })
       await qc.invalidateQueries({ queryKey: ['shared'] })
-      rosca.onChanged(task.kind === 'markAll' ? 'تم تسجيل سداد الجميع بنجاح' : task.kind === 'delete' ? 'تم حذف المساهمة بنجاح' : task.kind === 'receiver' ? 'تم تغيير الدور بنجاح' : 'تم تحديث تسليم الدورة بنجاح')
+      rosca.onChanged(
+        task.kind === 'markAll'
+          ? 'تم تسجيل سداد الجميع بنجاح'
+          : task.kind === 'delete'
+            ? 'تم حذف المساهمة بنجاح'
+            : task.kind === 'receiver'
+              ? 'تم تغيير الدور بنجاح'
+              : 'تم تحديث تسليم الدورة بنجاح',
+      )
       setTask(null)
     } catch (e) {
       setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
@@ -688,18 +825,19 @@ function CircleView({
     }
   }
 
-  const smallButton = 'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-field text-[12.5px] font-extrabold disabled:opacity-50'
+  const smallButton =
+    'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-field text-[12.5px] font-extrabold disabled:opacity-50'
   const wideButton = 'flex h-10 w-full items-center justify-center gap-1.5 rounded-field text-[12.5px] font-extrabold'
   return (
     <>
       <div className="mt-5 grid grid-cols-2 gap-2">
         <Stat label="المساهمة على الشخص" value={money(plan.share, cur)} />
         <Stat label="تكرار المساهمة" value={t(plan.frequency)} />
-        <Stat label="الدورة الجارية" value={plan.current ? `${plan.current.index} / ${plan.cycles.length}` : t('مكتملة')} />
         <Stat
-          label="المستلم الحالي"
-          value={plan.current ? shown(plan.current.receiver) || '—' : '—'}
+          label="الدورة الجارية"
+          value={plan.current ? `${plan.current.index} / ${plan.cycles.length}` : t('مكتملة')}
         />
+        <Stat label="المستلم الحالي" value={plan.current ? shown(plan.current.receiver) || '—' : '—'} />
       </div>
       {rosca && (
         <button
@@ -712,72 +850,86 @@ function CircleView({
         </button>
       )}
       {/* مساهمات الأعضاء بانتظار موافقة المسؤول (ملف المالك). */}
-      {rosca && (() => {
-        const rows = plan.cycles.flatMap((c) =>
-          c.pending.filter((p) => rosca.manager || rosca.myNames.some((n) => n && p.member.includes(n)) || (!!rosca.fnd && p.member.includes(rosca.fnd))).map((p) => ({ c, p })),
-        )
-        if (!rows.length) return null
-        return (
-          <div data-testid="rosca-pending" className="mt-3 rounded-field border border-gold/40 bg-gold-soft p-3">
-            <p className="text-[13px] font-extrabold text-gold-dark">
-              {rosca.manager ? `${t('مساهمات بانتظار موافقتك')} (${rows.length})` : t('مساهماتك بانتظار موافقة المسؤول')}
-            </p>
-            {rows.map(({ c, p }) => (
-              <div key={`${c.index}-${p.id}`} className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
-                <span className="min-w-0 flex-1 font-bold text-title">
-                  {shown(p.member)} — {money(p.amount, cur)} — {t('الدورة')} {c.index}
-                  {p.date ? ` · ${p.date}` : ''}
-                </span>
-                {p.receipt && <FileButton file={{ localPath: p.receipt }} label="المرفق" />}
-                {rosca.manager && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={async () => {
-                        setBusy(true)
-                        setError('')
-                        try {
-                          await decideRoscaPayment(rosca.entry, c.index, p.id, true, rosca.fnd, rosca.myNames)
-                          await qc.invalidateQueries({ queryKey: ['shared'] })
-                          rosca.onChanged('تم اعتماد المساهمة')
-                        } catch (e) {
-                          setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
-                        } finally {
-                          setBusy(false)
-                        }
-                      }}
-                      className="h-8 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white"
-                    >
-                      {t('موافقة')}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={async () => {
-                        setBusy(true)
-                        setError('')
-                        try {
-                          await decideRoscaPayment(rosca.entry, c.index, p.id, false, rosca.fnd, rosca.myNames)
-                          await qc.invalidateQueries({ queryKey: ['shared'] })
-                          rosca.onChanged('تم رفض المساهمة')
-                        } catch (e) {
-                          setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
-                        } finally {
-                          setBusy(false)
-                        }
-                      }}
-                      className="h-8 rounded-inner border border-danger px-3 text-[12px] font-extrabold text-danger"
-                    >
-                      {t('رفض')}
-                    </button>
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        )
-      })()}
+      {rosca &&
+        (() => {
+          const rows = plan.cycles.flatMap((c) =>
+            c.pending
+              .filter(
+                (p) =>
+                  rosca.manager ||
+                  rosca.myNames.some((n) => n && p.member.includes(n)) ||
+                  (!!rosca.fnd && p.member.includes(rosca.fnd)),
+              )
+              .map((p) => ({ c, p })),
+          )
+          if (!rows.length) return null
+          return (
+            <div data-testid="rosca-pending" className="mt-3 rounded-field border border-gold/40 bg-gold-soft p-3">
+              <p className="text-[13px] font-extrabold text-gold-dark">
+                {rosca.manager
+                  ? `${t('مساهمات بانتظار موافقتك')} (${rows.length})`
+                  : t('مساهماتك بانتظار موافقة المسؤول')}
+              </p>
+              {rows.map(({ c, p }) => (
+                <div key={`${c.index}-${p.id}`} className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
+                  <span className="min-w-0 flex-1 font-bold text-title">
+                    {shown(p.member)} — {money(p.amount, cur)} — {t('الدورة')} {c.index}
+                    {p.date ? ` · ${p.date}` : ''}
+                  </span>
+                  {p.receipt && <FileButton file={{ localPath: p.receipt }} label="المرفق" />}
+                  {rosca.manager && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true)
+                          setError('')
+                          try {
+                            await decideRoscaPayment(rosca.entry, c.index, p.id, true, rosca.fnd, rosca.myNames)
+                            await qc.invalidateQueries({ queryKey: ['shared'] })
+                            rosca.onChanged('تم اعتماد المساهمة')
+                          } catch (e) {
+                            setError(
+                              e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+                            )
+                          } finally {
+                            setBusy(false)
+                          }
+                        }}
+                        className="h-8 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white"
+                      >
+                        {t('موافقة')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true)
+                          setError('')
+                          try {
+                            await decideRoscaPayment(rosca.entry, c.index, p.id, false, rosca.fnd, rosca.myNames)
+                            await qc.invalidateQueries({ queryKey: ['shared'] })
+                            rosca.onChanged('تم رفض المساهمة')
+                          } catch (e) {
+                            setError(
+                              e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+                            )
+                          } finally {
+                            setBusy(false)
+                          }
+                        }}
+                        className="h-8 rounded-inner border border-danger px-3 text-[12px] font-extrabold text-danger"
+                      >
+                        {t('رفض')}
+                      </button>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          )
+        })()}
       <Block title="الدورات" count={plan.cycles.length}>
         {plan.cycles.map((c) => {
           const status = cycleStatus(plan, c, today)
@@ -790,7 +942,10 @@ function CircleView({
                 </span>
                 <span className="flex items-center gap-2 text-[11px]">
                   <span className="text-muted">{c.dueDate ? date(c.dueDate) : '—'}</span>
-                  <span className="rounded-full px-2 py-0.5 font-bold text-white" style={{ background: STATUS_COLOR[status] }}>
+                  <span
+                    className="rounded-full px-2 py-0.5 font-bold text-white"
+                    style={{ background: STATUS_COLOR[status] }}
+                  >
                     {t(status)}
                   </span>
                 </span>
@@ -813,7 +968,12 @@ function CircleView({
                           aria-label={t('حذف المساهمة')}
                           onClick={() => {
                             setError('')
-                            setTask({ kind: 'delete', index: c.index, id: p.id, label: `${shown(p.member)} · ${money(p.amount, cur)}` })
+                            setTask({
+                              kind: 'delete',
+                              index: c.index,
+                              id: p.id,
+                              label: `${shown(p.member)} · ${money(p.amount, cur)}`,
+                            })
                           }}
                           className="grid size-7 place-items-center rounded-inner text-danger hover:bg-danger-soft"
                         >
@@ -830,19 +990,31 @@ function CircleView({
                     <div key={n} className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                       <span className="flex items-center gap-1.5 font-bold text-ink">
                         {shown(n)}
-                        {c.receiver === n && <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">{t('صاحب الدور')}</span>}
+                        {c.receiver === n && (
+                          <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
+                            {t('صاحب الدور')}
+                          </span>
+                        )}
                       </span>
                       {memberPaid(c, n) ? (
                         <span className="font-extrabold text-brand-mid">{money(paidBy(c, n), cur)}</span>
                       ) : (
-                        <button type="button" onClick={() => setForm({ index: c.index, member: n, pickCycle: false })} className="h-7 rounded-inner px-2 text-[12px] font-extrabold text-brand hover:bg-brand-soft">
+                        <button
+                          type="button"
+                          onClick={() => setForm({ index: c.index, member: n, pickCycle: false })}
+                          className="h-7 rounded-inner px-2 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
+                        >
                           {t('تسجيل دفع')}
                         </button>
                       )}
                     </div>
                   ))}
                   <div className="mt-1.5 flex gap-2">
-                    <button type="button" onClick={() => setForm({ index: c.index, pickCycle: false })} className={`${smallButton} bg-brand text-white hover:bg-brand-dark`}>
+                    <button
+                      type="button"
+                      onClick={() => setForm({ index: c.index, pickCycle: false })}
+                      className={`${smallButton} bg-brand text-white hover:bg-brand-dark`}
+                    >
                       <PlusCircle className="size-4" />
                       {t('تسجيل مساهمة')}
                     </button>
@@ -851,7 +1023,11 @@ function CircleView({
                       disabled={names.every((n) => memberPaid(c, n))}
                       onClick={() => {
                         setError('')
-                        setTask({ kind: 'markAll', index: c.index, count: names.filter((n) => !memberPaid(c, n)).length })
+                        setTask({
+                          kind: 'markAll',
+                          index: c.index,
+                          count: names.filter((n) => !memberPaid(c, n)).length,
+                        })
                       }}
                       className={`${smallButton} border border-hairline bg-white text-title hover:bg-surface`}
                     >
@@ -874,11 +1050,19 @@ function CircleView({
                       </button>
                     ) : (
                       <>
-                        <button type="button" onClick={() => setPayout(c.index)} className={`${wideButton} mt-1 bg-brand-mid text-white hover:bg-brand`}>
+                        <button
+                          type="button"
+                          onClick={() => setPayout(c.index)}
+                          className={`${wideButton} mt-1 bg-brand-mid text-white hover:bg-brand`}
+                        >
                           <Gift className="size-4" />
                           {t('تسليم المبلغ لصاحب الدور')}
                         </button>
-                        <button type="button" onClick={() => setReceiverFor(c.index)} className={`${wideButton} border border-hairline bg-white text-title hover:bg-surface`}>
+                        <button
+                          type="button"
+                          onClick={() => setReceiverFor(c.index)}
+                          className={`${wideButton} border border-hairline bg-white text-title hover:bg-surface`}
+                        >
                           <Repeat className="size-4" />
                           {t('تغيير الدور')}
                         </button>
@@ -938,7 +1122,13 @@ function CircleView({
                     onClick={() => {
                       setError('')
                       setReceiverFor(null)
-                      setTask({ kind: 'receiver', index: receiverFor, picked: n, other: turn && turn.index !== receiverFor ? turn.index : null, old: current?.receiver ?? '' })
+                      setTask({
+                        kind: 'receiver',
+                        index: receiverFor,
+                        picked: n,
+                        other: turn && turn.index !== receiverFor ? turn.index : null,
+                        old: current?.receiver ?? '',
+                      })
                     }}
                     className="card-inner flex items-center justify-between px-3 py-2.5 text-start text-[13px] font-bold text-ink hover:bg-line/60 disabled:opacity-50"
                   >
@@ -955,7 +1145,15 @@ function CircleView({
       </Sheet>
       <Confirm
         open={!!task}
-        title={task?.kind === 'markAll' ? 'تسجيل سداد الجميع' : task?.kind === 'delete' ? 'حذف المساهمة' : task?.kind === 'receiver' ? 'تغيير الدور' : 'إلغاء التسليم'}
+        title={
+          task?.kind === 'markAll'
+            ? 'تسجيل سداد الجميع'
+            : task?.kind === 'delete'
+              ? 'حذف المساهمة'
+              : task?.kind === 'receiver'
+                ? 'تغيير الدور'
+                : 'إلغاء التسليم'
+        }
         message={
           task?.kind === 'markAll'
             ? `${t('سيُسجَّل')} ${task.count} ${t('عضوًا كمن سدّدوا حصتهم في الدورة')} ${task.index}.`
@@ -967,7 +1165,15 @@ function CircleView({
                   : `${shown(task.picked)} ← ${t('صاحب الدورة')} ${task.index}`
                 : `${t('سيُلغى تسجيل تسليم مبلغ الدورة')} ${task?.index ?? ''}.`
         }
-        confirmLabel={task?.kind === 'markAll' ? 'تسجيل' : task?.kind === 'delete' ? 'حذف' : task?.kind === 'receiver' ? 'تأكيد' : 'إلغاء التسليم'}
+        confirmLabel={
+          task?.kind === 'markAll'
+            ? 'تسجيل'
+            : task?.kind === 'delete'
+              ? 'حذف'
+              : task?.kind === 'receiver'
+                ? 'تأكيد'
+                : 'إلغاء التسليم'
+        }
         danger={task?.kind === 'delete' || task?.kind === 'cancelPayout'}
         busy={busy}
         error={error}
@@ -1020,8 +1226,12 @@ function RoscaPaymentForm({
   const now = new Date()
   const [index, setIndex] = useState(startIndex)
   const [payer, setPayer] = useState(member ?? unpaid[0] ?? names[0] ?? '')
-  const [amountText, setAmountText] = useState(() => restText(restOf(startIndex, member ?? unpaid[0] ?? names[0] ?? '')))
-  const [dateValue, setDateValue] = useState(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`)
+  const [amountText, setAmountText] = useState(() =>
+    restText(restOf(startIndex, member ?? unpaid[0] ?? names[0] ?? '')),
+  )
+  const [dateValue, setDateValue] = useState(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+  )
   const [note, setNote] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [confirming, setConfirming] = useState(false)
@@ -1030,8 +1240,10 @@ function RoscaPaymentForm({
   const amount = parseMoney(amountText)
   const [y, m, d] = dateValue.split('-').map((x) => parseInt(x, 10))
   const dmy = dateValue ? `${d}/${m}/${y}` : `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`
-  const fieldClass = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
-  const chip = (on: boolean) => `h-9 rounded-full px-3 text-[12px] font-bold ${on ? 'bg-brand-soft text-brand' : 'bg-field text-sub'}`
+  const fieldClass =
+    'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
+  const chip = (on: boolean) =>
+    `h-9 rounded-full px-3 text-[12px] font-bold ${on ? 'bg-brand-soft text-brand' : 'bg-field text-sub'}`
   const current = cycleAt(index)
 
   async function save() {
@@ -1044,7 +1256,9 @@ function RoscaPaymentForm({
       setConfirming(false)
       onDone(pendingApproval ? 'أُرسلت المساهمة إلى المسؤول — تُحسب بعد موافقته' : 'تم تسجيل المساهمة بنجاح')
     } catch (e) {
-      setError(e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(
+        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+      )
     } finally {
       setBusy(false)
     }
@@ -1099,7 +1313,13 @@ function RoscaPaymentForm({
           <span className="text-[12px] font-bold text-sub">
             {t('المبلغ')} * ({t(cur)})
           </span>
-          <input dir="ltr" inputMode="decimal" value={amountText} onChange={(e) => setAmountText(e.target.value)} className={fieldClass} />
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={amountText}
+            onChange={(e) => setAmountText(e.target.value)}
+            className={fieldClass}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
@@ -1107,13 +1327,21 @@ function RoscaPaymentForm({
         </label>
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('ملاحظة')}</span>
-          <textarea rows={2} dir="auto" value={note} onChange={(e) => setNote(e.target.value)} className={`${fieldClass} h-auto py-3`} />
+          <textarea
+            rows={2}
+            dir="auto"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className={`${fieldClass} h-auto py-3`}
+          />
         </label>
         <div className="col-span-2">
           <ReceiptPicker file={file} onChange={setFile} label="إرفاق مستند" />
         </div>
       </div>
-      {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && !confirming && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -1184,7 +1412,14 @@ function PayoutDialog({
     setBusy(true)
     setError('')
     try {
-      await roscaTogglePayout(rosca.entry, index, { cancel: false, recordUnpaid, me: rosca.fnd, myNames: rosca.myNames, currency: rosca.currency, tr: t })
+      await roscaTogglePayout(rosca.entry, index, {
+        cancel: false,
+        recordUnpaid,
+        me: rosca.fnd,
+        myNames: rosca.myNames,
+        currency: rosca.currency,
+        tr: t,
+      })
       await qc.invalidateQueries({ queryKey: ['shared'] })
       onDone('تم تحديث تسليم الدورة بنجاح')
     } catch (e) {
@@ -1194,10 +1429,19 @@ function PayoutDialog({
     }
   }
 
-  const button = 'flex h-11 w-full items-center justify-center rounded-field text-[13.5px] font-extrabold disabled:opacity-60'
+  const button =
+    'flex h-11 w-full items-center justify-center rounded-field text-[13.5px] font-extrabold disabled:opacity-60'
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" onClick={busy ? undefined : onClose}>
-      <div role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
+    <div
+      className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4"
+      onClick={busy ? undefined : onClose}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
+      >
         <p className="text-[17px] font-extrabold text-title">{t('تسليم المبلغ')}</p>
         {noReceiver ? (
           <p className="mt-2 text-[13px] text-sub">{t('حدّد صاحب الدور أولًا')}</p>
@@ -1224,24 +1468,46 @@ function PayoutDialog({
             )}
           </div>
         )}
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <div className="mt-5 flex flex-col gap-2">
           {!noReceiver &&
             (unpaid.length === 0 ? (
-              <button type="button" disabled={busy} onClick={() => go(false)} className={`${button} bg-brand text-white hover:bg-brand-dark`}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => go(false)}
+                className={`${button} bg-brand text-white hover:bg-brand-dark`}
+              >
                 {t('تأكيد التسليم')}
               </button>
             ) : (
               <>
-                <button type="button" disabled={busy} onClick={() => go(true)} className={`${button} bg-brand text-white hover:bg-brand-dark`}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => go(true)}
+                  className={`${button} bg-brand text-white hover:bg-brand-dark`}
+                >
                   {t('تسجيل مساهماتهم والتسليم')}
                 </button>
-                <button type="button" disabled={busy} onClick={() => go(false)} className={`${button} border border-brand text-brand hover:bg-brand-soft`}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => go(false)}
+                  className={`${button} border border-brand text-brand hover:bg-brand-soft`}
+                >
                   {t('تسليم مع بقاء ما عليهم')}
                 </button>
               </>
             ))}
-          <button type="button" disabled={busy} onClick={onClose} className={`${button} bg-surface font-bold text-body hover:bg-line`}>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onClose}
+            className={`${button} bg-surface font-bold text-body hover:bg-line`}
+          >
             {t('إلغاء')}
           </button>
         </div>
@@ -1285,7 +1551,11 @@ function LedgerView({
         <Stat label="إجمالي المصروفات" value={money(spent, cur)} />
         {hasBudget(details) && <Stat label="الميزانية" value={money(budget(details), cur)} />}
         {hasBudget(details) && (
-          <Stat label="المتبقي" value={money(remaining(details), cur)} color={remaining(details) < -0.01 ? '#C4392E' : '#0A5A50'} />
+          <Stat
+            label="المتبقي"
+            value={money(remaining(details), cur)}
+            color={remaining(details) < -0.01 ? '#C4392E' : '#0A5A50'}
+          />
         )}
       </div>
       {(addBudget || (settle && pending)) && (
@@ -1365,8 +1635,16 @@ function LedgerView({
               <p className="text-[11px] text-muted">
                 {t('دفع')}: {shown(e.payer)}
                 {/* المسؤول: «(المسؤول)» بجانب اسمه. */}
-                {e.payer !== POT && !!managerEntry(details) && shown(e.payer) === shown(managerEntry(details)) ? ` (${t('المسؤول')})` : ''} · {e.date} · {t(e.category)} · {t(e.method)}
-                {e.status !== 'معتمد' && <span className={e.status === PENDING ? 'font-bold text-gold-dark' : 'font-bold text-danger'}> · {t(e.status)}</span>}
+                {e.payer !== POT && !!managerEntry(details) && shown(e.payer) === shown(managerEntry(details))
+                  ? ` (${t('المسؤول')})`
+                  : ''}{' '}
+                · {e.date} · {t(e.category)} · {t(e.method)}
+                {e.status !== 'معتمد' && (
+                  <span className={e.status === PENDING ? 'font-bold text-gold-dark' : 'font-bold text-danger'}>
+                    {' '}
+                    · {t(e.status)}
+                  </span>
+                )}
               </p>
               {e.receipt && <FileButton className="mt-1" file={{ localPath: e.receipt }} label="الفاتورة" />}
               {actions?.manager && e.status === PENDING && (
@@ -1393,7 +1671,10 @@ function LedgerView({
       {contribs.length > 0 && (
         <Block title="المساهمات" count={contribs.length}>
           {[...contribs].reverse().map((c) => (
-            <div key={c.id} className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]">
+            <div
+              key={c.id}
+              className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
+            >
               <span className="font-bold text-ink">{shown(c.member)}</span>
               <span className="text-muted">{c.date}</span>
               <span className="font-bold text-brand">
@@ -1404,8 +1685,12 @@ function LedgerView({
               {actions?.manager && c.status === PENDING && (
                 <span className="w-full">
                   <DecideButtons
-                    onApprove={() => onDecide('contribution', c.id, `${shown(c.member)} — ${money(c.amount, cur)}`, true)}
-                    onReject={() => onDecide('contribution', c.id, `${shown(c.member)} — ${money(c.amount, cur)}`, false)}
+                    onApprove={() =>
+                      onDecide('contribution', c.id, `${shown(c.member)} — ${money(c.amount, cur)}`, true)
+                    }
+                    onReject={() =>
+                      onDecide('contribution', c.id, `${shown(c.member)} — ${money(c.amount, cur)}`, false)
+                    }
                   />
                 </span>
               )}
@@ -1417,7 +1702,10 @@ function LedgerView({
       {settles.length > 0 && (
         <Block title="التسويات" count={settles.length}>
           {[...settles].reverse().map((s) => (
-            <div key={s.id} className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]">
+            <div
+              key={s.id}
+              className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
+            >
               <span dir="auto" className="text-ink">
                 <b>{shown(s.from)}</b> {t('دفع إلى')} <b>{shown(s.to)}</b>
               </span>

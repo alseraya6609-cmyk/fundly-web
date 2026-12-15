@@ -19,11 +19,23 @@ export function ModuleLinks({ modules = [], onAdd }: { modules?: string[]; onAdd
     </Link>
   )
   return (
-    <div className={onAdd ? 'mb-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2' : 'mb-4 grid grid-cols-2 gap-2'}>
+    <div
+      className={onAdd ? 'mb-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2' : 'mb-4 grid grid-cols-2 gap-2'}
+    >
       {card('/summary', LayoutDashboard, 'الملخص الشامل', 'module-summary')}
-      {card(modules.length ? `/reports?m=${encodeURIComponent(modules.join('|'))}` : '/reports', FileBarChart, 'التقارير / الأرشيف', 'module-reports')}
+      {card(
+        modules.length ? `/reports?m=${encodeURIComponent(modules.join('|'))}` : '/reports',
+        FileBarChart,
+        'التقارير / الأرشيف',
+        'module-reports',
+      )}
       {onAdd && (
-        <button type="button" data-testid="module-summary-add" onClick={onAdd} className="flex items-center gap-1 rounded-card bg-brand px-3 text-[13px] font-extrabold text-white hover:bg-brand-dark">
+        <button
+          type="button"
+          data-testid="module-summary-add"
+          onClick={onAdd}
+          className="flex items-center gap-1 rounded-card bg-brand px-3 text-[13px] font-extrabold text-white hover:bg-brand-dark"
+        >
           <Plus className="size-4" />
           {t('إضافة')}
         </button>

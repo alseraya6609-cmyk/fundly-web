@@ -26,7 +26,9 @@ export default function Login() {
   const { user } = useSession()
   const location = useLocation()
   // «إنشاء حساب» من الصفحة التعريفية: /login?mode=signup
-  const [mode, setMode] = useState<Mode>(() => (new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'login'))
+  const [mode, setMode] = useState<Mode>(() =>
+    new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'login',
+  )
 
   if (user) {
     const from = (location.state as { from?: string } | null)?.from ?? '/'
@@ -234,7 +236,11 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
         trailing={<EyeToggle show={show} onToggle={() => setShow((v) => !v)} />}
       />
       <div className="-mt-1 flex justify-end">
-        <button type="button" onClick={() => onMode('reset')} className="text-[13px] font-bold text-brand hover:underline">
+        <button
+          type="button"
+          onClick={() => onMode('reset')}
+          className="text-[13px] font-bold text-brand hover:underline"
+        >
           {t('نسيت كلمة المرور؟')}
         </button>
       </div>
@@ -301,20 +307,28 @@ function SocialMethods({ onError }: { onError: (text: string) => void }) {
           onClick={() => go('google')}
           className="flex h-14 items-center justify-center gap-2 rounded-field bg-white text-ink ring-1 ring-line hover:bg-surface disabled:opacity-60"
         >
-          {going === 'google' ? <Loader2 className="size-5 animate-spin text-brand" /> : <span className="text-[18px] font-black text-[#4285F4]">G</span>}
+          {going === 'google' ? (
+            <Loader2 className="size-5 animate-spin text-brand" />
+          ) : (
+            <span className="text-[18px] font-black text-[#4285F4]">G</span>
+          )}
           <span className="text-[12.5px] font-extrabold">Google</span>
         </button>
         {FACEBOOK_LIVE && (
-        <button
-          type="button"
-          data-testid="login-facebook"
-          disabled={!!going}
-          onClick={() => go('facebook')}
-          className="flex h-14 items-center justify-center gap-2 rounded-field bg-[#1877F2] text-white hover:opacity-90 disabled:opacity-60"
-        >
-          {going === 'facebook' ? <Loader2 className="size-5 animate-spin" /> : <span className="text-[18px] font-black">f</span>}
-          <span className="text-[12.5px] font-extrabold">Facebook</span>
-        </button>
+          <button
+            type="button"
+            data-testid="login-facebook"
+            disabled={!!going}
+            onClick={() => go('facebook')}
+            className="flex h-14 items-center justify-center gap-2 rounded-field bg-[#1877F2] text-white hover:opacity-90 disabled:opacity-60"
+          >
+            {going === 'facebook' ? (
+              <Loader2 className="size-5 animate-spin" />
+            ) : (
+              <span className="text-[18px] font-black">f</span>
+            )}
+            <span className="text-[12.5px] font-extrabold">Facebook</span>
+          </button>
         )}
         {!FACEBOOK_LIVE && (
           <button
@@ -331,8 +345,18 @@ function SocialMethods({ onError }: { onError: (text: string) => void }) {
           </button>
         )}
       </div>
-      {note && <p className="mt-2 text-center text-[12px] font-bold text-[#8A5A2B]">{t('الدخول بـ Facebook بانتظار موافقة Meta — ادخل الآن بطريقة أخرى')}</p>}
-      <p className="mt-2 text-center text-[11px] font-semibold text-muted">{t(FACEBOOK_LIVE ? 'بالمتابعة عبر Google أو Facebook فإنك توافق على شروط الاستخدام وسياسة الخصوصية.' : 'بالمتابعة عبر Google فإنك توافق على شروط الاستخدام وسياسة الخصوصية.')}</p>
+      {note && (
+        <p className="mt-2 text-center text-[12px] font-bold text-[#8A5A2B]">
+          {t('الدخول بـ Facebook بانتظار موافقة Meta — ادخل الآن بطريقة أخرى')}
+        </p>
+      )}
+      <p className="mt-2 text-center text-[11px] font-semibold text-muted">
+        {t(
+          FACEBOOK_LIVE
+            ? 'بالمتابعة عبر Google أو Facebook فإنك توافق على شروط الاستخدام وسياسة الخصوصية.'
+            : 'بالمتابعة عبر Google فإنك توافق على شروط الاستخدام وسياسة الخصوصية.',
+        )}
+      </p>
     </div>
   )
 }
@@ -341,7 +365,14 @@ function SocialMethods({ onError }: { onError: (text: string) => void }) {
 
 function SignUpForm() {
   const { adopt } = useSession()
-  const [form, setForm] = useState<SignUpInput & { confirm: string }>({ given: '', family: '', email: '', phone: '', password: '', confirm: '' })
+  const [form, setForm] = useState<SignUpInput & { confirm: string }>({
+    given: '',
+    family: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirm: '',
+  })
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -386,10 +417,38 @@ function SignUpForm() {
         }}
         className="mt-8 flex flex-col gap-4"
       >
-        <Field label="اسمك الثلاثي" icon={<UserRound className={iconCls} />} value={form.given} onChange={set('given')} autoComplete="name" />
-        <Field label="القبيلة / العائلة (اختياري)" icon={<Users className={iconCls} />} value={form.family} onChange={set('family')} autoComplete="family-name" />
-        <Field label="البريد الإلكتروني" icon={<Mail className={iconCls} />} value={form.email} onChange={set('email')} type="email" autoComplete="email" ltr />
-        <Field label="رقم الهاتف (اختياري — للدخول به)" icon={<Phone className={iconCls} />} value={form.phone} onChange={set('phone')} type="tel" autoComplete="tel" ltr />
+        <Field
+          label="اسمك الثلاثي"
+          icon={<UserRound className={iconCls} />}
+          value={form.given}
+          onChange={set('given')}
+          autoComplete="name"
+        />
+        <Field
+          label="القبيلة / العائلة (اختياري)"
+          icon={<Users className={iconCls} />}
+          value={form.family}
+          onChange={set('family')}
+          autoComplete="family-name"
+        />
+        <Field
+          label="البريد الإلكتروني"
+          icon={<Mail className={iconCls} />}
+          value={form.email}
+          onChange={set('email')}
+          type="email"
+          autoComplete="email"
+          ltr
+        />
+        <Field
+          label="رقم الهاتف (اختياري — للدخول به)"
+          icon={<Phone className={iconCls} />}
+          value={form.phone}
+          onChange={set('phone')}
+          type="tel"
+          autoComplete="tel"
+          ltr
+        />
         <Field
           label="كلمة المرور"
           icon={<Lock className={iconCls} />}
@@ -448,7 +507,12 @@ function PolicyAgreement({ onAgree, onCancel }: { onAgree: () => void; onCancel:
   const q = lang === 'ar' ? '' : `?lang=${lang}`
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
+      >
         <p className="text-[17px] font-extrabold text-title">{t('شروط الاستخدام وسياسة الخصوصية')}</p>
         <p className="mt-2 text-[13px] leading-relaxed text-sub">{t('للمتابعة اقرأ السياسة والشروط ووافق عليها.')}</p>
         <div className="mt-4 flex justify-center gap-4 text-[13px] font-bold">
@@ -463,10 +527,18 @@ function PolicyAgreement({ onAgree, onCancel }: { onAgree: () => void; onCancel:
           {t('بالضغط على «أوافق» تقرّ بأنك قرأت شروط الاستخدام وسياسة الخصوصية ووافقت عليهما.')}
         </p>
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={onAgree} className="h-11 flex-[2] rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+          <button
+            type="button"
+            onClick={onAgree}
+            className="h-11 flex-[2] rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+          >
             {t('أوافق وأنشئ الحساب')}
           </button>
-          <button type="button" onClick={onCancel} className="h-11 flex-1 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="h-11 flex-1 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line"
+          >
             {t('إلغاء')}
           </button>
         </div>
@@ -476,7 +548,15 @@ function PolicyAgreement({ onAgree, onCancel }: { onAgree: () => void; onCancel:
 }
 
 /** رمز التحقق: 6 أرقام تصل إلى البريد، وبعد صحته يدخل مباشرة. */
-function OtpDialog({ email, onVerified, onCancel }: { email: string; onVerified: () => Promise<void>; onCancel: () => void }) {
+function OtpDialog({
+  email,
+  onVerified,
+  onCancel,
+}: {
+  email: string
+  onVerified: () => Promise<void>
+  onCancel: () => void
+}) {
   const { t } = useI18n()
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
@@ -516,7 +596,9 @@ function OtpDialog({ email, onVerified, onCancel }: { email: string; onVerified:
     <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4">
       <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
         <p className="text-[17px] font-extrabold text-title">{t('رمز التحقق')}</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-sub">{t('أرسلنا رمز تحقق من 6 أرقام إلى بريدك، اكتبه هنا لتفعيل الحساب.')}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-sub">
+          {t('أرسلنا رمز تحقق من 6 أرقام إلى بريدك، اكتبه هنا لتفعيل الحساب.')}
+        </p>
         <p className="mt-1 text-[12px] font-bold text-body" dir="ltr">
           {maskEmail(email)}
         </p>
@@ -531,14 +613,28 @@ function OtpDialog({ email, onVerified, onCancel }: { email: string; onVerified:
           aria-label={t('رمز التحقق')}
           className="mt-4 h-14 w-full rounded-field bg-field text-center text-[22px] font-extrabold tracking-[0.5em] text-title outline-none ring-1 ring-line focus:ring-2 focus:ring-gold"
         />
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-        {notice && <p className="mt-3 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">{t(notice)}</p>}
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
+        {notice && (
+          <p className="mt-3 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">{t(notice)}</p>
+        )}
         <div className="mt-5 flex items-end gap-2">
           <div className="flex flex-col items-start">
-            <button type="button" disabled={busy} onClick={resend} className="px-1.5 py-1 text-[13px] font-bold text-brand disabled:opacity-60">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={resend}
+              className="px-1.5 py-1 text-[13px] font-bold text-brand disabled:opacity-60"
+            >
               {t('إعادة إرسال الرمز')}
             </button>
-            <button type="button" disabled={busy} onClick={onCancel} className="px-1.5 py-1 text-[13px] font-bold text-muted disabled:opacity-60">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onCancel}
+              className="px-1.5 py-1 text-[13px] font-bold text-muted disabled:opacity-60"
+            >
               {t('إلغاء')}
             </button>
           </div>
@@ -633,7 +729,9 @@ function ResetForm() {
         </bdi>
       </p>
       <p className="rounded-inner bg-gold-soft px-4 py-3 text-[12.5px] font-bold leading-relaxed text-gold-dark">
-        {t('الرمز يصل إلى البريد الإلكتروني وليس برسالة نصية على الهاتف — افتح بريدك، وتحقق أيضًا من الرسائل غير المرغوب فيها (Spam).')}
+        {t(
+          'الرمز يصل إلى البريد الإلكتروني وليس برسالة نصية على الهاتف — افتح بريدك، وتحقق أيضًا من الرسائل غير المرغوب فيها (Spam).',
+        )}
       </p>
       <Field
         label="الرمز"
@@ -666,7 +764,12 @@ function ResetForm() {
       />
       <ErrorLine text={error} />
       <Primary busy={busy} label="تغيير كلمة المرور والدخول" />
-      <button type="button" disabled={busy} onClick={send} className="h-10 text-[13px] font-bold text-brand disabled:opacity-60">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={send}
+        className="h-10 text-[13px] font-bold text-brand disabled:opacity-60"
+      >
         {t('إعادة إرسال الرمز')}
       </button>
     </form>

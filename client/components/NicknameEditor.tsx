@@ -6,7 +6,17 @@ import { NICK_RULES, filterNickInput, nicknameProblem, setNickname } from '@/lib
 import { Sheet } from './ui'
 
 /** «اسم المستخدم (اختياري)»: تسجيله أو تغييره أو حذفه (showNicknameEditor في التطبيق). */
-export function NicknameEditor({ open, current, onClose, onSaved }: { open: boolean; current: string; onClose: () => void; onSaved?: (v: string) => void }) {
+export function NicknameEditor({
+  open,
+  current,
+  onClose,
+  onSaved,
+}: {
+  open: boolean
+  current: string
+  onClose: () => void
+  onSaved?: (v: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [value, setValue] = useState(current)
@@ -31,7 +41,10 @@ export function NicknameEditor({ open, current, onClose, onSaved }: { open: bool
   return (
     <Sheet open={open} onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('اسم المستخدم (اختياري)')}</p>
-      <div className="mt-3 flex h-12 items-center rounded-field border border-line bg-field px-3 focus-within:border-brand" dir="ltr">
+      <div
+        className="mt-3 flex h-12 items-center rounded-field border border-line bg-field px-3 focus-within:border-brand"
+        dir="ltr"
+      >
         <span className="text-muted">@</span>
         <input
           data-testid="nickname-editor-field"
@@ -47,13 +60,26 @@ export function NicknameEditor({ open, current, onClose, onSaved }: { open: bool
         />
       </div>
       <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{t(NICK_RULES)}</p>
-      {error && <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>
+      )}
       <div className="mt-4 flex gap-2">
-        <button type="button" data-testid="nickname-editor-save" disabled={busy} onClick={save} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white disabled:opacity-60">
+        <button
+          type="button"
+          data-testid="nickname-editor-save"
+          disabled={busy}
+          onClick={save}
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white disabled:opacity-60"
+        >
           {busy && <Loader2 className="size-4 animate-spin" />}
           {t('حفظ')}
         </button>
-        <button type="button" disabled={busy} onClick={onClose} className="h-11 flex-1 rounded-field bg-surface text-[14px] font-bold text-body">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onClose}
+          className="h-11 flex-1 rounded-field bg-surface text-[14px] font-bold text-body"
+        >
           {t('إلغاء')}
         </button>
       </div>

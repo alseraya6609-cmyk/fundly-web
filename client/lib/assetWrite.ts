@@ -12,7 +12,17 @@ import { reminderLeadMinutes } from './metrics'
   المالية والإيجارات لا تُحذف — تُعدَّل فقط.
 */
 
-export type AssetField = { label: string; numeric?: boolean; date?: boolean; time?: boolean; multiline?: boolean; file?: boolean; options?: string[]; required?: boolean; display?: string }
+export type AssetField = {
+  label: string
+  numeric?: boolean
+  date?: boolean
+  time?: boolean
+  multiline?: boolean
+  file?: boolean
+  options?: string[]
+  required?: boolean
+  display?: string
+}
 export type AssetGroup = { key: string; kind: string; title: string; addTitle?: string; fields: AssetField[] }
 
 export const FILE_FIELD = 'الملف المرفق'
@@ -41,13 +51,27 @@ export const ASSET_GROUPS_W: AssetGroup[] = [
     key: 'maintenance',
     kind: 'maintenance',
     title: 'الصيانة',
-    fields: [{ label: 'وصف العطل' }, { label: 'الأولوية' }, { label: 'تاريخ الطلب', date: true, required: true }, { label: 'تاريخ التنفيذ', date: true }, { label: 'التكلفة', numeric: true }, { label: 'الفني / المقاول' }],
+    fields: [
+      { label: 'وصف العطل' },
+      { label: 'الأولوية' },
+      { label: 'تاريخ الطلب', date: true, required: true },
+      { label: 'تاريخ التنفيذ', date: true },
+      { label: 'التكلفة', numeric: true },
+      { label: 'الفني / المقاول' },
+    ],
   },
   {
     key: 'rental',
     kind: 'rental',
     title: 'الإيجارات',
-    fields: [{ label: 'اسم المستأجر', required: true }, { label: 'الوحدة / الرقم' }, { label: 'قيمة الإيجار', numeric: true }, { label: 'تاريخ البداية', date: true }, { label: 'تاريخ الانتهاء', date: true }, { label: 'دورة الدفع' }],
+    fields: [
+      { label: 'اسم المستأجر', required: true },
+      { label: 'الوحدة / الرقم' },
+      { label: 'قيمة الإيجار', numeric: true },
+      { label: 'تاريخ البداية', date: true },
+      { label: 'تاريخ الانتهاء', date: true },
+      { label: 'دورة الدفع' },
+    ],
   },
   {
     key: 'expense',
@@ -109,7 +133,8 @@ export const ASSET_GROUPS_W: AssetGroup[] = [
 
 /** نموذج السجل: المتابعة سجل rental فيه «نوع المتابعة». */
 export function groupOf(entry: AssetEntry): AssetGroup | undefined {
-  if (entry.kind === 'rental' && 'نوع المتابعة' in (entry.data ?? {})) return ASSET_GROUPS_W.find((g) => g.key === 'follow')
+  if (entry.kind === 'rental' && 'نوع المتابعة' in (entry.data ?? {}))
+    return ASSET_GROUPS_W.find((g) => g.key === 'follow')
   return ASSET_GROUPS_W.find((g) => g.key === entry.kind)
 }
 
@@ -121,7 +146,9 @@ export class AssetError extends Error {}
 /** «أكمل: …» — الإلزامية والحقل الأول دائمًا. */
 export function validateEntry(group: AssetGroup, values: Record<string, string>): string | null {
   const first = group.fields[0].label
-  const missing = group.fields.filter((f) => (f.required || f.label === first) && !(values[f.label] ?? '').trim()).map((f) => f.display ?? f.label)
+  const missing = group.fields
+    .filter((f) => (f.required || f.label === first) && !(values[f.label] ?? '').trim())
+    .map((f) => f.display ?? f.label)
   return missing.length ? `أكمل:| |${missing.join('|، |')}` : null
 }
 
@@ -167,26 +194,48 @@ async function syncReminder(group: AssetGroup, data: Record<string, string>, ass
     if ('تاريخ الانتهاء' in data) await changeReminders([], [id])
     return
   }
-  await changeReminders([{ id, title: data[group.fields[0].label] || group.title, module: 'العقارات والأنشطة التجارية', expiryDate: expiry, remindBeforeDays: reminderDays(data['التذكير قبل الانتهاء'] ?? '') }])
+  await changeReminders([
+    {
+      id,
+      title: data[group.fields[0].label] || group.title,
+      module: 'العقارات والأنشطة التجارية',
+      expiryDate: expiry,
+      remindBeforeDays: reminderDays(data['التذكير قبل الانتهاء'] ?? ''),
+    },
+  ])
 }
 
 /** إضافة سجل أو تعديله (upsertEntry): البيانات القائمة تبقى، وحقول النموذج تُستبدل. */
-export async function saveEntry(assetId: string, assetTitle: string, group: AssetGroup, values: Record<string, string>, existing?: AssetEntry) {
+export async function saveEntry(
+  assetId: string,
+  assetTitle: string,
+  group: AssetGroup,
+  values: Record<string, string>,
+  existing?: AssetEntry,
+) {
   const problem = validateEntry(group, values)
   if (problem) throw new AssetError(problem)
   const user = await uid()
-  const base: Record<string, string> = Object.fromEntries(Object.entries(existing?.data ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)]))
+  const base: Record<string, string> = Object.fromEntries(
+    Object.entries(existing?.data ?? {}).map(([k, v]) => [k, v == null ? '' : String(v)]),
+  )
   const data: Record<string, string> = { ...base }
   for (const f of group.fields) data[f.label] = (values[f.label] ?? '').trim()
   if (group.key === 'follow') data['نوع المتابعة'] = (values['نوع المتابعة'] ?? '').trim()
   data['_reminder_id'] = base['_reminder_id'] || `asset-entry-${Date.now() * 1000}`
   delete data['_id']
   if (existing) {
-    const { data: saved, error } = await supabase.from('project_asset_entries').update({ data }).eq('id', existing.id).select('id')
+    const { data: saved, error } = await supabase
+      .from('project_asset_entries')
+      .update({ data })
+      .eq('id', existing.id)
+      .select('id')
     if (error) throw error
     if (!saved || !saved.length) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
   } else {
-    const { error } = await supabase.from('project_asset_entries').insert({ user_id: user, asset_id: assetId, kind: group.kind, data, attachment_url: null })
+    const { error } = await supabase
+      .from('project_asset_entries')
+      .insert({ user_id: user, asset_id: assetId, kind: group.kind, data, attachment_url: null })
     if (error) throw error
   }
   await syncReminder(group, data, assetTitle).catch(() => {})
@@ -203,7 +252,6 @@ export async function deleteEntry(entry: AssetEntry) {
 
 // ---------------- سداد دفعات عقود الوحدات (rent_payments_view.dart ← _settle) ----------------
 
-
 /** decodePayExtra: ملاحظات الدفعة JSON (نوعها واسمها وطريقة دفعها...). */
 export function payExtra(notes: string | null): Record<string, string> {
   const text = (notes ?? '').trim()
@@ -212,7 +260,11 @@ export function payExtra(notes: string | null): Record<string, string> {
   try {
     const decoded = JSON.parse(text)
     if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) return { ملاحظة: text }
-    return Object.fromEntries(Object.entries(decoded).filter(([k]) => k !== '__pay__').map(([k, v]) => [k, String(v ?? '').trim()]))
+    return Object.fromEntries(
+      Object.entries(decoded)
+        .filter(([k]) => k !== '__pay__')
+        .map(([k, v]) => [k, String(v ?? '').trim()]),
+    )
   } catch {
     return { ملاحظة: text }
   }
@@ -257,6 +309,8 @@ export async function settlePayment(p: UnitPayment, paidNowText: string | null):
 export async function addContractDocument(assetId: string, name: string, path: string) {
   const user = await uid()
   const data = { 'اسم المستند': name.trim(), 'نوع المستند': 'عقود', [FILE_FIELD]: path }
-  const { error } = await supabase.from('project_asset_entries').insert({ user_id: user, asset_id: assetId, kind: 'document', data, attachment_url: null })
+  const { error } = await supabase
+    .from('project_asset_entries')
+    .insert({ user_id: user, asset_id: assetId, kind: 'document', data, attachment_url: null })
   if (error) throw error
 }

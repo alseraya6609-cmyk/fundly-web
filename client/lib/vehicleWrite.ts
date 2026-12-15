@@ -17,7 +17,18 @@ export const VEHICLE_MARINE = 'مركبات بحرية'
 export const VEHICLES_TITLE = 'المركبات ووسائل النقل'
 
 export const VEHICLE_TYPES: Record<string, string[]> = {
-  [VEHICLE_LAND]: ['سيارة صغيرة', 'دفع رباعي', 'بيك أب', 'حافلة', 'شاحنة', 'دراجة نارية', 'معدات خفيفة', 'معدات متوسطة', 'معدات ثقيلة', 'أخرى'],
+  [VEHICLE_LAND]: [
+    'سيارة صغيرة',
+    'دفع رباعي',
+    'بيك أب',
+    'حافلة',
+    'شاحنة',
+    'دراجة نارية',
+    'معدات خفيفة',
+    'معدات متوسطة',
+    'معدات ثقيلة',
+    'أخرى',
+  ],
   [VEHICLE_MARINE]: ['قارب', 'طراد', 'يخت', 'جت سكي', 'قارب صيد', 'عبّارة / سفينة', 'أخرى'],
 }
 
@@ -74,8 +85,10 @@ export type VehicleDraft = {
 
 export const isMarine = (vehicleClass: string) => vehicleClass === VEHICLE_MARINE
 /** معدات (خفيفة/متوسطة/ثقيلة) أو سجل قديم بلا نوع. */
-export const isEquipment = (vehicleClass: string, type: string) => !isMarine(vehicleClass) && (type === '' || type.startsWith('معدات'))
-export const isRoadVehicle = (vehicleClass: string, type: string) => !isMarine(vehicleClass) && !isEquipment(vehicleClass, type)
+export const isEquipment = (vehicleClass: string, type: string) =>
+  !isMarine(vehicleClass) && (type === '' || type.startsWith('معدات'))
+export const isRoadVehicle = (vehicleClass: string, type: string) =>
+  !isMarine(vehicleClass) && !isEquipment(vehicleClass, type)
 
 /** String.hashCode في Dart VM (StringHasher: Jenkins لكل وحدة UTF-16 ثم 30 بت). */
 export function dartStringHash(text: string): number {
@@ -104,7 +117,8 @@ export const inputDate = (display: string) => {
 }
 
 /** _equipReminderDays */
-const leadDays = (option: string, custom: string) => (option === 'مخصص' ? parseInt(custom.trim(), 10) || 0 : reminderDays(option))
+const leadDays = (option: string, custom: string) =>
+  option === 'مخصص' ? parseInt(custom.trim(), 10) || 0 : reminderDays(option)
 
 const dartIso = (d: Date) => {
   const two = (n: number) => String(n).padStart(2, '0')
@@ -113,33 +127,82 @@ const dartIso = (d: Date) => {
 }
 
 /** _syncEquipmentReminders: يعيد ما يُحدَّث وما يُزال. */
-export function vehicleReminders(name: string, meta: Record<string, string>): { upserts: Reminder[]; removes: string[] } {
+export function vehicleReminders(
+  name: string,
+  meta: Record<string, string>,
+): { upserts: Reminder[]; removes: string[] } {
   const base = `equip-${dartStringHash(name)}`
   const upserts: Reminder[] = []
   const removes: string[] = []
   const one = (id: string, title: string, expiry: string | null, days: number) => {
     if (!expiry) removes.push(`${base}-${id}`)
-    else upserts.push({ id: `${base}-${id}`, title: `${name} — ${title}`, module: MODULE, expiryDate: expiry, remindBeforeDays: days })
+    else
+      upserts.push({
+        id: `${base}-${id}`,
+        title: `${name} — ${title}`,
+        module: MODULE,
+        expiryDate: expiry,
+        remindBeforeDays: days,
+      })
   }
   const dateOf = (key: string) => isoOf(meta[key] ?? '')
-  one('owner', 'انتهاء الملكية', dateOf(EQ.ownershipEnd), leadDays(meta[EQ.ownershipReminder] ?? '', meta[EQ.ownershipCustom] ?? ''))
-  one('warranty', 'انتهاء الضمان', dateOf(EQ.warrantyEnd), leadDays(meta[EQ.warrantyReminder] ?? '', meta[EQ.warrantyCustom] ?? ''))
-  one('insurance', 'انتهاء التأمين', dateOf(EQ.insuranceEnd), leadDays(meta[EQ.insuranceReminder] ?? '', meta[EQ.insuranceCustom] ?? ''))
+  one(
+    'owner',
+    'انتهاء الملكية',
+    dateOf(EQ.ownershipEnd),
+    leadDays(meta[EQ.ownershipReminder] ?? '', meta[EQ.ownershipCustom] ?? ''),
+  )
+  one(
+    'warranty',
+    'انتهاء الضمان',
+    dateOf(EQ.warrantyEnd),
+    leadDays(meta[EQ.warrantyReminder] ?? '', meta[EQ.warrantyCustom] ?? ''),
+  )
+  one(
+    'insurance',
+    'انتهاء التأمين',
+    dateOf(EQ.insuranceEnd),
+    leadDays(meta[EQ.insuranceReminder] ?? '', meta[EQ.insuranceCustom] ?? ''),
+  )
   const certDays = (key: string) => {
     const value = meta[key] ?? ''
     return value === '' ? 30 : leadDays(value, '')
   }
   const certDate = (endKey: string, reminderKey: string) => (meta[reminderKey] === 'بلا تذكير' ? null : dateOf(endKey))
   one('safety', 'شهادة السلامة', certDate(EQ.safetyCertEnd, EQ.safetyCertReminder), certDays(EQ.safetyCertReminder))
-  one('operator', 'شهادة المشغل', certDate(EQ.operatorCertEnd, EQ.operatorCertReminder), certDays(EQ.operatorCertReminder))
+  one(
+    'operator',
+    'شهادة المشغل',
+    certDate(EQ.operatorCertEnd, EQ.operatorCertReminder),
+    certDays(EQ.operatorCertReminder),
+  )
   one('wcert', 'شهادة الضمان', dateOf(EQ.warrantyCertEnd), 30)
   let monthEnd: string | null = null
   if ((meta[EQ.operation] ?? '') === 'شهري') {
     const startIso = dateOf(EQ.projectStart)
-    const start = startIso ? new Date(Number(startIso.slice(0, 4)), Number(startIso.slice(5, 7)) - 1, Number(startIso.slice(8, 10))) : new Date()
+    const start = startIso
+      ? new Date(Number(startIso.slice(0, 4)), Number(startIso.slice(5, 7)) - 1, Number(startIso.slice(8, 10)))
+      : new Date()
     const today = new Date()
-    let next = new Date(start.getFullYear(), start.getMonth() + 1, start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds(), start.getMilliseconds())
-    while (!(next.getTime() > today.getTime())) next = new Date(next.getFullYear(), next.getMonth() + 1, next.getDate(), next.getHours(), next.getMinutes(), next.getSeconds(), next.getMilliseconds())
+    let next = new Date(
+      start.getFullYear(),
+      start.getMonth() + 1,
+      start.getDate(),
+      start.getHours(),
+      start.getMinutes(),
+      start.getSeconds(),
+      start.getMilliseconds(),
+    )
+    while (!(next.getTime() > today.getTime()))
+      next = new Date(
+        next.getFullYear(),
+        next.getMonth() + 1,
+        next.getDate(),
+        next.getHours(),
+        next.getMinutes(),
+        next.getSeconds(),
+        next.getMilliseconds(),
+      )
     monthEnd = dartIso(next)
   }
   one('month', 'نهاية شهر التشغيل', monthEnd, leadDays(meta[EQ.monthReminder] ?? '', meta[EQ.monthCustom] ?? ''))
@@ -162,7 +225,8 @@ export function splitLogs(raw: string | null | undefined): { meta: Record<string
     if (text.startsWith(META_PREFIX)) {
       try {
         const map = JSON.parse(text.slice(META_PREFIX.length))
-        if (map && typeof map === 'object' && !Object.keys(meta).length) meta = Object.fromEntries(Object.entries(map).map(([k, v]) => [k, String(v ?? '')]))
+        if (map && typeof map === 'object' && !Object.keys(meta).length)
+          meta = Object.fromEntries(Object.entries(map).map(([k, v]) => [k, String(v ?? '')]))
       } catch {
         // سطر تالف يُسقط كما يفعل _stripPropertyMeta.
       }
@@ -192,7 +256,13 @@ export function annexesOf(asset: Asset): Record<string, number> {
 /** بيانات المركبة الحالية لنموذج التعديل (_editEquipment). */
 export function vehicleDraftOf(asset: Asset): VehicleDraft {
   const { meta } = splitLogs(asset.logs_json)
-  return { name: asset.title, model: meta[EQ.model] ?? asset.sub_type, serial: asset.serial_number ?? '', meta, annexes: annexesOf(asset) }
+  return {
+    name: asset.title,
+    model: meta[EQ.model] ?? asset.sub_type,
+    serial: asset.serial_number ?? '',
+    meta,
+    annexes: annexesOf(asset),
+  }
 }
 
 export const vehicleClassOf = (asset: Asset) => splitLogs(asset.logs_json).meta[EQ.vehicleClass] || VEHICLE_LAND
@@ -201,7 +271,10 @@ export const vehicleTypeOf = (asset: Asset) => splitLogs(asset.logs_json).meta[E
 /** _submit: الاسم ورقم التواصل والبريد إلزامية. */
 export function validateVehicle(name: string, values: Record<string, string>): string | null {
   if (!name.trim()) return 'أدخل اسم المركبة'
-  const missing = [!(values[EQ.contactPhone] ?? '').trim() && 'رقم التواصل', !(values[EQ.contactEmail] ?? '').trim() && 'البريد الإلكتروني'].filter(Boolean)
+  const missing = [
+    !(values[EQ.contactPhone] ?? '').trim() && 'رقم التواصل',
+    !(values[EQ.contactEmail] ?? '').trim() && 'البريد الإلكتروني',
+  ].filter(Boolean)
   return missing.length ? `أكمل: ${missing.join('، ')}` : null
 }
 
@@ -227,7 +300,8 @@ export function buildVehicleMeta(args: {
   otherDocs: string[]
 }): Record<string, string> {
   const { initial, vehicleClass, vehicleType, model, values, choices, otherDocs } = args
-  const pick = (key: string, fallback: string) => choices[key] ?? ((initial[key] ?? '') === '' ? fallback : initial[key])
+  const pick = (key: string, fallback: string) =>
+    choices[key] ?? ((initial[key] ?? '') === '' ? fallback : initial[key])
   const meta: Record<string, string> = { ...initial }
   for (const key of formKeys(vehicleClass, vehicleType)) meta[key] = (values[key] ?? '').trim()
   meta[EQ.ownershipReminder] = pick(EQ.ownershipReminder, 'قبل شهر')
@@ -255,13 +329,18 @@ export function buildAnnexes(rows: { name: string; count: string }[]): Record<st
 }
 
 /** يكتب الصف، وكلما رفض الخادم عمودًا غير موجود استبعده وأعاد (_writeWithColumnFallback). */
-export async function withColumnFallback<T>(payload: Record<string, unknown>, write: (body: Record<string, unknown>) => PromiseLike<{ data: T | null; error: unknown }>): Promise<T | null> {
+export async function withColumnFallback<T>(
+  payload: Record<string, unknown>,
+  write: (body: Record<string, unknown>) => PromiseLike<{ data: T | null; error: unknown }>,
+): Promise<T | null> {
   let body = { ...payload }
   for (let attempt = 0; attempt < 10; attempt++) {
     const { data, error } = await write(body)
     if (!error) return data
     const message = String((error as { message?: string }).message ?? '')
-    const column = /column ['"]?([a-z_]+)['"]? (?:of relation|does not exist)|find the '([a-z_]+)' column/i.exec(message)
+    const column = /column ['"]?([a-z_]+)['"]? (?:of relation|does not exist)|find the '([a-z_]+)' column/i.exec(
+      message,
+    )
     const name = column?.[1] ?? column?.[2]
     if (!name || !(name in body)) throw error
     delete body[name]
@@ -325,7 +404,9 @@ export async function createVehicle(draft: VehicleDraft, currencySuffix: string)
     longitude: null,
     logs_json: joinLogs(meta, [`تم إنشاء المركبة: ${draft.name.trim()}`]),
   }
-  const created = await withColumnFallback<{ id: string }>(row, (body) => supabase.from('project_assets').insert(body).select('id').single())
+  const created = await withColumnFallback<{ id: string }>(row, (body) =>
+    supabase.from('project_assets').insert(body).select('id').single(),
+  )
   const r = vehicleReminders(draft.name.trim(), meta)
   await changeReminders(r.upserts, r.removes).catch(() => {})
   return created?.id ?? ''
@@ -343,7 +424,11 @@ export function contractHolds(c: UnitContract, today = new Date()): boolean {
 /** _editEquipment: الحقول التي يغيّرها التعديل فقط، على أحدث نسخة وبشرط عدم تغيّرها. */
 export async function updateVehicle(assetId: string, draft: VehicleDraft, contracts: UnitContract[]) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('project_assets').select('id, tenant, logs_json, updated_at').eq('id', assetId).maybeSingle()
+    const { data, error } = await supabase
+      .from('project_assets')
+      .select('id, tenant, logs_json, updated_at')
+      .eq('id', assetId)
+      .maybeSingle()
     if (error) throw error
     const fresh = data as { id: string; tenant: string | null; logs_json: string | null; updated_at: string } | null
     if (!fresh) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
@@ -362,7 +447,9 @@ export async function updateVehicle(assetId: string, draft: VehicleDraft, contra
       annual_yield: of(meta, EQ.condition) || UNSET,
       logs_json: joinLogs(meta, logs),
     }
-    const saved = await withColumnFallback<{ id: string }[]>(patch, (body) => supabase.from('project_assets').update(body).eq('id', assetId).eq('updated_at', fresh.updated_at).select('id'))
+    const saved = await withColumnFallback<{ id: string }[]>(patch, (body) =>
+      supabase.from('project_assets').update(body).eq('id', assetId).eq('updated_at', fresh.updated_at).select('id'),
+    )
     if (saved && saved.length) {
       const r = vehicleReminders(draft.name.trim(), meta)
       await changeReminders(r.upserts, r.removes).catch(() => {})
@@ -417,7 +504,8 @@ export function equipMonthsBetween(start: Date, end: Date | null): number {
   return months
 }
 
-const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 /**
   حفظ العقد القديم: notes {__equip__, basis, rate, note}، والقيمة = المبلغ × الأشهر

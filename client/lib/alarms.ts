@@ -102,7 +102,10 @@ export function nextAfter(a: AlarmItem, from: Date): Date | null {
 
 export function useAlarms() {
   const store = useStore()
-  const data = useMemo(() => (store.isSuccess ? parseAlarms(store.data?.[ALARMS_KEY]) : undefined), [store.isSuccess, store.data])
+  const data = useMemo(
+    () => (store.isSuccess ? parseAlarms(store.data?.[ALARMS_KEY]) : undefined),
+    [store.isSuccess, store.data],
+  )
   return { ...store, data }
 }
 
@@ -169,8 +172,20 @@ export function planAlarms(items: AlarmItem[], now: Date, t: (s: string) => stri
       out.push({ key: `${key}|at`, at, title, body: `${t('وقت التنبيه')} ${clock(at)}`, to: '/alarms', alarm: true })
       if (a.leadMinutes > 0) {
         const m = a.leadMinutes
-        const span = m % 1440 === 0 ? `${m / 1440} ${t(m / 1440 === 1 ? 'يوم' : 'أيام')}` : m % 60 === 0 ? `${m / 60} ${t('ساعة')}` : `${m} ${t('دقيقة')}`
-        out.push({ key: `${key}|lead`, at: new Date(at.getTime() - m * 60_000), title, body: `${t('موعده بعد')} ${span} — ${clock(at)}`, to: '/alarms', alarm: true })
+        const span =
+          m % 1440 === 0
+            ? `${m / 1440} ${t(m / 1440 === 1 ? 'يوم' : 'أيام')}`
+            : m % 60 === 0
+              ? `${m / 60} ${t('ساعة')}`
+              : `${m} ${t('دقيقة')}`
+        out.push({
+          key: `${key}|lead`,
+          at: new Date(at.getTime() - m * 60_000),
+          title,
+          body: `${t('موعده بعد')} ${span} — ${clock(at)}`,
+          to: '/alarms',
+          alarm: true,
+        })
       }
       for (let k = 1; a.snoozeMinutes > 0 && k <= SNOOZE_REPEATS; k++) {
         out.push({

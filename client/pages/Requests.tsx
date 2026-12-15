@@ -2,7 +2,20 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useRequestLists, type RequestCardItem } from '@/lib/requestsList'
 import { useQueryClient } from '@tanstack/react-query'
-import { Check, CheckCircle2, ChevronDown, ChevronLeft, FileCheck2, Inbox, Megaphone, Send, ReceiptText, Smartphone, UserRound, X } from 'lucide-react'
+import {
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  FileCheck2,
+  Inbox,
+  Megaphone,
+  Send,
+  ReceiptText,
+  Smartphone,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { inboxText, useInbox, useStore, type InboxItem } from '@/lib/data'
@@ -43,7 +56,12 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
   async function run(accept: boolean) {
     setBusy(true)
     setError('')
-    const result = await respond(item, accept, profile?.fnd_id ?? '', publicName(store.data, profile?.display_name ?? ''))
+    const result = await respond(
+      item,
+      accept,
+      profile?.fnd_id ?? '',
+      publicName(store.data, profile?.display_name ?? ''),
+    )
     setBusy(false)
     if (result) {
       setError(result)
@@ -111,7 +129,9 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
           )}
         </div>
       )}
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {respondable && (
@@ -146,7 +166,10 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
           </>
         )}
         {item.source === 'salary_receipts' && item.record_id && (
-          <Link to={`/salary?open=${item.record_id}`} className="flex h-10 items-center gap-1.5 rounded-inner bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark">
+          <Link
+            to={`/salary?open=${item.record_id}`}
+            className="flex h-10 items-center gap-1.5 rounded-inner bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark"
+          >
             <ReceiptText className="size-4" />
             {t('فتح السند')}
           </Link>
@@ -261,8 +284,20 @@ export default function Requests() {
       {/* التصنيفات الثلاثة ظاهرة كاملة: تلتف إلى سطر ثانٍ في الشاشة الضيقة. */}
       <div className="mb-3 flex flex-wrap gap-2">
         <Chip active={filter === 'all'} label="الكل" icon={Inbox} count={allCount} onClick={() => setFilter('all')} />
-        <Chip active={filter === 'mine'} label="طلبات واردة" icon={FileCheck2} count={mineCount} onClick={() => setFilter('mine')} />
-        <Chip active={filter === 'others'} label="طلبات مرسلة" icon={Send} count={othersCount} onClick={() => setFilter('others')} />
+        <Chip
+          active={filter === 'mine'}
+          label="طلبات واردة"
+          icon={FileCheck2}
+          count={mineCount}
+          onClick={() => setFilter('mine')}
+        />
+        <Chip
+          active={filter === 'others'}
+          label="طلبات مرسلة"
+          icon={Send}
+          count={othersCount}
+          onClick={() => setFilter('others')}
+        />
       </div>
       {filter !== 'others' && lists.approvals.length > 0 && (
         <>
@@ -284,15 +319,23 @@ export default function Requests() {
           </div>
         </>
       )}
-      {filter !== 'others' && shownInbox.length > 0 && (filter === 'mine' || lists.approvals.length > 0 || lists.sent.length > 0) && (
-        <SectionTitle count={shownInbox.length}>{t(filter === 'mine' ? 'بانتظار ردك' : 'الطلبات والردود')}</SectionTitle>
-      )}
+      {filter !== 'others' &&
+        shownInbox.length > 0 &&
+        (filter === 'mine' || lists.approvals.length > 0 || lists.sent.length > 0) && (
+          <SectionTitle count={shownInbox.length}>
+            {t(filter === 'mine' ? 'بانتظار ردك' : 'الطلبات والردود')}
+          </SectionTitle>
+        )}
       {inbox.isLoading ? (
         <Loading />
       ) : inbox.error ? (
         <ErrorBox error={inbox.error} />
       ) : shownInbox.length === 0 ? (
-        (filter === 'others' ? lists.sent.length === 0 : filter === 'mine' ? lists.approvals.length === 0 : lists.approvals.length + lists.sent.length === 0) && <Empty icon={Inbox} text="لا توجد طلبات الآن" />
+        (filter === 'others'
+          ? lists.sent.length === 0
+          : filter === 'mine'
+            ? lists.approvals.length === 0
+            : lists.approvals.length + lists.sent.length === 0) && <Empty icon={Inbox} text="لا توجد طلبات الآن" />
       ) : (
         <div className="flex flex-col gap-2">
           {shownInbox.map((item) => (

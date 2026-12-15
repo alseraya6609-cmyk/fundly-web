@@ -34,7 +34,11 @@ function Lines({ lines }: { lines: { text: string; when?: string }[] }) {
         ))}
       </div>
       {lines.length > SHOWN && (
-        <button type="button" onClick={() => setAll(!all)} className="mt-2 text-[12px] font-extrabold text-brand underline">
+        <button
+          type="button"
+          onClick={() => setAll(!all)}
+          className="mt-2 text-[12px] font-extrabold text-brand underline"
+        >
           {t(all ? 'عرض أقل' : 'عرض الكل')}
         </button>
       )}
@@ -65,8 +69,13 @@ export function UnitLogBox({ unit }: { unit: PropertyUnit }) {
   }
   const lines = [...rows].reverse().map((row) => {
     const at = new Date(String(row.at ?? ''))
-    const when = Number.isNaN(at.getTime()) ? '' : `${two(at.getDate())}/${two(at.getMonth() + 1)}/${at.getFullYear()} · ${t('الساعة')} ${two(at.getHours())}:${two(at.getMinutes())}`
-    const text = row.type === 'rename' ? `${t('تم تعديل الاسم من')} «${String(row.from ?? '')}» ${t('إلى')} «${String(row.to ?? '')}»` : String(row.text ?? '')
+    const when = Number.isNaN(at.getTime())
+      ? ''
+      : `${two(at.getDate())}/${two(at.getMonth() + 1)}/${at.getFullYear()} · ${t('الساعة')} ${two(at.getHours())}:${two(at.getMinutes())}`
+    const text =
+      row.type === 'rename'
+        ? `${t('تم تعديل الاسم من')} «${String(row.from ?? '')}» ${t('إلى')} «${String(row.to ?? '')}»`
+        : String(row.text ?? '')
     return { text, when }
   })
   return <Lines lines={lines} />

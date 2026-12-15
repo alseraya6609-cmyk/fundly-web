@@ -31,7 +31,13 @@ export async function askPermission(): Promise<NotificationPermission | 'unsuppo
 export async function showNotice(key: string, title: string, body: string, onClick?: () => void) {
   if (notifyPermission() !== 'granted') return
   const dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
-  const options: NotificationOptions = { body, tag: key, icon: '/img/logo.png', dir, lang: document.documentElement.lang || undefined }
+  const options: NotificationOptions = {
+    body,
+    tag: key,
+    icon: '/img/logo.png',
+    dir,
+    lang: document.documentElement.lang || undefined,
+  }
   try {
     const n = new Notification(title, options)
     n.onclick = () => {
@@ -97,7 +103,10 @@ export function freshInbox(userId: string, items: InboxItem[]): InboxItem[] {
   const key = `fundly_inbox_notified:${userId}`
   const done = readList(key)
   if (done === null) {
-    writeList(key, items.map((i) => i.id))
+    writeList(
+      key,
+      items.map((i) => i.id),
+    )
     return []
   }
   const fresh = items.filter((i) => !done.includes(i.id))
@@ -112,10 +121,19 @@ export type ReminderSettings = { enabled: boolean; expiry: boolean; leadDays: nu
 /** AppSettings: settings_notifications_enabled / settings_expiry_notifications / settings_default_lead_time_days. */
 export function reminderSettings(store: Record<string, unknown> | undefined): ReminderSettings {
   const bool = (k: string) => (typeof store?.[k] === 'boolean' ? (store[k] as boolean) : true)
-  const options: Record<string, number> = { 'في نفس اليوم': 0, 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل شهر': 30 }
+  const options: Record<string, number> = {
+    'في نفس اليوم': 0,
+    'قبل يوم': 1,
+    'قبل 3 أيام': 3,
+    'قبل أسبوع': 7,
+    'قبل شهر': 30,
+  }
   const stored = Number(store?.['settings_default_lead_time_days'])
   // «مخصص»: أي عدد أيام من 0 إلى 365 (AppSettings.validLeadTime).
-  const leadDays = Number.isInteger(stored) && stored >= 0 && stored <= 365 ? stored : (options[String(store?.['settings_default_lead_time'] ?? '')] ?? 7)
+  const leadDays =
+    Number.isInteger(stored) && stored >= 0 && stored <= 365
+      ? stored
+      : (options[String(store?.['settings_default_lead_time'] ?? '')] ?? 7)
   return { enabled: bool('settings_notifications_enabled'), expiry: bool('settings_expiry_notifications'), leadDays }
 }
 
@@ -136,7 +154,15 @@ export function parseClock(raw: string): [number, number] | null {
   return [hour, minute]
 }
 
-export type PlannedNotice = { key: string; at: Date; title: string; body: string; to?: string; alarm?: boolean; tone?: string }
+export type PlannedNotice = {
+  key: string
+  at: Date
+  title: string
+  body: string
+  to?: string
+  alarm?: boolean
+  tone?: string
+}
 
 /** FundlyNotifications._isAlarmItem: بنود «المتابعة والتخطيط» وتذكيرات التقويم التي أنشأها المستخدم. */
 export const isAlarmItem = (item: CalItem) => item.category === 'organization' || item.isUserCreated
@@ -144,7 +170,12 @@ export const isAlarmItem = (item: CalItem) => item.category === 'organization' |
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** FundlyNotifications._reschedule: مواعيد الإشعارات القادمة والحالية. */
-export function planReminders(items: CalItem[], settings: ReminderSettings, now: Date, t: (s: string) => string): PlannedNotice[] {
+export function planReminders(
+  items: CalItem[],
+  settings: ReminderSettings,
+  now: Date,
+  t: (s: string) => string,
+): PlannedNotice[] {
   if (!settings.enabled) return []
   const out: PlannedNotice[] = []
   for (const item of items) {
@@ -195,7 +226,8 @@ export function planReminders(items: CalItem[], settings: ReminderSettings, now:
     if (item.leadMinutes > 0) {
       // «وقت التذكير»: قبل الموعد بساعة/12 ساعة/يوم أو مخصص.
       const m = item.leadMinutes
-      const span = m % 1440 === 0 ? `${m / 1440} ${t(m / 1440 === 1 ? 'يوم' : 'أيام')}` : `${Math.round(m / 60)} ${t('ساعة')}`
+      const span =
+        m % 1440 === 0 ? `${m / 1440} ${t(m / 1440 === 1 ? 'يوم' : 'أيام')}` : `${Math.round(m / 60)} ${t('ساعة')}`
       out.push({
         key: `${item.module}|${item.sourceId}|lead`,
         at: new Date(at.getTime() - m * 60_000),
@@ -227,7 +259,9 @@ export function dueReminders(userId: string, planned: PlannedNotice[], now: Date
   const key = `fundly_reminders_notified:${userId}`
   const done = readList(key) ?? []
   const from = now.getTime() - windowMinutes * 60_000
-  const due = planned.filter((p) => p.at.getTime() <= now.getTime() && p.at.getTime() > from && !done.includes(`${p.key}@${p.at.getTime()}`))
+  const due = planned.filter(
+    (p) => p.at.getTime() <= now.getTime() && p.at.getTime() > from && !done.includes(`${p.key}@${p.at.getTime()}`),
+  )
   if (due.length) writeList(key, [...done, ...due.map((p) => `${p.key}@${p.at.getTime()}`)])
   return due
 }

@@ -39,12 +39,25 @@ export function StoreLinks({ className }: { className?: string }) {
   )
 }
 
-function GateLayout({ icon, color, title, children }: { icon: ReactNode; color: string; title: string; children: ReactNode }) {
+function GateLayout({
+  icon,
+  color,
+  title,
+  children,
+}: {
+  icon: ReactNode
+  color: string
+  title: string
+  children: ReactNode
+}) {
   const { t } = useI18n()
   return (
     <div className="grid min-h-screen place-items-center bg-surface px-5">
       <div className="w-full max-w-md rounded-card bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto mb-5 grid size-16 place-items-center rounded-icon" style={{ background: `${color}1f`, color }}>
+        <div
+          className="mx-auto mb-5 grid size-16 place-items-center rounded-icon"
+          style={{ background: `${color}1f`, color }}
+        >
           {icon}
         </div>
         <h1 className="text-[20px] font-extrabold text-title">{t(title)}</h1>

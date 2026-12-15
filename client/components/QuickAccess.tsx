@@ -44,7 +44,12 @@ export function parsePins(raw: unknown): Pinned[] {
   return out
 }
 
-const MODULE_ICON: Record<string, LucideIcon> = { personal: UserRound, shared: UsersRound, people: Users, assets: Building2 }
+const MODULE_ICON: Record<string, LucideIcon> = {
+  personal: UserRound,
+  shared: UsersRound,
+  people: Users,
+  assets: Building2,
+}
 const MODULE_PATH: Record<string, string> = { personal: '/me', shared: '/shared', people: '/people', assets: '/assets' }
 
 export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -64,14 +69,44 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
 
   const candidates = useMemo<Pinned[]>(() => {
     const out: Pinned[] = []
-    for (const e of personal.data ?? []) out.push({ id: `personal:${e.id}`, title: e.title || e.entry_type, moduleId: 'personal', subtitle: e.entry_type, group: '' })
-    for (const e of shared.data ?? []) out.push({ id: `shared:${e.id}`, title: e.title, moduleId: 'shared', subtitle: sharedLabel(e.entry_type), group: e.entry_type })
-    for (const p of people.data ?? []) out.push({ id: `people:${p.fullName}`, title: p.fullName, moduleId: 'people', subtitle: p.roleTitle || p.categoryName || '', group: '' })
-    for (const a of assets.data ?? []) out.push({ id: `assets:${a.id ?? a.title}`, title: a.title, moduleId: 'assets', subtitle: a.sub_type ?? '', group: '' })
+    for (const e of personal.data ?? [])
+      out.push({
+        id: `personal:${e.id}`,
+        title: e.title || e.entry_type,
+        moduleId: 'personal',
+        subtitle: e.entry_type,
+        group: '',
+      })
+    for (const e of shared.data ?? [])
+      out.push({
+        id: `shared:${e.id}`,
+        title: e.title,
+        moduleId: 'shared',
+        subtitle: sharedLabel(e.entry_type),
+        group: e.entry_type,
+      })
+    for (const p of people.data ?? [])
+      out.push({
+        id: `people:${p.fullName}`,
+        title: p.fullName,
+        moduleId: 'people',
+        subtitle: p.roleTitle || p.categoryName || '',
+        group: '',
+      })
+    for (const a of assets.data ?? [])
+      out.push({
+        id: `assets:${a.id ?? a.title}`,
+        title: a.title,
+        moduleId: 'assets',
+        subtitle: a.sub_type ?? '',
+        group: '',
+      })
     return out
   }, [personal.data, shared.data, people.data, assets.data])
 
-  const results = search.trim() ? candidates.filter((c) => !pinnedIds.has(c.id) && matches(search, c.title, c.subtitle)).slice(0, 30) : []
+  const results = search.trim()
+    ? candidates.filter((c) => !pinnedIds.has(c.id) && matches(search, c.title, c.subtitle)).slice(0, 30)
+    : []
 
   function openPin(p: Pinned) {
     // «أنا» أو «الأشخاص» كاملًا: المعرّف اسم الوحدة وحده (personal / people).
@@ -109,7 +144,11 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
     return (
       <div key={p.id} className="card flex items-center gap-3 p-3">
         <button type="button" onClick={() => openPin(p)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
-          <IconBadge icon={Icon} color={MODULE_COLORS[p.moduleId as keyof typeof MODULE_COLORS] ?? '#0A5A50'} size={38} />
+          <IconBadge
+            icon={Icon}
+            color={MODULE_COLORS[p.moduleId as keyof typeof MODULE_COLORS] ?? '#0A5A50'}
+            size={38}
+          />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-extrabold text-title">{p.title}</span>
             {p.subtitle && <span className="block truncate text-[12px] text-sub">{t(p.subtitle)}</span>}
@@ -138,10 +177,14 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
     <Sheet open={open} onClose={onClose}>
       <div data-testid="quick-access-sheet">
         <p className="text-[20px] font-extrabold text-title">{t('الوصول السريع')}</p>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>
+        )}
         {/* المثبّتات في أعلى النافذة بسطر واحد يُسحب يمينًا ويسارًا، وتحتها خيارات التثبيت. */}
         {pins.length === 0 ? (
-          <p className="mt-3 rounded-inner bg-surface px-4 py-5 text-center text-[13px] text-sub">{t('لا توجد عناصر مثبتة — ثبّت من الأسفل ما تستخدمه كثيرًا')}</p>
+          <p className="mt-3 rounded-inner bg-surface px-4 py-5 text-center text-[13px] text-sub">
+            {t('لا توجد عناصر مثبتة — ثبّت من الأسفل ما تستخدمه كثيرًا')}
+          </p>
         ) : (
           <div data-testid="quick-pinned-row" className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
             {pins.map((p) => {
@@ -149,9 +192,15 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
               const color = MODULE_COLORS[p.moduleId as keyof typeof MODULE_COLORS] ?? '#0A5A50'
               return (
                 <div key={p.id} className="relative w-[118px] shrink-0">
-                  <button type="button" onClick={() => openPin(p)} className="flex h-full w-full flex-col items-center gap-1.5 rounded-inner border border-line bg-white px-2 pb-2.5 pt-3 text-center hover:bg-surface">
+                  <button
+                    type="button"
+                    onClick={() => openPin(p)}
+                    className="flex h-full w-full flex-col items-center gap-1.5 rounded-inner border border-line bg-white px-2 pb-2.5 pt-3 text-center hover:bg-surface"
+                  >
                     <IconBadge icon={Icon} color={color} size={36} />
-                    <span className="line-clamp-2 text-[12.5px] font-extrabold leading-snug text-title">{t(p.title)}</span>
+                    <span className="line-clamp-2 text-[12.5px] font-extrabold leading-snug text-title">
+                      {t(p.title)}
+                    </span>
                     {p.subtitle && <span className="line-clamp-1 text-[10.5px] text-sub">{t(p.subtitle)}</span>}
                   </button>
                   <button

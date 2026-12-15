@@ -119,7 +119,10 @@ export async function createActivityAsset(l: Lease, currencySuffix: string): Pro
   const licenseEnd = (meta[ACT_KEYS.licenseEnd] ?? '').trim()
   const capital = (meta[ACT_KEYS.capital] ?? '').trim()
   const location = (meta[ACT_KEYS.location] ?? '').trim()
-  const followup = [licenseNo && `رخصة تجارية رقم ${licenseNo}`, licenseEnd && `الرخصة تنتهي بتاريخ ${licenseEnd}`].filter(Boolean)
+  const followup = [
+    licenseNo && `رخصة تجارية رقم ${licenseNo}`,
+    licenseEnd && `الرخصة تنتهي بتاريخ ${licenseEnd}`,
+  ].filter(Boolean)
   const title = name || 'نشاط تجاري جديد'
   const row = {
     user_id: user,
@@ -156,13 +159,17 @@ export async function createActivityAsset(l: Lease, currencySuffix: string): Pro
     longitude: null,
     logs_json: joinLogs(meta, [`تم إنشاء النشاط التجاري: ${name}`]),
   }
-  const created = await withColumnFallback<{ id: string }>(row, (body) => supabase.from('project_assets').insert(body).select('id').single())
+  const created = await withColumnFallback<{ id: string }>(row, (body) =>
+    supabase.from('project_assets').insert(body).select('id').single(),
+  )
   if (!created?.id) throw new AssetError('تعذّر إنشاء النشاط التجاري')
   return { id: created.id, title }
 }
 
 /** _actReminderDays */
-const reminderDaysOf = (choice: string, custom: string) => ({ 'قبل أسبوعين': 14, 'قبل شهر': 30, 'قبل شهرين': 60 })[choice] ?? (choice === 'مخصص' ? parseInt(custom.trim(), 10) || 0 : 0)
+const reminderDaysOf = (choice: string, custom: string) =>
+  ({ 'قبل أسبوعين': 14, 'قبل شهر': 30, 'قبل شهرين': 60 })[choice] ??
+  (choice === 'مخصص' ? parseInt(custom.trim(), 10) || 0 : 0)
 
 /** _registerActivityRemindersShared: يضيف ما له تاريخ ومدة، ولا يحذف. */
 export async function activityReminders(assetId: string, title: string, meta: Row) {
@@ -171,10 +178,28 @@ export async function activityReminders(assetId: string, title: string, meta: Ro
     const date = isoOf(meta[dateKey] ?? '')
     const days = reminderDaysOf(meta[choiceKey] ?? '', meta[daysKey] ?? '')
     if (!date || days <= 0) return
-    upserts.push({ id, title: `${label} — ${title}`, module: 'الأنشطة التجارية', expiryDate: date, remindBeforeDays: days })
+    upserts.push({
+      id,
+      title: `${label} — ${title}`,
+      module: 'الأنشطة التجارية',
+      expiryDate: date,
+      remindBeforeDays: days,
+    })
   }
-  one(`activity_license_${assetId}`, 'انتهاء الرخصة التجارية', ACT_KEYS.licenseEnd, ACT_KEYS.licenseReminder, ACT_KEYS.licenseReminderDays)
-  one(`activity_lease_${assetId}`, 'نهاية عقد إيجار النشاط', ACT_KEYS.leaseEnd, ACT_KEYS.leaseReminder, ACT_KEYS.leaseReminderDays)
+  one(
+    `activity_license_${assetId}`,
+    'انتهاء الرخصة التجارية',
+    ACT_KEYS.licenseEnd,
+    ACT_KEYS.licenseReminder,
+    ACT_KEYS.licenseReminderDays,
+  )
+  one(
+    `activity_lease_${assetId}`,
+    'نهاية عقد إيجار النشاط',
+    ACT_KEYS.leaseEnd,
+    ACT_KEYS.leaseReminder,
+    ACT_KEYS.leaseReminderDays,
+  )
   await changeReminders(upserts).catch(() => {})
 }
 
@@ -182,7 +207,11 @@ export async function activityReminders(assetId: string, title: string, meta: Ro
 export async function mergeActivityMeta(assetId: string, leaseMeta: Row) {
   if (!Object.keys(leaseMeta).length) return
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('project_assets').select('id, logs_json, updated_at').eq('id', assetId).maybeSingle()
+    const { data, error } = await supabase
+      .from('project_assets')
+      .select('id, logs_json, updated_at')
+      .eq('id', assetId)
+      .maybeSingle()
     if (error) throw error
     const fresh = data as { id: string; logs_json: string | null; updated_at: string } | null
     if (!fresh) return
@@ -190,7 +219,12 @@ export async function mergeActivityMeta(assetId: string, leaseMeta: Row) {
     const location = (leaseMeta[ACT_KEYS.location] ?? '').trim()
     const patch: Record<string, unknown> = { logs_json: joinLogs({ ...meta, ...leaseMeta }, logs) }
     if (location) patch.location_or_type = location
-    const { data: saved, error: saveError } = await supabase.from('project_assets').update(patch).eq('id', assetId).eq('updated_at', fresh.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from('project_assets')
+      .update(patch)
+      .eq('id', assetId)
+      .eq('updated_at', fresh.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return
   }
@@ -199,8 +233,10 @@ export async function mergeActivityMeta(assetId: string, leaseMeta: Row) {
 // ---------------- الفروع والموظفون ----------------
 
 export const BRANCH_PREFIX = 'branch:'
-export const isBranch = (a: { serial_number?: string | null }) => String(a.serial_number ?? '').startsWith(BRANCH_PREFIX)
-export const branchesOf = (all: Asset[], parentId: string) => all.filter((a) => String(a.serial_number ?? '') === `${BRANCH_PREFIX}${parentId}`)
+export const isBranch = (a: { serial_number?: string | null }) =>
+  String(a.serial_number ?? '').startsWith(BRANCH_PREFIX)
+export const branchesOf = (all: Asset[], parentId: string) =>
+  all.filter((a) => String(a.serial_number ?? '') === `${BRANCH_PREFIX}${parentId}`)
 
 /** _isoAssetDate: يوم/شهر/سنة أو سنة-شهر-يوم ← سنة-شهر-يوم. */
 function isoAssetDate(raw: string): string | null {
@@ -211,7 +247,11 @@ function isoAssetDate(raw: string): string | null {
 }
 
 /** «إضافة فرع» ← رخصة الفرع (_addBranch: createActivity): يرث من الرئيسي ما لم يُكتب له. */
-export async function createBranchAsset(l: Lease, parent: Asset, branchCount: number): Promise<{ id: string; title: string }> {
+export async function createBranchAsset(
+  l: Lease,
+  parent: Asset,
+  branchCount: number,
+): Promise<{ id: string; title: string }> {
   const user = await uid()
   const meta = activityMetaFromLease(l)
   const name = (l.license[K.tradeName] ?? '').trim()
@@ -256,7 +296,9 @@ export async function createBranchAsset(l: Lease, parent: Asset, branchCount: nu
     longitude: null,
     logs_json: joinLogs(meta, []),
   }
-  const created = await withColumnFallback<{ id: string }>(row, (body) => supabase.from('project_assets').insert(body).select('id').single())
+  const created = await withColumnFallback<{ id: string }>(row, (body) =>
+    supabase.from('project_assets').insert(body).select('id').single(),
+  )
   if (!created?.id) throw new AssetError('تعذّر إنشاء الفرع')
   return { id: created.id, title }
 }
@@ -269,7 +311,11 @@ export function employeesOf(a: { employees_json?: string | null }): Employee[] {
   try {
     const list = JSON.parse(String(a.employees_json ?? '') || '[]')
     if (!Array.isArray(list)) return []
-    return list.filter((x) => x && typeof x === 'object').map((x) => Object.fromEntries(Object.entries(x as Record<string, unknown>).map(([k, v]) => [k, String(v ?? '')])))
+    return list
+      .filter((x) => x && typeof x === 'object')
+      .map((x) =>
+        Object.fromEntries(Object.entries(x as Record<string, unknown>).map(([k, v]) => [k, String(v ?? '')])),
+      )
   } catch {
     return []
   }
@@ -281,9 +327,18 @@ export function employeesOf(a: { employees_json?: string | null }): Employee[] {
 */
 export async function saveEmployees(assetId: string, change: (list: Employee[]) => Employee[], log: string) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('project_assets').select('id, employees_json, logs_json, updated_at').eq('id', assetId).maybeSingle()
+    const { data, error } = await supabase
+      .from('project_assets')
+      .select('id, employees_json, logs_json, updated_at')
+      .eq('id', assetId)
+      .maybeSingle()
     if (error) throw error
-    const fresh = data as { id: string; employees_json: string | null; logs_json: string | null; updated_at: string } | null
+    const fresh = data as {
+      id: string
+      employees_json: string | null
+      logs_json: string | null
+      updated_at: string
+    } | null
     if (!fresh) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
     const next = change(employeesOf(fresh))
     const patch: Record<string, unknown> = { employees_json: JSON.stringify(next) }
@@ -291,7 +346,12 @@ export async function saveEmployees(assetId: string, change: (list: Employee[]) 
       const { meta, logs } = splitLogs(fresh.logs_json)
       patch.logs_json = joinLogs(meta, [log, ...logs])
     }
-    const { data: saved, error: saveError } = await supabase.from('project_assets').update(patch).eq('id', assetId).eq('updated_at', fresh.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from('project_assets')
+      .update(patch)
+      .eq('id', assetId)
+      .eq('updated_at', fresh.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return
   }
@@ -303,11 +363,24 @@ export async function saveEmployees(assetId: string, change: (list: Employee[]) 
   والوصف. الفارغ في الاسم والموقع والمدير يُبقي القديم، والوصف يُحفظ كما كُتب.
   ملحقات النشاط (أصوله ومعداته) لا تُمسّ.
 */
-export async function saveActivityBasics(assetId: string, v: { title: string; location: string; owner: string; description: string }) {
+export async function saveActivityBasics(
+  assetId: string,
+  v: { title: string; location: string; owner: string; description: string },
+) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('project_assets').select('id, title, location_or_type, owner, updated_at').eq('id', assetId).maybeSingle()
+    const { data, error } = await supabase
+      .from('project_assets')
+      .select('id, title, location_or_type, owner, updated_at')
+      .eq('id', assetId)
+      .maybeSingle()
     if (error) throw error
-    const fresh = data as { id: string; title: string; location_or_type: string | null; owner: string | null; updated_at: string } | null
+    const fresh = data as {
+      id: string
+      title: string
+      location_or_type: string | null
+      owner: string | null
+      updated_at: string
+    } | null
     if (!fresh) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
     const patch = {
       title: v.title.trim() || fresh.title,
@@ -315,7 +388,12 @@ export async function saveActivityBasics(assetId: string, v: { title: string; lo
       owner: v.owner.trim() || fresh.owner,
       description: v.description.trim(),
     }
-    const { data: saved, error: saveError } = await supabase.from('project_assets').update(patch).eq('id', assetId).eq('updated_at', fresh.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from('project_assets')
+      .update(patch)
+      .eq('id', assetId)
+      .eq('updated_at', fresh.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return
   }
@@ -331,14 +409,23 @@ export async function addAnnex(assetId: string, name: string, count: number) {
   if (!label) throw new AssetError('اكتب الاسم')
   const n = count <= 0 ? 1 : Math.trunc(count)
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('project_assets').select('id, annexes, updated_at').eq('id', assetId).maybeSingle()
+    const { data, error } = await supabase
+      .from('project_assets')
+      .select('id, annexes, updated_at')
+      .eq('id', assetId)
+      .maybeSingle()
     if (error) throw error
     const fresh = data as { id: string; annexes: Record<string, unknown> | null; updated_at: string } | null
     if (!fresh) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
     const merged: Record<string, number> = {}
     for (const [k, v] of Object.entries(fresh.annexes ?? {})) merged[k] = Math.trunc(Number(v) || 0)
     merged[label] = (merged[label] ?? 0) + n
-    const { data: saved, error: saveError } = await supabase.from('project_assets').update({ annexes: merged }).eq('id', assetId).eq('updated_at', fresh.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from('project_assets')
+      .update({ annexes: merged })
+      .eq('id', assetId)
+      .eq('updated_at', fresh.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return
   }

@@ -1,7 +1,19 @@
 import { supabase } from './supabase'
 import type { UnitContract, UnitPayment } from './data'
 import { AssetError, payExtra } from './assetWrite'
-import { K, PAY, decodeLease, encodeLease, encodePayExtra, ensureRowIds, isoDay, num, parseDay, payStatusFor, syncLeasePayments } from './lease'
+import {
+  K,
+  PAY,
+  decodeLease,
+  encodeLease,
+  encodePayExtra,
+  ensureRowIds,
+  isoDay,
+  num,
+  parseDay,
+  payStatusFor,
+  syncLeasePayments,
+} from './lease'
 import { uid } from './vehicleWrite'
 
 /*
@@ -21,7 +33,8 @@ export const SETTLED_KEY = 'تمت تسوية المبالغ'
 export const NO_SETTLEMENT_KEY = 'أُلغي بدون تسوية'
 
 /** _contractClosed */
-export const contractClosed = (c: UnitContract) => c.status === 'expired' || c.status === 'ended' || c.status === 'cancelled'
+export const contractClosed = (c: UnitContract) =>
+  c.status === 'expired' || c.status === 'ended' || c.status === 'cancelled'
 
 /** _contractEnded: أُنهي أو مرّ تاريخ نهايته. */
 export function contractEnded(c: UnitContract, today = new Date()) {
@@ -32,7 +45,8 @@ export function contractEnded(c: UnitContract, today = new Date()) {
 }
 
 /** _isLeaseContract */
-export const isLeaseContract = (c: UnitContract) => (c.notes ?? '').includes('"__lease__"') && !(c.notes ?? '').includes('"__equip__"')
+export const isLeaseContract = (c: UnitContract) =>
+  (c.notes ?? '').includes('"__lease__"') && !(c.notes ?? '').includes('"__equip__"')
 
 /* ===== التمديد ===== */
 
@@ -59,11 +73,24 @@ export function endWithTime(end: Date, time: string | undefined) {
   const parts = (time ?? '').trim().split(':')
   const day = new Date(end.getFullYear(), end.getMonth(), end.getDate())
   if (parts.length !== 2) return day
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), parseInt(parts[0], 10) || 0, parseInt(parts[1], 10) || 0)
+  return new Date(
+    day.getFullYear(),
+    day.getMonth(),
+    day.getDate(),
+    parseInt(parts[0], 10) || 0,
+    parseInt(parts[1], 10) || 0,
+  )
 }
 
 /** _extendedEnd */
-export const extendedEnd = (from: Date, by: ExtendBy) => new Date(from.getFullYear(), from.getMonth() + by.months, from.getDate() + by.days, from.getHours() + by.hours, from.getMinutes())
+export const extendedEnd = (from: Date, by: ExtendBy) =>
+  new Date(
+    from.getFullYear(),
+    from.getMonth() + by.months,
+    from.getDate() + by.days,
+    from.getHours() + by.hours,
+    from.getMinutes(),
+  )
 
 const two = (n: number) => String(n).padStart(2, '0')
 /** _extFmt */
@@ -88,7 +115,10 @@ export async function extendContract(c: UnitContract, by: ExtendBy): Promise<Dat
   const end = new Date(newEnd.getFullYear(), newEnd.getMonth(), newEnd.getDate())
   lease.contract[K.endDate] = isoDay(end)
   if (withTime) lease.contract[END_TIME_KEY] = `${two(newEnd.getHours())}:${two(newEnd.getMinutes())}`
-  const { error } = await supabase.from('property_unit_contracts').update({ end_date: isoDay(end), status: 'active', notes: encodeLease(lease) }).eq('id', c.id)
+  const { error } = await supabase
+    .from('property_unit_contracts')
+    .update({ end_date: isoDay(end), status: 'active', notes: encodeLease(lease) })
+    .eq('id', c.id)
   if (error) throw error
   return end
 }
@@ -98,7 +128,10 @@ export function renewalRange(c: UnitContract, months: number) {
   const now = new Date()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const oldEnd = parseDay(c.end_date)
-  const start = oldEnd && !(oldEnd.getTime() < today.getTime()) ? new Date(oldEnd.getFullYear(), oldEnd.getMonth(), oldEnd.getDate() + 1) : today
+  const start =
+    oldEnd && !(oldEnd.getTime() < today.getTime())
+      ? new Date(oldEnd.getFullYear(), oldEnd.getMonth(), oldEnd.getDate() + 1)
+      : today
   const end = new Date(start.getFullYear(), start.getMonth() + months, start.getDate() - 1)
   return { start, end }
 }
@@ -107,7 +140,11 @@ export function renewalRange(c: UnitContract, months: number) {
 
 export type CancelSummary = { owed: number; deposit: number; depositRecorded: number; cheques: string[] }
 
-export function cancelSummary(c: UnitContract, payments: UnitPayment[], unitExtras: Record<string, string>): CancelSummary {
+export function cancelSummary(
+  c: UnitContract,
+  payments: UnitPayment[],
+  unitExtras: Record<string, string>,
+): CancelSummary {
   const now = new Date()
   const today = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate()))
   const cheques: string[] = []
@@ -158,7 +195,8 @@ function withSettledFlag(notes: string | null) {
   if (text.startsWith('{')) {
     try {
       const decoded = JSON.parse(text)
-      if (decoded && typeof decoded === 'object' && !Array.isArray(decoded)) return JSON.stringify({ ...decoded, [SETTLED_KEY]: 'نعم' })
+      if (decoded && typeof decoded === 'object' && !Array.isArray(decoded))
+        return JSON.stringify({ ...decoded, [SETTLED_KEY]: 'نعم' })
     } catch {
       // نص غير JSON
     }
@@ -166,7 +204,11 @@ function withSettledFlag(notes: string | null) {
   return `${text}\n"${SETTLED_KEY}":"نعم"`
 }
 
-export async function cancelContract(c: UnitContract, o: { notes: string; settledMoney: boolean; withoutSettlement: boolean }, all: UnitContract[]) {
+export async function cancelContract(
+  c: UnitContract,
+  o: { notes: string; settledMoney: boolean; withoutSettlement: boolean },
+  all: UnitContract[],
+) {
   const today = isoDay(new Date())
   let notes = c.notes
   if (isLeaseContract(c)) {
@@ -183,7 +225,13 @@ export async function cancelContract(c: UnitContract, o: { notes: string; settle
   const group = (c.group_key ?? '').trim()
   if (!group) return
   for (const other of all) {
-    if (other.id === c.id || (other.group_key ?? '').trim() !== group || other.status === 'cancelled' || other.asset_id !== c.asset_id) continue
+    if (
+      other.id === c.id ||
+      (other.group_key ?? '').trim() !== group ||
+      other.status === 'cancelled' ||
+      other.asset_id !== c.asset_id
+    )
+      continue
     let otherNotes = other.notes
     if (isLeaseContract(other)) {
       const lease = decodeLease(other.notes)
@@ -199,7 +247,10 @@ export async function cancelContract(c: UnitContract, o: { notes: string; settle
   _endEquipContract: عقد تأجير المركبة يُنهى (expired) ونهايته اليوم إن كانت
   بعده، مع ملاحظات التسوية وتاريخها؛ فتصبح المركبة شاغرة.
 */
-export async function endVehicleContract(c: UnitContract, o: { notes: string; settledMoney: boolean; withoutSettlement: boolean }) {
+export async function endVehicleContract(
+  c: UnitContract,
+  o: { notes: string; settledMoney: boolean; withoutSettlement: boolean },
+) {
   const today = isoDay(new Date())
   const end = c.end_date ? c.end_date.slice(0, 10) : null
   let notes = c.notes
@@ -220,12 +271,34 @@ export async function endVehicleContract(c: UnitContract, o: { notes: string; se
 
 /* ===== الدفعات يدويًا ===== */
 
-export type DueTotals = { overdue: number; overdueCount: number; dueToday: number; dueTodayCount: number; upcoming: number; upcomingCount: number; received: number; receivedCount: number; nextDue: string | null; grand: number }
+export type DueTotals = {
+  overdue: number
+  overdueCount: number
+  dueToday: number
+  dueTodayCount: number
+  upcoming: number
+  upcomingCount: number
+  received: number
+  receivedCount: number
+  nextDue: string | null
+  grand: number
+}
 
 /** _duesTotals */
 export function dueTotals(payments: UnitPayment[]): DueTotals {
   const today = isoDay(new Date())
-  const out: DueTotals = { overdue: 0, overdueCount: 0, dueToday: 0, dueTodayCount: 0, upcoming: 0, upcomingCount: 0, received: 0, receivedCount: 0, nextDue: null, grand: 0 }
+  const out: DueTotals = {
+    overdue: 0,
+    overdueCount: 0,
+    dueToday: 0,
+    dueTodayCount: 0,
+    upcoming: 0,
+    upcomingCount: 0,
+    received: 0,
+    receivedCount: 0,
+    nextDue: null,
+    grand: 0,
+  }
   let oldestLate: string | null = null
   for (const p of payments) {
     const paid = Number(p.amount_paid) || 0
@@ -260,7 +333,11 @@ const localStamp = () => {
 }
 
 /** _openPaymentForm ← حفظ: المستحق إلزامي والمسدد لا يتجاوزه. */
-export async function savePayment(contractId: string, existing: UnitPayment | null, f: { kind: string; name: string; dueDate: string; due: string; paid: string; ref: string }) {
+export async function savePayment(
+  contractId: string,
+  existing: UnitPayment | null,
+  f: { kind: string; name: string; dueDate: string; due: string; paid: string; ref: string },
+) {
   const due = num(f.due)
   const paid = num(f.paid)
   if (due <= 0) throw new AssetError('أدخل المبلغ المستحق — لا يُحفظ بند بلا قيمة.')
@@ -272,12 +349,18 @@ export async function savePayment(contractId: string, existing: UnitPayment | nu
     due_date: f.dueDate || null,
     amount_due: due,
     amount_paid: paid,
-    paid_at: paid > 0 ? existing?.paid_at ?? localStamp() : null,
+    paid_at: paid > 0 ? (existing?.paid_at ?? localStamp()) : null,
     status: payStatusFor(due, paid),
     reference_no: f.ref.trim() || null,
-    notes: encodePayExtra({ ...payExtra(existing?.notes ?? null), [PAY.kind]: f.kind, [PAY.name]: f.name.trim() || f.kind }),
+    notes: encodePayExtra({
+      ...payExtra(existing?.notes ?? null),
+      [PAY.kind]: f.kind,
+      [PAY.name]: f.name.trim() || f.kind,
+    }),
   }
-  const res = existing ? await supabase.from('property_unit_payments').update(row).eq('id', existing.id).select('id') : await supabase.from('property_unit_payments').insert(row).select('id')
+  const res = existing
+    ? await supabase.from('property_unit_payments').update(row).eq('id', existing.id).select('id')
+    : await supabase.from('property_unit_payments').insert(row).select('id')
   if (res.error) throw res.error
 }
 
@@ -289,7 +372,11 @@ export const payNameOf = (p: UnitPayment) => {
 /* ===== «إضافة دفعة» من الوحدة بنافذة العقد نفسها (_addLeaseRowFromUnit) ===== */
 
 /** يضيف سطر دفعة أو رسم أو تأمين إلى العقد، ثم يربطه بجدول الدفعات. */
-export async function addLeaseRow(contract: UnitContract, list: 'payments' | 'adminFees' | 'deposits', row: Record<string, string>): Promise<UnitContract> {
+export async function addLeaseRow(
+  contract: UnitContract,
+  list: 'payments' | 'adminFees' | 'deposits',
+  row: Record<string, string>,
+): Promise<UnitContract> {
   const { data, error } = await supabase.from('property_unit_contracts').select('*').eq('id', contract.id).maybeSingle()
   if (error) throw error
   const current = (data as UnitContract | null) ?? contract
@@ -314,7 +401,11 @@ export async function discardDraftContract(contract: UnitContract): Promise<stri
   const drafts: UnitContract[] = [contract]
   const group = (contract.group_key ?? '').trim()
   if (group) {
-    const { data, error } = await supabase.from('property_unit_contracts').select('*').eq('asset_id', contract.asset_id).eq('group_key', group)
+    const { data, error } = await supabase
+      .from('property_unit_contracts')
+      .select('*')
+      .eq('asset_id', contract.asset_id)
+      .eq('group_key', group)
     if (error) throw error
     for (const c of (data ?? []) as UnitContract[]) if (c.id !== contract.id && c.status === 'pending') drafts.push(c)
   }

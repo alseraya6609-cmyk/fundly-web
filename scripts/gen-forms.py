@@ -1,10 +1,22 @@
 import re, json, sys
 import os
-# الاستعمال: python scripts/gen-forms.py C:\Users\alzai\fundly
+# الاستعمال: python scripts/gen-forms.py C:\Users\alzai\fundly-owner
 # يقرأ نماذج «أنا» من التطبيق ويكتب client/lib/personalForms.gen.ts.
+# بعد إعادة هيكلة التطبيق صارت النماذج في ميزة personal بأسماء بلا شرطة سفلية،
+# والمسار القديم يبقى مقبولًا لنسخ التطبيق السابقة.
 APP = sys.argv[1] if len(sys.argv) > 1 else sys.exit('اكتب مسار مجلد التطبيق')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-src = open(os.path.join(APP, 'lib', 'screens', 'personal_commitments_screen.dart'), encoding='utf-8').read()
+FORMS_FILE = os.path.join('lib', 'features', 'personal', 'presentation', 'widgets', 'personal_entry_forms.dart')
+OLD_FILE = os.path.join('lib', 'screens', 'personal_commitments_screen.dart')
+SRC_NAME = FORMS_FILE if os.path.exists(os.path.join(APP, FORMS_FILE)) else OLD_FILE
+src = open(os.path.join(APP, SRC_NAME), encoding='utf-8').read()
+# بعض الثوابت التي تستعملها النماذج انتقلت إلى ملفات أخرى في التطبيق، فتُضاف
+# ملفات lib كلها بعد ملف النماذج (يُؤخذ أول تعريف بالاسم).
+for base, _, names in sorted(os.walk(os.path.join(APP, 'lib'))):
+    for name in sorted(names):
+        full = os.path.join(base, name)
+        if name.endswith('.dart') and not full.endswith(SRC_NAME):
+            src += '\n' + open(full, encoding='utf-8').read()
 
 def strip_comments(s):
     out=[];i=0;n=len(s)
@@ -99,6 +111,8 @@ class P:
 
 def top_const(name):
     m=re.search(r'\nconst\s+(?:[\w<>, ]+\s+)?'+re.escape(name)+r'\s*=\s*', s)
+    if not m and name.startswith('_'):
+        m=re.search(r'\nconst\s+(?:[\w<>, ]+\s+)?'+re.escape(name[1:])+r'\s*=\s*', s)
     if not m: return None
     p=P(tokenize(s[m.end():m.end()+60000].split(';\n')[0]))
     return p.expr()
@@ -126,7 +140,7 @@ def resolve(x):
     if isinstance(x,dict): return {k:resolve(v) for k,v in x.items()}
     if isinstance(x,tuple) and x[0]=='CALL':
         _,fn,args,named=x
-        if fn=='_FinancialField':
+        if fn in ('_FinancialField','FinancialField'):
             f={'label':resolve(args[0])}
             kind=named.get('kind')
             f['kind']= kind[1].split('.')[-1] if kind else 'text'
@@ -136,7 +150,7 @@ def resolve(x):
             for key in ['hint','display']:
                 if named.get(key): f[key]=named[key]
             return f
-        if fn=='_FinancialEntryForm':
+        if fn in ('_FinancialEntryForm','FinancialEntryForm'):
             return {'label':named['label'],'subtitle':named['subtitle'],'fields':resolve(named['fields'])}
         return ('CALL',fn)
     return x
@@ -150,7 +164,7 @@ forms={k:forms_all[k] for k in SUPPORTED + [k for k in forms_all if k not in SUP
 for k,f in forms.items():
     for fld in f['fields']:
         assert isinstance(fld,dict), (k,fld)
-out = "/* مولَّد من التطبيق (personal_commitments_screen.dart ← _financialEntryForms\n   وجداول التصنيفات) بالسكربت scripts/gen-forms.py، لا يُعدَّل يدويًا. */\n\n"
+out = "/* مولَّد من التطبيق (personal_entry_forms.dart ← financialEntryForms\n   وجداول التصنيفات) بالسكربت scripts/gen-forms.py، لا يُعدَّل يدويًا. */\n\n"
 out += "export type FieldKind = 'text' | 'number' | 'date' | 'time' | 'multiline' | 'secret' | 'select' | 'toggle' | 'header'\n"
 out += "export type FormField = {\n  label: string\n  kind: FieldKind\n  required?: boolean\n  isPrimary?: boolean\n  isTitle?: boolean\n  isAmount?: boolean\n  allowCustom?: boolean\n  half?: boolean\n  hidden?: boolean\n  options?: string[]\n  hint?: string\n  display?: string\n}\n"
 out += "export type EntryForm = { label: string; subtitle: string; fields: FormField[] }\n\n"

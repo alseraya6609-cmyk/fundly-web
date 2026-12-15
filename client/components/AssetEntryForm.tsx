@@ -46,7 +46,9 @@ export function AssetEntryForm({
   const { t } = useI18n()
   const qc = useQueryClient()
   const [values, setValues] = useState<Record<string, string>>(() => {
-    const init: Record<string, string> = Object.fromEntries(group.fields.map((f) => [f.label, String(entry?.data?.[f.label] ?? '')]))
+    const init: Record<string, string> = Object.fromEntries(
+      group.fields.map((f) => [f.label, String(entry?.data?.[f.label] ?? '')]),
+    )
     // «تاريخ الطلب» في الصيانة الجديدة: اليوم، ويمكن تغييره (ملف المالك).
     if (!entry && 'تاريخ الطلب' in init && !init['تاريخ الطلب']) {
       const now = new Date()
@@ -108,7 +110,12 @@ export function AssetEntryForm({
                         {v.split(/[\\/]/).pop()}
                       </span>
                     </span>
-                    <button type="button" aria-label={t('إزالة')} onClick={() => set(f.label, '')} className="text-danger">
+                    <button
+                      type="button"
+                      aria-label={t('إزالة')}
+                      onClick={() => set(f.label, '')}
+                      className="text-danger"
+                    >
                       <X className="size-4" />
                     </button>
                   </span>
@@ -141,7 +148,10 @@ export function AssetEntryForm({
               </div>
             )
           return (
-            <label key={f.label} className={cn('flex flex-col gap-1', (f.multiline || !(f.date || f.time || f.numeric)) && 'col-span-2')}>
+            <label
+              key={f.label}
+              className={cn('flex flex-col gap-1', (f.multiline || !(f.date || f.time || f.numeric)) && 'col-span-2')}
+            >
               {label}
               {f.options ? (
                 <select value={v} onChange={(e) => set(f.label, e.target.value)} className={inputClass}>
@@ -153,19 +163,44 @@ export function AssetEntryForm({
                   ))}
                 </select>
               ) : f.time ? (
-                <input type="time" dir="ltr" value={v} onChange={(e) => set(f.label, e.target.value)} className={inputClass} />
+                <input
+                  type="time"
+                  dir="ltr"
+                  value={v}
+                  onChange={(e) => set(f.label, e.target.value)}
+                  className={inputClass}
+                />
               ) : f.date ? (
-                <input type="date" value={toInputDate(v)} onChange={(e) => set(f.label, fromInputDate(e.target.value))} className={inputClass} />
+                <input
+                  type="date"
+                  value={toInputDate(v)}
+                  onChange={(e) => set(f.label, fromInputDate(e.target.value))}
+                  className={inputClass}
+                />
               ) : f.multiline ? (
-                <textarea rows={3} dir="auto" value={v} onChange={(e) => set(f.label, e.target.value)} className={cn(inputClass, 'h-auto py-3')} />
+                <textarea
+                  rows={3}
+                  dir="auto"
+                  value={v}
+                  onChange={(e) => set(f.label, e.target.value)}
+                  className={cn(inputClass, 'h-auto py-3')}
+                />
               ) : (
-                <input dir={f.numeric ? 'ltr' : 'auto'} inputMode={f.numeric ? 'decimal' : undefined} value={v} onChange={(e) => set(f.label, e.target.value)} className={inputClass} />
+                <input
+                  dir={f.numeric ? 'ltr' : 'auto'}
+                  inputMode={f.numeric ? 'decimal' : undefined}
+                  value={v}
+                  onChange={(e) => set(f.label, e.target.value)}
+                  className={inputClass}
+                />
               )}
             </label>
           )
         })}
       </div>
-      {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>}
+      {error && !confirming && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {

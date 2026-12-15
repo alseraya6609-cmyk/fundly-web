@@ -48,7 +48,8 @@ export function decodeTerms(raw: unknown): Record<TermsKind, TermsVersion[]> {
 }
 
 /** نوع العقد: المركبة البحرية/البرية، وغير ذلك العقار (kindForVehicle). */
-export const termsKindFor = (vehicle: boolean, marine: boolean): TermsKind => (!vehicle ? 'property' : marine ? 'marine' : 'land')
+export const termsKindFor = (vehicle: boolean, marine: boolean): TermsKind =>
+  !vehicle ? 'property' : marine ? 'marine' : 'land'
 
 export const currentTerms = (raw: unknown, kind: TermsKind): TermsVersion | null => {
   const list = decodeTerms(raw)[kind]
@@ -62,7 +63,12 @@ export async function addTermsVersion(kind: TermsKind, text: string, file = ''):
     if (current && current.t !== 's') throw new StoreError('تعذّرت قراءة الشروط — نفّذ ذلك من التطبيق')
     const all = decodeTerms(current?.v ?? '')
     const list = all[kind]
-    added = { version: list.length ? list[list.length - 1].version + 1 : 1, date: dartIso(new Date()), text: text.trim(), ...(file.trim() ? { file: file.trim() } : {}) }
+    added = {
+      version: list.length ? list[list.length - 1].version + 1 : 1,
+      date: dartIso(new Date()),
+      text: text.trim(),
+      ...(file.trim() ? { file: file.trim() } : {}),
+    }
     list.push(added)
     return { t: 's', v: JSON.stringify(all) }
   })
@@ -72,7 +78,8 @@ export async function addTermsVersion(kind: TermsKind, text: string, file = ''):
 /** النص بلا رموز التنسيق (plain). */
 export const plainTerms = (text: string) =>
   text
-    .split('**').join('')
+    .split('**')
+    .join('')
     .split('\n')
     .map((l) => (l.startsWith('# ') ? l.slice(2) : l))
     .join('\n')

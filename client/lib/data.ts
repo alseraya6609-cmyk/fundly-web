@@ -114,7 +114,8 @@ async function rows<T>(query: PromiseLike<{ data: T[] | null; error: unknown }>)
 // يملكه المستخدم وما شاركه معه غيره (عهدة أو دين أُسند إليه، التزام مشترك
 // دُعي إليه). ثم تُطبَّق قواعد التطبيق على ما يظهر.
 
-export const ENTRY_COLUMNS = 'id, user_id, category, entry_type, title, amount, due_date, status, details, attachment_url, created_at, updated_at'
+export const ENTRY_COLUMNS =
+  'id, user_id, category, entry_type, title, amount, due_date, status, details, attachment_url, created_at, updated_at'
 export const ARCHIVED = 'مؤرشف'
 
 /** ‏قائمة أرقام FND محفوظة نصًا في details (SharedMemberState.ids). */
@@ -160,7 +161,8 @@ export function custodyRole(details: Record<string, unknown> | undefined, fnd: s
 */
 export function assignmentPendingLabel(e: Entry, fnd: string, t: (s: string) => string): string | null {
   if (e.entry_type !== 'عهدة مالية' && e.entry_type !== 'دين / قرض / سلفة') return null
-  if (['مكتملة', 'مكتمل', 'مؤرشف', 'ملغاة', 'ملغى', 'محذوف', 'تمت التسوية', 'مسددة'].includes((e.status ?? '').trim())) return null
+  if (['مكتملة', 'مكتمل', 'مؤرشف', 'ملغاة', 'ملغى', 'محذوف', 'تمت التسوية', 'مسددة'].includes((e.status ?? '').trim()))
+    return null
   const d = (k: string) => String(e.details?.[k] ?? '').trim()
   if (!d('عهدة_مسندة_إلى') || d('عهدة_حالة_الإسناد') !== 'بانتظار القبول') return null
   if (fnd && d('عهدة_مسندة_إلى') === fnd) {
@@ -202,9 +204,9 @@ export function usePersonalAll() {
     enabled: !!user,
     staleTime: STALE,
     queryFn: () =>
-      rows<Entry>(supabase.from('personal_entries').select(ENTRY_COLUMNS).order('created_at', { ascending: false })).then(
-        (list) => live(list).filter((e) => personalVisible(e, fnd)),
-      ),
+      rows<Entry>(
+        supabase.from('personal_entries').select(ENTRY_COLUMNS).order('created_at', { ascending: false }),
+      ).then((list) => live(list).filter((e) => personalVisible(e, fnd))),
   })
 }
 
@@ -227,7 +229,9 @@ export function useSharedAll() {
       rows<Entry>(supabase.from('shared_entries').select(ENTRY_COLUMNS).order('created_at', { ascending: false })).then(
         (list) =>
           live(list).filter(
-            (e) => !hasMine(e.details, 'محذوف عند', fnd) && !['rejected', 'cancelled'].includes(myInviteState(e.details, fnd)),
+            (e) =>
+              !hasMine(e.details, 'محذوف عند', fnd) &&
+              !['rejected', 'cancelled'].includes(myInviteState(e.details, fnd)),
           ),
       ),
   })
@@ -318,7 +322,11 @@ export function useUnitContracts() {
     staleTime: STALE,
     queryFn: () =>
       rows<UnitContract>(
-        supabase.from('property_unit_contracts').select('*').eq('user_id', user!.id).order('created_at', { ascending: false }),
+        supabase
+          .from('property_unit_contracts')
+          .select('*')
+          .eq('user_id', user!.id)
+          .order('created_at', { ascending: false }),
       ),
   })
 }
@@ -331,7 +339,13 @@ export function useUnitPayments() {
     enabled: !!user,
     staleTime: STALE,
     queryFn: () =>
-      rows<UnitPayment>(supabase.from('property_unit_payments').select('*').eq('user_id', user!.id).order('due_date', { ascending: true })),
+      rows<UnitPayment>(
+        supabase
+          .from('property_unit_payments')
+          .select('*')
+          .eq('user_id', user!.id)
+          .order('due_date', { ascending: true }),
+      ),
   })
 }
 
@@ -354,7 +368,10 @@ export function useDelegations() {
     staleTime: STALE,
     queryFn: () =>
       rows<Delegation>(
-        supabase.from('delegations').select('id, delegate_name, delegate_ref, scope, start_date, end_date, is_paused').eq('user_id', user!.id),
+        supabase
+          .from('delegations')
+          .select('id, delegate_name, delegate_ref, scope, start_date, end_date, is_paused')
+          .eq('user_id', user!.id),
       ).catch(() => [] as Delegation[]),
   })
 }
@@ -393,8 +410,23 @@ export function assetMeta(asset: Asset): Record<string, string> {
 }
 
 export type CommitmentExtras = {
-  payments: { id: string; amount: number; payment_date: string; payment_method: string | null; reference_number: string | null; notes: string | null }[]
-  appointments: { id: string; appointment_type: string; title: string; appointment_date: string; appointment_time: string | null; status: string; location: string | null }[]
+  payments: {
+    id: string
+    amount: number
+    payment_date: string
+    payment_method: string | null
+    reference_number: string | null
+    notes: string | null
+  }[]
+  appointments: {
+    id: string
+    appointment_type: string
+    title: string
+    appointment_date: string
+    appointment_time: string | null
+    status: string
+    location: string | null
+  }[]
   notes: { id: string; note_type: string; title: string; content: string; created_at: string }[]
   people: { id: string; person_name: string; role_or_relationship: string | null; phone_number: string | null }[]
 }
@@ -408,12 +440,16 @@ export function useCommitmentExtras(entryId: string | undefined) {
     staleTime: STALE,
     queryFn: async (): Promise<CommitmentExtras> => {
       const by = (table: string, columns: string, order: string) =>
-        rows<any>(supabase.from(table).select(columns).eq('commitment_id', entryId!).order(order, { ascending: false })).catch(
-          () => [],
-        )
+        rows<any>(
+          supabase.from(table).select(columns).eq('commitment_id', entryId!).order(order, { ascending: false }),
+        ).catch(() => [])
       const [payments, appointments, notes, people] = await Promise.all([
         by('commitment_payments', 'id, amount, payment_date, payment_method, reference_number, notes', 'payment_date'),
-        by('commitment_appointments', 'id, appointment_type, title, appointment_date, appointment_time, status, location', 'appointment_date'),
+        by(
+          'commitment_appointments',
+          'id, appointment_type, title, appointment_date, appointment_time, status, location',
+          'appointment_date',
+        ),
         by('commitment_notes', 'id, note_type, title, content, created_at', 'created_at'),
         by('commitment_people', 'id, person_name, role_or_relationship, phone_number', 'created_at'),
       ])
@@ -429,7 +465,12 @@ export const FILES_BUCKET = 'fundly-files'
 
 /** اسم الملف من مسار الجوال (DocumentStore.fileName). */
 export function fileNameOf(path: string): string {
-  return String(path ?? '').split(/[\\/]/).pop()?.trim() ?? ''
+  return (
+    String(path ?? '')
+      .split(/[\\/]/)
+      .pop()
+      ?.trim() ?? ''
+  )
 }
 
 /** الاسم كما سمّاه المستخدم: بلا ختم الوقت (1700000000000_) ولا الامتداد (DocumentStore.displayName). */
@@ -562,7 +603,8 @@ export function usePeopleAll() {
 }
 
 /** علامة الأرشفة في سجل الفرد (ArchiveCenter._archivedMark داخل extraNote). */
-export const personArchived = (p: Person) => String((p as Person & { extraNote?: string }).extraNote ?? '').includes('[مؤرشف]')
+export const personArchived = (p: Person) =>
+  String((p as Person & { extraNote?: string }).extraNote ?? '').includes('[مؤرشف]')
 
 /** الأفراد والجهات: بلا المؤرشف. */
 export function usePeople() {
@@ -599,7 +641,17 @@ export function useCalendarRecords() {
   return { ...store, data }
 }
 
-export type SavedReminder = { id: string; title: string; module: string; expiryDate: string; remindBeforeDays?: number; time?: string; leadMinutes?: number; kind?: string; repeat?: string }
+export type SavedReminder = {
+  id: string
+  title: string
+  module: string
+  expiryDate: string
+  remindBeforeDays?: number
+  time?: string
+  leadMinutes?: number
+  kind?: string
+  repeat?: string
+}
 
 /** تذكيرات الانتهاء المحفوظة (AppRemindersStore ← app_expiry_reminders_v1). */
 export function useSavedReminders() {
@@ -660,7 +712,8 @@ export function inboxText(item: InboxItem, t: (s: string) => string): string {
       const when = String(note.when ?? '').trim()
       return `${t('أرسل')} ${who} ${t('إليك مبلغ')} ${amount}${when ? ` · ${when}` : ''} — ${t('بانتظار موافقتك')}${title}`
     }
-    if (kind === 'debt_payment_decision') return `${who} ${t(String(note.status) === 'تمت الموافقة' ? 'وافق على سدادك' : 'رفض سدادك')} ${amount}${title}`
+    if (kind === 'debt_payment_decision')
+      return `${who} ${t(String(note.status) === 'تمت الموافقة' ? 'وافق على سدادك' : 'رفض سدادك')} ${amount}${title}`
     const name = String(note.name ?? '').trim()
     return `${who} ${t('أضاف مصروفًا')}${name ? ` «${name}»` : ''}`
   }

@@ -3,7 +3,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Check, HandCoins, X } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { money } from '@/lib/format'
-import { DEBT_PENDING, DEBT_REJECTED, EntryError, debtOtherParty, debtRequestsOf, decideDebtPayment, iAmDebtCreditor, type Me } from '@/lib/personalWrite'
+import {
+  DEBT_PENDING,
+  DEBT_REJECTED,
+  EntryError,
+  debtOtherParty,
+  debtRequestsOf,
+  decideDebtPayment,
+  iAmDebtCreditor,
+  type Me,
+} from '@/lib/personalWrite'
 import type { Entry } from '@/lib/data'
 import { errorText } from '@/lib/supabase'
 import { FileButton } from './FileButton'
@@ -15,7 +24,17 @@ import { Confirm } from './Confirm'
   أرسله. الموافقة تضيفه إلى الدفعات وتخصمه من الدين.
 */
 
-export function DebtRequests({ entry, me, currency, onChanged }: { entry: Entry; me: Me; currency: string; onChanged: (m: string) => void }) {
+export function DebtRequests({
+  entry,
+  me,
+  currency,
+  onChanged,
+}: {
+  entry: Entry
+  me: Me
+  currency: string
+  onChanged: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const details = entry.details ?? {}
@@ -49,13 +68,20 @@ export function DebtRequests({ entry, me, currency, onChanged }: { entry: Entry;
   return (
     <div className="mt-5">
       <p className="mb-2 text-[14px] font-extrabold text-title">
-        {pending.length ? `${t(creditor ? 'سداد بانتظار موافقتك' : 'سداد بانتظار الموافقة')} (${pending.length})` : t('طلبات السداد')}
+        {pending.length
+          ? `${t(creditor ? 'سداد بانتظار موافقتك' : 'سداد بانتظار الموافقة')} (${pending.length})`
+          : t('طلبات السداد')}
       </p>
       <div className="flex flex-col gap-2">
         {shown.map((r) => {
           const state = r['الحالة'] ?? ''
           const isPending = state === DEBT_PENDING
-          const tone = state === DEBT_REJECTED ? 'border-danger/30 bg-danger-soft/40' : isPending ? 'border-gold/40 bg-gold-soft/50' : 'border-brand/25 bg-brand-soft/60'
+          const tone =
+            state === DEBT_REJECTED
+              ? 'border-danger/30 bg-danger-soft/40'
+              : isPending
+                ? 'border-gold/40 bg-gold-soft/50'
+                : 'border-brand/25 bg-brand-soft/60'
           const amount = money(parseFloat(r['المبلغ']) || 0, t(r['العملة'] || currency))
           const decided = r['تاريخ ووقت الاعتماد'] || r['تاريخ ووقت الرفض'] || ''
           return (
@@ -63,21 +89,45 @@ export function DebtRequests({ entry, me, currency, onChanged }: { entry: Entry;
               <div className="flex items-start gap-2">
                 <HandCoins className="mt-0.5 size-4 shrink-0 text-brand" />
                 <p dir="auto" className="min-w-0 flex-1 text-[13px] font-extrabold text-title">
-                  {creditor ? `${t('أرسل')} ${r['الدافع'] ?? ''} ${t('إليك مبلغ')} ${amount}` : `${t('أرسلت إلى')} ${other} ${t('مبلغ')} ${amount}`}
+                  {creditor
+                    ? `${t('أرسل')} ${r['الدافع'] ?? ''} ${t('إليك مبلغ')} ${amount}`
+                    : `${t('أرسلت إلى')} ${other} ${t('مبلغ')} ${amount}`}
                 </p>
-                <span className="shrink-0 text-[11px] font-extrabold text-gold-dark">{t(isPending && creditor ? 'بانتظار موافقتك' : state)}</span>
+                <span className="shrink-0 text-[11px] font-extrabold text-gold-dark">
+                  {t(isPending && creditor ? 'بانتظار موافقتك' : state)}
+                </span>
               </div>
               <p className="mt-1 text-[11.5px] text-sub">
-                {[`${r['التاريخ'] ?? ''} ${r['وقت التسجيل'] ?? ''}`.trim(), (r['ملاحظات'] ?? '').trim(), !isPending && decided ? `${t(state)}: ${decided}` : ''].filter(Boolean).join(' · ')}
+                {[
+                  `${r['التاريخ'] ?? ''} ${r['وقت التسجيل'] ?? ''}`.trim(),
+                  (r['ملاحظات'] ?? '').trim(),
+                  !isPending && decided ? `${t(state)}: ${decided}` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
-              {r['مرفق الفاتورة'] && <FileButton className="mt-2" file={{ bucket: 'personal-entry-attachments', path: r['مرفق الفاتورة'] }} label="عرض الفاتورة" />}
+              {r['مرفق الفاتورة'] && (
+                <FileButton
+                  className="mt-2"
+                  file={{ bucket: 'personal-entry-attachments', path: r['مرفق الفاتورة'] }}
+                  label="عرض الفاتورة"
+                />
+              )}
               {isPending && creditor && (
                 <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={() => (setError(''), setDeciding({ row: r, approve: true }))} className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark">
+                  <button
+                    type="button"
+                    onClick={() => (setError(''), setDeciding({ row: r, approve: true }))}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+                  >
                     <Check className="size-4" />
                     {t('موافق')}
                   </button>
-                  <button type="button" onClick={() => (setError(''), setDeciding({ row: r, approve: false }))} className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15">
+                  <button
+                    type="button"
+                    onClick={() => (setError(''), setDeciding({ row: r, approve: false }))}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15"
+                  >
                     <X className="size-4" />
                     {t('رفض')}
                   </button>

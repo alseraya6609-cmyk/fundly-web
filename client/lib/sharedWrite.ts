@@ -1,6 +1,29 @@
 import { supabase } from './supabase'
 import type { Entry } from './data'
-import { POT, ROSCA_PENDING, ROSCA_REJECTED, balances, cycleCollected, cycleComplete, cycleShareOf, expenses, hasBudget, iAmManager, memberNames, memberNets, memberPaid, members as membersOf, paidBy, parseMoney, remaining, roscaParseDate, roscaPlan, settlements, settleTransfers, withoutFnd } from './shared'
+import {
+  POT,
+  ROSCA_PENDING,
+  ROSCA_REJECTED,
+  balances,
+  cycleCollected,
+  cycleComplete,
+  cycleShareOf,
+  expenses,
+  hasBudget,
+  iAmManager,
+  memberNames,
+  memberNets,
+  memberPaid,
+  members as membersOf,
+  paidBy,
+  parseMoney,
+  remaining,
+  roscaParseDate,
+  roscaPlan,
+  settlements,
+  settleTransfers,
+  withoutFnd,
+} from './shared'
 import { stampInvites } from './requestsWrite'
 
 /*
@@ -22,7 +45,12 @@ const ARCHIVED = 'مؤرشف'
 const ACTIVE = 'نشطة'
 
 const asStrings = (d: Record<string, unknown> | null | undefined): Record<string, string> =>
-  Object.fromEntries(Object.entries(d ?? {}).map(([k, v]) => [k, v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v)]))
+  Object.fromEntries(
+    Object.entries(d ?? {}).map(([k, v]) => [
+      k,
+      v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v),
+    ]),
+  )
 
 function idsIn(details: Record<string, string>, key: string): Set<string> {
   try {
@@ -60,7 +88,11 @@ export class SharedError extends Error {}
 export async function setSharedArchived(entry: Entry, me: string, archive: boolean): Promise<void> {
   if (!me) throw new SharedError('تعذر تنفيذ العملية. حاول مرة أخرى.')
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('shared_entries').select('id, status, details, updated_at').eq('id', entry.id).maybeSingle()
+    const { data, error } = await supabase
+      .from('shared_entries')
+      .select('id, status, details, updated_at')
+      .eq('id', entry.id)
+      .maybeSingle()
     if (error) throw error
     if (!data) throw new SharedError('لم يعد هذا الالتزام موجودًا')
     const row = data as Row
@@ -80,7 +112,12 @@ export async function setSharedArchived(entry: Entry, me: string, archive: boole
       patch = { status: archive ? ARCHIVED : ACTIVE }
     }
     try {
-      const { data: saved, error: saveError } = await supabase.from('shared_entries').update(patch).eq('id', row.id).eq('updated_at', row.updated_at).select('id')
+      const { data: saved, error: saveError } = await supabase
+        .from('shared_entries')
+        .update(patch)
+        .eq('id', row.id)
+        .eq('updated_at', row.updated_at)
+        .select('id')
       if (saveError) throw saveError
       if (!saved || saved.length === 0) throw new Conflict()
       return
@@ -103,7 +140,6 @@ export async function setSharedArchived(entry: Entry, me: string, archive: boole
     يفعل _persist. والخادم يرسل إشعار «أضاف مصروفًا» لبقية الأعضاء.
   - الفاتورة/الإيصال يُرفق من التطبيق.
 */
-
 
 const EXPENSES_KEY = 'سجل المصروفات المشتركة'
 const MEMBER_DATES_KEY = 'تواريخ الأعضاء'
@@ -178,9 +214,20 @@ export type ExpenseInput = {
 }
 
 /** يضيف المصروف. يعيد «معتمد» أو «بانتظار الموافقة». */
-export async function addSharedExpense(entry: Entry, input: ExpenseInput, me: string, myNames: string[], publicName: string, entryCurrency: string): Promise<string> {
+export async function addSharedExpense(
+  entry: Entry,
+  input: ExpenseInput,
+  me: string,
+  myNames: string[],
+  publicName: string,
+  entryCurrency: string,
+): Promise<string> {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('shared_entries').select('id, status, details, updated_at').eq('id', entry.id).maybeSingle()
+    const { data, error } = await supabase
+      .from('shared_entries')
+      .select('id, status, details, updated_at')
+      .eq('id', entry.id)
+      .maybeSingle()
     if (error) throw error
     if (!data) throw new SharedError('لم يعد هذا الالتزام موجودًا')
     const row = data as Row
@@ -188,7 +235,9 @@ export async function addSharedExpense(entry: Entry, input: ExpenseInput, me: st
     const foreign = !!input.currency && input.currency !== entryCurrency
     const amount = foreign ? input.amount * input.rate : input.amount
     if (input.payer === POT && amount > remaining(details) + 0.01)
-      throw new SharedError(`المتبقي في الميزانية ${remaining(details).toFixed(2)} — اختر من دفع الفرق أو أضف ميزانية إضافية`)
+      throw new SharedError(
+        `المتبقي في الميزانية ${remaining(details).toFixed(2)} — اختر من دفع الفرق أو أضف ميزانية إضافية`,
+      )
     const manager = iAmManager(details, me, myNames) || !needsApproval(details)
     const status = manager ? 'معتمد' : 'بانتظار الموافقة'
     const expense: Record<string, unknown> = {
@@ -199,7 +248,8 @@ export async function addSharedExpense(entry: Entry, input: ExpenseInput, me: st
       date: input.date,
       participants: input.participants,
       method: input.method,
-      shares: input.method === 'بالتساوي' ? {} : Object.fromEntries(input.participants.map((n) => [n, input.shares[n] ?? 0])),
+      shares:
+        input.method === 'بالتساوي' ? {} : Object.fromEntries(input.participants.map((n) => [n, input.shares[n] ?? 0])),
       note: '',
       receipt: input.receipt ?? '',
       category: input.category,
@@ -225,11 +275,17 @@ export async function addSharedExpense(entry: Entry, input: ExpenseInput, me: st
     const patch: Record<string, unknown> = { details: { ...row.details, [EXPENSES_KEY]: nextList } }
     // _resolvedStatus: مكتمل إن سُوّي كل شيء، وإلا نشط.
     if (row.status === 'نشطة' || row.status === 'مكتملة') {
-      const done = settlements(nextDetails).length > 0 && settleTransfers(nextDetails, memberNames(nextDetails)).length === 0
+      const done =
+        settlements(nextDetails).length > 0 && settleTransfers(nextDetails, memberNames(nextDetails)).length === 0
       const wanted = done ? 'مكتملة' : 'نشطة'
       if (wanted !== row.status) patch.status = wanted
     }
-    const { data: saved, error: saveError } = await supabase.from('shared_entries').update(patch).eq('id', row.id).eq('updated_at', row.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from('shared_entries')
+      .update(patch)
+      .eq('id', row.id)
+      .eq('updated_at', row.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return status
   }
@@ -255,9 +311,16 @@ function stampNow() {
 }
 
 /** قراءة أحدث نسخة، وتطبيق [change]، والكتابة بشرط عدم تغيّرها، مع تصحيح الحالة. */
-async function mutateShared(entry: Entry, change: (details: Record<string, string>, raw: Record<string, unknown>) => Record<string, string>): Promise<void> {
+async function mutateShared(
+  entry: Entry,
+  change: (details: Record<string, string>, raw: Record<string, unknown>) => Record<string, string>,
+): Promise<void> {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('shared_entries').select('id, status, details, updated_at').eq('id', entry.id).maybeSingle()
+    const { data, error } = await supabase
+      .from('shared_entries')
+      .select('id, status, details, updated_at')
+      .eq('id', entry.id)
+      .maybeSingle()
     if (error) throw error
     if (!data) throw new SharedError('لم يعد هذا الالتزام موجودًا')
     const row = data as Row
@@ -273,7 +336,12 @@ async function mutateShared(entry: Entry, change: (details: Record<string, strin
       const wanted = done ? 'مكتملة' : 'نشطة'
       if (wanted !== row.status) patch.status = wanted
     }
-    const { data: saved, error: saveError } = await supabase.from('shared_entries').update(patch).eq('id', row.id).eq('updated_at', row.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from('shared_entries')
+      .update(patch)
+      .eq('id', row.id)
+      .eq('updated_at', row.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return
   }
@@ -288,7 +356,14 @@ function roscaDone(details: Record<string, string>): boolean {
 }
 
 /** الموافقة على مصروف أو ميزانية إضافية بانتظار الموافقة، أو رفضه. */
-export async function decideLedgerItem(entry: Entry, kind: 'expense' | 'contribution', id: string, approve: boolean, me: string, myNames: string[]) {
+export async function decideLedgerItem(
+  entry: Entry,
+  kind: 'expense' | 'contribution',
+  id: string,
+  approve: boolean,
+  me: string,
+  myNames: string[],
+) {
   const key = kind === 'expense' ? EXPENSES_KEY : CONTRIBUTIONS_KEY
   await mutateShared(entry, (details) => {
     if (!iAmManager(details, me, myNames)) throw new SharedError('الموافقة والرفض للمسؤول وحده')
@@ -319,7 +394,17 @@ export async function decideLedgerItem(entry: Entry, kind: 'expense' | 'contribu
 }
 
 /** ميزانية إضافية: معتمدة من المسؤول، وبانتظار موافقته من غيره (مع صورة الإيصال إلزامًا). يعيد الحالة. */
-export async function addContribution(entry: Entry, member: string, amount: number, date: string, note: string, me: string, myNames: string[], publicName: string, receipt = ''): Promise<string> {
+export async function addContribution(
+  entry: Entry,
+  member: string,
+  amount: number,
+  date: string,
+  note: string,
+  me: string,
+  myNames: string[],
+  publicName: string,
+  receipt = '',
+): Promise<string> {
   let status = 'معتمد'
   await mutateShared(entry, (details) => {
     const manager = iAmManager(details, me, myNames)
@@ -335,7 +420,15 @@ export async function addContribution(entry: Entry, member: string, amount: numb
         throw new SharedError('تعذّرت قراءة السجل — نفّذ ذلك من التطبيق')
       }
     }
-    const item: Record<string, unknown> = { id: String(Date.now()), member, amount, date, note: note.trim(), status, submittedBy: publicName }
+    const item: Record<string, unknown> = {
+      id: String(Date.now()),
+      member,
+      amount,
+      date,
+      note: note.trim(),
+      status,
+      submittedBy: publicName,
+    }
     if (receipt) item.receipt = receipt
     const body = list.slice(0, list.lastIndexOf(']')).trim()
     return { [CONTRIBUTIONS_KEY]: `${body}${body === '[' ? '' : ','}${JSON.stringify(item)}]` }
@@ -352,16 +445,25 @@ const SETTLEMENTS_KEY = 'سجل التسويات'
   المختار). تُحسب التحويلات من أحدث نسخة؛ فإن تغيّرت عمّا عُرض يُطلب
   الفتح من جديد. يعيد true إن صار الحساب مسوّى بالكامل (الحالة «مكتملة»).
 */
-export async function recordSettlements(entry: Entry, picked: string[], shown: { from: string; to: string; amount: number }[], receipt = ''): Promise<boolean> {
+export async function recordSettlements(
+  entry: Entry,
+  picked: string[],
+  shown: { from: string; to: string; amount: number }[],
+  receipt = '',
+): Promise<boolean> {
   let fully = false
   await mutateShared(entry, (details) => {
     const members = memberNames(details)
     const transfers = settleTransfers(details, members)
     const same =
       transfers.length === shown.length &&
-      transfers.every((t, i) => t.from === shown[i].from && t.to === shown[i].to && Math.abs(t.amount - shown[i].amount) < 0.01)
+      transfers.every(
+        (t, i) => t.from === shown[i].from && t.to === shown[i].to && Math.abs(t.amount - shown[i].amount) < 0.01,
+      )
     if (!same) throw new SharedError('تغيّرت الأرصدة منذ فتح التسوية — افتحها من جديد')
-    const selected = transfers.map((t, i) => [t, i] as const).filter(([t]) => picked.some((n) => t.from === n || t.to === n))
+    const selected = transfers
+      .map((t, i) => [t, i] as const)
+      .filter(([t]) => picked.some((n) => t.from === n || t.to === n))
     if (!selected.length) throw new SharedError('اختر عضوًا واحدًا على الأقل')
     const raw = (details[SETTLEMENTS_KEY] ?? '').trim()
     let list = '[]'
@@ -376,7 +478,14 @@ export async function recordSettlements(entry: Entry, picked: string[], shown: {
     const now = new Date()
     const stamp = now.getTime()
     const rows = selected.map(([t, i]) => {
-      const row: Record<string, unknown> = { id: String(stamp + i), from: t.from, to: t.to, amount: t.amount, date: `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`, note: '' }
+      const row: Record<string, unknown> = {
+        id: String(stamp + i),
+        from: t.from,
+        to: t.to,
+        amount: t.amount,
+        date: `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`,
+        note: '',
+      }
       if (receipt) row.receipt = receipt
       return JSON.stringify(row)
     })
@@ -434,7 +543,15 @@ function cycleAt(data: CycleMap, index: number): Record<string, unknown> {
   return e && typeof e === 'object' && !Array.isArray(e) ? { ...(e as Record<string, unknown>) } : {}
 }
 
-function paymentJson(p: { id: string; member: string; amount: number; date: string; note: string; receipt?: string; status?: string }) {
+function paymentJson(p: {
+  id: string
+  member: string
+  amount: number
+  date: string
+  note: string
+  receipt?: string
+  status?: string
+}) {
   const row: Record<string, unknown> = { id: p.id, member: p.member, amount: p.amount, date: p.date, note: p.note }
   if (p.receipt) row.receipt = p.receipt
   if (p.status) row.status = p.status
@@ -450,13 +567,17 @@ function withPayments(details: Record<string, string>, index: number, rows: Reco
 }
 
 /** _roscaWithEnoughEnd: النهاية المحفوظة لا تسبق آخر دورة. */
-export const roscaWithEnoughEnd = (details: Record<string, string>): Record<string, string> => ({ ...details, ...enoughEnd(details) })
+export const roscaWithEnoughEnd = (details: Record<string, string>): Record<string, string> => ({
+  ...details,
+  ...enoughEnd(details),
+})
 
 function enoughEnd(details: Record<string, string>): Record<string, string> {
   const end = roscaParseDate(details[END_KEY])
   if (!end || !roscaParseDate(details['تاريخ البداية'])) return {}
   let last: Date | null = null
-  for (const c of roscaPlan(details, memberNames(details)).cycles) if (c.dueDate && (!last || c.dueDate > last)) last = c.dueDate
+  for (const c of roscaPlan(details, memberNames(details)).cycles)
+    if (c.dueDate && (!last || c.dueDate > last)) last = c.dueDate
   if (!last || !(end < last)) return {}
   return { [END_KEY]: roscaDate(last) }
 }
@@ -494,12 +615,29 @@ function cycleOf(details: Record<string, string>, index: number) {
 
 /** تسجيل مساهمة عضو في دورة. */
 /** pending: عضو غير المسؤول — «بانتظار الموافقة» حتى يعتمدها المسؤول (ملف المالك). */
-export async function addRoscaPayment(entry: Entry, index: number, member: string, amount: number, date: string, note: string, receipt = '', pending = false) {
+export async function addRoscaPayment(
+  entry: Entry,
+  index: number,
+  member: string,
+  amount: number,
+  date: string,
+  note: string,
+  receipt = '',
+  pending = false,
+) {
   if (!(amount > 0)) throw new SharedError('اكتب مبلغ المساهمة')
   await mutateRosca(entry, (details) => {
     const { names } = cycleOf(details, index)
     if (!names.includes(member)) throw new SharedError('لم يعد هذا العضو في الجمعية')
-    const row = paymentJson({ id: String(Date.now()), member, amount, date, note: note.trim(), receipt, status: pending ? ROSCA_PENDING : '' })
+    const row = paymentJson({
+      id: String(Date.now()),
+      member,
+      amount,
+      date,
+      note: note.trim(),
+      receipt,
+      status: pending ? ROSCA_PENDING : '',
+    })
     return { [CYCLES_KEY]: withPayments(details, index, [row]) }
   })
 }
@@ -517,7 +655,8 @@ export async function roscaMarkAllPaid(entry: Entry, index: number): Promise<num
       .filter((m) => !memberPaid(cycle, m))
       .forEach((m, i) => {
         const rest = cycleShareOf(cycle, m) - paidBy(cycle, m)
-        if (rest > 0) rows.push(paymentJson({ id: String(stamp + i), member: m, amount: rest, date: roscaDate(now), note: '' }))
+        if (rest > 0)
+          rows.push(paymentJson({ id: String(stamp + i), member: m, amount: rest, date: roscaDate(now), note: '' }))
       })
     if (!rows.length) throw new SharedError('سدّد الجميع حصصهم في هذه الدورة')
     count = rows.length
@@ -527,7 +666,14 @@ export async function roscaMarkAllPaid(entry: Entry, index: number): Promise<num
 }
 
 /** اعتماد مساهمة معلّقة أو رفضها (للمسؤول). */
-export async function decideRoscaPayment(entry: Entry, index: number, paymentId: string, approve: boolean, me: string, myNames: string[]) {
+export async function decideRoscaPayment(
+  entry: Entry,
+  index: number,
+  paymentId: string,
+  approve: boolean,
+  me: string,
+  myNames: string[],
+) {
   await mutateRosca(entry, (details) => {
     if (!iAmManager(details, me, myNames)) throw new SharedError('هذا الإجراء للمسؤول وحده')
     const data = cyclesOf(details)
@@ -549,7 +695,13 @@ export async function decideRoscaPayment(entry: Entry, index: number, paymentId:
 }
 
 /** حذف مساهمة (للمسؤول). */
-export async function deleteRoscaPayment(entry: Entry, index: number, paymentId: string, me: string, myNames: string[]) {
+export async function deleteRoscaPayment(
+  entry: Entry,
+  index: number,
+  paymentId: string,
+  me: string,
+  myNames: string[],
+) {
   await mutateRosca(entry, (details) => {
     if (!iAmManager(details, me, myNames)) throw new SharedError('هذا الإجراء للمسؤول وحده')
     const data = cyclesOf(details)
@@ -585,7 +737,14 @@ export function roscaCycleTotal(details: Record<string, unknown>, index: number)
 export async function roscaTogglePayout(
   entry: Entry,
   index: number,
-  opts: { cancel: boolean; recordUnpaid: boolean; me: string; myNames: string[]; currency: string; tr: (s: string) => string },
+  opts: {
+    cancel: boolean
+    recordUnpaid: boolean
+    me: string
+    myNames: string[]
+    currency: string
+    tr: (s: string) => string
+  },
 ) {
   const { tr } = opts
   await mutateRosca(entry, (details) => {
@@ -604,7 +763,16 @@ export async function roscaTogglePayout(
           .filter((m) => m !== cycle.receiver && !memberPaid(cycle, m))
           .forEach((m, i) => {
             const rest = cycleShareOf(cycle, m) - paidBy(cycle, m)
-            if (rest > 0.01) rows.push(paymentJson({ id: String(stamp + i), member: m, amount: rest, date: roscaDate(now), note: 'سُجِّلت مع تسليم الدورة' }))
+            if (rest > 0.01)
+              rows.push(
+                paymentJson({
+                  id: String(stamp + i),
+                  member: m,
+                  amount: rest,
+                  date: roscaDate(now),
+                  note: 'سُجِّلت مع تسليم الدورة',
+                }),
+              )
           })
         if (rows.length) base = { ...details, [CYCLES_KEY]: withPayments(details, index, rows) }
       }
@@ -626,7 +794,12 @@ export async function roscaTogglePayout(
   _roscaChangeReceiver (للمسؤول): الجديد يأخذ هذه الدورة، وصاحبها السابق يأخذ
   دورة الجديد. لا تغيير لدورة سُلّم مبلغها ولا لمن استلم مبلغه.
 */
-export async function roscaChangeReceiver(entry: Entry, index: number, picked: string, opts: { me: string; myNames: string[]; tr: (s: string) => string }) {
+export async function roscaChangeReceiver(
+  entry: Entry,
+  index: number,
+  picked: string,
+  opts: { me: string; myNames: string[]; tr: (s: string) => string },
+) {
   const { tr } = opts
   await mutateRosca(entry, (details) => {
     if (!iAmManager(details, opts.me, opts.myNames)) throw new SharedError('هذا الإجراء للمسؤول وحده')
@@ -636,7 +809,8 @@ export async function roscaChangeReceiver(entry: Entry, index: number, picked: s
     const old = cycle.receiver
     if (picked === old) throw new SharedError('تغيّرت حالة الدورة — افتحها من جديد')
     const other = plan.cycles.find((c) => c.index !== index && c.receiver === picked)
-    if (other && other.payoutDate.trim()) throw new SharedError(`${withoutFnd(picked)} ${tr('استلم مبلغه — لا يمكن تغيير دوره')}`)
+    if (other && other.payoutDate.trim())
+      throw new SharedError(`${withoutFnd(picked)} ${tr('استلم مبلغه — لا يمكن تغيير دوره')}`)
     const data = cyclesOf(details)
     const here = cycleAt(data, index)
     here.receiver = picked
@@ -675,8 +849,6 @@ function removedByAll(details: Record<string, string>): boolean {
   return [...all].every((id) => removed.has(id))
 }
 const CREATOR_ID_KEY = 'معرف المنشئ'
-
-
 
 // ---------------- الحذف والمغادرة والإلغاء والسجل التاريخي (_deleteFlow) ----------------
 /*
@@ -722,7 +894,11 @@ export function myAccountOpen(e: Entry, myName: string | null): boolean {
 export async function markMine(entry: Entry, key: string, me: string, add: boolean): Promise<boolean> {
   if (!me) throw new SharedError('تعذّر الحفظ. حاول مرة أخرى.')
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('shared_entries').select('id, status, details, updated_at').eq('id', entry.id).maybeSingle()
+    const { data, error } = await supabase
+      .from('shared_entries')
+      .select('id, status, details, updated_at')
+      .eq('id', entry.id)
+      .maybeSingle()
     if (error) throw error
     if (!data) return false
     const row = data as Row
@@ -739,23 +915,37 @@ export async function markMine(entry: Entry, key: string, me: string, add: boole
       .select('id')
     if (saveError) throw saveError
     if (!saved || !saved.length) continue
-    if (add && key === REMOVED_KEY && removedByAll({ ...details, [key]: value })) await supabase.from('shared_entries').delete().eq('id', row.id)
+    if (add && key === REMOVED_KEY && removedByAll({ ...details, [key]: value }))
+      await supabase.from('shared_entries').delete().eq('id', row.id)
     return true
   }
   throw new SharedError('تغيّرت البيانات أثناء الحفظ — أعد المحاولة')
 }
 
 /** المسؤول مع أعضاء آخرين: «ملغاة» عند الجميع بسببه وحدث في السجل، ثم من عندي. */
-export async function cancelSharedForAll(entry: Entry, me: string, actor: string, why: string, tr: (s: string) => string) {
+export async function cancelSharedForAll(
+  entry: Entry,
+  me: string,
+  actor: string,
+  why: string,
+  tr: (s: string) => string,
+) {
   const reason = why.trim()
   if (!reason) throw new SharedError('اكتب سبب الحذف')
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('shared_entries').select('id, status, details, updated_at').eq('id', entry.id).maybeSingle()
+    const { data, error } = await supabase
+      .from('shared_entries')
+      .select('id, status, details, updated_at')
+      .eq('id', entry.id)
+      .maybeSingle()
     if (error) throw error
     if (!data) throw new SharedError('لم يعد هذا الالتزام موجودًا')
     const row = data as Row
     const details = asStrings(row.details)
-    const changed = { [CANCEL_REASON_KEY]: reason, [EVENTS_KEY]: withEvent(details, `${withoutFnd(actor) || actor} ${tr('ألغى الالتزام')}: ${reason}`) }
+    const changed = {
+      [CANCEL_REASON_KEY]: reason,
+      [EVENTS_KEY]: withEvent(details, `${withoutFnd(actor) || actor} ${tr('ألغى الالتزام')}: ${reason}`),
+    }
     const { data: saved, error: saveError } = await supabase
       .from('shared_entries')
       .update({ status: 'ملغاة', details: { ...row.details, ...changed } })
@@ -779,15 +969,19 @@ function memberDatesOf(details: Record<string, string>): MemberDates {
     const decoded = JSON.parse(details[MEMBER_DATES_KEY] || '{}')
     if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) return {}
     const out: MemberDates = {}
-    for (const [k, v] of Object.entries(decoded)) if (v && typeof v === 'object') out[k] = Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([a, b]) => [a, String(b ?? '')]))
+    for (const [k, v] of Object.entries(decoded))
+      if (v && typeof v === 'object')
+        out[k] = Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([a, b]) => [a, String(b ?? '')]))
     return out
   } catch {
     return {}
   }
 }
 const dayText = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`
-export const leaveOf = (details: Record<string, unknown>, member: string) => memberDatesOf(asStrings(details))[member]?.leave ?? ''
-export const joinOf = (details: Record<string, unknown>, member: string) => memberDatesOf(asStrings(details))[member]?.join ?? ''
+export const leaveOf = (details: Record<string, unknown>, member: string) =>
+  memberDatesOf(asStrings(details))[member]?.leave ?? ''
+export const joinOf = (details: Record<string, unknown>, member: string) =>
+  memberDatesOf(asStrings(details))[member]?.join ?? ''
 
 /** اسم المسؤول (_managerName). */
 export function managerNameOf(details: Record<string, unknown>): string {
@@ -814,11 +1008,19 @@ export function leaveBlocking(details: Record<string, unknown>, name: string, da
 }
 
 /** رصيد العضو الخام (له موجب، عليه سالب). */
-export const rawBalanceOf = (details: Record<string, unknown>, name: string) => balances(details, memberNames(details))[name] ?? 0
+export const rawBalanceOf = (details: Record<string, unknown>, name: string) =>
+  balances(details, memberNames(details))[name] ?? 0
 
-export async function recordMemberLeave(entry: Entry, name: string, day: Date, settle: boolean, tr: (s: string) => string) {
+export async function recordMemberLeave(
+  entry: Entry,
+  name: string,
+  day: Date,
+  settle: boolean,
+  tr: (s: string) => string,
+) {
   await mutateShared(entry, (details) => {
-    if (leaveBlocking(details, name, day) > 0) throw new SharedError('مصروفات تشمله بعد تاريخ المغادرة أو بانتظار الموافقة')
+    if (leaveBlocking(details, name, day) > 0)
+      throw new SharedError('مصروفات تشمله بعد تاريخ المغادرة أو بانتظار الموافقة')
     const dates = memberDatesOf(details)
     dates[name] = { ...(dates[name] ?? {}), leave: dayText(day) }
     const changed: Record<string, string> = { [MEMBER_DATES_KEY]: JSON.stringify(dates) }
@@ -829,11 +1031,25 @@ export async function recordMemberLeave(entry: Entry, name: string, day: Date, s
         const party = isLumpSum(details) ? POT : managerNameOf(details)
         const now = new Date()
         const list = settlements(details).map((x) => {
-          const row: Record<string, unknown> = { id: x.id, from: x.from, to: x.to, amount: x.amount, date: x.date, note: x.note }
+          const row: Record<string, unknown> = {
+            id: x.id,
+            from: x.from,
+            to: x.to,
+            amount: x.amount,
+            date: x.date,
+            note: x.note,
+          }
           if (x.receipt) row.receipt = x.receipt
           return row
         })
-        list.push({ id: String(now.getTime()), from: owes ? name : party, to: owes ? party : name, amount: Math.abs(net), date: dayText(now), note: tr('تسوية عند المغادرة') })
+        list.push({
+          id: String(now.getTime()),
+          from: owes ? name : party,
+          to: owes ? party : name,
+          amount: Math.abs(net),
+          date: dayText(now),
+          note: tr('تسوية عند المغادرة'),
+        })
         changed[SETTLEMENTS_KEY] = JSON.stringify(list)
       }
     }
@@ -855,10 +1071,14 @@ export async function recordMemberJoin(entry: Entry, name: string, day: Date) {
         .map((x) => x.trim())
         .filter(Boolean)
       names.push(clean)
-      changed['الأعضاء'] = JSON.stringify([...list.map((m) => ({ name: m.name, role: m.role })), { name: clean, role: 'عضو' }])
+      changed['الأعضاء'] = JSON.stringify([
+        ...list.map((m) => ({ name: m.name, role: m.role })),
+        { name: clean, role: 'عضو' },
+      ])
       changed['الأعضاء / المشتركين'] = names.join('، ')
       const stamped = stampInvites({ ...details, ...changed })
-      if (stamped['وقت دعوة الأعضاء'] !== details['وقت دعوة الأعضاء']) changed = { ...changed, 'وقت دعوة الأعضاء': stamped['وقت دعوة الأعضاء'] }
+      if (stamped['وقت دعوة الأعضاء'] !== details['وقت دعوة الأعضاء'])
+        changed = { ...changed, 'وقت دعوة الأعضاء': stamped['وقت دعوة الأعضاء'] }
     }
     return changed
   })
@@ -874,7 +1094,11 @@ export async function purgeIfRemovedByAll(entry: Entry): Promise<boolean> {
 // ---------------- حذف مصروف (_deleteExpense) ----------------
 
 /** المسؤول يحذف أي مصروف؛ والعضو ما أرسله ولم يُعتمد بعد. */
-export function canDeleteExpense(e: { status: string; submittedBy: string }, manager: boolean, myNames: string[]): boolean {
+export function canDeleteExpense(
+  e: { status: string; submittedBy: string },
+  manager: boolean,
+  myNames: string[],
+): boolean {
   if (manager) return true
   const by = (e.submittedBy ?? '').trim()
   return e.status !== 'معتمد' && !!by && myNames.includes(by)
@@ -890,10 +1114,18 @@ export async function deleteSharedExpense(entry: Entry, id: string, me: string, 
     } catch {
       throw new SharedError('تعذّرت قراءة السجل — نفّذ ذلك من التطبيق')
     }
-    const row = list.find((x) => x && typeof x === 'object' && String((x as Record<string, unknown>).id ?? '') === id) as Record<string, unknown> | undefined
+    const row = list.find(
+      (x) => x && typeof x === 'object' && String((x as Record<string, unknown>).id ?? '') === id,
+    ) as Record<string, unknown> | undefined
     if (!row) throw new SharedError('لم يعد هذا المصروف موجودًا')
     const manager = iAmManager(details, me, myNames)
-    if (!canDeleteExpense({ status: String(row.status ?? 'معتمد'), submittedBy: String(row.submittedBy ?? '') }, manager, myNames))
+    if (
+      !canDeleteExpense(
+        { status: String(row.status ?? 'معتمد'), submittedBy: String(row.submittedBy ?? '') },
+        manager,
+        myNames,
+      )
+    )
       throw new SharedError('حذف المصروف المعتمد للمسؤول وحده')
     return { [EXPENSES_KEY]: JSON.stringify(list.filter((x) => x !== row)) }
   })
@@ -920,7 +1152,8 @@ export async function roscaAddMember(entry: Entry, name: string, me: string, myN
       [MEMBERS_TEXT_KEY]: names.join('، '),
     }
     const stamped = stampInvites({ ...details, ...changed })
-    if (stamped['وقت دعوة الأعضاء'] !== details['وقت دعوة الأعضاء']) changed['وقت دعوة الأعضاء'] = stamped['وقت دعوة الأعضاء']
+    if (stamped['وقت دعوة الأعضاء'] !== details['وقت دعوة الأعضاء'])
+      changed['وقت دعوة الأعضاء'] = stamped['وقت دعوة الأعضاء']
     return changed
   })
 }
@@ -938,14 +1171,16 @@ export function roscaRemoveBlocked(details: Record<string, unknown>, name: strin
   return paid > 0.01 || plan.cycles.some((c) => c.receiver === name && c.payoutDate.trim() !== '')
 }
 
-export const roscaTurnOf = (details: Record<string, unknown>, name: string) => roscaPlan(details, memberNames(details)).cycles.find((c) => c.receiver === name)?.index ?? null
+export const roscaTurnOf = (details: Record<string, unknown>, name: string) =>
+  roscaPlan(details, memberNames(details)).cycles.find((c) => c.receiver === name)?.index ?? null
 
 /** self: العضو يغادر تحديد الأدوار بنفسه — بلا دفعات ولا استلام (ملف المالك). */
 export async function roscaRemoveMember(entry: Entry, name: string, me: string, myNames: string[], self = false) {
   await mutateRosca(entry, (details) => {
     if (!self && !iAmManager(details, me, myNames)) throw new SharedError('هذا الإجراء للمسؤول وحده')
     if (self && iAmManager(details, me, myNames)) throw new SharedError('المسؤول لا يغادر — احذف الالتزام بدل ذلك')
-    if (self && roscaRemoveBlocked(details, name)) throw new SharedError('سجّلت دفعات أو استلمت دورك، فلا تغادر قبل التسوية مع المسؤول')
+    if (self && roscaRemoveBlocked(details, name))
+      throw new SharedError('سجّلت دفعات أو استلمت دورك، فلا تغادر قبل التسوية مع المسؤول')
     if (!roscaRemovable(details).includes(name)) throw new SharedError('لم يعد هذا العضو في الجمعية')
     if (roscaRemoveBlocked(details, name)) throw new SharedError('لا يمكن إلغاء عضو سجّل دفعات أو استلم دوره')
     const plan = roscaPlan(details, memberNames(details))
@@ -1000,8 +1235,17 @@ export function simpleEntries(details: Record<string, unknown>, key: string): Si
     .filter((x) => x && typeof x === 'object' && !Array.isArray(x))
     .map((x) => {
       const m = x as Record<string, unknown>
-      const extra = m.extra && typeof m.extra === 'object' && !Array.isArray(m.extra) ? Object.fromEntries(Object.entries(m.extra as Record<string, unknown>).map(([k, v]) => [k, String(v)])) : {}
-      return { kind: String(m.kind ?? ''), title: String(m.title ?? ''), note: String(m.note ?? ''), date: String(m.date ?? ''), extra }
+      const extra =
+        m.extra && typeof m.extra === 'object' && !Array.isArray(m.extra)
+          ? Object.fromEntries(Object.entries(m.extra as Record<string, unknown>).map(([k, v]) => [k, String(v)]))
+          : {}
+      return {
+        kind: String(m.kind ?? ''),
+        title: String(m.title ?? ''),
+        note: String(m.note ?? ''),
+        date: String(m.date ?? ''),
+        extra,
+      }
     })
 }
 
@@ -1026,7 +1270,12 @@ function storedSimple(details: Record<string, string>, key: string): SimpleEntry
 const same = (a: SimpleEntry, b: SimpleEntry) => a.kind === b.kind && a.title === b.title && a.date === b.date
 
 /** إضافة عنصر، أو تعديله (يحتفظ بحالة الاكتمال) — [at] موضعه و[was] ما عُرض. */
-export async function saveSimpleEntry(entry: Entry, key: string, item: SimpleEntry, edit?: { at: number; was: SimpleEntry }) {
+export async function saveSimpleEntry(
+  entry: Entry,
+  key: string,
+  item: SimpleEntry,
+  edit?: { at: number; was: SimpleEntry },
+) {
   await mutateShared(entry, (details) => {
     const list = storedSimple(details, key)
     if (edit) {
@@ -1034,13 +1283,22 @@ export async function saveSimpleEntry(entry: Entry, key: string, item: SimpleEnt
       if (!old || !same(old, edit.was)) throw new SharedError('تغيّرت البيانات أثناء الحفظ — أعد المحاولة')
       const status = old.extra['الحالة'] ?? ''
       const by = old.extra[DOC_BY_KEY] ?? ''
-      list[edit.at] = { ...item, extra: { ...item.extra, ...(by ? { [DOC_BY_KEY]: by } : {}), ...(status ? { الحالة: status } : {}) } }
+      list[edit.at] = {
+        ...item,
+        extra: { ...item.extra, ...(by ? { [DOC_BY_KEY]: by } : {}), ...(status ? { الحالة: status } : {}) },
+      }
     } else list.push(item)
     return { [key]: JSON.stringify(list.map(simpleJson)) }
   })
 }
 
-export async function toggleSimpleDone(entry: Entry, key: string, at: number, was: SimpleEntry, tr: (s: string) => string) {
+export async function toggleSimpleDone(
+  entry: Entry,
+  key: string,
+  at: number,
+  was: SimpleEntry,
+  tr: (s: string) => string,
+) {
   await mutateShared(entry, (details) => {
     const list = storedSimple(details, key)
     const e = list[at]
@@ -1055,19 +1313,29 @@ export async function toggleSimpleDone(entry: Entry, key: string, at: number, wa
   })
 }
 
-export async function deleteSimpleEntry(entry: Entry, key: string, at: number, was: SimpleEntry, tr: (s: string) => string) {
+export async function deleteSimpleEntry(
+  entry: Entry,
+  key: string,
+  at: number,
+  was: SimpleEntry,
+  tr: (s: string) => string,
+) {
   await mutateShared(entry, (details) => {
     const list = storedSimple(details, key)
     const e = list[at]
     if (!e || !same(e, was)) throw new SharedError('تغيّرت البيانات أثناء الحفظ — أعد المحاولة')
     list.splice(at, 1)
-    return { [key]: JSON.stringify(list.map(simpleJson)), [EVENTS_KEY]: withEvent(details, `${tr('حذف')} ${tr(e.kind)}: ${e.title}`) }
+    return {
+      [key]: JSON.stringify(list.map(simpleJson)),
+      [EVENTS_KEY]: withEvent(details, `${tr('حذف')} ${tr(e.kind)}: ${e.title}`),
+    }
   })
 }
 
 /** _purgeShared: حذف نهائي للمحذوف عندي — وحدي فقط (مع أعضاء آخرين يُحذف حين يحذفه الجميع). */
 export async function purgeSharedAlone(entry: Entry, me: string) {
-  if (sharedWithOthers(entry.details ?? {}, me) && !removedByAll(asStrings(entry.details))) throw new SharedError('يُحذف نهائيًا حين يحذفه كل الأعضاء')
+  if (sharedWithOthers(entry.details ?? {}, me) && !removedByAll(asStrings(entry.details)))
+    throw new SharedError('يُحذف نهائيًا حين يحذفه كل الأعضاء')
   const { error } = await supabase.from('shared_entries').delete().eq('id', entry.id)
   if (error) throw error
 }

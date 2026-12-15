@@ -1,6 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Archive, Building, CheckCircle2, LayoutGrid, Pencil, Plus, ReceiptText, ShieldCheck, Trash2, UserRound, Users, UsersRound } from 'lucide-react'
+import {
+  Archive,
+  Building,
+  CheckCircle2,
+  LayoutGrid,
+  Pencil,
+  Plus,
+  ReceiptText,
+  ShieldCheck,
+  Trash2,
+  UserRound,
+  Users,
+  UsersRound,
+} from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
@@ -79,7 +92,12 @@ export default function People() {
   }, [params, setParams])
   // ?name= يفتح الشخص باسمه (من صفحة عقار أو أصل).
   const openName = params.get('name')
-  const open = openIndex !== null ? all[Number(openIndex)] : openName ? all.find((p) => String(p.fullName ?? '').trim() === openName.trim()) : undefined
+  const open =
+    openIndex !== null
+      ? all[Number(openIndex)]
+      : openName
+        ? all.find((p) => String(p.fullName ?? '').trim() === openName.trim())
+        : undefined
 
   // «إضافة مستند» من صفحة المستندات (?open=…&doc=1): نموذج الشخص على «إرفاق مستندات».
   const [addDoc, setAddDoc] = useState(false)
@@ -125,7 +143,12 @@ export default function People() {
 
   return (
     <div>
-      <PageHeader icon={Users} color={MODULE_COLORS.people} title="الأفراد والجهات" subtitle="سجل الأفراد والجهات ومستنداتهم والتزاماتهم" />
+      <PageHeader
+        icon={Users}
+        color={MODULE_COLORS.people}
+        title="الأفراد والجهات"
+        subtitle="سجل الأفراد والجهات ومستنداتهم والتزاماتهم"
+      />
       <ModuleLinks modules={['الأفراد والجهات', 'الالتزامات الشخصية']} />
 
       {/* بطاقة «أنا» لا تظهر بين الأشخاص: «أنا» فئة رئيسية لها شريحتها (ملف المالك). */}
@@ -138,10 +161,24 @@ export default function People() {
 
       <SectionTitle>{t('الفئات')}</SectionTitle>
       <div className="flex flex-wrap gap-2">
-        <Chip active={filter === 'all'} label="الكل" icon={LayoutGrid} count={all.filter(shownPerson).length} onClick={() => setFilter('all')} />
+        <Chip
+          active={filter === 'all'}
+          label="الكل"
+          icon={LayoutGrid}
+          count={all.filter(shownPerson).length}
+          onClick={() => setFilter('all')}
+        />
         {/* «أنا» (صفحة «أنا») ثم «الأشخاص» — بلا «الجهات» (تبقى الجهات القديمة في «الكل»). */}
         <Chip active={false} label="أنا" icon={UserRound} onClick={() => navigate('/me')} />
-        {!peopleOff && <Chip active={filter === 'people'} label="الأشخاص" icon={UsersRound} count={all.filter((p) => !isEntity(p)).length} onClick={() => setFilter('people')} />}
+        {!peopleOff && (
+          <Chip
+            active={filter === 'people'}
+            label="الأشخاص"
+            icon={UsersRound}
+            count={all.filter((p) => !isEntity(p)).length}
+            onClick={() => setFilter('people')}
+          />
+        )}
       </div>
       {/* البحث تحت الفئات (كالتطبيق). */}
       <div className="mt-3">
@@ -184,7 +221,9 @@ export default function People() {
             <div className="mt-4 grid grid-cols-3 gap-2">
               <button
                 type="button"
-                onClick={() => (isFrozen(open) ? flash('لا يمكن التعديل لأن السجل مجمّد. ألغِ التجميد أولاً.') : setEditing(open))}
+                onClick={() =>
+                  isFrozen(open) ? flash('لا يمكن التعديل لأن السجل مجمّد. ألغِ التجميد أولاً.') : setEditing(open)
+                }
                 className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
               >
                 <Pencil className="size-4" />
@@ -221,7 +260,13 @@ export default function People() {
               <InfoRow label="مهام مفتوحة" value={num(open.openTasks) > 0 ? String(open.openTasks) : ''} />
               <InfoRow label="المستندات" value={num(open.documentsCount) > 0 ? String(open.documentsCount) : ''} />
               {Object.entries(open.details ?? {})
-                .filter(([k, v]) => String(v ?? '').trim() !== '' && !k.startsWith('مرفق ') && k !== 'مرفقات أخرى' && !(k.startsWith('تذكير ') && v === 'بلا تذكير'))
+                .filter(
+                  ([k, v]) =>
+                    String(v ?? '').trim() !== '' &&
+                    !k.startsWith('مرفق ') &&
+                    k !== 'مرفقات أخرى' &&
+                    !(k.startsWith('تذكير ') && v === 'بلا تذكير'),
+                )
                 .slice(0, 30)
                 .map(([k, v]) => (
                   <InfoRow key={k} label={k} value={String(v)} ltr={/^[\d+\s()-]+$/.test(String(v))} />
@@ -255,21 +300,34 @@ export default function People() {
                 <div className="mt-5">
                   <div className="mb-2 flex items-center justify-between">
                     <p className="text-[14px] font-extrabold text-title">
-                      {t('البنود المرتبطة')} {linked.length > 0 && <span className="text-muted">({linked.length})</span>}
+                      {t('البنود المرتبطة')}{' '}
+                      {linked.length > 0 && <span className="text-muted">({linked.length})</span>}
                     </p>
                     {!isFrozen(open) && (
-                      <button type="button" onClick={() => setAddMenu(true)} className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark">
+                      <button
+                        type="button"
+                        onClick={() => setAddMenu(true)}
+                        className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
+                      >
                         <Plus className="size-4" />
                         {t('إضافة')}
                       </button>
                     )}
                   </div>
                   {linked.length === 0 ? (
-                    <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-muted">{t('لا توجد بنود مرتبطة بعد — أضف من «+» هنا، أو سجّل في «أنا» أو الالتزامات المشتركة أو العقارات أو الأنشطة التجارية والمركبات لكي تظهر هنا')}</p>
+                    <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-muted">
+                      {t(
+                        'لا توجد بنود مرتبطة بعد — أضف من «+» هنا، أو سجّل في «أنا» أو الالتزامات المشتركة أو العقارات أو الأنشطة التجارية والمركبات لكي تظهر هنا',
+                      )}
+                    </p>
                   ) : (
                     <div className="flex flex-col gap-2">
                       {linked.map((e) => (
-                        <Link key={e.id} to={`/me?open=${e.id}`} className="card-inner flex items-center justify-between gap-2 px-3 py-2 text-[12.5px] hover:bg-line/60">
+                        <Link
+                          key={e.id}
+                          to={`/me?open=${e.id}`}
+                          className="card-inner flex items-center justify-between gap-2 px-3 py-2 text-[12.5px] hover:bg-line/60"
+                        >
                           <span className="min-w-0">
                             <span className="block truncate font-extrabold text-ink" dir="auto">
                               {e.title}
@@ -279,7 +337,9 @@ export default function People() {
                               {e.due_date ? ` · ${date(e.due_date)}` : ''}
                             </span>
                           </span>
-                          {num(e.amount) > 0 && <span className="shrink-0 font-bold text-brand">{money(e.amount, t(currency))}</span>}
+                          {num(e.amount) > 0 && (
+                            <span className="shrink-0 font-bold text-brand">{money(e.amount, t(currency))}</span>
+                          )}
                         </Link>
                       ))}
                     </div>
@@ -344,7 +404,10 @@ export default function People() {
                         className="flex h-10 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[13px] font-bold text-ink hover:border-brand hover:text-brand"
                       >
                         <Plus className="size-4" />
-                        {x.label.split(' — ').map((part) => t(part)).join(' — ')}
+                        {x.label
+                          .split(' — ')
+                          .map((part) => t(part))
+                          .join(' — ')}
                       </button>
                     ))}
                   </div>
@@ -352,7 +415,9 @@ export default function People() {
               ))}
             </div>
             <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-              {t('العهدة المالية تُسجَّل من «الالتزامات الشخصية» ← «عهدة مالية»، وعند إسنادها لهذا الشخص برقمه التعريفي تظهر هنا تلقائيًا.')}
+              {t(
+                'العهدة المالية تُسجَّل من «الالتزامات الشخصية» ← «عهدة مالية»، وعند إسنادها لهذا الشخص برقمه التعريفي تظهر هنا تلقائيًا.',
+              )}
             </p>
           </div>
         )}

@@ -160,10 +160,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [lang, dict],
   )
 
-  const value = useMemo<Ctx>(
-    () => ({ lang, dir: RTL.includes(lang) ? 'rtl' : 'ltr', setLang, t }),
-    [lang, setLang, t],
-  )
+  const value = useMemo<Ctx>(() => ({ lang, dir: RTL.includes(lang) ? 'rtl' : 'ltr', setLang, t }), [lang, setLang, t])
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }

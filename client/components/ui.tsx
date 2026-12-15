@@ -88,7 +88,10 @@ export function SearchField({
   const { t } = useI18n()
   return (
     // شكل البحث الموحّد في كل الصفحات (AppSearchBox في التطبيق).
-    <label data-testid="search-field" className="flex h-[52px] items-center gap-3 rounded-[18px] border border-[#ECEFEE] bg-white px-4 shadow-[0_4px_14px_rgba(2,46,42,0.06)]">
+    <label
+      data-testid="search-field"
+      className="flex h-[52px] items-center gap-3 rounded-[18px] border border-[#ECEFEE] bg-white px-4 shadow-[0_4px_14px_rgba(2,46,42,0.06)]"
+    >
       <Search className="size-5 shrink-0 text-muted" />
       <input
         value={value}
@@ -143,7 +146,13 @@ export function Chip({
           {count}
         </span>
       )}
-      {dot && <span data-dot="" aria-label={t('يحتاج متابعة')} className="absolute -top-1 end-1 size-2.5 rounded-full border-2 border-white bg-danger" />}
+      {dot && (
+        <span
+          data-dot=""
+          aria-label={t('يحتاج متابعة')}
+          className="absolute -top-1 end-1 size-2.5 rounded-full border-2 border-white bg-danger"
+        />
+      )}
     </button>
   )
 }
@@ -195,7 +204,17 @@ export function Empty({ icon: Icon, text }: { icon: LucideIcon; text: string }) 
 }
 
 /** نافذة التفاصيل: من الأسفل على الجوال، وفي الوسط على الشاشات الكبيرة. */
-export function Sheet({ open, onClose, children, className }: { open: boolean; onClose: () => void; children: ReactNode; className?: string }) {
+export function Sheet({
+  open,
+  onClose,
+  children,
+  className,
+}: {
+  open: boolean
+  onClose: () => void
+  children: ReactNode
+  className?: string
+}) {
   const { t } = useI18n()
   useEffect(() => {
     if (!open) return
@@ -209,12 +228,18 @@ export function Sheet({ open, onClose, children, className }: { open: boolean; o
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-brand-deep/40 sm:items-center" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-brand-deep/40 sm:items-center"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className={cn('max-h-[88vh] w-full overflow-y-auto rounded-t-card bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-card', className)}
+        className={cn(
+          'max-h-[88vh] w-full overflow-y-auto rounded-t-card bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-card',
+          className,
+        )}
       >
         <div className="mb-2 flex justify-end">
           <button
@@ -239,7 +264,9 @@ export function InfoRow({ label, value, ltr = false }: { label: string; value: R
   return (
     <div className="flex items-start justify-between gap-4 border-b border-line py-3 last:border-0">
       <span className="shrink-0 text-[13px] text-muted">{t(label)}</span>
-      <span className={cn('whitespace-pre-line text-end text-[14px] font-semibold text-ink', ltr && 'ltr')}>{value}</span>
+      <span className={cn('whitespace-pre-line text-end text-[14px] font-semibold text-ink', ltr && 'ltr')}>
+        {value}
+      </span>
     </div>
   )
 }

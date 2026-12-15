@@ -6,7 +6,15 @@ import { docDisplayName, useStore } from '@/lib/data'
 import { cn } from '@/lib/format'
 import { errorText } from '@/lib/supabase'
 import { uploadDeviceFile } from '@/lib/files'
-import { addTermsVersion, decodeTerms, dmyOf, TERMS_KEY, TERMS_KINDS, type TermsKind, type TermsVersion } from '@/lib/contractTerms'
+import {
+  addTermsVersion,
+  decodeTerms,
+  dmyOf,
+  TERMS_KEY,
+  TERMS_KINDS,
+  type TermsKind,
+  type TermsVersion,
+} from '@/lib/contractTerms'
 import { FileButton } from './FileButton'
 import { Confirm } from './Confirm'
 import { namedFile } from './DocName'
@@ -14,7 +22,16 @@ import { PageHeader, Sheet } from './ui'
 
 /** نص الشروط بتنسيقه: **غامق**، وسطر «# » عنوان، و«• » نقطة (ContractTermsText). */
 export function TermsText({ text }: { text: string }) {
-  const spans = (line: string) => line.split('**').map((part, i) => (i % 2 ? <b key={i} className="font-black">{part}</b> : <span key={i}>{part}</span>))
+  const spans = (line: string) =>
+    line.split('**').map((part, i) =>
+      i % 2 ? (
+        <b key={i} className="font-black">
+          {part}
+        </b>
+      ) : (
+        <span key={i}>{part}</span>
+      ),
+    )
   return (
     <div dir="auto" className="text-[13.5px] font-semibold leading-7 text-body">
       {text.split('\n').map((line, i) =>
@@ -47,7 +64,9 @@ export function ContractTermsPage() {
   return (
     <div>
       <PageHeader icon={Gavel} color="#0A5A50" title="الشروط والأحكام" />
-      {notice && <p className="mb-3 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">{notice}</p>}
+      {notice && (
+        <p className="mb-3 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">{notice}</p>
+      )}
       <div className="flex flex-wrap gap-2">
         {TERMS_KINDS.map(([k, label]) => (
           <button
@@ -55,7 +74,10 @@ export function ContractTermsPage() {
             type="button"
             data-testid={`terms-kind-${k}`}
             onClick={() => setKind(k)}
-            className={cn('h-9 rounded-full px-4 text-[12.5px] font-extrabold', kind === k ? 'bg-brand text-white' : 'bg-surface text-body hover:bg-line')}
+            className={cn(
+              'h-9 rounded-full px-4 text-[12.5px] font-extrabold',
+              kind === k ? 'bg-brand text-white' : 'bg-surface text-body hover:bg-line',
+            )}
           >
             {t(label)}
           </button>
@@ -64,14 +86,18 @@ export function ContractTermsPage() {
       <div className="mt-4 rounded-field bg-surface p-4">
         <p className="text-[15px] font-black text-title">{t(title)}</p>
         <p data-testid="terms-current" className="mt-1 text-[12px] font-extrabold text-brand-mid">
-          {current ? `${t('آخر تحديث')}: ${dmyOf(current.date)} · ${t('الإصدار')} ${current.version} (${t('معتمد حاليًا')})` : t('لم تُضف شروط وأحكام لهذا العقد بعد.')}
+          {current
+            ? `${t('آخر تحديث')}: ${dmyOf(current.date)} · ${t('الإصدار')} ${current.version} (${t('معتمد حاليًا')})`
+            : t('لم تُضف شروط وأحكام لهذا العقد بعد.')}
         </p>
         {current?.text.trim() && (
           <div className="mt-3 rounded-inner bg-white p-3">
             <TermsText text={current.text} />
           </div>
         )}
-        {current?.file && <FileButton className="mt-3" file={{ localPath: current.file }} label={docDisplayName(current.file)} />}
+        {current?.file && (
+          <FileButton className="mt-3" file={{ localPath: current.file }} label={docDisplayName(current.file)} />
+        )}
         <button
           type="button"
           data-testid="terms-edit"
@@ -81,21 +107,33 @@ export function ContractTermsPage() {
           <Pencil className="size-4" />
           {t('إضافة وتعديل')}
         </button>
-        <p className="mt-2 text-[11px] font-semibold leading-5 text-muted">{t('يُطبع الإصدار المعتمد حاليًا في العقود الجديدة، وتبقى العقود السابقة على إصدارها.')}</p>
+        <p className="mt-2 text-[11px] font-semibold leading-5 text-muted">
+          {t('يُطبع الإصدار المعتمد حاليًا في العقود الجديدة، وتبقى العقود السابقة على إصدارها.')}
+        </p>
       </div>
       {versions.length > 0 && (
         <div className="mt-5">
           <p className="mb-2 text-[14px] font-black text-title">{t('سجل الإصدارات')}</p>
           {[...versions].reverse().map((v) => (
-            <div key={v.version} data-testid={`terms-version-${v.version}`} className="mb-2 flex items-center gap-2 rounded-inner border border-line px-3 py-2.5">
+            <div
+              key={v.version}
+              data-testid={`terms-version-${v.version}`}
+              className="mb-2 flex items-center gap-2 rounded-inner border border-line px-3 py-2.5"
+            >
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-black text-title">
                   {t('الإصدار')} {v.version}
                 </span>
                 <span className="block text-[11.5px] font-bold text-body">{dmyOf(v.date)}</span>
               </span>
-              <span className={cn('text-[11.5px] font-black', v === current ? 'text-brand-mid' : 'text-muted')}>{t(v === current ? 'معتمد حاليًا' : 'سابق')}</span>
-              <button type="button" onClick={() => setViewing(v)} className="px-2 text-[12.5px] font-extrabold text-brand">
+              <span className={cn('text-[11.5px] font-black', v === current ? 'text-brand-mid' : 'text-muted')}>
+                {t(v === current ? 'معتمد حاليًا' : 'سابق')}
+              </span>
+              <button
+                type="button"
+                onClick={() => setViewing(v)}
+                className="px-2 text-[12.5px] font-extrabold text-brand"
+              >
                 {t('عرض')}
               </button>
             </div>
@@ -108,11 +146,15 @@ export function ContractTermsPage() {
             <p className="text-[16px] font-black text-title">
               {t('الإصدار')} {viewing.version} · {dmyOf(viewing.date)}
             </p>
-            <p className={cn('mt-1 text-[12px] font-extrabold', viewing === current ? 'text-brand-mid' : 'text-muted')}>{t(viewing === current ? 'معتمد حاليًا' : 'سابق')}</p>
+            <p className={cn('mt-1 text-[12px] font-extrabold', viewing === current ? 'text-brand-mid' : 'text-muted')}>
+              {t(viewing === current ? 'معتمد حاليًا' : 'سابق')}
+            </p>
             <div className="mt-3">
               <TermsText text={viewing.text} />
             </div>
-            {viewing.file && <FileButton className="mt-3" file={{ localPath: viewing.file }} label={docDisplayName(viewing.file)} />}
+            {viewing.file && (
+              <FileButton className="mt-3" file={{ localPath: viewing.file }} label={docDisplayName(viewing.file)} />
+            )}
           </div>
         )}
       </Sheet>
@@ -133,7 +175,15 @@ export function ContractTermsPage() {
   )
 }
 
-function TermsEditor({ kind, current, onSaved }: { kind: TermsKind; current: TermsVersion | null; onSaved: (v: TermsVersion) => void }) {
+function TermsEditor({
+  kind,
+  current,
+  onSaved,
+}: {
+  kind: TermsKind
+  current: TermsVersion | null
+  onSaved: (v: TermsVersion) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const area = useRef<HTMLTextAreaElement>(null)
@@ -169,12 +219,17 @@ function TermsEditor({ kind, current, onSaved }: { kind: TermsKind; current: Ter
     const pos = el.selectionStart
     const start = text.lastIndexOf('\n', pos - 1) + 1
     const p = make(start)
-    if (text.slice(start).startsWith(p)) apply(text.slice(0, start) + text.slice(start + p.length), Math.max(start, pos - p.length))
+    if (text.slice(start).startsWith(p))
+      apply(text.slice(0, start) + text.slice(start + p.length), Math.max(start, pos - p.length))
     else apply(text.slice(0, start) + p + text.slice(start), pos + p.length)
   }
   // رقم السطر التالي: بعد آخر «N. » فوقه.
   const numberFor = (start: number) => {
-    const above = text.slice(0, Math.max(0, start - 1)).split('\n').pop() ?? ''
+    const above =
+      text
+        .slice(0, Math.max(0, start - 1))
+        .split('\n')
+        .pop() ?? ''
     const m = /^(\d+)\. /.exec(above)
     return `${m ? Number(m[1]) + 1 : 1}. `
   }
@@ -210,7 +265,15 @@ function TermsEditor({ kind, current, onSaved }: { kind: TermsKind; current: Ter
 
   const tool = (label: string, Icon: typeof Bold, onClick: () => void, testid?: string) => (
     // mousedown بلا أثر: يبقى المؤشر والتحديد في خانة الكتابة.
-    <button type="button" title={t(label)} aria-label={t(label)} data-testid={testid} onMouseDown={(e) => e.preventDefault()} onClick={onClick} className="grid size-9 place-items-center rounded-inner text-brand hover:bg-white">
+    <button
+      type="button"
+      title={t(label)}
+      aria-label={t(label)}
+      data-testid={testid}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className="grid size-9 place-items-center rounded-inner text-brand hover:bg-white"
+    >
       <Icon className="size-[18px]" />
     </button>
   )
@@ -247,7 +310,9 @@ function TermsEditor({ kind, current, onSaved }: { kind: TermsKind; current: Ter
           )}
         </div>
       )}
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         data-testid="terms-save"

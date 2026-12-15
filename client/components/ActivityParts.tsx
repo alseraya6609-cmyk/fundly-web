@@ -20,7 +20,17 @@ import { Confirm } from './Confirm'
 const input =
   'h-11 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
 
-function Title({ children, count, onAdd, addLabel }: { children: string; count?: number; onAdd?: () => void; addLabel?: string }) {
+function Title({
+  children,
+  count,
+  onAdd,
+  addLabel,
+}: {
+  children: string
+  count?: number
+  onAdd?: () => void
+  addLabel?: string
+}) {
   const { t } = useI18n()
   return (
     <div className="mb-2 flex items-center justify-between gap-2">
@@ -30,7 +40,11 @@ function Title({ children, count, onAdd, addLabel }: { children: string; count?:
         {count !== undefined && <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{count}</span>}
       </p>
       {onAdd && (
-        <button type="button" onClick={onAdd} className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand">
+        <button
+          type="button"
+          onClick={onAdd}
+          className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
+        >
           <Plus className="size-4" />
           {t(addLabel ?? 'إضافة')}
         </button>
@@ -42,10 +56,23 @@ function Title({ children, count, onAdd, addLabel }: { children: string; count?:
 const fail = (e: unknown) => (e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
 
 /** «تعديل البيانات» للنشاط. */
-export function ActivityEditSheet({ asset, onClose, onDone }: { asset: Asset; onClose: () => void; onDone: (m: string) => void }) {
+export function ActivityEditSheet({
+  asset,
+  onClose,
+  onDone,
+}: {
+  asset: Asset
+  onClose: () => void
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
-  const [v, setV] = useState({ title: asset.title, location: asset.location_or_type ?? '', owner: asset.owner ?? '', description: asset.description ?? '' })
+  const [v, setV] = useState({
+    title: asset.title,
+    location: asset.location_or_type ?? '',
+    owner: asset.owner ?? '',
+    description: asset.description ?? '',
+  })
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -54,7 +81,13 @@ export function ActivityEditSheet({ asset, onClose, onDone }: { asset: Asset; on
     <label className="flex flex-col gap-1">
       <span className="text-[12px] font-bold text-sub">{t(label)}</span>
       {area ? (
-        <textarea dir="auto" rows={3} value={v[k]} onChange={(e) => set(k, e.target.value)} className={`${input} h-auto min-h-20 py-2.5`} />
+        <textarea
+          dir="auto"
+          rows={3}
+          value={v[k]}
+          onChange={(e) => set(k, e.target.value)}
+          className={`${input} h-auto min-h-20 py-2.5`}
+        />
       ) : (
         <input dir="auto" value={v[k]} onChange={(e) => set(k, e.target.value)} className={input} />
       )}
@@ -83,16 +116,38 @@ export function ActivityEditSheet({ asset, onClose, onDone }: { asset: Asset; on
         {row('owner', 'المالك')}
         {row('description', 'الوصف العام', true)}
       </div>
-      <button type="button" onClick={() => (setError(''), setConfirming(true))} className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        onClick={() => (setError(''), setConfirming(true))}
+        className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+      >
         {t('حفظ التعديل')}
       </button>
-      <Confirm open={confirming} title="تأكيد التعديل" message={t('هل تريد حفظ التعديل؟')} busy={busy} error={error} onConfirm={save} onCancel={() => setConfirming(false)} />
+      <Confirm
+        open={confirming}
+        title="تأكيد التعديل"
+        message={t('هل تريد حفظ التعديل؟')}
+        busy={busy}
+        error={error}
+        onConfirm={save}
+        onCancel={() => setConfirming(false)}
+      />
     </Sheet>
   )
 }
 
 /** «الفروع» للنشاط الرئيسي. */
-export function ActivityBranches({ branches, editable, onOpen, onAdd }: { branches: Asset[]; editable: boolean; onOpen: (id: string) => void; onAdd: () => void }) {
+export function ActivityBranches({
+  branches,
+  editable,
+  onOpen,
+  onAdd,
+}: {
+  branches: Asset[]
+  editable: boolean
+  onOpen: (id: string) => void
+  onAdd: () => void
+}) {
   const { t } = useI18n()
   return (
     <div className="mt-5">
@@ -100,17 +155,26 @@ export function ActivityBranches({ branches, editable, onOpen, onAdd }: { branch
         الفروع
       </Title>
       {branches.length === 0 ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t('لا توجد فروع بعد — اضغط + المقابل لعنوان «الفروع» لإضافة فرع.')}</p>
+        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">
+          {t('لا توجد فروع بعد — اضغط + المقابل لعنوان «الفروع» لإضافة فرع.')}
+        </p>
       ) : (
         <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
           {branches.map((b) => (
-            <button key={b.id} type="button" onClick={() => onOpen(b.id)} className="card-inner flex items-center gap-2 px-3 py-2.5 text-start hover:ring-1 hover:ring-brand">
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => onOpen(b.id)}
+              className="card-inner flex items-center gap-2 px-3 py-2.5 text-start hover:ring-1 hover:ring-brand"
+            >
               <GitBranch className="size-4 shrink-0 text-brand" />
               <span className="min-w-0 flex-1">
                 <span dir="auto" className="block truncate text-[13px] font-extrabold text-title">
                   {b.title}
                 </span>
-                <span className="block text-[11px] text-muted">{[t(b.sub_type), b.location_or_type, t(b.status)].filter(Boolean).join(' · ')}</span>
+                <span className="block text-[11px] text-muted">
+                  {[t(b.sub_type), b.location_or_type, t(b.status)].filter(Boolean).join(' · ')}
+                </span>
               </span>
             </button>
           ))}
@@ -140,7 +204,19 @@ function fromInput(iso: string) {
   return `${d}/${m}/${y}`
 }
 
-function EmployeeForm({ assetId, existing, index, onClose, onDone }: { assetId: string; existing?: Employee; index?: number; onClose: () => void; onDone: (m: string) => void }) {
+function EmployeeForm({
+  assetId,
+  existing,
+  index,
+  onClose,
+  onDone,
+}: {
+  assetId: string
+  existing?: Employee
+  index?: number
+  onClose: () => void
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [v, setV] = useState<Employee>(() => Object.fromEntries(EMPLOYEE_KEYS.map((k) => [k, existing?.[k] ?? ''])))
@@ -154,11 +230,28 @@ function EmployeeForm({ assetId, existing, index, onClose, onDone }: { assetId: 
         {k === 'الاسم' && <span className="text-danger"> *</span>}
       </span>
       {extra?.area ? (
-        <textarea dir="auto" rows={2} value={v[k]} onChange={(e) => setV((x) => ({ ...x, [k]: e.target.value }))} className={`${input} h-auto min-h-16 py-2.5`} />
+        <textarea
+          dir="auto"
+          rows={2}
+          value={v[k]}
+          onChange={(e) => setV((x) => ({ ...x, [k]: e.target.value }))}
+          className={`${input} h-auto min-h-16 py-2.5`}
+        />
       ) : extra?.type === 'date' ? (
-        <input type="date" value={toInput(v[k])} onChange={(e) => setV((x) => ({ ...x, [k]: fromInput(e.target.value) }))} className={input} />
+        <input
+          type="date"
+          value={toInput(v[k])}
+          onChange={(e) => setV((x) => ({ ...x, [k]: fromInput(e.target.value) }))}
+          className={input}
+        />
       ) : (
-        <input dir={extra?.type === 'tel' ? 'ltr' : 'auto'} inputMode={extra?.type === 'tel' ? 'tel' : undefined} value={v[k]} onChange={(e) => setV((x) => ({ ...x, [k]: e.target.value }))} className={input} />
+        <input
+          dir={extra?.type === 'tel' ? 'ltr' : 'auto'}
+          inputMode={extra?.type === 'tel' ? 'tel' : undefined}
+          value={v[k]}
+          onChange={(e) => setV((x) => ({ ...x, [k]: e.target.value }))}
+          className={input}
+        />
       )}
     </label>
   )
@@ -201,8 +294,15 @@ function EmployeeForm({ assetId, existing, index, onClose, onDone }: { assetId: 
         {field('تاريخ التعيين', { type: 'date' })}
         {field('المستندات', { area: true })}
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-      <button type="button" disabled={busy} onClick={save} className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={save}
+        className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+      >
         {t(busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : '+ إضافة')}
       </button>
     </Sheet>
@@ -210,7 +310,17 @@ function EmployeeForm({ assetId, existing, index, onClose, onDone }: { assetId: 
 }
 
 /** «الموظفون» في النشاط أو الفرع. */
-export function ActivityEmployees({ asset, editable, canRemove, onDone }: { asset: Asset; editable: boolean; canRemove: boolean; onDone: (m: string) => void }) {
+export function ActivityEmployees({
+  asset,
+  editable,
+  canRemove,
+  onDone,
+}: {
+  asset: Asset
+  editable: boolean
+  canRemove: boolean
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const list = employeesOf(asset)
@@ -248,7 +358,9 @@ export function ActivityEmployees({ asset, editable, canRemove, onDone }: { asse
         الموظفون
       </Title>
       {list.length === 0 ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t('لا يوجد موظفون بعد — اضغط + المقابل لعنوان القسم لإضافة موظف.')}</p>
+        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">
+          {t('لا يوجد موظفون بعد — اضغط + المقابل لعنوان القسم لإضافة موظف.')}
+        </p>
       ) : (
         <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
           {list.map((e, i) => (
@@ -259,7 +371,14 @@ export function ActivityEmployees({ asset, editable, canRemove, onDone }: { asse
                   {e['الاسم'] || '—'}
                 </span>
                 <span dir="auto" className="block text-[11px] text-muted">
-                  {[e['الوظيفة'], e['الجنسية'], e['الجوال'], e['تاريخ التعيين'] && `${t('تاريخ التعيين')}: ${e['تاريخ التعيين']}`].filter(Boolean).join(' · ')}
+                  {[
+                    e['الوظيفة'],
+                    e['الجنسية'],
+                    e['الجوال'],
+                    e['تاريخ التعيين'] && `${t('تاريخ التعيين')}: ${e['تاريخ التعيين']}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
                 {e['المستندات'] && (
                   <span dir="auto" className="block text-[11px] text-sub">
@@ -268,12 +387,22 @@ export function ActivityEmployees({ asset, editable, canRemove, onDone }: { asse
                 )}
               </span>
               {editable && (
-                <button type="button" aria-label={t('تعديل')} onClick={() => setForm({ existing: e, index: i })} className="grid size-8 place-items-center rounded-full text-sub hover:bg-line hover:text-brand">
+                <button
+                  type="button"
+                  aria-label={t('تعديل')}
+                  onClick={() => setForm({ existing: e, index: i })}
+                  className="grid size-8 place-items-center rounded-full text-sub hover:bg-line hover:text-brand"
+                >
                   <Pencil className="size-4" />
                 </button>
               )}
               {editable && canRemove && (
-                <button type="button" aria-label={t('حذف')} onClick={() => (setError(''), setRemoving(i))} className="grid size-8 place-items-center rounded-full text-danger hover:bg-danger-soft">
+                <button
+                  type="button"
+                  aria-label={t('حذف')}
+                  onClick={() => (setError(''), setRemoving(i))}
+                  className="grid size-8 place-items-center rounded-full text-danger hover:bg-danger-soft"
+                >
                   <Trash2 className="size-4" />
                 </button>
               )}

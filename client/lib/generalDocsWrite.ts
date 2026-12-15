@@ -30,7 +30,9 @@ function parseList(value: unknown): Raw[] {
   }
   if (list == null) return []
   if (!Array.isArray(list)) throw new StoreError('تعذّرت قراءة «عام» — نفّذ ذلك من التطبيق')
-  return list.filter((x): x is Raw => !!x && typeof x === 'object' && 'id' in x).map((x) => ({ ...x, id: String(x.id) }))
+  return list
+    .filter((x): x is Raw => !!x && typeof x === 'object' && 'id' in x)
+    .map((x) => ({ ...x, id: String(x.id) }))
 }
 
 const parentOf = (item: Raw) => (item.parentId == null || item.parentId === '' ? null : String(item.parentId))
@@ -79,7 +81,9 @@ export async function moveGeneralItems(ids: string[], targetId: string | null) {
     if (targetId && blocked.has(targetId)) throw new StoreError('لا يمكن نقل المجلد إلى داخله')
     const moving = new Set(movable.filter((id) => all.some((x) => x.id === id)))
     if (!moving.size) throw new StoreError('العنصر لم يعد موجودًا — حدّث الصفحة')
-    const taken = new Set(all.filter((x) => parentOf(x) === targetId && !moving.has(x.id)).map((x) => String(x.name).trim().toLowerCase()))
+    const taken = new Set(
+      all.filter((x) => parentOf(x) === targetId && !moving.has(x.id)).map((x) => String(x.name).trim().toLowerCase()),
+    )
     const next = all.map((x) => {
       if (!moving.has(x.id)) return x
       const name = uniqueName(String(x.name), taken)
@@ -95,10 +99,13 @@ async function copyStoredFile(path: string): Promise<string> {
   const old = fileNameOf(path)
   if (!old) return ''
   const { data, error } = await supabase.storage.from(FILES_BUCKET).download(fileKey(old))
-  if (error || !data) throw new StoreError('تعذّر نسخ الملف «' + old.replace(/^\d{10,}_/, '') + '» — افتحه من التطبيق مرة ثم أعد المحاولة')
+  if (error || !data)
+    throw new StoreError('تعذّر نسخ الملف «' + old.replace(/^\d{10,}_/, '') + '» — افتحه من التطبيق مرة ثم أعد المحاولة')
   await new Promise((r) => setTimeout(r, 2))
   const name = `${Date.now()}_${old.replace(/^\d+_/, '')}`
-  const { error: upError } = await supabase.storage.from(FILES_BUCKET).upload(fileKey(name), data, { upsert: false, contentType: data.type || undefined })
+  const { error: upError } = await supabase.storage
+    .from(FILES_BUCKET)
+    .upload(fileKey(name), data, { upsert: false, contentType: data.type || undefined })
   if (upError) throw upError
   return name
 }
@@ -110,7 +117,12 @@ export async function copyGeneralItems(ids: string[], targetId: string | null, c
   const { data: auth } = await supabase.auth.getUser()
   const uid = auth.user?.id
   if (!uid) throw new StoreError('سجّل الدخول أولًا')
-  const { data: row, error } = await supabase.from('fundly_user_store').select('value').eq('user_id', uid).eq('key', KEY).maybeSingle()
+  const { data: row, error } = await supabase
+    .from('fundly_user_store')
+    .select('value')
+    .eq('user_id', uid)
+    .eq('key', KEY)
+    .maybeSingle()
   if (error) throw error
   let snapshot: Raw[] = []
   if (row) {
@@ -120,7 +132,12 @@ export async function copyGeneralItems(ids: string[], targetId: string | null, c
       throw e instanceof StoreError ? e : new StoreError('تعذّرت قراءة «عام» — نفّذ ذلك من التطبيق')
     }
   }
-  if (targetId && copyable.some((id) => snapshot.find((x) => x.id === id)?.type === 'folder' && descendantsOf(snapshot, id).has(targetId)))
+  if (
+    targetId &&
+    copyable.some(
+      (id) => snapshot.find((x) => x.id === id)?.type === 'folder' && descendantsOf(snapshot, id).has(targetId),
+    )
+  )
     throw new StoreError('لا يمكن نسخ المجلد إلى داخله')
   const copies: Raw[] = []
   let seq = Date.now() * 1000
@@ -129,9 +146,12 @@ export async function copyGeneralItems(ids: string[], targetId: string | null, c
     const path = source.path ? await copyStoredFile(String(source.path)) : ''
     const copy: Raw = { ...source, id: String(seq++), name, path, parentId: parent, createdAt: now }
     copies.push(copy)
-    for (const child of snapshot.filter((x) => parentOf(x) === source.id)) await copyTree(child, copy.id, String(child.name))
+    for (const child of snapshot.filter((x) => parentOf(x) === source.id))
+      await copyTree(child, copy.id, String(child.name))
   }
-  const taken = new Set(snapshot.filter((x) => parentOf(x) === targetId).map((x) => String(x.name).trim().toLowerCase()))
+  const taken = new Set(
+    snapshot.filter((x) => parentOf(x) === targetId).map((x) => String(x.name).trim().toLowerCase()),
+  )
   for (const id of copyable) {
     const item = snapshot.find((x) => x.id === id)
     if (!item) continue
@@ -141,7 +161,10 @@ export async function copyGeneralItems(ids: string[], targetId: string | null, c
     await copyTree(item, targetId, name)
   }
   if (!copies.length) return
-  await mutateStore(KEY, (current) => ({ t: current?.t ?? 's', v: JSON.stringify([...parseList(current?.v), ...copies]) }))
+  await mutateStore(KEY, (current) => ({
+    t: current?.t ?? 's',
+    v: JSON.stringify([...parseList(current?.v), ...copies]),
+  }))
   // تذكير الانتهاء لكل نسخة لها تاريخ وتذكير (_syncReminder).
   const reminders: Reminder[] = []
   for (const c of copies) {
@@ -182,7 +205,9 @@ export async function copyFileToGeneral(
   const { data, error } = await supabase.storage.from(bucket).download(key)
   if (error || !data) throw new StoreError('تعذّر تنزيل الملف — افتحه من التطبيق مرة ثم أعد المحاولة')
   const stored = `${Date.now()}_${fileName.replace(/^\d+_/, '').replace(/[\\/:*?"<>|]/g, '_')}`
-  const { error: upError } = await supabase.storage.from(FILES_BUCKET).upload(fileKey(stored), data, { upsert: false, contentType: data.type || undefined })
+  const { error: upError } = await supabase.storage
+    .from(FILES_BUCKET)
+    .upload(fileKey(stored), data, { upsert: false, contentType: data.type || undefined })
   if (upError) throw upError
   const image = /\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(stored)
   await mutateStore(KEY, (current) => {
@@ -206,12 +231,19 @@ export async function copyFileToGeneral(
  * يقرؤه التطبيق كأول فقرة) — والملاحظة الجديدة تُحفظ في مجلد «ملاحظات».
  * الاسم غير مكرر في مكانه: «مجلد جديد»، «مجلد جديد (2)»…
  */
-export async function addGeneralItem(item: { type: 'folder' | 'file' | 'image' | 'note'; name: string; path?: string; text?: string; parentId: string | null }) {
+export async function addGeneralItem(item: {
+  type: 'folder' | 'file' | 'image' | 'note'
+  name: string
+  path?: string
+  text?: string
+  parentId: string | null
+}) {
   const parentId = item.type === 'note' ? NOTES_FOLDER_ID : item.parentId
   await mutateStore(KEY, (current) => {
     const all = parseList(current?.v)
     const taken = new Set(all.filter((x) => parentOf(x) === parentId).map((x) => String(x.name).trim().toLowerCase()))
-    const base = item.name.trim() || (item.type === 'folder' ? 'مجلد جديد' : item.type === 'note' ? 'ملاحظة' : 'ملف جديد')
+    const base =
+      item.name.trim() || (item.type === 'folder' ? 'مجلد جديد' : item.type === 'note' ? 'ملاحظة' : 'ملف جديد')
     const entry: Raw = {
       id: String(Date.now() * 1000),
       type: item.type,

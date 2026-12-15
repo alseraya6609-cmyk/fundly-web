@@ -154,11 +154,7 @@ async function loadUserHidden(user: User): Promise<Set<string>> {
 }
 
 async function loadProfile(user: User): Promise<Profile | null> {
-  const { data } = await supabase
-    .from('profiles')
-    .select('fnd_id, display_name, phone')
-    .eq('id', user.id)
-    .maybeSingle()
+  const { data } = await supabase.from('profiles').select('fnd_id, display_name, phone').eq('id', user.id).maybeSingle()
   return (data as Profile) ?? null
 }
 
@@ -201,7 +197,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setUserHidden(new Set())
       return
     }
-    const [acc, prof, hid, mine] = await Promise.all([loadAccount(current), loadProfile(current), loadHidden(), loadUserHidden(current).catch(() => new Set<string>())])
+    const [acc, prof, hid, mine] = await Promise.all([
+      loadAccount(current),
+      loadProfile(current),
+      loadHidden(),
+      loadUserHidden(current).catch(() => new Set<string>()),
+    ])
     if (acc?.forcedOut) {
       // أخرجته الإدارة من كل أجهزته: الدخول من جديد يجعل آخر دخول أحدث.
       await supabase.auth.signOut()
@@ -253,7 +254,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') setUser(null)
       // لا يُعتمد دخول جديد من هنا (رمز الاستعادة/التفعيل): adopt يفحصه أولًا.
-      if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') setUser((prev) => (prev ? session?.user ?? null : prev))
+      if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED')
+        setUser((prev) => (prev ? (session?.user ?? null) : prev))
     })
     return () => {
       alive = false
@@ -311,8 +313,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const cfg = await loadConfig()
         if (cfg?.policy_version) {
           await supabase
-            .rpc('fundly_accept_policy', { p_version: cfg.policy_version, p_platform: 'web', p_app_version: `web ${WEB_VERSION}` })
-            .then(() => undefined, () => undefined)
+            .rpc('fundly_accept_policy', {
+              p_version: cfg.policy_version,
+              p_platform: 'web',
+              p_app_version: `web ${WEB_VERSION}`,
+            })
+            .then(
+              () => undefined,
+              () => undefined,
+            )
         }
       }
       setUser(current)
@@ -345,8 +354,36 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(() => load(user), [load, user])
 
   const value = useMemo<Ctx>(
-    () => ({ ready, user, profile, config, account, policyAccepted, hidden, adminHidden, signIn, adopt, signOut, acceptPolicy, refresh }),
-    [ready, user, profile, config, account, policyAccepted, hidden, adminHidden, signIn, adopt, signOut, acceptPolicy, refresh],
+    () => ({
+      ready,
+      user,
+      profile,
+      config,
+      account,
+      policyAccepted,
+      hidden,
+      adminHidden,
+      signIn,
+      adopt,
+      signOut,
+      acceptPolicy,
+      refresh,
+    }),
+    [
+      ready,
+      user,
+      profile,
+      config,
+      account,
+      policyAccepted,
+      hidden,
+      adminHidden,
+      signIn,
+      adopt,
+      signOut,
+      acceptPolicy,
+      refresh,
+    ],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

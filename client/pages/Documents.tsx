@@ -22,11 +22,29 @@ import {
 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
-import { DOC_MODULES, daysLeft, hasFile, isExpired, isExpiringSoon, needsFollowup, parseDate, useDocuments, type AppDocument, type GeneralDoc } from '@/lib/documents'
+import {
+  DOC_MODULES,
+  daysLeft,
+  hasFile,
+  isExpired,
+  isExpiringSoon,
+  needsFollowup,
+  parseDate,
+  useDocuments,
+  type AppDocument,
+  type GeneralDoc,
+} from '@/lib/documents'
 import { cn, date, matches } from '@/lib/format'
 import { Chevron, Chip, Empty, IconBadge, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
 import { useQueryClient } from '@tanstack/react-query'
-import { NOTES_FOLDER_ID, addGeneralItem, copyFileToGeneral, copyGeneralItems, descendantsOf, moveGeneralItems } from '@/lib/generalDocsWrite'
+import {
+  NOTES_FOLDER_ID,
+  addGeneralItem,
+  copyFileToGeneral,
+  copyGeneralItems,
+  descendantsOf,
+  moveGeneralItems,
+} from '@/lib/generalDocsWrite'
 import { useAssets, usePeople, useShared } from '@/lib/data'
 import { FileError, uploadDeviceFile } from '@/lib/files'
 import { namedFile } from '@/components/DocName'
@@ -49,7 +67,9 @@ function ExpiryBadge({ doc }: { doc: AppDocument }) {
   if (!doc.expiry) return null
   const left = daysLeft(doc.expiry) ?? 0
   if (isExpired(doc))
-    return <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-bold text-danger">{t('منتهي')}</span>
+    return (
+      <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-bold text-danger">{t('منتهي')}</span>
+    )
   if (isExpiringSoon(doc))
     return (
       <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-bold text-gold-dark">
@@ -76,7 +96,8 @@ export default function Documents() {
   const visibleDocs = docs.filter((d) => visibleModules.includes(d.module as (typeof DOC_MODULES)[number]))
   // «أنا» (الالتزامات الشخصية) قسم داخل «الأشخاص» بدل مربع مستقل.
   const meInPeople = visibleModules.includes(PEOPLE) && visibleModules.includes(PERSONAL)
-  const inModule = (d: AppDocument, m: string) => d.module === m || (meInPeople && m === PEOPLE && d.module === PERSONAL)
+  const inModule = (d: AppDocument, m: string) =>
+    d.module === m || (meInPeople && m === PEOPLE && d.module === PERSONAL)
   const tiles = visibleModules.filter((m) => !(meInPeople && m === PERSONAL))
   const followups = visibleDocs.filter(needsFollowup).length
 
@@ -103,7 +124,13 @@ export default function Documents() {
 
   return (
     <div>
-      <PageHeader icon={FileText} color="#0A5A50" title="المستندات" subtitle="كل المستندات منظّمة ومرتّبة حسب القسم" back={false} />
+      <PageHeader
+        icon={FileText}
+        color="#0A5A50"
+        title="المستندات"
+        subtitle="كل المستندات منظّمة ومرتّبة حسب القسم"
+        back={false}
+      />
 
       {browsing && (
         <div className="relative mb-4 overflow-hidden rounded-card bg-brand px-5 py-5 text-white">
@@ -119,15 +146,31 @@ export default function Documents() {
       )}
 
       {notice && (
-        <div role="status" data-testid="docs-notice" className={`mb-3 rounded-inner px-4 py-3 text-[13px] font-bold ${notice.error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand-dark'}`}>
+        <div
+          role="status"
+          data-testid="docs-notice"
+          className={`mb-3 rounded-inner px-4 py-3 text-[13px] font-bold ${notice.error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand-dark'}`}
+        >
           {notice.text}
         </div>
       )}
       <SearchField value={search} onChange={setSearch} placeholder="بحث" />
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <Chip active={!onlyFollowup} label="الكل" icon={LayoutGrid} count={visibleDocs.length} onClick={() => setOnlyFollowup(false)} />
-        <Chip active={onlyFollowup} label="مستندات تحتاج متابعة" icon={FileText} count={followups} onClick={() => setOnlyFollowup(true)} />
+        <Chip
+          active={!onlyFollowup}
+          label="الكل"
+          icon={LayoutGrid}
+          count={visibleDocs.length}
+          onClick={() => setOnlyFollowup(false)}
+        />
+        <Chip
+          active={onlyFollowup}
+          label="مستندات تحتاج متابعة"
+          icon={FileText}
+          count={followups}
+          onClick={() => setOnlyFollowup(true)}
+        />
       </div>
 
       {loading ? (
@@ -141,13 +184,22 @@ export default function Documents() {
               const n = visibleDocs.filter((d) => inModule(d, m)).length
               const late = visibleDocs.filter((d) => inModule(d, m) && needsFollowup(d)).length
               return (
-                <button key={m} type="button" onClick={() => setModule(m)} className="card flex items-center gap-3 p-4 text-start hover:bg-line/70">
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setModule(m)}
+                  className="card flex items-center gap-3 p-4 text-start hover:bg-line/70"
+                >
                   <IconBadge icon={look.icon} color={look.color} size={42} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-extrabold leading-snug text-title">{t(look.label)}</p>
                     <p className="text-[11px] text-muted">
                       {n} {t('مستند')}
-                      {late ? <span className="ms-1 font-bold text-gold-dark">· {late} {t('تحتاج متابعة')}</span> : null}
+                      {late ? (
+                        <span className="ms-1 font-bold text-gold-dark">
+                          · {late} {t('تحتاج متابعة')}
+                        </span>
+                      ) : null}
                     </p>
                   </div>
                 </button>
@@ -160,7 +212,11 @@ export default function Documents() {
         <>
           {module && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setModule(null)} className="text-[13px] font-bold text-brand underline">
+              <button
+                type="button"
+                onClick={() => setModule(null)}
+                className="text-[13px] font-bold text-brand underline"
+              >
                 {t('كل الأقسام')}
               </button>
               <Chevron className="size-4" />
@@ -174,7 +230,9 @@ export default function Documents() {
           ) : (
             sections.map(([section, items]) => (
               <div key={section}>
-                <SectionTitle count={items.length}>{t(module ? section : MODULE_LOOK[section]?.label ?? section)}</SectionTitle>
+                <SectionTitle count={items.length}>
+                  {t(module ? section : (MODULE_LOOK[section]?.label ?? section))}
+                </SectionTitle>
                 <div className="grid gap-2 lg:grid-cols-2">
                   {items.map((d) => (
                     <DocCard key={d.key} doc={d} general={general} onNotice={setNotice} />
@@ -198,7 +256,15 @@ const ASSET_CATEGORY: Record<string, string[]> = {
   'المركبات ووسائل النقل': ['equipment'],
 }
 
-function DocsAddButton({ module, folder, onNotice }: { module: string | null; folder: string | null; onNotice: (n: { text: string; error?: boolean }) => void }) {
+function DocsAddButton({
+  module,
+  folder,
+  onNotice,
+}: {
+  module: string | null
+  folder: string | null
+  onNotice: (n: { text: string; error?: boolean }) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -227,7 +293,12 @@ function DocsAddButton({ module, folder, onNotice }: { module: string | null; fo
     try {
       const stored = await uploadDeviceFile(named)
       const image = /^image\//.test(named.type) || /\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(named.name)
-      await addGeneralItem({ type: image ? 'image' : 'file', name: named.name.replace(/\.[^.]+$/, ''), path: stored, parentId: folder })
+      await addGeneralItem({
+        type: image ? 'image' : 'file',
+        name: named.name.replace(/\.[^.]+$/, ''),
+        path: stored,
+        parentId: folder,
+      })
       await done('تمت الإضافة')
     } catch (e) {
       fail(e)
@@ -257,16 +328,35 @@ function DocsAddButton({ module, folder, onNotice }: { module: string | null; fo
     if (!module) return []
     if (module === PERSONAL) return []
     if (module === PEOPLE) {
-      const out: Target[] = [{ key: 'me', label: 'أنا', sub: 'مستند شخصي', to: `/me?add=${encodeURIComponent('مستند')}` }]
-      ;(people.data ?? []).forEach((p, i) => out.push({ key: `p${i}`, label: p.fullName, sub: p.roleTitle || p.categoryName || '', to: `/people?open=${i}&doc=1` }))
+      const out: Target[] = [
+        { key: 'me', label: 'أنا', sub: 'مستند شخصي', to: `/me?add=${encodeURIComponent('مستند')}` },
+      ]
+      ;(people.data ?? []).forEach((p, i) =>
+        out.push({
+          key: `p${i}`,
+          label: p.fullName,
+          sub: p.roleTitle || p.categoryName || '',
+          to: `/people?open=${i}&doc=1`,
+        }),
+      )
       return out
     }
     if (module === 'الالتزامات المشتركة')
-      return (shared.data ?? []).map((e) => ({ key: e.id, label: e.title, sub: e.entry_type, to: `/shared?open=${encodeURIComponent(e.id)}&doc=1` }))
+      return (shared.data ?? []).map((e) => ({
+        key: e.id,
+        label: e.title,
+        sub: e.entry_type,
+        to: `/shared?open=${encodeURIComponent(e.id)}&doc=1`,
+      }))
     const cats = ASSET_CATEGORY[module] ?? []
     return (assets.data ?? [])
       .filter((a) => a.id && cats.includes(a.category))
-      .map((a) => ({ key: a.id!, label: a.title, sub: a.sub_type ?? '', to: `/assets?open=${encodeURIComponent(a.id!)}&doc=1` }))
+      .map((a) => ({
+        key: a.id!,
+        label: a.title,
+        sub: a.sub_type ?? '',
+        to: `/assets?open=${encodeURIComponent(a.id!)}&doc=1`,
+      }))
   }, [module, people.data, shared.data, assets.data])
 
   const press = () => {
@@ -349,7 +439,13 @@ function DocsAddButton({ module, folder, onNotice }: { module: string | null; fo
             className="mt-3 w-full rounded-field border border-line bg-field p-3 text-[14px] text-title outline-none focus:border-brand"
           />
         )}
-        <button type="button" data-testid="general-add-save" disabled={busy} onClick={saveNamed} className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+        <button
+          type="button"
+          data-testid="general-add-save"
+          disabled={busy}
+          onClick={saveNamed}
+          className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        >
           {t('حفظ')}
         </button>
       </Sheet>
@@ -374,7 +470,9 @@ function DocsAddButton({ module, folder, onNotice }: { module: string | null; fo
                 className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60"
               >
                 <span className="min-w-0 flex-1">
-                  <span dir="auto" className="block truncate text-[14px] font-extrabold text-title">{x.label}</span>
+                  <span dir="auto" className="block truncate text-[14px] font-extrabold text-title">
+                    {x.label}
+                  </span>
                   {x.sub && <span className="block truncate text-[11.5px] text-muted">{t(x.sub)}</span>}
                 </span>
                 <Chevron className="size-4" />
@@ -387,7 +485,15 @@ function DocsAddButton({ module, folder, onNotice }: { module: string | null; fo
   )
 }
 
-function DocCard({ doc, general, onNotice }: { doc: AppDocument; general: GeneralDoc[]; onNotice: (n: { text: string; error?: boolean }) => void }) {
+function DocCard({
+  doc,
+  general,
+  onNotice,
+}: {
+  doc: AppDocument
+  general: GeneralDoc[]
+  onNotice: (n: { text: string; error?: boolean }) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [picking, setPicking] = useState(false)
@@ -396,7 +502,11 @@ function DocCard({ doc, general, onNotice }: { doc: AppDocument; general: Genera
     setPicking(false)
     try {
       const fromFile = docDisplayName(doc.localPath || doc.path || '')
-      await copyFileToGeneral({ bucket: doc.bucket, path: doc.path, localPath: doc.localPath }, doc.title || fromFile, target)
+      await copyFileToGeneral(
+        { bucket: doc.bucket, path: doc.path, localPath: doc.localPath },
+        doc.title || fromFile,
+        target,
+      )
       await qc.invalidateQueries({ queryKey: ['store'] })
       onNotice({ text: `${t('تم الحفظ في')} «${path}»` })
     } catch (e) {
@@ -432,14 +542,27 @@ function DocCard({ doc, general, onNotice }: { doc: AppDocument; general: Genera
         {hasFile(doc) && (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <FileButton file={{ bucket: doc.bucket, path: doc.path, localPath: doc.localPath }} />
-            <button type="button" data-testid="doc-save-to-folder" onClick={() => setPicking(true)} className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-bold text-brand ring-1 ring-line hover:bg-brand-soft">
+            <button
+              type="button"
+              data-testid="doc-save-to-folder"
+              onClick={() => setPicking(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-bold text-brand ring-1 ring-line hover:bg-brand-soft"
+            >
               <FolderInput className="size-4" />
               {t('حفظ في مجلد')}
             </button>
           </div>
         )}
       </div>
-      <FolderPicker open={picking} title="حفظ في مجلد" action="حفظ هنا" items={general} exclude={new Set()} onClose={() => setPicking(false)} onPick={saveTo} />
+      <FolderPicker
+        open={picking}
+        title="حفظ في مجلد"
+        action="حفظ هنا"
+        items={general}
+        exclude={new Set()}
+        onClose={() => setPicking(false)}
+        onPick={saveTo}
+      />
     </div>
   )
 }
@@ -489,20 +612,35 @@ function FolderPicker({
         <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
         <div className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-sub">
           {current && (
-            <button type="button" data-testid="folder-picker-back" onClick={() => setCurrent(items.find((i) => i.id === current)?.parentId ?? null)} className="text-brand underline">
+            <button
+              type="button"
+              data-testid="folder-picker-back"
+              onClick={() => setCurrent(items.find((i) => i.id === current)?.parentId ?? null)}
+              className="text-brand underline"
+            >
               {t('رجوع')}
             </button>
           )}
-          <span dir="auto" data-testid="folder-picker-path">{pathOf(current)}</span>
+          <span dir="auto" data-testid="folder-picker-path">
+            {pathOf(current)}
+          </span>
         </div>
         <div className="mt-3 max-h-[45vh] overflow-y-auto">
           {folders.length === 0 ? (
             <p className="py-6 text-center text-[13px] text-muted">{t('لا مجلدات هنا')}</p>
           ) : (
             folders.map((f) => (
-              <button key={f.id} type="button" data-testid="folder-picker-item" onClick={() => setCurrent(f.id)} className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60">
+              <button
+                key={f.id}
+                type="button"
+                data-testid="folder-picker-item"
+                onClick={() => setCurrent(f.id)}
+                className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60"
+              >
                 <Folder className="size-7 shrink-0" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
-                <span dir="auto" className="min-w-0 flex-1 truncate text-[14px] font-bold text-title">{t(f.name)}</span>
+                <span dir="auto" className="min-w-0 flex-1 truncate text-[14px] font-bold text-title">
+                  {t(f.name)}
+                </span>
                 <Chevron className="size-4" />
               </button>
             ))
@@ -647,7 +785,11 @@ function GeneralDocs({
       <SectionTitle>{t('عام')}</SectionTitle>
       {folder && (
         <div className="mb-3 flex items-center gap-2">
-          <button type="button" onClick={() => setFolder(parent)} className="text-[13px] font-bold text-brand underline">
+          <button
+            type="button"
+            onClick={() => setFolder(parent)}
+            className="text-[13px] font-bold text-brand underline"
+          >
             {t('رجوع')}
           </button>
           <Chevron className="size-4" />
@@ -667,8 +809,18 @@ function GeneralDocs({
             // المجلد كبير بلا مستطيل حوله (كمجلدات الجوال)، واسمه وعدد ما فيه تحته.
             if (isFolder)
               return (
-                <div key={item.id} className={cn('relative rounded-inner', dropOn === item.id && 'ring-2 ring-brand')} {...dragProps(item)} {...dropProps(item)}>
-                  <button type="button" data-testid="general-folder" onClick={() => setFolder(item.id)} className="flex w-full flex-col items-center gap-1 rounded-inner p-2 text-center hover:bg-surface">
+                <div
+                  key={item.id}
+                  className={cn('relative rounded-inner', dropOn === item.id && 'ring-2 ring-brand')}
+                  {...dragProps(item)}
+                  {...dropProps(item)}
+                >
+                  <button
+                    type="button"
+                    data-testid="general-folder"
+                    onClick={() => setFolder(item.id)}
+                    className="flex w-full flex-col items-center gap-1 rounded-inner p-2 text-center hover:bg-surface"
+                  >
                     <Folder className="size-20" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
                     <span dir="auto" className="line-clamp-2 break-words text-[13px] font-extrabold text-title">
                       {t(item.name)}
@@ -688,17 +840,29 @@ function GeneralDocs({
                 {...dragProps(item)}
                 className="card relative flex flex-col items-center gap-2 p-4 text-center hover:bg-line/70"
               >
-                <Icon className="size-9" style={{ color: isFolder ? '#F2A93F' : '#0A5A50' }} fill={isFolder ? '#F2A93F33' : 'none'} />
+                <Icon
+                  className="size-9"
+                  style={{ color: isFolder ? '#F2A93F' : '#0A5A50' }}
+                  fill={isFolder ? '#F2A93F33' : 'none'}
+                />
                 <p dir="auto" className="break-words text-[13px] font-extrabold text-title">
                   {t(item.name)}
                 </p>
-                {isFolder && <p className="text-[11px] text-muted">{count} {t('عنصر')}</p>}
+                {isFolder && (
+                  <p className="text-[11px] text-muted">
+                    {count} {t('عنصر')}
+                  </p>
+                )}
                 {isNote && item.data && (
                   <p dir="auto" className="line-clamp-3 text-[11px] text-sub">
                     {noteText(item.data)}
                   </p>
                 )}
-                {expiry && <p className="text-[11px] text-muted">{t('تاريخ الانتهاء')}: {date(expiry)}</p>}
+                {expiry && (
+                  <p className="text-[11px] text-muted">
+                    {t('تاريخ الانتهاء')}: {date(expiry)}
+                  </p>
+                )}
                 {!isFolder && !isNote && item.path && <FileButton file={{ localPath: item.path }} label="فتح" />}
                 {/* «•••» تحت كل صورة وملف: نقل إلى مجلد أو نسخ. */}
                 {options(item)}
@@ -708,7 +872,9 @@ function GeneralDocs({
         </div>
       )}
       <Sheet open={!!menuFor} onClose={() => setMenuFor(null)}>
-        <p dir="auto" className="text-[16px] font-extrabold text-title">{menuFor ? t(menuFor.name) : ''}</p>
+        <p dir="auto" className="text-[16px] font-extrabold text-title">
+          {menuFor ? t(menuFor.name) : ''}
+        </p>
         <div className="mt-3">
           {(
             [

@@ -15,12 +15,20 @@ export class StoreError extends Error {}
  * [change] تستلم القيمة الحالية (null إن لم يوجد المفتاح) وتعيد الجديدة،
  * أو undefined لعدم الكتابة. تعيد ما كُتب (أو null).
  */
-export async function mutateStore(key: string, change: (current: Wrapped | null) => Wrapped | undefined): Promise<Wrapped | null> {
+export async function mutateStore(
+  key: string,
+  change: (current: Wrapped | null) => Wrapped | undefined,
+): Promise<Wrapped | null> {
   const { data: auth } = await supabase.auth.getUser()
   const uid = auth.user?.id
   if (!uid) throw new StoreError('سجّل الدخول أولًا')
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('fundly_user_store').select('value, updated_at').eq('user_id', uid).eq('key', key).maybeSingle()
+    const { data, error } = await supabase
+      .from('fundly_user_store')
+      .select('value, updated_at')
+      .eq('user_id', uid)
+      .eq('key', key)
+      .maybeSingle()
     if (error) throw error
     const row = data as { value: string; updated_at: string } | null
     let current: Wrapped | null = null
@@ -48,7 +56,9 @@ export async function mutateStore(key: string, change: (current: Wrapped | null)
       if (saveError) throw saveError
       if (saved && saved.length) return next
     } else {
-      const { error: insertError } = await supabase.from('fundly_user_store').insert({ user_id: uid, key, value, updated_at: now })
+      const { error: insertError } = await supabase
+        .from('fundly_user_store')
+        .insert({ user_id: uid, key, value, updated_at: now })
       if (!insertError) return next
       if (String((insertError as { code?: string }).code) !== '23505') throw insertError
     }

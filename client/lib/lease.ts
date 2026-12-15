@@ -118,7 +118,17 @@ export const PURPOSES = ['تجاري', 'سكني', 'صناعي', 'مستودع',
 export const ACTIVITY_REMINDERS = ['بلا تذكير', 'قبل أسبوعين', 'قبل شهر', 'قبل شهرين', 'مخصص']
 export const LEGAL_FORMS = ['مؤسسة فردية', 'شركة ذات مسؤولية محدودة', 'شركة مساهمة', 'شركة تضامن', 'فرع شركة', 'أخرى']
 export const LICENSE_CLASSES = ['تاجر', 'وطني']
-export const ACTIVITY_TYPES = ['الخدمات', 'الأنشطة الفورية', 'زراعية', 'التكنولوجيا', 'الحرفية', 'المقاولات', 'المهنية', 'تجارة واستثمار', 'أخرى']
+export const ACTIVITY_TYPES = [
+  'الخدمات',
+  'الأنشطة الفورية',
+  'زراعية',
+  'التكنولوجيا',
+  'الحرفية',
+  'المقاولات',
+  'المهنية',
+  'تجارة واستثمار',
+  'أخرى',
+]
 
 /** activityRequired */
 export const ACTIVITY_REQUIRED: Record<string, string[]> = {
@@ -130,7 +140,12 @@ export const ACTIVITY_REQUIRED: Record<string, string[]> = {
 
 /** _activityMissing: «الحقل (القسم)». */
 export function activityMissing(l: Lease): string[] {
-  const sections: Record<string, string> = { contract: 'عقد الإيجار', license: 'الرخصة', lessor: 'المؤجر', tenant: 'المستأجر' }
+  const sections: Record<string, string> = {
+    contract: 'عقد الإيجار',
+    license: 'الرخصة',
+    lessor: 'المؤجر',
+    tenant: 'المستأجر',
+  }
   const labels: Record<string, string> = {
     [K_TERM]: 'نمط مدة الإيجار',
     [K_START]: 'تاريخ بداية العقد',
@@ -138,13 +153,14 @@ export function activityMissing(l: Lease): string[] {
     [K_TRADE]: 'الاسم التجاري',
     [K_LIC_ISSUE]: 'تاريخ الإصدار',
     [K_LIC_END]: 'تاريخ الانتهاء',
-    'الإسم': 'الإسم',
+    الإسم: 'الإسم',
     'رقم الهاتف': 'رقم الهاتف',
   }
   const out: string[] = []
   for (const [scope, section] of Object.entries(sections)) {
     const store = (l as unknown as Record<string, Row>)[scope]
-    for (const key of ACTIVITY_REQUIRED[scope]) if (!(store[key] ?? '').trim()) out.push(`${labels[key] ?? key} (${section})`)
+    for (const key of ACTIVITY_REQUIRED[scope])
+      if (!(store[key] ?? '').trim()) out.push(`${labels[key] ?? key} (${section})`)
   }
   return out
 }
@@ -209,9 +225,21 @@ export const VEHICLE_CONTRACT_FIELDS: FieldSpec[] = [
 
 /** الإيجار بالساعات: تنبيه عند الانتهاء أو قبله (لا يُطبع في العقد). */
 export const HOURLY_END_ALERT_KEY = 'تنبيه انتهاء الإيجار'
-export const HOURLY_END_ALERT_OPTIONS = ['بدون تنبيه', 'عند الانتهاء', 'قبل 15 دقيقة', 'قبل 30 دقيقة', 'قبل ساعة', 'قبل ساعتين']
+export const HOURLY_END_ALERT_OPTIONS = [
+  'بدون تنبيه',
+  'عند الانتهاء',
+  'قبل 15 دقيقة',
+  'قبل 30 دقيقة',
+  'قبل ساعة',
+  'قبل ساعتين',
+]
 export const hourlyEndAlertMinutes = (v: string | undefined) =>
-  ({ 'عند الانتهاء': 0, 'قبل 15 دقيقة': 15, 'قبل 30 دقيقة': 30, 'قبل ساعة': 60, 'قبل ساعتين': 120 } as Record<string, number>)[(v ?? '').trim()] ?? null
+  (
+    ({ 'عند الانتهاء': 0, 'قبل 15 دقيقة': 15, 'قبل 30 دقيقة': 30, 'قبل ساعة': 60, 'قبل ساعتين': 120 }) as Record<
+      string,
+      number
+    >
+  )[(v ?? '').trim()] ?? null
 
 /** marineTermsFields: المحتويات والتسليم والاستلام والإعادة والقيود ورخصة المشغّل. */
 export const MARINE_TERMS_FIELDS: FieldSpec[] = [
@@ -391,10 +419,25 @@ export function mergeMobileIntoPhone(store: Row) {
   }
 }
 
-export const emptyLease = (): Lease => ({ contract: {}, property: {}, lessor: {}, tenant: {}, representative: {}, license: {}, deposits: [], payments: [], adminFees: [], note: '' })
+export const emptyLease = (): Lease => ({
+  contract: {},
+  property: {},
+  lessor: {},
+  tenant: {},
+  representative: {},
+  license: {},
+  deposits: [],
+  payments: [],
+  adminFees: [],
+  note: '',
+})
 
-const mapOf = (raw: unknown): Row => (raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.fromEntries(Object.entries(raw as Record<string, unknown>).map(([k, v]) => [k, String(v ?? '')])) : {})
-const listOf = (raw: unknown): Row[] => (Array.isArray(raw) ? raw.filter((x) => x && typeof x === 'object' && !Array.isArray(x)).map(mapOf) : [])
+const mapOf = (raw: unknown): Row =>
+  raw && typeof raw === 'object' && !Array.isArray(raw)
+    ? Object.fromEntries(Object.entries(raw as Record<string, unknown>).map(([k, v]) => [k, String(v ?? '')]))
+    : {}
+const listOf = (raw: unknown): Row[] =>
+  Array.isArray(raw) ? raw.filter((x) => x && typeof x === 'object' && !Array.isArray(x)).map(mapOf) : []
 
 /** LeaseContractData.decode */
 export function decodeLease(raw: string | null | undefined): Lease {
@@ -469,8 +512,10 @@ export const adminFeesTaxRate = (l: Lease) => {
   return own > 0 ? own : taxRate(l)
 }
 export const paymentTaxOf = (l: Lease, row: Row) => (rentTaxable(l) ? taxOf(num(row[K.paymentAmount]), taxRate(l)) : 0)
-export const adminFeeTaxOf = (l: Lease, row: Row) => (adminFeesTaxable(l) ? taxOf(num(row[K.adminFeeAmount]), adminFeesTaxRate(l)) : 0)
-export const contractScope = (l: Lease) => ((l.contract[K.contractScope] ?? '').trim() === SCOPE_PAYMENTS_ONLY ? SCOPE_PAYMENTS_ONLY : SCOPE_WITH_FEES)
+export const adminFeeTaxOf = (l: Lease, row: Row) =>
+  adminFeesTaxable(l) ? taxOf(num(row[K.adminFeeAmount]), adminFeesTaxRate(l)) : 0
+export const contractScope = (l: Lease) =>
+  (l.contract[K.contractScope] ?? '').trim() === SCOPE_PAYMENTS_ONLY ? SCOPE_PAYMENTS_ONLY : SCOPE_WITH_FEES
 export const includesAdminFees = (l: Lease) => contractScope(l) === SCOPE_WITH_FEES
 
 export function totals(l: Lease) {
@@ -501,7 +546,8 @@ export function missingRequired(l: Lease): string[] {
     for (const key of VEHICLE_REQUIRED.property) if (!v(l.property, key)) out.push(key)
   }
   if (!v(l.tenant, 'تاريخ انتهاء الهوية')) out.push('تاريخ انتهاء هوية المستأجر')
-  if (!vehicle && !Object.keys(l.license).length) for (const key of CONTRACT_REQUIRED.property) if (!v(l.property, key)) out.push(key)
+  if (!vehicle && !Object.keys(l.license).length)
+    for (const key of CONTRACT_REQUIRED.property) if (!v(l.property, key)) out.push(key)
   if (!v(l.lessor, K.name)) out.push('اسم المؤجر')
   if (!v(l.lessor, 'رقم الهوية')) out.push('رقم هوية المؤجر')
   if (!v(l.lessor, 'تاريخ انتهاء الهوية')) out.push('تاريخ انتهاء هوية المؤجر')
@@ -541,7 +587,8 @@ export function fillPropertyFrom(l: Lease, meta: Row) {
   }
 }
 
-export const isoDay = (d: Date) => `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const isoDay = (d: Date) =>
+  `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const parseDay = (raw: string | undefined | null): Date | null => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec((raw ?? '').trim())
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null
@@ -549,7 +596,9 @@ export const parseDay = (raw: string | undefined | null): Date | null => {
 /** _pretty: يوم/شهر/سنة بصفرين. */
 export const pretty = (iso: string) => {
   const d = parseDay(iso)
-  return d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : iso
+  return d
+    ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+    : iso
 }
 
 /** _syncContractEndDate: النهاية من البداية ونمط المدة. */
@@ -597,9 +646,24 @@ export function rowProblem(fields: FieldSpec[], row: Row): string | null {
 
 /** _sequenceTitle */
 export function sequenceTitle(addLabel: string, n: number): { title: string; note: string } {
-  const fem = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة']
+  const fem = [
+    'الأولى',
+    'الثانية',
+    'الثالثة',
+    'الرابعة',
+    'الخامسة',
+    'السادسة',
+    'السابعة',
+    'الثامنة',
+    'التاسعة',
+    'العاشرة',
+  ]
   const masc = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر']
-  const map: Record<string, [string, boolean]> = { 'تسجيل دفعة': ['الدفعة', true], 'تسجيل رسم إداري': ['الرسم الإداري', false], 'تسجيل تأمين': ['التأمين', false] }
+  const map: Record<string, [string, boolean]> = {
+    'تسجيل دفعة': ['الدفعة', true],
+    'تسجيل رسم إداري': ['الرسم الإداري', false],
+    'تسجيل تأمين': ['التأمين', false],
+  }
   const entry = map[addLabel]
   if (!entry) return { title: addLabel, note: '' }
   const [noun, feminine] = entry
@@ -612,9 +676,36 @@ export function sequenceTitle(addLabel: string, n: number): { title: string; not
 
 /** التوزيع التلقائي: دفعات متساوية والفرق على الأخيرة. */
 /** «مخصص (بالسنوات)» = 0: كل عدد من السنوات يُكتب. */
-export const DISTRIBUTE_PERIODS: Record<string, number> = { شهري: 1, 'كل شهرين': 2, 'ربع سنوي': 3, 'نصف سنوي': 6, سنوي: 12, 'مخصص (بالسنوات)': 0 }
-const ORDINALS = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة', 'الحادية عشرة', 'الثانية عشرة']
-export function distribute(total: number, count: number, period: string, first: Date, method: string, years = 1): Row[] {
+export const DISTRIBUTE_PERIODS: Record<string, number> = {
+  شهري: 1,
+  'كل شهرين': 2,
+  'ربع سنوي': 3,
+  'نصف سنوي': 6,
+  سنوي: 12,
+  'مخصص (بالسنوات)': 0,
+}
+const ORDINALS = [
+  'الأولى',
+  'الثانية',
+  'الثالثة',
+  'الرابعة',
+  'الخامسة',
+  'السادسة',
+  'السابعة',
+  'الثامنة',
+  'التاسعة',
+  'العاشرة',
+  'الحادية عشرة',
+  'الثانية عشرة',
+]
+export function distribute(
+  total: number,
+  count: number,
+  period: string,
+  first: Date,
+  method: string,
+  years = 1,
+): Row[] {
   const step = DISTRIBUTE_PERIODS[period] === 0 ? years * 12 : (DISTRIBUTE_PERIODS[period] ?? 1)
   const base = Math.floor((total / count) * 100) / 100
   const rows: Row[] = []
@@ -666,7 +757,10 @@ export function shareText(l: Lease): string {
     if (!filled.length) return
     out.push(`— ${title} —`)
     // المرفق باسمه فقط — بلا المسار الطويل ولا الامتداد.
-    const shown = (v: string) => (!v.includes('\n') && /\.[A-Za-z0-9]{2,5}$/.test(v.trim()) && (/[\\/]/.test(v) || /^\d{10,}_/.test(v.trim())) ? docDisplayName(v) : v)
+    const shown = (v: string) =>
+      !v.includes('\n') && /\.[A-Za-z0-9]{2,5}$/.test(v.trim()) && (/[\\/]/.test(v) || /^\d{10,}_/.test(v.trim()))
+        ? docDisplayName(v)
+        : v
     for (const [k, v] of filled) out.push(`${k === K.mobile ? K.phone : k}: ${shown(v)}`)
     out.push('')
   }
@@ -679,7 +773,8 @@ export function shareText(l: Lease): string {
   delete contract[K.leaseReminderDays]
   section('بيانات عقد الإيجار', contract)
   const license = { ...l.license }
-  for (const key of [K.licenseReminder, K.licenseReminderDays, K.leaseReminder, K.leaseReminderDays]) delete license[key]
+  for (const key of [K.licenseReminder, K.licenseReminderDays, K.leaseReminder, K.leaseReminderDays])
+    delete license[key]
   section('بيانات الرخصة', license)
   section('بيانات العقار', propertyForPrint(l.property))
   section('بيانات المؤجر', l.lessor)
@@ -687,14 +782,19 @@ export function shareText(l: Lease): string {
   if (hasRepresentative(l)) section('بيانات ممثل المستأجر', l.representative)
   if (l.deposits.length) {
     out.push('— قيمة التأمين على العين —')
-    for (const r of l.deposits) out.push(`${r[K.depositAmount] ?? ''} · ${r[K.collectMethod] ?? ''} · ${r['تاريخ تحصيل التأمين'] ?? ''} · إيصال ${r['رقم الإيصال'] ?? ''}`)
+    for (const r of l.deposits)
+      out.push(
+        `${r[K.depositAmount] ?? ''} · ${r[K.collectMethod] ?? ''} · ${r['تاريخ تحصيل التأمين'] ?? ''} · إيصال ${r['رقم الإيصال'] ?? ''}`,
+      )
     out.push('')
   }
   if (l.payments.length) {
     out.push('— طريقة سداد دفعات الإيجار —')
     for (const r of l.payments) {
       const tax = paymentTaxOf(l, r)
-      out.push(`${r[K.paymentFee] ?? ''}: ${r[K.paymentAmount] ?? ''}${tax > 0 ? ` + ضريبة ${tax.toFixed(2)}` : ''} · استحقاق ${r[K.paymentDue] ?? ''} · شيك ${r[K.paymentCheque] ?? ''} (${r[K.paymentBank] ?? ''})`)
+      out.push(
+        `${r[K.paymentFee] ?? ''}: ${r[K.paymentAmount] ?? ''}${tax > 0 ? ` + ضريبة ${tax.toFixed(2)}` : ''} · استحقاق ${r[K.paymentDue] ?? ''} · شيك ${r[K.paymentCheque] ?? ''} (${r[K.paymentBank] ?? ''})`,
+      )
     }
     out.push(`الإجمالي بدون ضريبة: ${t.paymentsTotal.toFixed(2)}`)
     if (t.paymentsTax > 0) out.push(`الإجمالي بضريبة: ${(t.paymentsTotal + t.paymentsTax).toFixed(2)}`)
@@ -706,7 +806,9 @@ export function shareText(l: Lease): string {
     out.push('— مبالغ رسوم إدارية —')
     for (const r of l.adminFees) {
       const tax = adminFeeTaxOf(l, r)
-      out.push(`${r[K.adminFeeType] ?? ''}: ${r[K.adminFeeAmount] ?? ''}${tax > 0 ? ` + ضريبة ${tax.toFixed(2)}` : ''} · استحقاق ${r[K.adminFeeDue] ?? ''} · يتحمّلها ${r['على من'] ?? ''}`)
+      out.push(
+        `${r[K.adminFeeType] ?? ''}: ${r[K.adminFeeAmount] ?? ''}${tax > 0 ? ` + ضريبة ${tax.toFixed(2)}` : ''} · استحقاق ${r[K.adminFeeDue] ?? ''} · يتحمّلها ${r['على من'] ?? ''}`,
+      )
     }
     out.push(`الإجمالي بدون ضريبة: ${t.adminFeesTotal.toFixed(2)}`)
     if (t.adminFeesTax > 0) out.push(`الإجمالي بضريبة: ${(t.adminFeesTotal + t.adminFeesTax).toFixed(2)}`)
@@ -716,7 +818,10 @@ export function shareText(l: Lease): string {
   if (t.tax > 0) out.push(`الضريبة: ${t.tax.toFixed(2)}`, `الإجمالي بضريبة: ${t.gross.toFixed(2)}`)
   if (t.depositsTotal > 0) out.push(`التأمين (مسترد، خارج الإجمالي): ${t.depositsTotal.toFixed(2)}`)
   if ((l.contract[K.signedAt] ?? '').trim()) {
-    out.push('', `وُقِّع وخُتم إلكترونيًا في ${l.contract[K.signedAt]}${(l.contract[K.signedBy] ?? '').trim() ? ` — ${l.contract[K.signedBy]}` : ''}`)
+    out.push(
+      '',
+      `وُقِّع وخُتم إلكترونيًا في ${l.contract[K.signedAt]}${(l.contract[K.signedBy] ?? '').trim() ? ` — ${l.contract[K.signedBy]}` : ''}`,
+    )
   }
   out.push('')
   if (l.note.trim()) out.push(`ملاحظات: ${l.note}`)
@@ -736,7 +841,11 @@ export function contractNumber(c: Pick<UnitContract, 'id' | 'notes'>): string {
 }
 
 /** _fillContractNumbers: التالي (أقصى رقم + 1 بأربع خانات) والسابق للوحدة. */
-export function contractNumbers(all: UnitContract[], unitKey: string, existing?: UnitContract): { next: string; previous: string } {
+export function contractNumbers(
+  all: UnitContract[],
+  unitKey: string,
+  existing?: UnitContract,
+): { next: string; previous: string } {
   let previous: UnitContract | null = null
   const at = (c: UnitContract) => parseDay(c.start_date)?.getTime() ?? new Date(1900, 0, 1).getTime()
   for (const c of all) {
@@ -779,9 +888,19 @@ export function encodePayExtra(data: Row): string {
 }
 
 /** payStatusFor */
-export const payStatusFor = (due: number, paid: number) => (due > 0 && paid + 0.009 >= due ? 'paid' : paid > 0.009 ? 'partial' : 'pending')
+export const payStatusFor = (due: number, paid: number) =>
+  due > 0 && paid + 0.009 >= due ? 'paid' : paid > 0.009 ? 'partial' : 'pending'
 
-type Due = { rowId: string; kind: string; name: string; amount: number; dueDate: string | null; method: string; cheque: string; initialPaid: number }
+type Due = {
+  rowId: string
+  kind: string
+  name: string
+  amount: number
+  dueDate: string | null
+  method: string
+  cheque: string
+  initialPaid: number
+}
 
 const dayOnly = (raw: string | undefined | null) => {
   const d = parseDay(raw)
@@ -792,10 +911,28 @@ function depositDue(row: Row, today: string): Due {
   const amount = num(row[K.depositAmount])
   const method = (row[K.collectMethod] ?? '').trim()
   if (method === 'شيك') {
-    return { rowId: row[K.rowId] ?? '', kind: PAY.deposit, name: 'تأمين العقد', amount, dueDate: dayOnly(row[K.paymentChequeDate]), method, cheque: (row[K.paymentCheque] ?? '').trim(), initialPaid: 0 }
+    return {
+      rowId: row[K.rowId] ?? '',
+      kind: PAY.deposit,
+      name: 'تأمين العقد',
+      amount,
+      dueDate: dayOnly(row[K.paymentChequeDate]),
+      method,
+      cheque: (row[K.paymentCheque] ?? '').trim(),
+      initialPaid: 0,
+    }
   }
   const date = dayOnly(row['تاريخ تحصيل التأمين'])
-  return { rowId: row[K.rowId] ?? '', kind: PAY.deposit, name: 'تأمين العقد', amount, dueDate: date, method, cheque: (row[K.paymentCheque] ?? '').trim(), initialPaid: date && !(date > today) ? amount : 0 }
+  return {
+    rowId: row[K.rowId] ?? '',
+    kind: PAY.deposit,
+    name: 'تأمين العقد',
+    amount,
+    dueDate: date,
+    method,
+    cheque: (row[K.paymentCheque] ?? '').trim(),
+    initialPaid: date && !(date > today) ? amount : 0,
+  }
 }
 
 const localStamp = () => {
@@ -810,7 +947,10 @@ export async function syncLeasePayments(contract: UnitContract): Promise<boolean
   let wrote = false
   const user = await uid()
   if (ensureRowIds(lease)) {
-    const { error } = await supabase.from('property_unit_contracts').update({ notes: encodeLease(lease) }).eq('id', contract.id)
+    const { error } = await supabase
+      .from('property_unit_contracts')
+      .update({ notes: encodeLease(lease) })
+      .eq('id', contract.id)
     if (error) throw error
     wrote = true
   }
@@ -846,7 +986,11 @@ export async function syncLeasePayments(contract: UnitContract): Promise<boolean
       })),
     ...lease.deposits.filter((r) => num(r[K.depositAmount]) > 0).map((r) => depositDue(r, today)),
   ]
-  const { data, error } = await supabase.from('property_unit_payments').select('*').eq('contract_id', contract.id).order('due_date', { ascending: true })
+  const { data, error } = await supabase
+    .from('property_unit_payments')
+    .select('*')
+    .eq('contract_id', contract.id)
+    .order('due_date', { ascending: true })
   if (error) throw error
   const current = (data ?? []) as UnitPayment[]
   const byRow = new Map<string, UnitPayment>()
@@ -859,11 +1003,16 @@ export async function syncLeasePayments(contract: UnitContract): Promise<boolean
     if (!due.rowId) continue
     seen.add(due.rowId)
     const old = byRow.get(due.rowId)
-    const extra: Row = { ...payExtra(old?.notes ?? null), [PAY.kind]: due.kind, [PAY.name]: due.name, [PAY.rowId]: due.rowId }
+    const extra: Row = {
+      ...payExtra(old?.notes ?? null),
+      [PAY.kind]: due.kind,
+      [PAY.name]: due.name,
+      [PAY.rowId]: due.rowId,
+    }
     if (due.method) extra[PAY.method] = due.method
     if (due.cheque) extra[PAY.cheque] = due.cheque
     const paid = old ? Number(old.amount_paid) || 0 : due.initialPaid
-    const dueDate = due.kind === PAY.deposit ? due.dueDate : due.dueDate ?? dayOnly(old?.due_date)
+    const dueDate = due.kind === PAY.deposit ? due.dueDate : (due.dueDate ?? dayOnly(old?.due_date))
     const next = {
       user_id: user,
       contract_id: contract.id,
@@ -872,7 +1021,7 @@ export async function syncLeasePayments(contract: UnitContract): Promise<boolean
       amount_paid: paid,
       paid_at: old?.paid_at ?? (paid > 0 ? localStamp() : null),
       status: payStatusFor(due.amount, paid),
-      reference_no: due.cheque ? due.cheque : old?.reference_no ?? null,
+      reference_no: due.cheque ? due.cheque : (old?.reference_no ?? null),
       notes: encodePayExtra(extra),
     }
     if (
@@ -885,7 +1034,9 @@ export async function syncLeasePayments(contract: UnitContract): Promise<boolean
       (old.notes ?? '') === next.notes
     )
       continue
-    const res = old ? await supabase.from('property_unit_payments').update(next).eq('id', old.id).select('id') : await supabase.from('property_unit_payments').insert(next).select('id')
+    const res = old
+      ? await supabase.from('property_unit_payments').update(next).eq('id', old.id).select('id')
+      : await supabase.from('property_unit_payments').insert(next).select('id')
     if (res.error) throw res.error
     wrote = true
   }
@@ -907,7 +1058,14 @@ export async function leaseReminders(l: Lease, subject: string, tenantName: stri
     if (!rowId) continue
     const id = `lease_payment_${rowId}`
     const r = row[K.paymentReminder] ?? ''
-    const days = r === 'قبل شهر' ? 30 : r === 'قبل شهرين' ? 60 : r === REMINDER_CUSTOM ? parseInt((row[K.paymentReminderDays] ?? '').trim(), 10) || 0 : 0
+    const days =
+      r === 'قبل شهر'
+        ? 30
+        : r === 'قبل شهرين'
+          ? 60
+          : r === REMINDER_CUSTOM
+            ? parseInt((row[K.paymentReminderDays] ?? '').trim(), 10) || 0
+            : 0
     const due = parseDay(row[K.paymentDue])
     if (days <= 0 || !due) {
       removes.push(id)
@@ -935,7 +1093,9 @@ async function contractEndReminder(l: Lease, contractId: string, subject: string
   const id = `lease_end_${contractId}`
   const c = l.contract
   const choice = (c[K.leaseReminder] ?? '').trim()
-  const days = ({ 'قبل أسبوعين': 14, 'قبل شهر': 30, 'قبل شهرين': 60 } as Record<string, number>)[choice] ?? (choice === REMINDER_CUSTOM ? parseInt((c[K.leaseReminderDays] ?? '').trim(), 10) || 0 : 0)
+  const days =
+    ({ 'قبل أسبوعين': 14, 'قبل شهر': 30, 'قبل شهرين': 60 } as Record<string, number>)[choice] ??
+    (choice === REMINDER_CUSTOM ? parseInt((c[K.leaseReminderDays] ?? '').trim(), 10) || 0 : 0)
   const end = parseDay(c[K.endDate])
   if (days <= 0 || !end) {
     await changeReminders([], [id]).catch(() => {})
@@ -985,7 +1145,15 @@ export async function syncLeasePeople(l: Lease, source: string) {
     return out
   }
   const lessorName = (l.lessor[K.name] ?? '').trim()
-  if (lessorName) await upsertDirectoryPerson({ fullName: lessorName, typeKey: 'person_landlord', categoryName: 'مؤجر', roleTitle: 'مؤجر', details: without(l.lessor, K.name), sourceNote: source })
+  if (lessorName)
+    await upsertDirectoryPerson({
+      fullName: lessorName,
+      typeKey: 'person_landlord',
+      categoryName: 'مؤجر',
+      roleTitle: 'مؤجر',
+      details: without(l.lessor, K.name),
+      sourceNote: source,
+    })
   const tenantName = (l.tenant[K.name] ?? '').trim()
   if (tenantName) {
     const company = !!(l.tenant['رخصة رقم'] ?? '').trim() || !!(l.tenant['الاسم التجاري'] ?? '').trim()
@@ -1002,12 +1170,20 @@ export async function syncLeasePeople(l: Lease, source: string) {
   if (repName) {
     const details = without(l.representative, K.repName)
     if (tenantName) details['يمثّل'] = tenantName
-    await upsertDirectoryPerson({ fullName: repName, typeKey: 'person_representative', categoryName: 'مندوب', roleTitle: 'ممثل مستأجر', details, sourceNote: source })
+    await upsertDirectoryPerson({
+      fullName: repName,
+      typeKey: 'person_representative',
+      categoryName: 'مندوب',
+      roleTitle: 'ممثل مستأجر',
+      details,
+      sourceNote: source,
+    })
   }
 }
 
 /** دورة الدفع من عدد الدفعات (_save). */
-export const cycleOf = (installments: number, fallback = 'سنوي') => ({ 1: 'سنوي', 2: 'نصف سنوي', 4: 'ربع سنوي', 12: 'شهري' })[installments] ?? fallback
+export const cycleOf = (installments: number, fallback = 'سنوي') =>
+  ({ 1: 'سنوي', 2: 'نصف سنوي', 4: 'ربع سنوي', 12: 'شهري' })[installments] ?? fallback
 
 /**
   _save (عقد وحدة واحدة): العقد ← جدول العقود، ثم التذكيرات، ثم الدفعات،
@@ -1067,14 +1243,24 @@ export async function saveUnitLease(args: {
         copy.contract[K.multiPrimary] = multi[0].name
         notes = encodeLease(copy)
       }
-      const one = { ...row, unit_key: multi[i].key, unit_name: multi[i].name, lease_type: 'multi_unit', group_key: groupKey, annual_rent: share, notes }
+      const one = {
+        ...row,
+        unit_key: multi[i].key,
+        unit_name: multi[i].name,
+        lease_type: 'multi_unit',
+        group_key: groupKey,
+        annual_rent: share,
+        notes,
+      }
       const r = await supabase.from('property_unit_contracts').insert(one).select('*').single()
       if (r.error) throw r.error
       primary ??= { ...one, ...(r.data as object) } as unknown as UnitContract
     }
     saved = primary!
   } else {
-    const res = existing ? await supabase.from('property_unit_contracts').update(row).eq('id', existing.id).select('*').single() : await supabase.from('property_unit_contracts').insert(row).select('*').single()
+    const res = existing
+      ? await supabase.from('property_unit_contracts').update(row).eq('id', existing.id).select('*').single()
+      : await supabase.from('property_unit_contracts').insert(row).select('*').single()
     if (res.error) throw res.error
     saved = { ...row, ...(res.data as object) } as unknown as UnitContract
   }
@@ -1101,7 +1287,11 @@ export function signatureStrokes(raw: unknown): [number, number][][] {
     if (!Array.isArray(decoded)) return []
     return decoded
       .filter(Array.isArray)
-      .map((stroke: unknown[]) => stroke.filter(Array.isArray).map((p) => [Number((p as number[])[0]) || 0, Number((p as number[])[1]) || 0] as [number, number]))
+      .map((stroke: unknown[]) =>
+        stroke
+          .filter(Array.isArray)
+          .map((p) => [Number((p as number[])[0]) || 0, Number((p as number[])[1]) || 0] as [number, number]),
+      )
       .filter((s) => s.length)
   } catch {
     return []
@@ -1115,7 +1305,13 @@ export function maintBlocksLease(extras: Row): boolean {
   try {
     const rows = JSON.parse(raw)
     if (!Array.isArray(rows)) return false
-    return rows.some((e) => e && typeof e === 'object' && String(e['حالة الصيانة'] ?? '') === 'تحت الصيانة' && String(e['أثر الصيانة على الإيجار'] ?? '') === 'تمنع التأجير')
+    return rows.some(
+      (e) =>
+        e &&
+        typeof e === 'object' &&
+        String(e['حالة الصيانة'] ?? '') === 'تحت الصيانة' &&
+        String(e['أثر الصيانة على الإيجار'] ?? '') === 'تمنع التأجير',
+    )
   } catch {
     return false
   }

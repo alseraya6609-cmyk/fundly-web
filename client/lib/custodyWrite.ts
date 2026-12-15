@@ -1,5 +1,15 @@
 import type { Entry } from './data'
-import { EntryError, clockNow, currentUserId, mutateEntry, parseAmountInt, roleFor, totalPaid, uploadAttachment, type Me } from './personalWrite'
+import {
+  EntryError,
+  clockNow,
+  currentUserId,
+  mutateEntry,
+  parseAmountInt,
+  roleFor,
+  totalPaid,
+  uploadAttachment,
+  type Me,
+} from './personalWrite'
 
 /*
   إدارة العهدة المالية وإلغاء الدين كما في تفاصيل الالتزام في التطبيق
@@ -38,7 +48,11 @@ function listOf(details: Record<string, unknown>, key: string): Row[] {
   try {
     const raw = details[key]
     const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw ?? [])
-    return Array.isArray(list) ? list.filter((x) => x && typeof x === 'object').map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? '' : String(v)]))) : []
+    return Array.isArray(list)
+      ? list
+          .filter((x) => x && typeof x === 'object')
+          .map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? '' : String(v)])))
+      : []
   } catch {
     return []
   }
@@ -62,10 +76,18 @@ const counts = (row: Row) => row[STATE_KEY] !== PENDING && row[STATE_KEY] !== RE
 
 /** _custodyTotalSpent: المعتمد وما لا يحتاج اعتمادًا، وما سُجّل خطأً دفعاتٍ. */
 export function custodySpent(details: Record<string, unknown>) {
-  return spends(details).filter(counts).reduce((s, r) => s + parseAmountInt(r['المبلغ'] ?? ''), 0) + totalPaid(details)
+  return (
+    spends(details)
+      .filter(counts)
+      .reduce((s, r) => s + parseAmountInt(r['المبلغ'] ?? ''), 0) + totalPaid(details)
+  )
 }
-export const custodyRemaining = (entry: Entry) => Math.round(Number(entry.amount) || 0) - custodySpent(entry.details ?? {})
-export const pendingSpends = (details: Record<string, unknown>) => spends(details).map((r, i) => [r, i] as const).filter(([r]) => r[STATE_KEY] === PENDING)
+export const custodyRemaining = (entry: Entry) =>
+  Math.round(Number(entry.amount) || 0) - custodySpent(entry.details ?? {})
+export const pendingSpends = (details: Record<string, unknown>) =>
+  spends(details)
+    .map((r, i) => [r, i] as const)
+    .filter(([r]) => r[STATE_KEY] === PENDING)
 
 const accepted = (d: Record<string, unknown>) => String(d['عهدة_حالة_الإسناد'] ?? '').trim() === 'مقبولة'
 const normalize = (v: string) => v.trim().toUpperCase().replace(/ /g, '')
@@ -88,7 +110,16 @@ function canSpendRole(d: Record<string, unknown>, me: string) {
   return role === 'soleOwner' || (role === 'holder' && accepted(d))
 }
 
-export type CustodyActions = { spend: boolean; topUp: boolean; decide: boolean; settle: boolean; cancel: boolean; freeze: boolean; reopen: boolean; frozen: boolean }
+export type CustodyActions = {
+  spend: boolean
+  topUp: boolean
+  decide: boolean
+  settle: boolean
+  cancel: boolean
+  freeze: boolean
+  reopen: boolean
+  frozen: boolean
+}
 
 export function custodyActions(entry: Entry, me: string): CustodyActions {
   const d = entry.details ?? {}
@@ -107,7 +138,8 @@ export function custodyActions(entry: Entry, me: string): CustodyActions {
   }
 }
 
-const needsApproval = (d: Record<string, unknown>, me: string) => String(d['اعتماد المصروفات'] ?? '').trim() === 'بموافقة صاحب العهدة' && roleFor(d, me) === 'holder'
+const needsApproval = (d: Record<string, unknown>, me: string) =>
+  String(d['اعتماد المصروفات'] ?? '').trim() === 'بموافقة صاحب العهدة' && roleFor(d, me) === 'holder'
 
 export type SpendInput = { amount: string; purpose: string; date: string; time: string; invoice: File | null }
 
@@ -134,7 +166,8 @@ export async function addSpend(entry: Entry, input: SpendInput, me: Me, currency
   }
   let message = ''
   await mutateEntry(entry, (row, details) => {
-    if (['ملغاة', 'تمت التسوية', 'مجمّدة'].includes(row.status)) throw new EntryError('الصرف من العهدة حقّ المسند إليه بعد قبولها')
+    if (['ملغاة', 'تمت التسوية', 'مجمّدة'].includes(row.status))
+      throw new EntryError('الصرف من العهدة حقّ المسند إليه بعد قبولها')
     const approval = needsApproval(details, me.fnd)
     const item: Row = {}
     if (invoicePath) item['مرفق الفاتورة'] = invoicePath
@@ -155,7 +188,11 @@ export async function addSpend(entry: Entry, input: SpendInput, me: Me, currency
       next['حالة العهدة'] = 'تمت التسوية'
       patch.status = 'تمت التسوية'
     }
-    message = approval ? 'أُرسل المصروف لاعتماد صاحب العهدة' : remaining <= 0 ? 'تم حفظ الصرف — تمت تسوية العهدة بالكامل' : `تم حفظ الصرف، الرصيد المتبقي: ${remaining} ${currency}`
+    message = approval
+      ? 'أُرسل المصروف لاعتماد صاحب العهدة'
+      : remaining <= 0
+        ? 'تم حفظ الصرف — تمت تسوية العهدة بالكامل'
+        : `تم حفظ الصرف، الرصيد المتبقي: ${remaining} ${currency}`
     return patch
   })
   return message
@@ -167,7 +204,13 @@ export async function decideSpend(entry: Entry, index: number, shown: Row, appro
   await mutateEntry(entry, (row, details) => {
     const rows = strictList(details, SPENDS_KEY)
     const target = rows[index]
-    if (!target || target[STATE_KEY] !== PENDING || target['المبلغ'] !== shown['المبلغ'] || target['التاريخ'] !== shown['التاريخ'] || (target['بواسطة'] ?? '') !== (shown['بواسطة'] ?? ''))
+    if (
+      !target ||
+      target[STATE_KEY] !== PENDING ||
+      target['المبلغ'] !== shown['المبلغ'] ||
+      target['التاريخ'] !== shown['التاريخ'] ||
+      (target['بواسطة'] ?? '') !== (shown['بواسطة'] ?? '')
+    )
       throw new EntryError('تغيّرت البيانات أثناء الحفظ — أعد المحاولة')
     target[STATE_KEY] = approve ? APPROVED : REJECTED
     target[approve ? 'تاريخ ووقت الاعتماد' : 'تاريخ ووقت الرفض'] = stampNow()
@@ -191,8 +234,14 @@ export async function topUp(entry: Entry, amountText: string, note: string, me: 
   await mutateEntry(entry, (row, details) => {
     if (row.status === 'تمت التسوية') throw new EntryError('العهدة سُوّيت — ابدأ عهدة جديدة من القائمة ⋮')
     if (row.status === 'مجمّدة') throw new EntryError('العهدة مجمّدة — لا صرف ولا إضافة حتى يُلغى التجميد')
-    const rows = [...strictList(details, TOPUPS_KEY), { المبلغ: String(amount), السبب: note.trim(), التاريخ: today(), 'وقت التسجيل': clockNow(), بواسطة: me.name }]
-    return { amount: Math.round(Number(row.amount) || 0) + amount, details: { ...row.details, [TOPUPS_KEY]: JSON.stringify(rows) } }
+    const rows = [
+      ...strictList(details, TOPUPS_KEY),
+      { المبلغ: String(amount), السبب: note.trim(), التاريخ: today(), 'وقت التسجيل': clockNow(), بواسطة: me.name },
+    ]
+    return {
+      amount: Math.round(Number(row.amount) || 0) + amount,
+      details: { ...row.details, [TOPUPS_KEY]: JSON.stringify(rows) },
+    }
   })
   return amount
 }
@@ -230,10 +279,16 @@ export async function toggleFreeze(entry: Entry, me: string) {
 }
 
 export async function reopenCustody(entry: Entry, me: string) {
-  if (!isOwnerView(entry.details ?? {}, me) || entry.status !== 'تمت التسوية') throw new EntryError('هذا الإجراء لصاحب العهدة')
+  if (!isOwnerView(entry.details ?? {}, me) || entry.status !== 'تمت التسوية')
+    throw new EntryError('هذا الإجراء لصاحب العهدة')
   await mutateEntry(entry, (row, details) => {
     if (row.status !== 'تمت التسوية') throw new EntryError('تغيّرت البيانات أثناء الحفظ — أعد المحاولة')
-    const previous = [(details['تاريخ التسوية'] ?? '').trim(), (details['ملاحظة التسوية'] ?? details['سبب التسوية'] ?? '').trim()].filter(Boolean).join(' — ')
+    const previous = [
+      (details['تاريخ التسوية'] ?? '').trim(),
+      (details['ملاحظة التسوية'] ?? details['سبب التسوية'] ?? '').trim(),
+    ]
+      .filter(Boolean)
+      .join(' — ')
     const next: Record<string, unknown> = { ...row.details }
     for (const key of ['تاريخ التسوية', 'ملاحظة التسوية', 'سبب التسوية', 'المبلغ المعاد عند التسوية']) delete next[key]
     next['حالة العهدة'] = 'قيد الاستخدام'
@@ -251,7 +306,8 @@ const isSettled = (d: Record<string, unknown>) => String(d['ملاحظة الت�
 export function needsSettlement(entry: Entry): boolean {
   const d = entry.details ?? {}
   if (entry.entry_type === 'عهدة مالية') return entry.status === 'ملغاة' && custodyRemaining(entry) > 0 && !isSettled(d)
-  if (entry.entry_type === 'دين / قرض / سلفة') return Math.round(Number(entry.amount) || 0) - totalPaid(d) > 0 && !isSettled(d)
+  if (entry.entry_type === 'دين / قرض / سلفة')
+    return Math.round(Number(entry.amount) || 0) - totalPaid(d) > 0 && !isSettled(d)
   return false
 }
 
@@ -260,7 +316,9 @@ export async function settleBeforeDelete(entry: Entry, note: string) {
   if (!note.trim()) throw new EntryError('ماذا تم في التسوية؟ (وملاحظاتك) *')
   const custody = entry.entry_type === 'عهدة مالية'
   await mutateEntry(entry, (row, details) => {
-    const remaining = custody ? Math.round(Number(row.amount) || 0) - custodySpent(details) : Math.round(Number(row.amount) || 0) - totalPaid(details)
+    const remaining = custody
+      ? Math.round(Number(row.amount) || 0) - custodySpent(details)
+      : Math.round(Number(row.amount) || 0) - totalPaid(details)
     const next: Record<string, unknown> = { ...row.details, 'ملاحظة التسوية': note.trim(), 'تاريخ التسوية': stampNow() }
     if (remaining > 0) next[custody ? 'المبلغ المعاد عند التسوية' : 'المتبقي عند التسوية'] = String(remaining)
     return { details: next }

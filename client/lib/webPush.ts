@@ -26,7 +26,8 @@ const vapidKey = env(import.meta.env.VITE_FIREBASE_VAPID_KEY)
 const TOKEN_KEY = 'fundly_web_push_token'
 const SW_URL = '/fundly-push-sw.js'
 
-export const webPushConfigured = () => !!(config.apiKey && config.projectId && config.messagingSenderId && config.appId && vapidKey)
+export const webPushConfigured = () =>
+  !!(config.apiKey && config.projectId && config.messagingSenderId && config.appId && vapidKey)
 
 export const webPushSupported = () =>
   typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window

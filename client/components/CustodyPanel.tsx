@@ -30,7 +30,8 @@ import { Sheet } from './ui'
   مبلغ واعتماد المصروفات والتسوية والتجميد وإعادة الفتح لصاحبها.
 */
 
-const fieldClass = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
+const fieldClass =
+  'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold'
 const errMsg = (e: unknown, fallback: string) => (e instanceof EntryError ? e.message : errorText(e) || fallback)
 const toDmy = (v: string) => {
   if (!v) return ''
@@ -69,17 +70,34 @@ export function SettleDialog({
   const { t } = useI18n()
   const [note, setNote] = useState('')
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" onClick={busy ? undefined : onCancel}>
-      <div role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
+    <div
+      className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4"
+      onClick={busy ? undefined : onCancel}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
+      >
         <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
         <p dir="auto" className="mt-2 text-[13px] leading-relaxed text-sub">
           {intro}
         </p>
         <label className="mt-3 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t(noteLabel)}</span>
-          <textarea rows={3} dir="auto" value={note} placeholder={t('مثال: استلمت المتبقي نقدًا')} onChange={(e) => setNote(e.target.value)} className={`${fieldClass} h-auto py-3`} />
+          <textarea
+            rows={3}
+            dir="auto"
+            value={note}
+            placeholder={t('مثال: استلمت المتبقي نقدًا')}
+            onChange={(e) => setNote(e.target.value)}
+            className={`${fieldClass} h-auto py-3`}
+          />
         </label>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <div className="mt-5 flex flex-col gap-2">
           {options.map((o) => (
             <button
@@ -92,7 +110,12 @@ export function SettleDialog({
               {t(o.label)}
             </button>
           ))}
-          <button type="button" disabled={busy} onClick={onCancel} className="h-11 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onCancel}
+            className="h-11 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line"
+          >
             {t('رجوع')}
           </button>
         </div>
@@ -101,7 +124,19 @@ export function SettleDialog({
   )
 }
 
-function SpendForm({ entry, currency, me, onClose, onDone }: { entry: Entry; currency: string; me: Me; onClose: () => void; onDone: (m: string) => void }) {
+function SpendForm({
+  entry,
+  currency,
+  me,
+  onClose,
+  onDone,
+}: {
+  entry: Entry
+  currency: string
+  me: Me
+  onClose: () => void
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [amount, setAmount] = useState('')
@@ -134,14 +169,21 @@ function SpendForm({ entry, currency, me, onClose, onDone }: { entry: Entry; cur
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">{t('تسجيل صرف من العهدة')}</p>
       <p className="mt-0.5 text-[12px] text-muted">
-        {t('الرصيد المتبقي حاليًا')}: {money(custodyRemaining(entry), t(currency))} {t('من أصل')} {money(total, t(currency))}
+        {t('الرصيد المتبقي حاليًا')}: {money(custodyRemaining(entry), t(currency))} {t('من أصل')}{' '}
+        {money(total, t(currency))}
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
             {t('مبلغ الصرف')} ({t(currency)})
           </span>
-          <input dir="ltr" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={fieldClass} />
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className={fieldClass}
+          />
         </label>
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('الغرض من الصرف')}</span>
@@ -159,7 +201,9 @@ function SpendForm({ entry, currency, me, onClose, onDone }: { entry: Entry; cur
           <ReceiptPicker file={invoice} onChange={setInvoice} label="إرفاق فاتورة الصرف (اختياري)" />
         </div>
       </div>
-      {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && !confirming && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -184,7 +228,19 @@ function SpendForm({ entry, currency, me, onClose, onDone }: { entry: Entry; cur
   )
 }
 
-function TopUpForm({ entry, currency, me, onClose, onDone }: { entry: Entry; currency: string; me: Me; onClose: () => void; onDone: (m: string) => void }) {
+function TopUpForm({
+  entry,
+  currency,
+  me,
+  onClose,
+  onDone,
+}: {
+  entry: Entry
+  currency: string
+  me: Me
+  onClose: () => void
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [amount, setAmount] = useState('')
@@ -214,14 +270,22 @@ function TopUpForm({ entry, currency, me, onClose, onDone }: { entry: Entry; cur
           <span className="text-[12px] font-bold text-sub">
             {t('المبلغ المضاف')} ({t(currency)})
           </span>
-          <input dir="ltr" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={fieldClass} />
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className={fieldClass}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('سبب الإضافة (اختياري)')}</span>
           <input dir="auto" value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass} />
         </label>
       </div>
-      {error && !confirming && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && !confirming && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -249,9 +313,22 @@ function TopUpForm({ entry, currency, me, onClose, onDone }: { entry: Entry; cur
   )
 }
 
-type Task = { kind: 'decide'; index: number; row: Record<string, string>; approve: boolean } | { kind: 'freeze' } | { kind: 'reopen' }
+type Task =
+  | { kind: 'decide'; index: number; row: Record<string, string>; approve: boolean }
+  | { kind: 'freeze' }
+  | { kind: 'reopen' }
 
-export function CustodyPanel({ entry, currency, me, onChanged }: { entry: Entry; currency: string; me: Me; onChanged: (m: string) => void }) {
+export function CustodyPanel({
+  entry,
+  currency,
+  me,
+  onChanged,
+}: {
+  entry: Entry
+  currency: string
+  me: Me
+  onChanged: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const d = entry.details ?? {}
@@ -302,7 +379,10 @@ export function CustodyPanel({ entry, currency, me, onChanged }: { entry: Entry;
             {t('بانتظار الاعتماد')}: {pending.length}
           </p>
           {[...pending].reverse().map(([row, index]) => (
-            <div key={index} className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]">
+            <div
+              key={index}
+              className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
+            >
               <span className="font-bold text-ink">
                 {money(parseFloat(row['المبلغ']) || 0, t(currency))} · {row['الغرض']}
               </span>
@@ -311,11 +391,19 @@ export function CustodyPanel({ entry, currency, me, onChanged }: { entry: Entry;
               </span>
               {a.decide && (
                 <span className="flex gap-2">
-                  <button type="button" onClick={() => (setError(''), setTask({ kind: 'decide', index, row, approve: true }))} className="flex h-8 items-center gap-1 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white">
+                  <button
+                    type="button"
+                    onClick={() => (setError(''), setTask({ kind: 'decide', index, row, approve: true }))}
+                    className="flex h-8 items-center gap-1 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white"
+                  >
                     <Check className="size-3.5" />
                     {t('اعتماد')}
                   </button>
-                  <button type="button" onClick={() => (setError(''), setTask({ kind: 'decide', index, row, approve: false }))} className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger">
+                  <button
+                    type="button"
+                    onClick={() => (setError(''), setTask({ kind: 'decide', index, row, approve: false }))}
+                    className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger"
+                  >
                     <X className="size-3.5" />
                     {t('رفض')}
                   </button>
@@ -327,42 +415,80 @@ export function CustodyPanel({ entry, currency, me, onChanged }: { entry: Entry;
       )}
       <div className="mt-3 grid grid-cols-2 gap-2">
         {a.spend && (
-          <button type="button" onClick={() => setForm('spend')} className={`${btn} bg-brand text-white hover:bg-brand-dark`}>
+          <button
+            type="button"
+            onClick={() => setForm('spend')}
+            className={`${btn} bg-brand text-white hover:bg-brand-dark`}
+          >
             <MinusCircle className="size-4" />
             {t('صرف من العهدة')}
           </button>
         )}
         {a.topUp && (
-          <button type="button" onClick={() => setForm('topup')} className={`${btn} border border-brand text-brand hover:bg-brand-soft`}>
+          <button
+            type="button"
+            onClick={() => setForm('topup')}
+            className={`${btn} border border-brand text-brand hover:bg-brand-soft`}
+          >
             <PlusCircle className="size-4" />
             {t('إضافة مبلغ')}
           </button>
         )}
         {a.settle && (
-          <button type="button" onClick={() => (setError(''), setForm('settle'))} className={`${btn} bg-brand-mid text-white hover:bg-brand`}>
+          <button
+            type="button"
+            onClick={() => (setError(''), setForm('settle'))}
+            className={`${btn} bg-brand-mid text-white hover:bg-brand`}
+          >
             <Handshake className="size-4" />
             {t('تسوية العهدة')}
           </button>
         )}
         {a.freeze && (
-          <button type="button" onClick={() => (setError(''), setTask({ kind: 'freeze' }))} className={`${btn} bg-surface text-body hover:bg-line`}>
+          <button
+            type="button"
+            onClick={() => (setError(''), setTask({ kind: 'freeze' }))}
+            className={`${btn} bg-surface text-body hover:bg-line`}
+          >
             <Snowflake className="size-4" />
             {t(a.frozen ? 'إلغاء التجميد' : 'تجميد العهدة')}
           </button>
         )}
         {a.reopen && (
-          <button type="button" onClick={() => (setError(''), setTask({ kind: 'reopen' }))} className={`${btn} bg-surface text-body hover:bg-line`}>
+          <button
+            type="button"
+            onClick={() => (setError(''), setTask({ kind: 'reopen' }))}
+            className={`${btn} bg-surface text-body hover:bg-line`}
+          >
             <RotateCcw className="size-4" />
             {t('إعادة فتح العهدة')}
           </button>
         )}
       </div>
-      {form === 'spend' && <SpendForm entry={entry} currency={currency} me={me} onClose={() => setForm(null)} onDone={(m) => (setForm(null), onChanged(m))} />}
-      {form === 'topup' && <TopUpForm entry={entry} currency={currency} me={me} onClose={() => setForm(null)} onDone={(m) => (setForm(null), onChanged(m))} />}
+      {form === 'spend' && (
+        <SpendForm
+          entry={entry}
+          currency={currency}
+          me={me}
+          onClose={() => setForm(null)}
+          onDone={(m) => (setForm(null), onChanged(m))}
+        />
+      )}
+      {form === 'topup' && (
+        <TopUpForm
+          entry={entry}
+          currency={currency}
+          me={me}
+          onClose={() => setForm(null)}
+          onDone={(m) => (setForm(null), onChanged(m))}
+        />
+      )}
       {form === 'settle' && (
         <SettleDialog
           title="تسوية العهدة"
-          intro={t('ستُغلق العهدة ولا يُصرف منها بعد ذلك. اكتب ما تم في التسوية (مثل: استلمت المتبقي نقدًا)، ثم اختر إبقاءها أو أرشفتها.')}
+          intro={t(
+            'ستُغلق العهدة ولا يُصرف منها بعد ذلك. اكتب ما تم في التسوية (مثل: استلمت المتبقي نقدًا)، ثم اختر إبقاءها أو أرشفتها.',
+          )}
           noteLabel="ملاحظة التسوية — ماذا تم؟ *"
           options={[
             { mode: 'keep', label: 'تسوية وإبقاؤها' },
@@ -373,7 +499,9 @@ export function CustodyPanel({ entry, currency, me, onChanged }: { entry: Entry;
           onPick={(mode, note) =>
             run(
               () => settleCustody(entry, note, mode as SettleMode, false, me.fnd),
-              mode === 'archive' ? 'تمت تسوية العهدة ونُقلت إلى الأرشيف' : 'تمت تسوية العهدة — تبقى ظاهرة بحالة «تمت التسوية»',
+              mode === 'archive'
+                ? 'تمت تسوية العهدة ونُقلت إلى الأرشيف'
+                : 'تمت تسوية العهدة — تبقى ظاهرة بحالة «تمت التسوية»',
             )
           }
           onCancel={() => setForm(null)}
@@ -381,23 +509,51 @@ export function CustodyPanel({ entry, currency, me, onChanged }: { entry: Entry;
       )}
       <Confirm
         open={!!task}
-        title={task?.kind === 'decide' ? (task.approve ? 'اعتماد' : 'رفض') : task?.kind === 'freeze' ? (a.frozen ? 'إلغاء التجميد' : 'تجميد العهدة') : 'إعادة فتح العهدة'}
+        title={
+          task?.kind === 'decide'
+            ? task.approve
+              ? 'اعتماد'
+              : 'رفض'
+            : task?.kind === 'freeze'
+              ? a.frozen
+                ? 'إلغاء التجميد'
+                : 'تجميد العهدة'
+              : 'إعادة فتح العهدة'
+        }
         message={
           task?.kind === 'decide'
             ? `${money(parseFloat(task.row['المبلغ']) || 0, t(currency))} · ${task.row['الغرض'] ?? ''}`
             : task?.kind === 'freeze'
-              ? t(a.frozen ? 'ستعود العهدة نشطة ويُصرف منها من جديد. هل تريد المتابعة؟' : 'سيتوقف الصرف من العهدة والإضافة عليها حتى تُلغي التجميد، وتبقى بياناتها وسجلها كما هي. هل تريد المتابعة؟')
+              ? t(
+                  a.frozen
+                    ? 'ستعود العهدة نشطة ويُصرف منها من جديد. هل تريد المتابعة؟'
+                    : 'سيتوقف الصرف من العهدة والإضافة عليها حتى تُلغي التجميد، وتبقى بياناتها وسجلها كما هي. هل تريد المتابعة؟',
+                )
               : `${t('ستعود العهدة نشطة، ويُصرف منها من جديد من المتبقي')}: ${money(custodyRemaining(entry), t(currency))}. ${t('هل تريد المتابعة؟')}`
         }
-        confirmLabel={task?.kind === 'decide' ? (task.approve ? 'اعتماد' : 'رفض') : task?.kind === 'freeze' ? (a.frozen ? 'إلغاء التجميد' : 'تجميد') : 'إعادة الفتح'}
+        confirmLabel={
+          task?.kind === 'decide'
+            ? task.approve
+              ? 'اعتماد'
+              : 'رفض'
+            : task?.kind === 'freeze'
+              ? a.frozen
+                ? 'إلغاء التجميد'
+                : 'تجميد'
+              : 'إعادة الفتح'
+        }
         danger={task?.kind === 'decide' && !task.approve}
         busy={busy}
         error={error}
         onConfirm={() => {
           if (!task) return
           if (task.kind === 'decide')
-            run(() => decideSpend(entry, task.index, task.row, task.approve, me.fnd), task.approve ? 'اعتُمد المصروف وخُصم من العهدة' : 'رُفض المصروف ولم يُخصم من العهدة')
-          else if (task.kind === 'freeze') run(() => toggleFreeze(entry, me.fnd), a.frozen ? 'أُلغي التجميد — العهدة نشطة' : 'جُمّدت العهدة')
+            run(
+              () => decideSpend(entry, task.index, task.row, task.approve, me.fnd),
+              task.approve ? 'اعتُمد المصروف وخُصم من العهدة' : 'رُفض المصروف ولم يُخصم من العهدة',
+            )
+          else if (task.kind === 'freeze')
+            run(() => toggleFreeze(entry, me.fnd), a.frozen ? 'أُلغي التجميد — العهدة نشطة' : 'جُمّدت العهدة')
           else run(() => reopenCustody(entry, me.fnd), 'أُعيد فتح العهدة — يمكن الصرف من المتبقي')
         }}
         onCancel={() => setTask(null)}

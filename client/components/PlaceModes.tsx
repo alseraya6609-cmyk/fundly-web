@@ -36,7 +36,13 @@ function Note({ text, error }: { text: string; error: boolean }) {
   const { t } = useI18n()
   if (!text) return null
   return (
-    <p role="status" className={cn('rounded-inner px-3 py-2 text-[12px] font-bold', error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand')}>
+    <p
+      role="status"
+      className={cn(
+        'rounded-inner px-3 py-2 text-[12px] font-bold',
+        error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand',
+      )}
+    >
       {text
         .split('|')
         .map((p) => t(p))
@@ -101,7 +107,9 @@ export function PlaceModes({ onValue, personal = false }: { onValue: (value: str
             }}
             className={cn(
               'flex h-9 items-center gap-1.5 rounded-full border px-3 text-[12px] font-extrabold',
-              mode === key ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub hover:border-brand',
+              mode === key
+                ? 'border-brand bg-brand-soft text-brand'
+                : 'border-line bg-white text-sub hover:border-brand',
             )}
           >
             <Icon className="size-4" />
@@ -111,7 +119,11 @@ export function PlaceModes({ onValue, personal = false }: { onValue: (value: str
       </div>
       <p className="text-[11px] font-bold leading-relaxed text-sub">{t(HINTS[mode])}</p>
       {personal && mode === 'link' && (
-        <button type="button" onClick={() => void paste()} className="flex h-11 items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+        <button
+          type="button"
+          onClick={() => void paste()}
+          className="flex h-11 items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
+        >
           <Link2 className="size-4" />
           {t('لصق الرابط المنسوخ')}
         </button>
@@ -124,7 +136,9 @@ export function PlaceModes({ onValue, personal = false }: { onValue: (value: str
           className="flex items-center gap-2.5 rounded-inner border border-brand bg-brand-soft/60 p-3.5 text-start disabled:opacity-60"
         >
           <LocateFixed className="size-5 text-brand" />
-          <span className="flex-1 text-[13px] font-extrabold text-title">{t(geo.busy ? 'جارٍ جلب الموقع…' : 'جلب موقعي الآن مرة أخرى')}</span>
+          <span className="flex-1 text-[13px] font-extrabold text-title">
+            {t(geo.busy ? 'جارٍ جلب الموقع…' : 'جلب موقعي الآن مرة أخرى')}
+          </span>
           <Chevron className="size-4 text-muted" />
         </button>
       )}
@@ -195,7 +209,10 @@ export function PersonPlaceButton({ value, onValue }: { value: string; onValue: 
         </span>
       )}
       {open && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" onClick={() => setOpen(false)}>
+        <div
+          className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4"
+          onClick={() => setOpen(false)}
+        >
           <div className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <p className="text-[15px] font-black text-title">{t('موقعك ومكانك')}</p>
             <button
@@ -221,7 +238,9 @@ export function PersonPlaceButton({ value, onValue }: { value: string; onValue: 
               <MapPinned className="mt-0.5 size-5 text-brand" />
               <span className="flex flex-col">
                 <span className="text-[13.5px] font-bold text-title">{t('اختيار من الخريطة')}</span>
-                <span className="text-[11px] text-muted">{t('تُفتح الخريطة: حدّد المكان ثم انسخ رابطه والصقه في الحقل')}</span>
+                <span className="text-[11px] text-muted">
+                  {t('تُفتح الخريطة: حدّد المكان ثم انسخ رابطه والصقه في الحقل')}
+                </span>
               </span>
             </button>
           </div>
