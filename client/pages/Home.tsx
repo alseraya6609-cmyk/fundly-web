@@ -179,136 +179,213 @@ export default function Home() {
 
   const headerIcon = 'grid size-10 place-items-center rounded-inner bg-white/15 text-white hover:bg-white/25'
 
+  const renderHeader = () => (
+    <section className="relative -mx-4 -mt-4 rounded-b-[28px] bg-brand px-5 pb-6 pt-6 sm:-mx-6 sm:px-8 lg:mx-0 lg:mt-0 lg:rounded-card">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-[28px] lg:rounded-card">
+        <div className="absolute -end-16 -top-16 size-56 rounded-full bg-white/5" />
+        <div className="absolute -bottom-20 start-10 size-44 rounded-full bg-white/5" />
+      </div>
+      {/* السطر الأول: «الحياة أسهل بكثير» والتقويم والمنبّه. */}
+      <div className="relative flex items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="text-[16px] font-extrabold leading-relaxed text-white/90">{t('الحياة أسهل بكثير')}</p>
+          {/* سطر تعريفي تحتها (ملف المالك). */}
+          <p data-testid="home-tagline-sub" className="text-[12px] font-semibold leading-snug text-white/75">
+            {t('تسجيل وإدارة أموالك ومستنداتك في مكان واحد')}
+          </p>
+        </div>
+        <Link to="/calendar" aria-label={t('التقويم الذكي')} title={t('التقويم')} className={headerIcon}>
+          <CalendarDays className="size-5" />
+        </Link>
+        {/* المنبّه صفحة مستقلة (تنبيهاتها لا تظهر في «أنا» ولا في أي قسم). */}
+        <Link to="/alarms" aria-label={t('المنبّه')} title={t('المنبّه')} data-testid="home-alarm" className={headerIcon}>
+          <AlarmClock className="size-5" />
+        </Link>
+      </div>
+      {/* الحساب: صورة أكبر والاسم كاملًا. */}
+      <Link to="/settings" className="relative mt-3 flex items-center gap-3">
+        {photo ? (
+          <img src={imageSrc(photo)} alt="" className="size-14 rounded-full border-2 border-white/60 object-cover" />
+        ) : (
+          <span className="grid size-14 place-items-center rounded-full border-2 border-white/60 bg-white/15 text-white">
+            <UserRound className="size-6" />
+          </span>
+        )}
+        <span className="min-w-0">
+          {name && <span className="block truncate text-[20px] font-extrabold text-white">{capitalized(name)}</span>}
+          {profile?.fnd_id && (
+            <span className="block text-[12px] font-bold text-gold-light">
+              <span className="ltr">{profile.fnd_id}</span>
+            </span>
+          )}
+        </span>
+      </Link>
+      {/* البحث، وداخله زر الفلتر (يسارًا) وزر مسحه. */}
+      <div ref={filterRef} className="relative mt-5">
+        <label className="flex h-14 items-center gap-3 rounded-field border border-line bg-white ps-4 focus-within:border-gold">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('أبحث عن أي شيء')}
+            className="min-w-0 flex-1 bg-transparent text-[14px] text-title outline-none placeholder:text-muted"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} aria-label={t('مسح')} className="text-muted">
+              <X className="size-4" />
+            </button>
+          )}
+          {moduleFilter !== 'all' && (
+            <button
+              type="button"
+              data-testid="home-filter-clear"
+              onClick={() => setModuleFilter('all')}
+              aria-label={t('مسح الفلتر')}
+              title={t('مسح الفلتر')}
+              className="text-muted hover:text-danger"
+            >
+              <FilterX className="size-5" />
+            </button>
+          )}
+          <span className="h-6 w-px bg-line" />
+          <button
+            type="button"
+            data-testid="home-filter"
+            onClick={() => setFilterOpen((v) => !v)}
+            aria-label={t('الفلتر')}
+            className="relative grid h-14 w-13 place-items-center text-brand-mid"
+          >
+            <ListFilter className="size-6" />
+            {moduleFilter !== 'all' && (
+              <span className="absolute end-3 top-3.5 size-2.5 rounded-full border-2 border-white bg-gold" />
+            )}
+          </button>
+        </label>
+        {filterOpen && (
+          <div className="absolute end-0 top-16 z-30 w-64 rounded-inner border border-line bg-white p-2 shadow-xl">
+            {(['all', ...order] as const).flatMap((id) => {
+              const option = (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setModuleFilter(id)
+                    setFilterOpen(false)
+                  }}
+                  className={cn(
+                    'flex w-full items-center rounded-inner px-3 py-2.5 text-start text-[13.5px] font-bold',
+                    moduleFilter === id ? 'bg-brand-soft text-brand' : 'text-body hover:bg-surface',
+                  )}
+                >
+                  {t(id === 'all' ? 'الكل' : modules[id].title)}
+                </button>
+              )
+              // «أنا» قسم داخل «الأشخاص»: بعدها مباشرة «الأشخاص › أنا» (كما في فلتر التطبيق).
+              if (id !== 'people' || moduleHidden(hidden, 'personal')) return [option]
+              return [
+                option,
+                <button
+                  key="me"
+                  type="button"
+                  data-testid="home-filter-me"
+                  onClick={() => {
+                    setFilterOpen(false)
+                    navigate('/me')
+                  }}
+                  className="flex w-full items-center rounded-inner px-3 py-2.5 ps-7 text-start text-[13.5px] font-bold text-body hover:bg-surface"
+                >
+                  {t('الأشخاص')} › {t('أنا')}
+                </button>,
+              ]
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+  const renderModules = () => (
+    <div className={cn('grid gap-3', grid ? 'grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}>
+      {/* قبل وصول إعدادات الحساب لا تُرسم الأقسام الافتراضية، وإلا ظهر المخفي منها ثم اختفى. */}
+      {store.isPending &&
+        DEFAULT_ORDER.map((id) => <div key={id} aria-hidden className="card h-[178px] animate-pulse bg-line/60" />)}
+      {!store.isPending &&
+        shownOrder.map((id, idx) => {
+          const m = modules[id]
+          // القسم الأخير إن بقي وحده في المربعات: 80% من عرض السطر في المنتصف بشكل بطاقة القائمة (ملف المالك).
+          const wide = grid && !largeScreen && shownOrder.length % 2 === 1 && idx === shownOrder.length - 1
+          const g = grid && !wide
+          return (
+            <Link
+              key={id}
+              to={m.to}
+              data-testid={`home-module-${id}`}
+              // صورة المالك: البطاقة كلها بلون القسم الفاتح وحدّ رفيع منه.
+              style={{
+                background: `linear-gradient(180deg, ${tint(m.color, 0.05)}, ${tint(m.color, 0.11)})`,
+                borderColor: tint(m.color, 0.24),
+              }}
+              className={cn(
+                'flex gap-3 rounded-card border p-4 transition-[filter] hover:brightness-[0.97]',
+                wide && 'col-span-2 w-[80%] justify-self-center',
+                g ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center',
+              )}
+            >
+              {/* الأيقونة والعنوان (بسطرين إن لزم) وسطره الرمادي؛ السهم صار بجانب «مالية تحتاج متابعة». */}
+              <div className={cn('flex gap-3', g ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
+                <span
+                  className="grid size-[46px] shrink-0 place-items-center rounded-icon text-white"
+                  style={{
+                    background: `linear-gradient(135deg, ${lerp(m.color, '#ffffff', 0.14)}, ${lerp(m.color, '#000000', 0.08)})`,
+                  }}
+                >
+                  <m.icon className="size-[23px]" strokeWidth={2} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p
+                    className={cn(
+                      'line-clamp-3 font-extrabold leading-snug text-title',
+                      g ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]',
+                    )}
+                  >
+                    {t(m.title)}
+                  </p>
+                  <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
+                </div>
+              </div>
+              <div className={cn('mt-auto flex flex-col gap-1', !g && 'sm:mt-0 sm:w-[300px] sm:shrink-0')}>
+                {(
+                  [
+                    ['مالية تحتاج متابعة', Wallet, '#A6691A', follow[id][0]],
+                    ['مستندات تحتاج متابعة', FileText, '#0A5A50', follow[id][1]],
+                  ] as const
+                ).map(([label, Icon, color, n], i) => (
+                  <div key={label} data-testid={`home-follow-${id}-${i}`} className="flex items-center gap-1.5">
+                    <Icon className="size-4 shrink-0" style={{ color }} />
+                    {/* بسطر واحد: يصغر الخط في المربعات الضيقة بدل القطع. */}
+                    <span
+                      className={cn(
+                        'min-w-0 flex-1 whitespace-nowrap font-extrabold text-body',
+                        g ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]',
+                      )}
+                    >
+                      {t(label)}:{' '}
+                      <span className={g ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>
+                        {metricsLoading ? '…' : n}
+                      </span>
+                    </span>
+                    {/* السهم في مكانه، أكبر ومرفوع قليلًا. */}
+                    {i === 0 ? <Chevron className="-mt-1.5 size-6 shrink-0" /> : <span className="w-6 shrink-0" />}
+                  </div>
+                ))}
+              </div>
+            </Link>
+          )
+        })}
+    </div>
+  )
   return (
     <div>
       {/* الترويسة الخضراء كما في رئيسية التطبيق */}
-      <section className="relative -mx-4 -mt-4 rounded-b-[28px] bg-brand px-5 pb-6 pt-6 sm:-mx-6 sm:px-8 lg:mx-0 lg:mt-0 lg:rounded-card">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-b-[28px] lg:rounded-card">
-          <div className="absolute -end-16 -top-16 size-56 rounded-full bg-white/5" />
-          <div className="absolute -bottom-20 start-10 size-44 rounded-full bg-white/5" />
-        </div>
-        {/* السطر الأول: «الحياة أسهل بكثير» والتقويم والمنبّه. */}
-        <div className="relative flex items-center gap-2">
-          <div className="min-w-0 flex-1">
-            <p className="text-[16px] font-extrabold leading-relaxed text-white/90">{t('الحياة أسهل بكثير')}</p>
-            {/* سطر تعريفي تحتها (ملف المالك). */}
-            <p data-testid="home-tagline-sub" className="text-[12px] font-semibold leading-snug text-white/75">
-              {t('تسجيل وإدارة أموالك ومستنداتك في مكان واحد')}
-            </p>
-          </div>
-          <Link to="/calendar" aria-label={t('التقويم الذكي')} title={t('التقويم')} className={headerIcon}>
-            <CalendarDays className="size-5" />
-          </Link>
-          {/* المنبّه صفحة مستقلة (تنبيهاتها لا تظهر في «أنا» ولا في أي قسم). */}
-          <Link
-            to="/alarms"
-            aria-label={t('المنبّه')}
-            title={t('المنبّه')}
-            data-testid="home-alarm"
-            className={headerIcon}
-          >
-            <AlarmClock className="size-5" />
-          </Link>
-        </div>
-        {/* الحساب: صورة أكبر والاسم كاملًا. */}
-        <Link to="/settings" className="relative mt-3 flex items-center gap-3">
-          {photo ? (
-            <img src={imageSrc(photo)} alt="" className="size-14 rounded-full border-2 border-white/60 object-cover" />
-          ) : (
-            <span className="grid size-14 place-items-center rounded-full border-2 border-white/60 bg-white/15 text-white">
-              <UserRound className="size-6" />
-            </span>
-          )}
-          <span className="min-w-0">
-            {name && <span className="block truncate text-[20px] font-extrabold text-white">{capitalized(name)}</span>}
-            {profile?.fnd_id && (
-              <span className="block text-[12px] font-bold text-gold-light">
-                <span className="ltr">{profile.fnd_id}</span>
-              </span>
-            )}
-          </span>
-        </Link>
-        {/* البحث، وداخله زر الفلتر (يسارًا) وزر مسحه. */}
-        <div ref={filterRef} className="relative mt-5">
-          <label className="flex h-14 items-center gap-3 rounded-field border border-line bg-white ps-4 focus-within:border-gold">
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('أبحث عن أي شيء')}
-              className="min-w-0 flex-1 bg-transparent text-[14px] text-title outline-none placeholder:text-muted"
-            />
-            {query && (
-              <button type="button" onClick={() => setQuery('')} aria-label={t('مسح')} className="text-muted">
-                <X className="size-4" />
-              </button>
-            )}
-            {moduleFilter !== 'all' && (
-              <button
-                type="button"
-                data-testid="home-filter-clear"
-                onClick={() => setModuleFilter('all')}
-                aria-label={t('مسح الفلتر')}
-                title={t('مسح الفلتر')}
-                className="text-muted hover:text-danger"
-              >
-                <FilterX className="size-5" />
-              </button>
-            )}
-            <span className="h-6 w-px bg-line" />
-            <button
-              type="button"
-              data-testid="home-filter"
-              onClick={() => setFilterOpen((v) => !v)}
-              aria-label={t('الفلتر')}
-              className="relative grid h-14 w-13 place-items-center text-brand-mid"
-            >
-              <ListFilter className="size-6" />
-              {moduleFilter !== 'all' && (
-                <span className="absolute end-3 top-3.5 size-2.5 rounded-full border-2 border-white bg-gold" />
-              )}
-            </button>
-          </label>
-          {filterOpen && (
-            <div className="absolute end-0 top-16 z-30 w-64 rounded-inner border border-line bg-white p-2 shadow-xl">
-              {(['all', ...order] as const).flatMap((id) => {
-                const option = (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setModuleFilter(id)
-                      setFilterOpen(false)
-                    }}
-                    className={cn(
-                      'flex w-full items-center rounded-inner px-3 py-2.5 text-start text-[13.5px] font-bold',
-                      moduleFilter === id ? 'bg-brand-soft text-brand' : 'text-body hover:bg-surface',
-                    )}
-                  >
-                    {t(id === 'all' ? 'الكل' : modules[id].title)}
-                  </button>
-                )
-                // «أنا» قسم داخل «الأشخاص»: بعدها مباشرة «الأشخاص › أنا» (كما في فلتر التطبيق).
-                if (id !== 'people' || moduleHidden(hidden, 'personal')) return [option]
-                return [
-                  option,
-                  <button
-                    key="me"
-                    type="button"
-                    data-testid="home-filter-me"
-                    onClick={() => {
-                      setFilterOpen(false)
-                      navigate('/me')
-                    }}
-                    className="flex w-full items-center rounded-inner px-3 py-2.5 ps-7 text-start text-[13.5px] font-bold text-body hover:bg-surface"
-                  >
-                    {t('الأشخاص')} › {t('أنا')}
-                  </button>,
-                ]
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+      {renderHeader()}
 
       {query.trim() ? (
         <SearchResults query={query} />
@@ -394,90 +471,7 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <div className={cn('grid gap-3', grid ? 'grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}>
-            {/* قبل وصول إعدادات الحساب لا تُرسم الأقسام الافتراضية، وإلا ظهر المخفي منها ثم اختفى. */}
-            {store.isPending &&
-              DEFAULT_ORDER.map((id) => (
-                <div key={id} aria-hidden className="card h-[178px] animate-pulse bg-line/60" />
-              ))}
-            {!store.isPending &&
-              shownOrder.map((id, idx) => {
-                const m = modules[id]
-                // القسم الأخير إن بقي وحده في المربعات: 80% من عرض السطر في المنتصف بشكل بطاقة القائمة (ملف المالك).
-                const wide = grid && !largeScreen && shownOrder.length % 2 === 1 && idx === shownOrder.length - 1
-                const g = grid && !wide
-                return (
-                  <Link
-                    key={id}
-                    to={m.to}
-                    data-testid={`home-module-${id}`}
-                    // صورة المالك: البطاقة كلها بلون القسم الفاتح وحدّ رفيع منه.
-                    style={{
-                      background: `linear-gradient(180deg, ${tint(m.color, 0.05)}, ${tint(m.color, 0.11)})`,
-                      borderColor: tint(m.color, 0.24),
-                    }}
-                    className={cn(
-                      'flex gap-3 rounded-card border p-4 transition-[filter] hover:brightness-[0.97]',
-                      wide && 'col-span-2 w-[80%] justify-self-center',
-                      g ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center',
-                    )}
-                  >
-                    {/* الأيقونة والعنوان (بسطرين إن لزم) وسطره الرمادي؛ السهم صار بجانب «مالية تحتاج متابعة». */}
-                    <div className={cn('flex gap-3', g ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
-                      <span
-                        className="grid size-[46px] shrink-0 place-items-center rounded-icon text-white"
-                        style={{
-                          background: `linear-gradient(135deg, ${lerp(m.color, '#ffffff', 0.14)}, ${lerp(m.color, '#000000', 0.08)})`,
-                        }}
-                      >
-                        <m.icon className="size-[23px]" strokeWidth={2} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={cn(
-                            'line-clamp-3 font-extrabold leading-snug text-title',
-                            g ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]',
-                          )}
-                        >
-                          {t(m.title)}
-                        </p>
-                        <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
-                      </div>
-                    </div>
-                    <div className={cn('mt-auto flex flex-col gap-1', !g && 'sm:mt-0 sm:w-[300px] sm:shrink-0')}>
-                      {(
-                        [
-                          ['مالية تحتاج متابعة', Wallet, '#A6691A', follow[id][0]],
-                          ['مستندات تحتاج متابعة', FileText, '#0A5A50', follow[id][1]],
-                        ] as const
-                      ).map(([label, Icon, color, n], i) => (
-                        <div key={label} data-testid={`home-follow-${id}-${i}`} className="flex items-center gap-1.5">
-                          <Icon className="size-4 shrink-0" style={{ color }} />
-                          {/* بسطر واحد: يصغر الخط في المربعات الضيقة بدل القطع. */}
-                          <span
-                            className={cn(
-                              'min-w-0 flex-1 whitespace-nowrap font-extrabold text-body',
-                              g ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]',
-                            )}
-                          >
-                            {t(label)}:{' '}
-                            <span className={g ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>
-                              {metricsLoading ? '…' : n}
-                            </span>
-                          </span>
-                          {/* السهم في مكانه، أكبر ومرفوع قليلًا. */}
-                          {i === 0 ? (
-                            <Chevron className="-mt-1.5 size-6 shrink-0" />
-                          ) : (
-                            <span className="w-6 shrink-0" />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </Link>
-                )
-              })}
-          </div>
+          {renderModules()}
         </>
       )}
     </div>

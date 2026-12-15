@@ -149,6 +149,128 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
   const slice = 360 / n
   const gradient = `conic-gradient(${wheelNames.map((_, i) => `${PALETTE[i % PALETTE.length]} ${i * slice}deg ${(i + 1) * slice}deg`).join(', ')})`
 
+  const renderBody = () => (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <div className="card p-4">
+        <p className="text-[13px] font-bold text-sub">{t('أدخل الأسماء ثم نفّذ القرعة')}</p>
+        <div className="mt-3 flex flex-col gap-2">
+          {names.map((value, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span className="w-6 text-center text-[13px] font-bold text-muted">{i + 1}</span>
+              <input
+                data-testid="raffle-name"
+                dir="auto"
+                value={value}
+                disabled={spinning}
+                onChange={(e) => setNames((list) => list.map((x, j) => (j === i ? e.target.value : x)))}
+                placeholder={t('الاسم')}
+                className="h-11 min-w-0 flex-1 rounded-field bg-field px-3 text-[14px] ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-gold"
+              />
+              <button
+                type="button"
+                aria-label={t('حذف')}
+                disabled={names.length <= 1 || spinning}
+                onClick={() => setNames((list) => list.filter((_, j) => j !== i))}
+                className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-30"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+        <button
+          type="button"
+          data-testid="raffle-add"
+          disabled={spinning}
+          onClick={() => setNames((list) => [...list, ''])}
+          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-brand hover:underline"
+        >
+          <Plus className="size-4" />
+          {t('إضافة اسم')}
+        </button>
+        <button
+          type="button"
+          data-testid="raffle-draw"
+          disabled={spinning}
+          onClick={spin}
+          className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        >
+          {t('تنفيذ القرعة')}
+        </button>
+      </div>
+
+      <div className="card flex flex-col items-center p-4">
+        <div className="relative size-64">
+          <div className="absolute left-1/2 top-[-6px] z-10 -translate-x-1/2" aria-hidden>
+            <div className="size-0 border-x-[10px] border-t-[16px] border-x-transparent border-t-gold" />
+          </div>
+          <div
+            data-testid="raffle-wheel"
+            className="size-64 rounded-full border-4 border-white shadow-lg"
+            style={{
+              background: gradient,
+              transform: `rotate(${rotation}deg)`,
+              transition: spinning ? 'transform 5.2s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
+            }}
+          >
+            {entered.length >= 2 &&
+              wheelNames.map((name, i) => (
+                <span
+                  key={i}
+                  className="absolute left-1/2 top-1/2 origin-left whitespace-nowrap text-[11px] font-bold"
+                  style={{
+                    transform: `rotate(${i * slice + slice / 2 - 90}deg) translateX(34px)`,
+                    color: PALETTE[i % PALETTE.length] === '#0F1F1C' ? '#fff' : '#022E2A',
+                  }}
+                >
+                  {name.length > 14 ? name.slice(0, 13) + '…' : name}
+                </span>
+              ))}
+          </div>
+        </div>
+
+        {result.length > 0 && (
+          <div className="mt-4 w-full" data-testid="raffle-result">
+            <div className="flex items-center justify-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-brand-dark">
+              <Trophy className="size-5" />
+              <span className="text-[15px] font-extrabold" dir="auto">
+                {result[0]}
+              </span>
+            </div>
+            <ol className="mt-2 flex flex-col gap-1">
+              {result.slice(1).map((name, i) => (
+                <li key={i} className="flex items-center gap-2 text-[13px] text-body">
+                  <span className="w-6 text-center text-muted">{i + 2}</span>
+                  <span dir="auto">{name}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                data-testid="raffle-save"
+                disabled={currentSaved}
+                onClick={save}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+              >
+                <Save className="size-4" />
+                {t(currentSaved ? 'تم الحفظ' : 'حفظ النتيجة')}
+              </button>
+              <button
+                type="button"
+                data-testid="raffle-pdf"
+                onClick={() => pdf(result, localIso())}
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-white text-[13px] font-extrabold text-brand ring-1 ring-line hover:bg-surface"
+              >
+                <FileDown className="size-4" />
+                {t('مشاركة PDF')}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
   return (
     <div>
       <PageHeader icon={Dices} color="#A6691A" title="القرعة" subtitle="اختيار عشوائي بين الأسماء" />
@@ -163,126 +285,7 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="card p-4">
-          <p className="text-[13px] font-bold text-sub">{t('أدخل الأسماء ثم نفّذ القرعة')}</p>
-          <div className="mt-3 flex flex-col gap-2">
-            {names.map((value, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <span className="w-6 text-center text-[13px] font-bold text-muted">{i + 1}</span>
-                <input
-                  data-testid="raffle-name"
-                  dir="auto"
-                  value={value}
-                  disabled={spinning}
-                  onChange={(e) => setNames((list) => list.map((x, j) => (j === i ? e.target.value : x)))}
-                  placeholder={t('الاسم')}
-                  className="h-11 min-w-0 flex-1 rounded-field bg-field px-3 text-[14px] ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-gold"
-                />
-                <button
-                  type="button"
-                  aria-label={t('حذف')}
-                  disabled={names.length <= 1 || spinning}
-                  onClick={() => setNames((list) => list.filter((_, j) => j !== i))}
-                  className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-30"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            data-testid="raffle-add"
-            disabled={spinning}
-            onClick={() => setNames((list) => [...list, ''])}
-            className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-brand hover:underline"
-          >
-            <Plus className="size-4" />
-            {t('إضافة اسم')}
-          </button>
-          <button
-            type="button"
-            data-testid="raffle-draw"
-            disabled={spinning}
-            onClick={spin}
-            className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
-          >
-            {t('تنفيذ القرعة')}
-          </button>
-        </div>
-
-        <div className="card flex flex-col items-center p-4">
-          <div className="relative size-64">
-            <div className="absolute left-1/2 top-[-6px] z-10 -translate-x-1/2" aria-hidden>
-              <div className="size-0 border-x-[10px] border-t-[16px] border-x-transparent border-t-gold" />
-            </div>
-            <div
-              data-testid="raffle-wheel"
-              className="size-64 rounded-full border-4 border-white shadow-lg"
-              style={{
-                background: gradient,
-                transform: `rotate(${rotation}deg)`,
-                transition: spinning ? 'transform 5.2s cubic-bezier(0.22, 1, 0.36, 1)' : 'none',
-              }}
-            >
-              {entered.length >= 2 &&
-                wheelNames.map((name, i) => (
-                  <span
-                    key={i}
-                    className="absolute left-1/2 top-1/2 origin-left whitespace-nowrap text-[11px] font-bold"
-                    style={{
-                      transform: `rotate(${i * slice + slice / 2 - 90}deg) translateX(34px)`,
-                      color: PALETTE[i % PALETTE.length] === '#0F1F1C' ? '#fff' : '#022E2A',
-                    }}
-                  >
-                    {name.length > 14 ? name.slice(0, 13) + '…' : name}
-                  </span>
-                ))}
-            </div>
-          </div>
-
-          {result.length > 0 && (
-            <div className="mt-4 w-full" data-testid="raffle-result">
-              <div className="flex items-center justify-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-brand-dark">
-                <Trophy className="size-5" />
-                <span className="text-[15px] font-extrabold" dir="auto">
-                  {result[0]}
-                </span>
-              </div>
-              <ol className="mt-2 flex flex-col gap-1">
-                {result.slice(1).map((name, i) => (
-                  <li key={i} className="flex items-center gap-2 text-[13px] text-body">
-                    <span className="w-6 text-center text-muted">{i + 2}</span>
-                    <span dir="auto">{name}</span>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  data-testid="raffle-save"
-                  disabled={currentSaved}
-                  onClick={save}
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
-                >
-                  <Save className="size-4" />
-                  {t(currentSaved ? 'تم الحفظ' : 'حفظ النتيجة')}
-                </button>
-                <button
-                  type="button"
-                  data-testid="raffle-pdf"
-                  onClick={() => pdf(result, localIso())}
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-white text-[13px] font-extrabold text-brand ring-1 ring-line hover:bg-surface"
-                >
-                  <FileDown className="size-4" />
-                  {t('مشاركة PDF')}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+      {renderBody()}
 
       <SectionTitle count={saved.length}>{t('النتائج المحفوظة')}</SectionTitle>
       {saved.length === 0 ? (

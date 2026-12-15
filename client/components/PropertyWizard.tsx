@@ -409,6 +409,114 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
     </>
   )
 
+  const renderStep = () =>
+    entry === DATA ? (
+      <div>
+        <Field
+          label={t('اسم العقار')}
+          required
+          value={name}
+          onChange={setName}
+          hint={`${t('مثال:')} ${t(propertyType)} ${t('الياسمين')}`}
+        />
+        {subOptions.length > 0 && (
+          <SelectField
+            label={t('النوع')}
+            value={meta[PROPERTY_SUBTYPE_KEY] ?? ''}
+            options={subOptions}
+            onChange={(v) => setM({ [PROPERTY_SUBTYPE_KEY]: v })}
+          />
+        )}
+        <p className="mt-1 mb-2 text-[13px] font-extrabold text-title">{t('بيانات العقار')}</p>
+        {OFFICIAL_FIELDS.map((f) => (
+          <div key={f.key}>
+            {f.options ? (
+              <SelectField
+                label={t(f.label)}
+                value={meta[f.key] ?? ''}
+                options={f.options}
+                required={REQUIRED_META.includes(f.key)}
+                onChange={(v) => setM({ [f.key]: v })}
+              />
+            ) : f.key === 'مساحة العين' ? (
+              <AreaField
+                label={t(f.label)}
+                value={meta[f.key] ?? ''}
+                unit={meta[AREA_UNIT_KEY] ?? ''}
+                onChange={(v) => setM({ [f.key]: v })}
+                onUnit={(u) => setM({ [AREA_UNIT_KEY]: u })}
+              />
+            ) : (
+              <Field
+                label={t(f.label)}
+                value={meta[f.key] ?? ''}
+                required={REQUIRED_META.includes(f.key)}
+                numeric={f.numeric}
+                onChange={(v) => setM({ [f.key]: v })}
+              />
+            )}
+            {f.key === 'المنطقة' && (
+              <>
+                <Field
+                  label={t(PLACE_DESC_KEY)}
+                  value={meta[PLACE_DESC_KEY] ?? ''}
+                  onChange={(v) => setM({ [PLACE_DESC_KEY]: v })}
+                  multiline
+                />
+                {single && (
+                  <Field
+                    label={t(INNER_FACILITIES_KEY)}
+                    value={meta[INNER_FACILITIES_KEY] ?? ''}
+                    onChange={(v) => setM({ [INNER_FACILITIES_KEY]: v })}
+                    multiline
+                  />
+                )}
+              </>
+            )}
+          </div>
+        ))}
+        <MeterFields values={meta} onChange={setM} />
+        <Field label={t('الملاحظات')} value={description} onChange={setDescription} multiline />
+        {error && (
+          <p className="mb-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t(error)}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={dataNext}
+          className="h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+        >
+          {t('التالي')}
+        </button>
+      </div>
+    ) : facilityKey ? (
+      <FacilityForm
+        facility={facilityKey}
+        count={facForms[facilityKey]?.count ?? ''}
+        notes={facForms[facilityKey]?.notes ?? ''}
+        added={
+          (facilityCounts[facilityKey] ?? 0) > 0
+            ? `${t('مضاف حاليًا:')} ${facilityCounts[facilityKey]}${facilityNotes[facilityKey] ? ` — ${facilityNotes[facilityKey]}` : ''}`
+            : undefined
+        }
+        error={error ? t(error) : undefined}
+        onChange={(count, notes) => setFacForms((x) => ({ ...x, [facilityKey]: { count, notes } }))}
+        onCommit={() => commitFacility(facilityKey)}
+      />
+    ) : (
+      <UnitForm
+        key={entry}
+        type={entry}
+        form={formOf(entry)}
+        onChange={(f) => setForms((x) => ({ ...x, [entry]: f }))}
+        wizard
+        singleUnit={single}
+        areaFeet={areaFeet}
+        error={error ? t(error) : undefined}
+        onCommit={() => commitUnit()}
+      />
+    )
   return (
     <>
       <Panel
@@ -444,113 +552,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         {notice && (
           <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{notice}</p>
         )}
-        {entry === DATA ? (
-          <div>
-            <Field
-              label={t('اسم العقار')}
-              required
-              value={name}
-              onChange={setName}
-              hint={`${t('مثال:')} ${t(propertyType)} ${t('الياسمين')}`}
-            />
-            {subOptions.length > 0 && (
-              <SelectField
-                label={t('النوع')}
-                value={meta[PROPERTY_SUBTYPE_KEY] ?? ''}
-                options={subOptions}
-                onChange={(v) => setM({ [PROPERTY_SUBTYPE_KEY]: v })}
-              />
-            )}
-            <p className="mt-1 mb-2 text-[13px] font-extrabold text-title">{t('بيانات العقار')}</p>
-            {OFFICIAL_FIELDS.map((f) => (
-              <div key={f.key}>
-                {f.options ? (
-                  <SelectField
-                    label={t(f.label)}
-                    value={meta[f.key] ?? ''}
-                    options={f.options}
-                    required={REQUIRED_META.includes(f.key)}
-                    onChange={(v) => setM({ [f.key]: v })}
-                  />
-                ) : f.key === 'مساحة العين' ? (
-                  <AreaField
-                    label={t(f.label)}
-                    value={meta[f.key] ?? ''}
-                    unit={meta[AREA_UNIT_KEY] ?? ''}
-                    onChange={(v) => setM({ [f.key]: v })}
-                    onUnit={(u) => setM({ [AREA_UNIT_KEY]: u })}
-                  />
-                ) : (
-                  <Field
-                    label={t(f.label)}
-                    value={meta[f.key] ?? ''}
-                    required={REQUIRED_META.includes(f.key)}
-                    numeric={f.numeric}
-                    onChange={(v) => setM({ [f.key]: v })}
-                  />
-                )}
-                {f.key === 'المنطقة' && (
-                  <>
-                    <Field
-                      label={t(PLACE_DESC_KEY)}
-                      value={meta[PLACE_DESC_KEY] ?? ''}
-                      onChange={(v) => setM({ [PLACE_DESC_KEY]: v })}
-                      multiline
-                    />
-                    {single && (
-                      <Field
-                        label={t(INNER_FACILITIES_KEY)}
-                        value={meta[INNER_FACILITIES_KEY] ?? ''}
-                        onChange={(v) => setM({ [INNER_FACILITIES_KEY]: v })}
-                        multiline
-                      />
-                    )}
-                  </>
-                )}
-              </div>
-            ))}
-            <MeterFields values={meta} onChange={setM} />
-            <Field label={t('الملاحظات')} value={description} onChange={setDescription} multiline />
-            {error && (
-              <p className="mb-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-                {t(error)}
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={dataNext}
-              className="h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
-            >
-              {t('التالي')}
-            </button>
-          </div>
-        ) : facilityKey ? (
-          <FacilityForm
-            facility={facilityKey}
-            count={facForms[facilityKey]?.count ?? ''}
-            notes={facForms[facilityKey]?.notes ?? ''}
-            added={
-              (facilityCounts[facilityKey] ?? 0) > 0
-                ? `${t('مضاف حاليًا:')} ${facilityCounts[facilityKey]}${facilityNotes[facilityKey] ? ` — ${facilityNotes[facilityKey]}` : ''}`
-                : undefined
-            }
-            error={error ? t(error) : undefined}
-            onChange={(count, notes) => setFacForms((x) => ({ ...x, [facilityKey]: { count, notes } }))}
-            onCommit={() => commitFacility(facilityKey)}
-          />
-        ) : (
-          <UnitForm
-            key={entry}
-            type={entry}
-            form={formOf(entry)}
-            onChange={(f) => setForms((x) => ({ ...x, [entry]: f }))}
-            wizard
-            singleUnit={single}
-            areaFeet={areaFeet}
-            error={error ? t(error) : undefined}
-            onCommit={() => commitUnit()}
-          />
-        )}
+        {renderStep()}
       </Panel>
       {pending && (
         <UnitReviewSheet

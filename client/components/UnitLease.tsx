@@ -38,7 +38,8 @@ import {
   savePayment,
   type ExtendBy,
 } from '@/lib/leaseActions'
-import { RowEditor, type Renewal } from './LeaseForm'
+import { type Renewal } from './LeaseForm'
+import { RowEditor } from '@/components/LeaseFormParts'
 import { leasePrintTitle, useLeasePrint } from './LeasePrint'
 import { Confirm } from './Confirm'
 import { SettleRent } from './SettleRent'
@@ -129,172 +130,170 @@ export function UnitLeaseBox({
   const draft = !!contract && contract.status === 'pending' && !ended
   const totals = dueTotals(payments)
 
-  return (
-    <div className="mt-5">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <div>
-          <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
-            <span className="h-4 w-1 rounded-full bg-gold" />
-            {t('إدارة الإيجار')}
-          </p>
-          {/* العقد محفوظ مسودة: «مسودة» تحت «إدارة الإيجار». */}
-          {contract?.status === 'pending' && (
-            <p className="ms-3 text-[11.5px] font-extrabold text-gold-dark">{t('مسودة')}</p>
+  const renderContract = () =>
+    !contract ? (
+      <p className="rounded-inner bg-surface px-3 py-3 text-[12.5px] text-sub">
+        {t(editable ? 'اضغط + لبدء عملية التأجير وإنشاء عقد.' : 'لا توجد بيانات حالياً')}
+      </p>
+    ) : (
+      <>
+        <div className="rounded-inner border border-line p-3">
+          <InfoRow label="رقم العقد" value={contractNumber(contract)} />
+          <InfoRow label="المستأجر" value={contract.tenant_name} />
+          <InfoRow
+            label="قيمة العقد"
+            value={Number(contract.annual_rent) > 0 ? money(contract.annual_rent, t(currency)) : ''}
+          />
+          <InfoRow label="الحالة" value={t(CONTRACT_STATUS[contract.status] ?? contract.status)} />
+          {draft && editable && (
+            <>
+              <p className="mt-2 rounded-inner bg-gold/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-gold-dark">
+                {t('هذا العقد محفوظ كمسودة لنقص بعض بياناته — أكمل المعلومات لتفعيل باقي الأقسام.')}
+              </p>
+              {/* زر واضح لإكمال المسودة — باقي الأقسام تحته رمادية معطّلة. */}
+              <button
+                type="button"
+                data-testid="unit-draft-complete"
+                onClick={() => onLease(contract)}
+                className="mt-2 h-11 w-full rounded-field bg-gold-dark text-[13px] font-extrabold text-white"
+              >
+                {t('إكمال المعلومات')}
+              </button>
+            </>
+          )}
+          {printLease && (
+            <button
+              type="button"
+              onClick={() =>
+                leasePrint.open({ lease: printLease, title: leasePrintTitle(printLease), assetId: asset.id })
+              }
+              className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
+            >
+              <Printer className="size-4" />
+              {t('طباعة عقد الإيجار')}
+            </button>
+          )}
+          {editable && (
+            <button
+              type="button"
+              onClick={() => onLease(contract)}
+              className="mt-2 h-11 w-full rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+            >
+              {t(draft ? 'العقد كامل / مسودة' : 'العقد كامل')}
+            </button>
           )}
         </div>
-        {editable && !contract && (
-          <button
-            type="button"
-            onClick={() => (
-              setError(''),
-              blocked() ? setError(blockedMessage) : onMulti ? setChoosing(true) : onLease()
+
+        {/* المسودة: مدة العقد والدفعات رمادية ولا تعمل حتى يكتمل العقد. */}
+        <div
+          className={draft ? 'pointer-events-none select-none opacity-50 grayscale' : undefined}
+          aria-disabled={draft || undefined}
+          data-testid={draft ? 'unit-draft-locked' : undefined}
+        >
+          <div className="mt-3 rounded-inner border border-line p-3">
+            <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-inner bg-surface px-3 py-2">
+                <p className="text-[11px] font-bold text-muted">{t('بداية العقد')}</p>
+                <p className="text-[13.5px] font-extrabold text-title">
+                  {contract.start_date ? pretty(contract.start_date) : '—'}
+                </p>
+              </div>
+              <div className="rounded-inner bg-surface px-3 py-2">
+                <p className="text-[11px] font-bold text-muted">{t('نهاية العقد')}</p>
+                <p className="text-[13.5px] font-extrabold text-title">
+                  {contract.end_date ? pretty(contract.end_date) : '—'}
+                </p>
+              </div>
+            </div>
+            {ended && contract.status !== 'cancelled' && (
+              <p className="mt-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
+                {t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح الوحدة شاغرة، أو تجديده.')}
+              </p>
             )}
-            className="flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[12px] font-extrabold text-white"
-          >
-            <Plus className="size-4" />
-            {t('تأجير الوحدة')}
-          </button>
+            {editable && (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {ended ? (
+                  <ActionTile
+                    icon={RefreshCw}
+                    label="تجديد العقد"
+                    onClick={() => (setError(''), blocked() ? setError(blockedMessage) : setRenewing(true))}
+                  />
+                ) : (
+                  <ActionTile
+                    icon={CalendarClock}
+                    label="تمديد العقد"
+                    onClick={() => (setError(''), setExtending(true))}
+                  />
+                )}
+                <ActionTile
+                  icon={XCircle}
+                  label="إلغاء العقد"
+                  danger
+                  onClick={() => (setError(''), setCancelling(true))}
+                />
+              </div>
+            )}
+          </div>
+
+          <DuesBox
+            payments={payments}
+            editable={editable}
+            open={contract.status !== 'cancelled'}
+            canAdd
+            onPay={setPaying}
+            onEdit={(p) => setEditingPay({ existing: p })}
+          />
+          {/* نفس أزرار التطبيق: «سند قبض» يعرض الدفعات ويُختار منها المسدد، و«مطالبة مالية». */}
+          {contract.status !== 'cancelled' && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <ActionTile
+                icon={ReceiptText}
+                label="سند قبض"
+                onClick={() =>
+                  payments.length ? (setError(''), setReceipt({ pick: true })) : setError('لا توجد دفعات بعد.')
+                }
+              />
+              <ActionTile icon={FileSpreadsheet} label="مطالبة مالية" onClick={() => (setError(''), setClaim(true))} />
+            </div>
+          )}
+        </div>
+      </>
+    )
+  const renderHeader = () => (
+    <div className="mb-2 flex items-center justify-between gap-2">
+      <div>
+        <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
+          <span className="h-4 w-1 rounded-full bg-gold" />
+          {t('إدارة الإيجار')}
+        </p>
+        {/* العقد محفوظ مسودة: «مسودة» تحت «إدارة الإيجار». */}
+        {contract?.status === 'pending' && (
+          <p className="ms-3 text-[11.5px] font-extrabold text-gold-dark">{t('مسودة')}</p>
         )}
       </div>
+      {editable && !contract && (
+        <button
+          type="button"
+          onClick={() => (setError(''), blocked() ? setError(blockedMessage) : onMulti ? setChoosing(true) : onLease())}
+          className="flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[12px] font-extrabold text-white"
+        >
+          <Plus className="size-4" />
+          {t('تأجير الوحدة')}
+        </button>
+      )}
+    </div>
+  )
+  return (
+    <div className="mt-5">
+      {renderHeader()}
       {notice && (
         <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{t(notice)}</p>
       )}
       {error && (
         <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
       )}
-      {!contract ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12.5px] text-sub">
-          {t(editable ? 'اضغط + لبدء عملية التأجير وإنشاء عقد.' : 'لا توجد بيانات حالياً')}
-        </p>
-      ) : (
-        <>
-          <div className="rounded-inner border border-line p-3">
-            <InfoRow label="رقم العقد" value={contractNumber(contract)} />
-            <InfoRow label="المستأجر" value={contract.tenant_name} />
-            <InfoRow
-              label="قيمة العقد"
-              value={Number(contract.annual_rent) > 0 ? money(contract.annual_rent, t(currency)) : ''}
-            />
-            <InfoRow label="الحالة" value={t(CONTRACT_STATUS[contract.status] ?? contract.status)} />
-            {draft && editable && (
-              <>
-                <p className="mt-2 rounded-inner bg-gold/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-gold-dark">
-                  {t('هذا العقد محفوظ كمسودة لنقص بعض بياناته — أكمل المعلومات لتفعيل باقي الأقسام.')}
-                </p>
-                {/* زر واضح لإكمال المسودة — باقي الأقسام تحته رمادية معطّلة. */}
-                <button
-                  type="button"
-                  data-testid="unit-draft-complete"
-                  onClick={() => onLease(contract)}
-                  className="mt-2 h-11 w-full rounded-field bg-gold-dark text-[13px] font-extrabold text-white"
-                >
-                  {t('إكمال المعلومات')}
-                </button>
-              </>
-            )}
-            {printLease && (
-              <button
-                type="button"
-                onClick={() =>
-                  leasePrint.open({ lease: printLease, title: leasePrintTitle(printLease), assetId: asset.id })
-                }
-                className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
-              >
-                <Printer className="size-4" />
-                {t('طباعة عقد الإيجار')}
-              </button>
-            )}
-            {editable && (
-              <button
-                type="button"
-                onClick={() => onLease(contract)}
-                className="mt-2 h-11 w-full rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
-              >
-                {t(draft ? 'العقد كامل / مسودة' : 'العقد كامل')}
-              </button>
-            )}
-          </div>
-
-          {/* المسودة: مدة العقد والدفعات رمادية ولا تعمل حتى يكتمل العقد. */}
-          <div
-            className={draft ? 'pointer-events-none select-none opacity-50 grayscale' : undefined}
-            aria-disabled={draft || undefined}
-            data-testid={draft ? 'unit-draft-locked' : undefined}
-          >
-            <div className="mt-3 rounded-inner border border-line p-3">
-              <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-inner bg-surface px-3 py-2">
-                  <p className="text-[11px] font-bold text-muted">{t('بداية العقد')}</p>
-                  <p className="text-[13.5px] font-extrabold text-title">
-                    {contract.start_date ? pretty(contract.start_date) : '—'}
-                  </p>
-                </div>
-                <div className="rounded-inner bg-surface px-3 py-2">
-                  <p className="text-[11px] font-bold text-muted">{t('نهاية العقد')}</p>
-                  <p className="text-[13.5px] font-extrabold text-title">
-                    {contract.end_date ? pretty(contract.end_date) : '—'}
-                  </p>
-                </div>
-              </div>
-              {ended && contract.status !== 'cancelled' && (
-                <p className="mt-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
-                  {t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح الوحدة شاغرة، أو تجديده.')}
-                </p>
-              )}
-              {editable && (
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  {ended ? (
-                    <ActionTile
-                      icon={RefreshCw}
-                      label="تجديد العقد"
-                      onClick={() => (setError(''), blocked() ? setError(blockedMessage) : setRenewing(true))}
-                    />
-                  ) : (
-                    <ActionTile
-                      icon={CalendarClock}
-                      label="تمديد العقد"
-                      onClick={() => (setError(''), setExtending(true))}
-                    />
-                  )}
-                  <ActionTile
-                    icon={XCircle}
-                    label="إلغاء العقد"
-                    danger
-                    onClick={() => (setError(''), setCancelling(true))}
-                  />
-                </div>
-              )}
-            </div>
-
-            <DuesBox
-              payments={payments}
-              editable={editable}
-              open={contract.status !== 'cancelled'}
-              canAdd
-              onPay={setPaying}
-              onEdit={(p) => setEditingPay({ existing: p })}
-            />
-            {/* نفس أزرار التطبيق: «سند قبض» يعرض الدفعات ويُختار منها المسدد، و«مطالبة مالية». */}
-            {contract.status !== 'cancelled' && (
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                <ActionTile
-                  icon={ReceiptText}
-                  label="سند قبض"
-                  onClick={() =>
-                    payments.length ? (setError(''), setReceipt({ pick: true })) : setError('لا توجد دفعات بعد.')
-                  }
-                />
-                <ActionTile
-                  icon={FileSpreadsheet}
-                  label="مطالبة مالية"
-                  onClick={() => (setError(''), setClaim(true))}
-                />
-              </div>
-            )}
-          </div>
-        </>
-      )}
+      {renderContract()}
 
       {choosing && (
         <Sheet open onClose={() => setChoosing(false)}>

@@ -252,6 +252,33 @@ function NewReport({
     )
   }
 
+  const renderAssetItem = () =>
+    ASSET_MODULES.includes(module) && (
+      <div data-testid="report-asset-item" className="flex flex-col gap-1.5">
+        <p className="text-[13px] font-extrabold text-title">
+          {t(
+            module === 'العقارات'
+              ? 'تقرير عن عقار أو وحدة محددة (اختياري)'
+              : module === 'الأنشطة التجارية'
+                ? 'تقرير عن نشاط محدد (اختياري)'
+                : 'تقرير عن مركبة محددة (اختياري)',
+          )}
+        </p>
+        <Select
+          label={
+            module === 'العقارات'
+              ? 'اختر العقار أو الوحدة'
+              : module === 'الأنشطة التجارية'
+                ? 'اختر النشاط'
+                : 'اختر المركبة'
+          }
+          value={item}
+          options={assetOptions[module] ?? []}
+          onChange={setItem}
+          empty={module === 'العقارات' ? 'كل العقارات' : module === 'الأنشطة التجارية' ? 'كل الأنشطة' : 'كل المركبات'}
+        />
+      </div>
+    )
   return (
     <Sheet open onClose={busy ? () => {} : onClose}>
       <div className="flex items-center gap-3">
@@ -371,34 +398,7 @@ function NewReport({
           </label>
         )}
         {/* اختيار عقار/نشاط/مركبة بعينه — بعنوان واضح فوق القائمة. */}
-        {ASSET_MODULES.includes(module) && (
-          <div data-testid="report-asset-item" className="flex flex-col gap-1.5">
-            <p className="text-[13px] font-extrabold text-title">
-              {t(
-                module === 'العقارات'
-                  ? 'تقرير عن عقار أو وحدة محددة (اختياري)'
-                  : module === 'الأنشطة التجارية'
-                    ? 'تقرير عن نشاط محدد (اختياري)'
-                    : 'تقرير عن مركبة محددة (اختياري)',
-              )}
-            </p>
-            <Select
-              label={
-                module === 'العقارات'
-                  ? 'اختر العقار أو الوحدة'
-                  : module === 'الأنشطة التجارية'
-                    ? 'اختر النشاط'
-                    : 'اختر المركبة'
-              }
-              value={item}
-              options={assetOptions[module] ?? []}
-              onChange={setItem}
-              empty={
-                module === 'العقارات' ? 'كل العقارات' : module === 'الأنشطة التجارية' ? 'كل الأنشطة' : 'كل المركبات'
-              }
-            />
-          </div>
-        )}
+        {renderAssetItem()}
         {peopleModule && mainCat !== 'أنا' && (
           <Select label="نوع التقرير" value={kind} options={meCategories} onChange={setKind} empty="الكل" />
         )}
@@ -687,6 +687,44 @@ export default function Reports() {
     )
   }
 
+  const renderList = () =>
+    saved.isError ? (
+      <ErrorBox error={saved.error} />
+    ) : saved.isLoading ? (
+      <Loading />
+    ) : list.length === 0 ? (
+      <Empty
+        icon={Inbox}
+        text={
+          source.length
+            ? 'لا توجد تقارير تطابق البحث أو الفترة.'
+            : tab === 'recent'
+              ? 'لا توجد تقارير منشأة بعد.'
+              : 'لا يوجد شيء مؤرشف في هذا القسم بعد.'
+        }
+      />
+    ) : (
+      <div className="grid gap-2 lg:grid-cols-2">
+        {list.map((r) => (
+          <ReportRow
+            key={r.id}
+            report={r}
+            archived={tab === 'archived'}
+            count={counts.get(r.id) ?? null}
+            onOpen={() => open(r)}
+            onArchive={() => {
+              setError('')
+              setArchiving(r)
+            }}
+            onRestore={() => run(() => restoreReport(r.id), 'تمت استعادة التقرير من الأرشيف')}
+            onDelete={() => {
+              setError('')
+              setDeleting(r)
+            }}
+          />
+        ))}
+      </div>
+    )
   return (
     <div>
       <PageHeader
@@ -780,43 +818,7 @@ export default function Reports() {
       )}
 
       <SectionTitle count={list.length}>{t(tab === 'recent' ? 'التقارير المنجزة' : 'ملفات الأرشيف')}</SectionTitle>
-      {saved.isError ? (
-        <ErrorBox error={saved.error} />
-      ) : saved.isLoading ? (
-        <Loading />
-      ) : list.length === 0 ? (
-        <Empty
-          icon={Inbox}
-          text={
-            source.length
-              ? 'لا توجد تقارير تطابق البحث أو الفترة.'
-              : tab === 'recent'
-                ? 'لا توجد تقارير منشأة بعد.'
-                : 'لا يوجد شيء مؤرشف في هذا القسم بعد.'
-          }
-        />
-      ) : (
-        <div className="grid gap-2 lg:grid-cols-2">
-          {list.map((r) => (
-            <ReportRow
-              key={r.id}
-              report={r}
-              archived={tab === 'archived'}
-              count={counts.get(r.id) ?? null}
-              onOpen={() => open(r)}
-              onArchive={() => {
-                setError('')
-                setArchiving(r)
-              }}
-              onRestore={() => run(() => restoreReport(r.id), 'تمت استعادة التقرير من الأرشيف')}
-              onDelete={() => {
-                setError('')
-                setDeleting(r)
-              }}
-            />
-          ))}
-        </div>
-      )}
+      {renderList()}
       <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
         {t(
           'التقارير وملفات الأرشيف تُحفظ في حسابك وتظهر في التطبيق، وتُبنى عند فتحها من بياناتك الحالية بمعاييرها المحفوظة.',

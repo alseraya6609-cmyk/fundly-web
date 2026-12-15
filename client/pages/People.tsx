@@ -141,6 +141,181 @@ export default function People() {
     )
   }
 
+  const renderLinkedItems = () =>
+    (() => {
+      const linked = (personal.data ?? []).filter((e) => recordLinkedTo(e, open))
+      return (
+        <div className="mt-5">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-[14px] font-extrabold text-title">
+              {t('البنود المرتبطة')} {linked.length > 0 && <span className="text-muted">({linked.length})</span>}
+            </p>
+            {!isFrozen(open) && (
+              <button
+                type="button"
+                onClick={() => setAddMenu(true)}
+                className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
+              >
+                <Plus className="size-4" />
+                {t('إضافة')}
+              </button>
+            )}
+          </div>
+          {linked.length === 0 ? (
+            <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-muted">
+              {t(
+                'لا توجد بنود مرتبطة بعد — أضف من «+» هنا، أو سجّل في «أنا» أو الالتزامات المشتركة أو العقارات أو الأنشطة التجارية والمركبات لكي تظهر هنا',
+              )}
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {linked.map((e) => (
+                <Link
+                  key={e.id}
+                  to={`/me?open=${e.id}`}
+                  className="card-inner flex items-center justify-between gap-2 px-3 py-2 text-[12.5px] hover:bg-line/60"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-extrabold text-ink" dir="auto">
+                      {e.title}
+                    </span>
+                    <span className="text-[11px] text-muted">
+                      {t(e.entry_type)}
+                      {e.due_date ? ` · ${date(e.due_date)}` : ''}
+                    </span>
+                  </span>
+                  {num(e.amount) > 0 && (
+                    <span className="shrink-0 font-bold text-brand">{money(e.amount, t(currency))}</span>
+                  )}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      )
+    })()
+  const renderDetailsSheet = () => (
+    <Sheet open={!!open} onClose={() => setParams({})}>
+      {open && (
+        <div>
+          <p className="text-[12px] font-bold" style={{ color: MODULE_COLORS.people }}>
+            {t(isEntity(open) ? 'جهة' : 'فرد')}
+            {open.categoryName ? ` · ${t(open.categoryName)}` : ''}
+          </p>
+          <h2 className="mt-1 text-[20px] font-extrabold text-title">{open.fullName}</h2>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                isFrozen(open) ? flash('لا يمكن التعديل لأن السجل مجمّد. ألغِ التجميد أولاً.') : setEditing(open)
+              }
+              className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+            >
+              <Pencil className="size-4" />
+              {t('تعديل')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActionError('')
+                setAction('archive')
+              }}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-surface text-[13px] font-extrabold text-body hover:bg-line"
+            >
+              <Archive className="size-4" />
+              {t('أرشفة')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActionError('')
+                setAction('delete')
+              }}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15"
+            >
+              <Trash2 className="size-4" />
+              {t('حذف')}
+            </button>
+          </div>
+          <div className="mt-4">
+            <InfoRow label="اللقب" value={open.nickName} />
+            <InfoRow label="الصفة" value={open.roleTitle ? t(open.roleTitle) : ''} />
+            <InfoRow label="مستحق لك" value={num(open.dueToYou) > 0 ? money(open.dueToYou, t(currency)) : ''} />
+            <InfoRow label="مستحق عليك" value={num(open.dueOnYou) > 0 ? money(open.dueOnYou, t(currency)) : ''} />
+            <InfoRow label="مهام مفتوحة" value={num(open.openTasks) > 0 ? String(open.openTasks) : ''} />
+            <InfoRow label="المستندات" value={num(open.documentsCount) > 0 ? String(open.documentsCount) : ''} />
+            {Object.entries(open.details ?? {})
+              .filter(
+                ([k, v]) =>
+                  String(v ?? '').trim() !== '' &&
+                  !k.startsWith('مرفق ') &&
+                  k !== 'مرفقات أخرى' &&
+                  !(k.startsWith('تذكير ') && v === 'بلا تذكير'),
+              )
+              .slice(0, 30)
+              .map(([k, v]) => (
+                <InfoRow key={k} label={k} value={String(v)} ltr={/^[\d+\s()-]+$/.test(String(v))} />
+              ))}
+            {(() => {
+              // مرفقات الوثائق و«مرفقات أخرى»: ملفات التطبيق بأسمائها.
+              const d = open.details ?? {}
+              const files = [
+                ...Object.entries(d)
+                  .filter(([k, v]) => k.startsWith('مرفق ') && String(v ?? '').trim())
+                  .map(([k, v]) => [k.slice('مرفق '.length), String(v)] as const),
+                ...String(d['مرفقات أخرى'] ?? '')
+                  .split('|')
+                  .filter((x) => x.trim())
+                  .map((x) => [t('مرفقات أخرى'), x] as const),
+              ]
+              return files.length ? (
+                <div className="mt-3 flex flex-col gap-2">
+                  {files.map(([label, path], i) => (
+                    <FileButton key={i} file={{ localPath: path }} label={label} />
+                  ))}
+                </div>
+              ) : null
+            })()}
+            <InfoRow label="ملاحظة" value={open.statusNote} />
+            <InfoRow label="آخر تحديث" value={date(open.lastUpdate)} />
+          </div>
+          {renderLinkedItems()}
+          {!String(open.typeKey ?? '').startsWith('entity_') && (
+            <Link
+              to={`/salary?${new URLSearchParams({ ...(String(open.details?.['الرقم التعريفي'] ?? '').trim() ? { fnd: String(open.details?.['الرقم التعريفي']).trim() } : {}), name: open.fullName.trim() }).toString()}`}
+              className="mt-4 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
+            >
+              <ReceiptText className="size-4" />
+              {t('سندات القبض والرواتب')}
+            </Link>
+          )}
+          <Link
+            to={`/delegations?new=${encodeURIComponent(open.fullName.trim())}`}
+            className="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-line text-[13px] font-extrabold text-ink hover:bg-surface"
+          >
+            <ShieldCheck className="size-4" />
+            {t('تفويض آخرين')}
+          </Link>
+
+          <Confirm
+            open={!!action}
+            title={action === 'archive' ? 'أرشفة' : 'حذف الشخص'}
+            message={
+              action === 'archive'
+                ? `«${open.fullName}» — ${t('سيُنقل إلى الأرشيف ويمكنك إخراجه لاحقًا. هل تريد الأرشفة؟')}`
+                : `${t('هل تريد حذف')} «${open.fullName}»؟ ${t('الحذف نهائي ولا يمكن التراجع عنه.')}`
+            }
+            confirmLabel={action === 'archive' ? 'أرشفة' : 'حذف'}
+            danger={action === 'delete'}
+            busy={busy}
+            error={actionError}
+            onConfirm={runAction}
+            onCancel={() => setAction(null)}
+          />
+        </div>
+      )}
+    </Sheet>
+  )
   return (
     <div>
       <PageHeader
@@ -210,178 +385,7 @@ export default function People() {
         </div>
       )}
 
-      <Sheet open={!!open} onClose={() => setParams({})}>
-        {open && (
-          <div>
-            <p className="text-[12px] font-bold" style={{ color: MODULE_COLORS.people }}>
-              {t(isEntity(open) ? 'جهة' : 'فرد')}
-              {open.categoryName ? ` · ${t(open.categoryName)}` : ''}
-            </p>
-            <h2 className="mt-1 text-[20px] font-extrabold text-title">{open.fullName}</h2>
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  isFrozen(open) ? flash('لا يمكن التعديل لأن السجل مجمّد. ألغِ التجميد أولاً.') : setEditing(open)
-                }
-                className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
-              >
-                <Pencil className="size-4" />
-                {t('تعديل')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActionError('')
-                  setAction('archive')
-                }}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-surface text-[13px] font-extrabold text-body hover:bg-line"
-              >
-                <Archive className="size-4" />
-                {t('أرشفة')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActionError('')
-                  setAction('delete')
-                }}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15"
-              >
-                <Trash2 className="size-4" />
-                {t('حذف')}
-              </button>
-            </div>
-            <div className="mt-4">
-              <InfoRow label="اللقب" value={open.nickName} />
-              <InfoRow label="الصفة" value={open.roleTitle ? t(open.roleTitle) : ''} />
-              <InfoRow label="مستحق لك" value={num(open.dueToYou) > 0 ? money(open.dueToYou, t(currency)) : ''} />
-              <InfoRow label="مستحق عليك" value={num(open.dueOnYou) > 0 ? money(open.dueOnYou, t(currency)) : ''} />
-              <InfoRow label="مهام مفتوحة" value={num(open.openTasks) > 0 ? String(open.openTasks) : ''} />
-              <InfoRow label="المستندات" value={num(open.documentsCount) > 0 ? String(open.documentsCount) : ''} />
-              {Object.entries(open.details ?? {})
-                .filter(
-                  ([k, v]) =>
-                    String(v ?? '').trim() !== '' &&
-                    !k.startsWith('مرفق ') &&
-                    k !== 'مرفقات أخرى' &&
-                    !(k.startsWith('تذكير ') && v === 'بلا تذكير'),
-                )
-                .slice(0, 30)
-                .map(([k, v]) => (
-                  <InfoRow key={k} label={k} value={String(v)} ltr={/^[\d+\s()-]+$/.test(String(v))} />
-                ))}
-              {(() => {
-                // مرفقات الوثائق و«مرفقات أخرى»: ملفات التطبيق بأسمائها.
-                const d = open.details ?? {}
-                const files = [
-                  ...Object.entries(d)
-                    .filter(([k, v]) => k.startsWith('مرفق ') && String(v ?? '').trim())
-                    .map(([k, v]) => [k.slice('مرفق '.length), String(v)] as const),
-                  ...String(d['مرفقات أخرى'] ?? '')
-                    .split('|')
-                    .filter((x) => x.trim())
-                    .map((x) => [t('مرفقات أخرى'), x] as const),
-                ]
-                return files.length ? (
-                  <div className="mt-3 flex flex-col gap-2">
-                    {files.map(([label, path], i) => (
-                      <FileButton key={i} file={{ localPath: path }} label={label} />
-                    ))}
-                  </div>
-                ) : null
-              })()}
-              <InfoRow label="ملاحظة" value={open.statusNote} />
-              <InfoRow label="آخر تحديث" value={date(open.lastUpdate)} />
-            </div>
-            {(() => {
-              const linked = (personal.data ?? []).filter((e) => recordLinkedTo(e, open))
-              return (
-                <div className="mt-5">
-                  <div className="mb-2 flex items-center justify-between">
-                    <p className="text-[14px] font-extrabold text-title">
-                      {t('البنود المرتبطة')}{' '}
-                      {linked.length > 0 && <span className="text-muted">({linked.length})</span>}
-                    </p>
-                    {!isFrozen(open) && (
-                      <button
-                        type="button"
-                        onClick={() => setAddMenu(true)}
-                        className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
-                      >
-                        <Plus className="size-4" />
-                        {t('إضافة')}
-                      </button>
-                    )}
-                  </div>
-                  {linked.length === 0 ? (
-                    <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-muted">
-                      {t(
-                        'لا توجد بنود مرتبطة بعد — أضف من «+» هنا، أو سجّل في «أنا» أو الالتزامات المشتركة أو العقارات أو الأنشطة التجارية والمركبات لكي تظهر هنا',
-                      )}
-                    </p>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      {linked.map((e) => (
-                        <Link
-                          key={e.id}
-                          to={`/me?open=${e.id}`}
-                          className="card-inner flex items-center justify-between gap-2 px-3 py-2 text-[12.5px] hover:bg-line/60"
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate font-extrabold text-ink" dir="auto">
-                              {e.title}
-                            </span>
-                            <span className="text-[11px] text-muted">
-                              {t(e.entry_type)}
-                              {e.due_date ? ` · ${date(e.due_date)}` : ''}
-                            </span>
-                          </span>
-                          {num(e.amount) > 0 && (
-                            <span className="shrink-0 font-bold text-brand">{money(e.amount, t(currency))}</span>
-                          )}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )
-            })()}
-            {!String(open.typeKey ?? '').startsWith('entity_') && (
-              <Link
-                to={`/salary?${new URLSearchParams({ ...(String(open.details?.['الرقم التعريفي'] ?? '').trim() ? { fnd: String(open.details?.['الرقم التعريفي']).trim() } : {}), name: open.fullName.trim() }).toString()}`}
-                className="mt-4 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
-              >
-                <ReceiptText className="size-4" />
-                {t('سندات القبض والرواتب')}
-              </Link>
-            )}
-            <Link
-              to={`/delegations?new=${encodeURIComponent(open.fullName.trim())}`}
-              className="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-line text-[13px] font-extrabold text-ink hover:bg-surface"
-            >
-              <ShieldCheck className="size-4" />
-              {t('تفويض آخرين')}
-            </Link>
-
-            <Confirm
-              open={!!action}
-              title={action === 'archive' ? 'أرشفة' : 'حذف الشخص'}
-              message={
-                action === 'archive'
-                  ? `«${open.fullName}» — ${t('سيُنقل إلى الأرشيف ويمكنك إخراجه لاحقًا. هل تريد الأرشفة؟')}`
-                  : `${t('هل تريد حذف')} «${open.fullName}»؟ ${t('الحذف نهائي ولا يمكن التراجع عنه.')}`
-              }
-              confirmLabel={action === 'archive' ? 'أرشفة' : 'حذف'}
-              danger={action === 'delete'}
-              busy={busy}
-              error={actionError}
-              onConfirm={runAction}
-              onCancel={() => setAction(null)}
-            />
-          </div>
-        )}
-      </Sheet>
+      {renderDetailsSheet()}
       <Sheet open={addMenu && !!open} onClose={() => setAddMenu(false)}>
         {open && (
           <div>

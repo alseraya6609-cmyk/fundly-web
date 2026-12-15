@@ -323,6 +323,60 @@ function ReceiptDetails({
     }
   }
 
+  const renderRejectSheet = () => (
+    <Sheet open={step === 'reject'} onClose={() => !busy && setStep(null)}>
+      <p className="text-[18px] font-extrabold text-title">{t('رفض السند')}</p>
+      <label className="mt-3 flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('سبب الرفض (اختياري)')}</span>
+        <textarea
+          dir="auto"
+          rows={3}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          className={`${input} h-auto py-2.5`}
+        />
+      </label>
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => answer(false)}
+        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-danger text-[14px] font-extrabold text-white disabled:opacity-60"
+      >
+        {busy && <Loader2 className="size-4 animate-spin" />}
+        {t('رفض')}
+      </button>
+    </Sheet>
+  )
+  const renderDeleteConfirm = () => (
+    <Confirm
+      open={step === 'delete'}
+      title="حذف السند"
+      message={`«${titleOf(r, t)}» — ${t('سيُحذف ومصروفه من الالتزامات الشخصية. هل تريد الحذف؟')}`}
+      confirmLabel="حذف"
+      danger
+      busy={busy}
+      error={error}
+      onConfirm={async () => {
+        setBusy(true)
+        setError('')
+        try {
+          await deleteReceipt(r)
+          await qc.invalidateQueries({ queryKey: ['salary'] })
+          await qc.invalidateQueries({ queryKey: ['personal'] })
+          setStep(null)
+          onDone('تم حذف السند')
+        } catch (e) {
+          setError(errorText(e) || 'تعذّر الحذف. حاول مرة أخرى.')
+        } finally {
+          setBusy(false)
+        }
+      }}
+      onCancel={() => setStep(null)}
+    />
+  )
   return (
     <div>
       <div className="rounded-card bg-gradient-to-br from-brand-deep to-brand p-4 text-white">
@@ -456,56 +510,8 @@ function ReceiptDetails({
         onClose={() => setStep(null)}
         onDone={(st) => answer(true, encodeStrokes(st))}
       />
-      <Sheet open={step === 'reject'} onClose={() => !busy && setStep(null)}>
-        <p className="text-[18px] font-extrabold text-title">{t('رفض السند')}</p>
-        <label className="mt-3 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('سبب الرفض (اختياري)')}</span>
-          <textarea
-            dir="auto"
-            rows={3}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            className={`${input} h-auto py-2.5`}
-          />
-        </label>
-        {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
-        )}
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => answer(false)}
-          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-danger text-[14px] font-extrabold text-white disabled:opacity-60"
-        >
-          {busy && <Loader2 className="size-4 animate-spin" />}
-          {t('رفض')}
-        </button>
-      </Sheet>
-      <Confirm
-        open={step === 'delete'}
-        title="حذف السند"
-        message={`«${titleOf(r, t)}» — ${t('سيُحذف ومصروفه من الالتزامات الشخصية. هل تريد الحذف؟')}`}
-        confirmLabel="حذف"
-        danger
-        busy={busy}
-        error={error}
-        onConfirm={async () => {
-          setBusy(true)
-          setError('')
-          try {
-            await deleteReceipt(r)
-            await qc.invalidateQueries({ queryKey: ['salary'] })
-            await qc.invalidateQueries({ queryKey: ['personal'] })
-            setStep(null)
-            onDone('تم حذف السند')
-          } catch (e) {
-            setError(errorText(e) || 'تعذّر الحذف. حاول مرة أخرى.')
-          } finally {
-            setBusy(false)
-          }
-        }}
-        onCancel={() => setStep(null)}
-      />
+      {renderRejectSheet()}
+      {renderDeleteConfirm()}
     </div>
   )
 }
@@ -768,6 +774,113 @@ function ReceiptForm({
     )
   const finalPreviewName = salary ? name.trim() : name.trim() || (owner ?? '').trim()
 
+  const renderFields = () => (
+    <div className="mt-4 grid grid-cols-2 gap-3">
+      {/* الرقم التعريفي أو اسم المستخدم — واحد منهما (كالتطبيق). */}
+      <div className="col-span-2 flex flex-col gap-2">
+        <FndOrNicknameField
+          testId="salary-fnd"
+          value={fnd}
+          onChange={setFnd}
+          fndLabel={signMode === SIGN_REMOTE ? 'الرقم التعريفي (إلزامي للإرسال)' : 'الرقم التعريفي (غير إلزامي)'}
+          nickLabel="اسم المستخدم"
+        />
+        <button
+          type="button"
+          onClick={() => setPicking(true)}
+          className="h-10 self-start rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand"
+        >
+          {t('من الأفراد')}
+        </button>
+      </div>
+      {field(employeeWords ? 'اسم الموظف' : 'اسم المستلم', name, setName, { wide: true, required: true })}
+      {salary ? (
+        <>
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] font-bold text-sub">{t('الشهر')}</span>
+            <select value={month} onChange={(e) => setMonth(parseInt(e.target.value, 10))} className={input}>
+              {MONTHS.map((m, i) => (
+                <option key={m} value={i + 1}>
+                  {t(m)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] font-bold text-sub">{t('السنة')}</span>
+            <select value={year} onChange={(e) => setYear(parseInt(e.target.value, 10))} className={input}>
+              {Array.from({ length: now.getFullYear() + 3 - 2015 }, (_, i) => 2015 + i)
+                .reverse()
+                .map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+            </select>
+          </label>
+          {field('الراتب الأساسي', v.basic, (x) => setNum('basic', x), { numeric: true })}
+          {field('العلاوات', v.allowances, (x) => setNum('allowances', x), { numeric: true })}
+          {field('العمل الإضافي', v.overtime, (x) => setNum('overtime', x), { numeric: true })}
+          {field('السلفة', v.loan, (x) => setNum('loan', x), { numeric: true })}
+          {field('الخصومات', v.deductions, (x) => setNum('deductions', x), { numeric: true })}
+          <div className="flex flex-col justify-end">
+            <p className="rounded-field bg-surface px-3 py-3 text-[13px] font-extrabold text-title">
+              {t('المجموع')}: {plainNum(total)}
+            </p>
+          </div>
+        </>
+      ) : (
+        field('البيان', description, setDescription, { wide: true, required: true })
+      )}
+      {field(
+        'المبلغ المدفوع',
+        v.paid,
+        (x) => {
+          setPaidTouched(true)
+          setNum('paid', x)
+        },
+        { numeric: true, required: true },
+      )}
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('العملة')}</span>
+        <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={input}>
+          {currencies.map((c) => (
+            <option key={c} value={c}>
+              {t(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="col-span-2 flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('تاريخ السند')}</span>
+        <input type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} className={input} />
+      </label>
+      <label className="col-span-2 flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('ملاحظات')}</span>
+        <textarea
+          dir="auto"
+          rows={2}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          className={`${input} h-auto py-2.5`}
+        />
+      </label>
+      <p className="col-span-2 text-[12px] font-bold text-sub">{t('طريقة التوقيع')}</p>
+      <button type="button" onClick={() => setSignMode(SIGN_HERE)} className={choice(signMode === SIGN_HERE)}>
+        {t(signHereLabel({ parties }))}
+      </button>
+      <button type="button" onClick={() => setSignMode(SIGN_REMOTE)} className={choice(signMode === SIGN_REMOTE)}>
+        {t('إرسال للاعتماد والتوقيع')}
+      </button>
+      <button
+        type="button"
+        onClick={() => setSignMode(SIGN_NONE)}
+        className={cn(choice(signMode === SIGN_NONE), 'col-span-2')}
+      >
+        {t('بدون توقيع')}
+      </button>
+    </div>
+  )
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">
@@ -804,111 +917,7 @@ function ReceiptForm({
         </button>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {/* الرقم التعريفي أو اسم المستخدم — واحد منهما (كالتطبيق). */}
-        <div className="col-span-2 flex flex-col gap-2">
-          <FndOrNicknameField
-            testId="salary-fnd"
-            value={fnd}
-            onChange={setFnd}
-            fndLabel={signMode === SIGN_REMOTE ? 'الرقم التعريفي (إلزامي للإرسال)' : 'الرقم التعريفي (غير إلزامي)'}
-            nickLabel="اسم المستخدم"
-          />
-          <button
-            type="button"
-            onClick={() => setPicking(true)}
-            className="h-10 self-start rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand"
-          >
-            {t('من الأفراد')}
-          </button>
-        </div>
-        {field(employeeWords ? 'اسم الموظف' : 'اسم المستلم', name, setName, { wide: true, required: true })}
-        {salary ? (
-          <>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-bold text-sub">{t('الشهر')}</span>
-              <select value={month} onChange={(e) => setMonth(parseInt(e.target.value, 10))} className={input}>
-                {MONTHS.map((m, i) => (
-                  <option key={m} value={i + 1}>
-                    {t(m)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-bold text-sub">{t('السنة')}</span>
-              <select value={year} onChange={(e) => setYear(parseInt(e.target.value, 10))} className={input}>
-                {Array.from({ length: now.getFullYear() + 3 - 2015 }, (_, i) => 2015 + i)
-                  .reverse()
-                  .map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {field('الراتب الأساسي', v.basic, (x) => setNum('basic', x), { numeric: true })}
-            {field('العلاوات', v.allowances, (x) => setNum('allowances', x), { numeric: true })}
-            {field('العمل الإضافي', v.overtime, (x) => setNum('overtime', x), { numeric: true })}
-            {field('السلفة', v.loan, (x) => setNum('loan', x), { numeric: true })}
-            {field('الخصومات', v.deductions, (x) => setNum('deductions', x), { numeric: true })}
-            <div className="flex flex-col justify-end">
-              <p className="rounded-field bg-surface px-3 py-3 text-[13px] font-extrabold text-title">
-                {t('المجموع')}: {plainNum(total)}
-              </p>
-            </div>
-          </>
-        ) : (
-          field('البيان', description, setDescription, { wide: true, required: true })
-        )}
-        {field(
-          'المبلغ المدفوع',
-          v.paid,
-          (x) => {
-            setPaidTouched(true)
-            setNum('paid', x)
-          },
-          { numeric: true, required: true },
-        )}
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('العملة')}</span>
-          <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={input}>
-            {currencies.map((c) => (
-              <option key={c} value={c}>
-                {t(c)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('تاريخ السند')}</span>
-          <input type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} className={input} />
-        </label>
-        <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('ملاحظات')}</span>
-          <textarea
-            dir="auto"
-            rows={2}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className={`${input} h-auto py-2.5`}
-          />
-        </label>
-        <p className="col-span-2 text-[12px] font-bold text-sub">{t('طريقة التوقيع')}</p>
-        <button type="button" onClick={() => setSignMode(SIGN_HERE)} className={choice(signMode === SIGN_HERE)}>
-          {t(signHereLabel({ parties }))}
-        </button>
-        <button type="button" onClick={() => setSignMode(SIGN_REMOTE)} className={choice(signMode === SIGN_REMOTE)}>
-          {t('إرسال للاعتماد والتوقيع')}
-        </button>
-        <button
-          type="button"
-          onClick={() => setSignMode(SIGN_NONE)}
-          className={cn(choice(signMode === SIGN_NONE), 'col-span-2')}
-        >
-          {t('بدون توقيع')}
-        </button>
-      </div>
+      {renderFields()}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
       )}

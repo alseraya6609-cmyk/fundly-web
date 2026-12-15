@@ -120,6 +120,50 @@ export default function More() {
     { icon: LifeBuoy, label: 'الدعم الفني', href: 'mailto:support@fundlyglobal.com' },
   ]
 
+  const renderNickname = () => (
+    <div data-testid="more-nickname" className="card mt-2 flex items-center gap-3 p-4">
+      <IconBadge icon={AtSign} color="#0A5A50" size={40} />
+      <div className="min-w-0 flex-1">
+        <p className="text-[12px] font-bold text-sub">{t('اسم المستخدم (اختياري)')}</p>
+        {nickname ? (
+          <p className="ltr text-start text-[15px] font-extrabold text-title">@{nickname}</p>
+        ) : (
+          <p className="text-[12px] font-bold text-body">{t('سجّل اسمًا يضيفك به الآخرون بدل الرقم التعريفي')}</p>
+        )}
+      </div>
+      {nickname && (
+        <button
+          type="button"
+          data-testid="more-nickname-copy"
+          onClick={copyNick}
+          aria-label={t('نسخ')}
+          className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface"
+        >
+          {nickCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
+        </button>
+      )}
+      {nickname ? (
+        <button
+          type="button"
+          data-testid="more-nickname-edit"
+          onClick={() => setNickOpen(true)}
+          aria-label={t('تعديل')}
+          className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface"
+        >
+          <Pencil className="size-4" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          data-testid="more-nickname-set"
+          onClick={() => setNickOpen(true)}
+          className="rounded-full bg-brand-soft px-3 py-1.5 text-[12.5px] font-extrabold text-brand"
+        >
+          {t('تسجيل')}
+        </button>
+      )}
+    </div>
+  )
   return (
     <div>
       <PageHeader icon={Ellipsis} color="#0A5A50" title="المزيد" back={false} />
@@ -165,48 +209,7 @@ export default function More() {
       {/* اسم المستخدم في مستطيل مستقل تحت الرقم التعريفي، للنسخ: يضيفك به الآخرون أيضًا.
           البريد والهاتف في «البيانات الشخصية» وحدها. */}
       {/* دائمًا: مسجّلًا يُنسخ ويُعدَّل، وغير مسجّل «اسم المستخدم (اختياري)» ويُسجَّل من هنا. */}
-      <div data-testid="more-nickname" className="card mt-2 flex items-center gap-3 p-4">
-        <IconBadge icon={AtSign} color="#0A5A50" size={40} />
-        <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-bold text-sub">{t('اسم المستخدم (اختياري)')}</p>
-          {nickname ? (
-            <p className="ltr text-start text-[15px] font-extrabold text-title">@{nickname}</p>
-          ) : (
-            <p className="text-[12px] font-bold text-body">{t('سجّل اسمًا يضيفك به الآخرون بدل الرقم التعريفي')}</p>
-          )}
-        </div>
-        {nickname && (
-          <button
-            type="button"
-            data-testid="more-nickname-copy"
-            onClick={copyNick}
-            aria-label={t('نسخ')}
-            className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface"
-          >
-            {nickCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
-          </button>
-        )}
-        {nickname ? (
-          <button
-            type="button"
-            data-testid="more-nickname-edit"
-            onClick={() => setNickOpen(true)}
-            aria-label={t('تعديل')}
-            className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface"
-          >
-            <Pencil className="size-4" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            data-testid="more-nickname-set"
-            onClick={() => setNickOpen(true)}
-            className="rounded-full bg-brand-soft px-3 py-1.5 text-[12.5px] font-extrabold text-brand"
-          >
-            {t('تسجيل')}
-          </button>
-        )}
-      </div>
+      {renderNickname()}
       {nickOpen && <NicknameEditor open current={nickname} onClose={() => setNickOpen(false)} />}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">

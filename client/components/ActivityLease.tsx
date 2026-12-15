@@ -164,6 +164,44 @@ export function ActivityLeaseBox({
           ? 'bg-surface text-sub'
           : 'bg-brand-soft text-brand'
 
+  const renderLeaseTerm = () => (
+    <div className="mt-3 rounded-inner border border-line p-3">
+      <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
+      {endedByDate && (
+        <p className="mb-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
+          {t('انتهت مدة العقد — يُرجى إلغاء العقد أو تجديده.')}
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="rounded-inner bg-surface px-3 py-2">
+          <p className="text-[11px] font-bold text-muted">{t('بداية العقد')}</p>
+          <p className="text-[13.5px] font-extrabold text-title">
+            {contract.start_date ? pretty(contract.start_date) : '—'}
+          </p>
+        </div>
+        <div className="rounded-inner bg-surface px-3 py-2">
+          <p className="text-[11px] font-bold text-muted">{t('نهاية العقد')}</p>
+          <p className="text-[13.5px] font-extrabold text-title">
+            {contract.end_date ? pretty(contract.end_date) : '—'}
+          </p>
+        </div>
+      </div>
+      {editable && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {ended ? (
+            <ActionTile
+              icon={RefreshCw}
+              label="تجديد العقد"
+              onClick={() => (blocked ? setError(blockedMessage) : (setError(''), setRenewing(true)))}
+            />
+          ) : (
+            <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
+          )}
+          <ActionTile icon={XCircle} label="إلغاء العقد" danger onClick={() => (setError(''), setCancelling(true))} />
+        </div>
+      )}
+    </div>
+  )
   return (
     <div className="mt-5">
       <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
@@ -189,42 +227,7 @@ export function ActivityLeaseBox({
         </button>
       </div>
 
-      <div className="mt-3 rounded-inner border border-line p-3">
-        <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
-        {endedByDate && (
-          <p className="mb-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
-            {t('انتهت مدة العقد — يُرجى إلغاء العقد أو تجديده.')}
-          </p>
-        )}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="rounded-inner bg-surface px-3 py-2">
-            <p className="text-[11px] font-bold text-muted">{t('بداية العقد')}</p>
-            <p className="text-[13.5px] font-extrabold text-title">
-              {contract.start_date ? pretty(contract.start_date) : '—'}
-            </p>
-          </div>
-          <div className="rounded-inner bg-surface px-3 py-2">
-            <p className="text-[11px] font-bold text-muted">{t('نهاية العقد')}</p>
-            <p className="text-[13.5px] font-extrabold text-title">
-              {contract.end_date ? pretty(contract.end_date) : '—'}
-            </p>
-          </div>
-        </div>
-        {editable && (
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {ended ? (
-              <ActionTile
-                icon={RefreshCw}
-                label="تجديد العقد"
-                onClick={() => (blocked ? setError(blockedMessage) : (setError(''), setRenewing(true)))}
-              />
-            ) : (
-              <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
-            )}
-            <ActionTile icon={XCircle} label="إلغاء العقد" danger onClick={() => (setError(''), setCancelling(true))} />
-          </div>
-        )}
-      </div>
+      {renderLeaseTerm()}
 
       <DuesBox
         payments={payments}

@@ -224,6 +224,145 @@ export default function Templates() {
     </p>
   )
 
+  const renderList = () =>
+    records.isLoading ? (
+      <Loading />
+    ) : records.error ? (
+      <ErrorBox error={records.error} />
+    ) : !list.length ? (
+      <Empty icon={FileText} text="لا توجد نماذج محفوظة بعد" />
+    ) : (
+      <div className="flex flex-col gap-2">
+        {list.map((r) => {
+          const Icon = ICONS[r.doc_type] ?? FileText
+          const known = isTemplateType(r.doc_type)
+          const expiry = (r.fields['تاريخ الانتهاء'] ?? '').trim()
+          const name = (r.fields['اسم المستأجر'] || r.fields[inputsOf(r.doc_type)[0] ?? ''] || '').trim()
+          return (
+            <div key={r.id} className="card relative flex items-center gap-3 px-4 py-3">
+              <button
+                type="button"
+                disabled={!known}
+                onClick={() => open(r.doc_type, r)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-start"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-inner bg-brand-soft text-brand">
+                  <Icon className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-extrabold text-title">
+                    {t(r.doc_type)}
+                    {name && (
+                      <span dir="auto" className="font-bold text-sub">
+                        {' '}
+                        — {name}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block text-[11.5px] text-sub">
+                    {[
+                      isDraft(r) && t('مسودة'),
+                      expiry ? `${t('ينتهي:')} ${expiry}` : t('بدون تاريخ انتهاء'),
+                      (r.linked_label ?? '').trim() && `${t(r.linked_kind ?? '')}: ${r.linked_label}`,
+                    ]
+                      .filter(Boolean)
+                      .join('  •  ')}
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label={t('خيارات')}
+                onClick={() => setMenu(menu === r.id ? null : r.id)}
+                className="grid size-9 place-items-center rounded-full text-sub hover:bg-line"
+              >
+                <MoreVertical className="size-4" />
+              </button>
+              {menu === r.id && (
+                <div
+                  className="absolute end-3 top-12 z-20 w-44 overflow-hidden rounded-inner border border-line bg-white shadow-lg"
+                  onMouseLeave={() => setMenu(null)}
+                >
+                  {known && (
+                    <button
+                      type="button"
+                      onClick={() => (setMenu(null), open(r.doc_type, r))}
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
+                    >
+                      <PenLine className="size-4" />
+                      {t('فتح / إكمال')}
+                    </button>
+                  )}
+                  {known && (
+                    <button
+                      type="button"
+                      onClick={() => (setMenu(null), printRecord(r))}
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
+                    >
+                      <Printer className="size-4" />
+                      {t('طباعة / حفظ PDF')}
+                    </button>
+                  )}
+                  {!known && (
+                    <button
+                      type="button"
+                      onClick={() => (setMenu(null), setSharing(r))}
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
+                    >
+                      <FileText className="size-4" />
+                      {t('مشاركة')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => (setMenu(null), setDeleting(r))}
+                    className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-danger hover:bg-danger-soft"
+                  >
+                    <Trash2 className="size-4" />
+                    {t('حذف')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    )
+  const renderLeaseForm = () =>
+    lease && (
+      <LeaseForm
+        propertyType=""
+        activity={lease.type === 'عقد إيجار نشاط تجاري' ? { classOptions: LEASE_ACTIVITY_CLASSES } : undefined}
+        vehicle={
+          lease.type === 'عقد تأجير مركبة'
+            ? { fields: LEASE_VEHICLE_FIELDS, values: {}, meta: {}, vehicleClass: 'مركبات برية' }
+            : undefined
+        }
+        document={{
+          title: lease.type,
+          currencies: CURRENCIES.map(([, suffix]) => suffix),
+          prefill:
+            lease.existing?.fields.__lease ?? seedLease(list.filter((r) => r.doc_type === lease.type).length, currency),
+          save: async (l: Lease, draft: boolean) => {
+            const existing = lease.existing
+            const saved = await saveLeaseDocument({
+              type: lease.type,
+              encoded: encodeLease(l),
+              lessor: l.lessor[K.name] ?? '',
+              tenant: l.tenant[K.name] ?? '',
+              start: l.contract[K.startDate] ?? '',
+              end: l.contract[K.endDate] ?? '',
+              draft,
+              existing,
+            })
+            // الحفظ الثاني من النموذج نفسه يحدّث السجل لا يكرره.
+            setLease((x) => (x ? { ...x, existing: saved } : x))
+          },
+        }}
+        onClose={() => setLease(null)}
+        onDone={(message) => void done(message)}
+      />
+    )
   return (
     <div>
       <PageHeader icon={FileText} color="#0A5A50" title="نماذج المستندات والإيصالات" />
@@ -268,109 +407,7 @@ export default function Templates() {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">{CONTRACT_TILES.map(tile)}</div>
 
       <p className="mb-2 mt-6 text-[15px] font-extrabold text-title">{t('النماذج المحفوظة')}</p>
-      {records.isLoading ? (
-        <Loading />
-      ) : records.error ? (
-        <ErrorBox error={records.error} />
-      ) : !list.length ? (
-        <Empty icon={FileText} text="لا توجد نماذج محفوظة بعد" />
-      ) : (
-        <div className="flex flex-col gap-2">
-          {list.map((r) => {
-            const Icon = ICONS[r.doc_type] ?? FileText
-            const known = isTemplateType(r.doc_type)
-            const expiry = (r.fields['تاريخ الانتهاء'] ?? '').trim()
-            const name = (r.fields['اسم المستأجر'] || r.fields[inputsOf(r.doc_type)[0] ?? ''] || '').trim()
-            return (
-              <div key={r.id} className="card relative flex items-center gap-3 px-4 py-3">
-                <button
-                  type="button"
-                  disabled={!known}
-                  onClick={() => open(r.doc_type, r)}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-start"
-                >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-inner bg-brand-soft text-brand">
-                    <Icon className="size-5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-extrabold text-title">
-                      {t(r.doc_type)}
-                      {name && (
-                        <span dir="auto" className="font-bold text-sub">
-                          {' '}
-                          — {name}
-                        </span>
-                      )}
-                    </span>
-                    <span className="mt-0.5 block text-[11.5px] text-sub">
-                      {[
-                        isDraft(r) && t('مسودة'),
-                        expiry ? `${t('ينتهي:')} ${expiry}` : t('بدون تاريخ انتهاء'),
-                        (r.linked_label ?? '').trim() && `${t(r.linked_kind ?? '')}: ${r.linked_label}`,
-                      ]
-                        .filter(Boolean)
-                        .join('  •  ')}
-                    </span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('خيارات')}
-                  onClick={() => setMenu(menu === r.id ? null : r.id)}
-                  className="grid size-9 place-items-center rounded-full text-sub hover:bg-line"
-                >
-                  <MoreVertical className="size-4" />
-                </button>
-                {menu === r.id && (
-                  <div
-                    className="absolute end-3 top-12 z-20 w-44 overflow-hidden rounded-inner border border-line bg-white shadow-lg"
-                    onMouseLeave={() => setMenu(null)}
-                  >
-                    {known && (
-                      <button
-                        type="button"
-                        onClick={() => (setMenu(null), open(r.doc_type, r))}
-                        className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
-                      >
-                        <PenLine className="size-4" />
-                        {t('فتح / إكمال')}
-                      </button>
-                    )}
-                    {known && (
-                      <button
-                        type="button"
-                        onClick={() => (setMenu(null), printRecord(r))}
-                        className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
-                      >
-                        <Printer className="size-4" />
-                        {t('طباعة / حفظ PDF')}
-                      </button>
-                    )}
-                    {!known && (
-                      <button
-                        type="button"
-                        onClick={() => (setMenu(null), setSharing(r))}
-                        className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
-                      >
-                        <FileText className="size-4" />
-                        {t('مشاركة')}
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => (setMenu(null), setDeleting(r))}
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-danger hover:bg-danger-soft"
-                    >
-                      <Trash2 className="size-4" />
-                      {t('حذف')}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      )}
+      {renderList()}
 
       {picking && (
         <Sheet open onClose={() => setPicking(false)}>
@@ -417,41 +454,7 @@ export default function Templates() {
         />
       )}
 
-      {lease && (
-        <LeaseForm
-          propertyType=""
-          activity={lease.type === 'عقد إيجار نشاط تجاري' ? { classOptions: LEASE_ACTIVITY_CLASSES } : undefined}
-          vehicle={
-            lease.type === 'عقد تأجير مركبة'
-              ? { fields: LEASE_VEHICLE_FIELDS, values: {}, meta: {}, vehicleClass: 'مركبات برية' }
-              : undefined
-          }
-          document={{
-            title: lease.type,
-            currencies: CURRENCIES.map(([, suffix]) => suffix),
-            prefill:
-              lease.existing?.fields.__lease ??
-              seedLease(list.filter((r) => r.doc_type === lease.type).length, currency),
-            save: async (l: Lease, draft: boolean) => {
-              const existing = lease.existing
-              const saved = await saveLeaseDocument({
-                type: lease.type,
-                encoded: encodeLease(l),
-                lessor: l.lessor[K.name] ?? '',
-                tenant: l.tenant[K.name] ?? '',
-                start: l.contract[K.startDate] ?? '',
-                end: l.contract[K.endDate] ?? '',
-                draft,
-                existing,
-              })
-              // الحفظ الثاني من النموذج نفسه يحدّث السجل لا يكرره.
-              setLease((x) => (x ? { ...x, existing: saved } : x))
-            },
-          }}
-          onClose={() => setLease(null)}
-          onDone={(message) => void done(message)}
-        />
-      )}
+      {renderLeaseForm()}
       {leasePrint.ui}
 
       {preview && (
@@ -656,6 +659,142 @@ function TemplateForm({
     }
   }
 
+  const renderGroups = () => (
+    <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      {groups.map((g, i) => (
+        <div key={i} className="mb-3 rounded-card border border-line bg-white p-4">
+          {g.title && <p className="mb-2.5 text-[13px] font-extrabold text-brand">{t(g.title)}</p>}
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {g.fields.map((f) =>
+              TABLE_FIELDS[f] ? (
+                <div key={f} className="sm:col-span-2">
+                  {input(f)}
+                </div>
+              ) : (
+                input(f)
+              ),
+            )}
+          </div>
+        </div>
+      ))}
+      <div className="mb-3 grid gap-2.5 rounded-card border border-line bg-white p-4 sm:grid-cols-2">
+        {!formal && (
+          <>
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-bold text-sub">{t('تاريخ الإصدار')}</span>
+              {dateInput('تاريخ الإصدار', values['تاريخ الإصدار'] ?? '', (v) => set('تاريخ الإصدار', v))}
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-bold text-sub">{t('تاريخ الانتهاء')}</span>
+              {dateInput('تاريخ الانتهاء', values['تاريخ الانتهاء'] ?? '', (v) => set('تاريخ الانتهاء', v))}
+            </label>
+          </>
+        )}
+        <label className="flex flex-col gap-1">
+          <span className="text-[12px] font-bold text-sub">{t('التذكير قبل الانتهاء')}</span>
+          <select value={reminder} onChange={(e) => setReminder(e.target.value)} className={inputClass}>
+            {REMINDER_LABELS.map((r) => (
+              <option key={r} value={r}>
+                {t(r)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 sm:col-span-2">
+          <span className="text-[12px] font-bold text-sub">{t('ملاحظات')}</span>
+          <textarea
+            rows={3}
+            dir="auto"
+            value={values['ملاحظات'] ?? ''}
+            onChange={(e) => set('ملاحظات', e.target.value)}
+            className={`${inputClass} h-auto py-2.5`}
+          />
+        </label>
+      </div>
+      <div className="mb-3 rounded-card border border-line bg-white p-4">
+        {strokes.length || stamp ? (
+          <>
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={withSign}
+                onChange={(e) => setWithSign(e.target.checked)}
+                className="mt-1 size-4 accent-[#0A5A50]"
+              />
+              <span>
+                <span className="block text-[13.5px] font-extrabold text-title">
+                  {t('إضافة توقيعي وختمي إلى النموذج')}
+                </span>
+                <span className="block text-[11.5px] text-sub">{t('اختياري ويمكن تعطيله لكل نموذج')}</span>
+              </span>
+            </label>
+            {withSign && (
+              <div className="mt-2 grid h-[72px] place-items-center rounded-[12px] border border-line bg-[#F7FAF9]">
+                {strokes.length ? (
+                  <svg viewBox={signatureBox(strokes)} className="h-[60px] w-full">
+                    {strokes.map((s, i) => (
+                      <polyline
+                        key={i}
+                        points={s.map(([x, y]) => `${x},${y}`).join(' ')}
+                        fill="none"
+                        stroke="#0F2420"
+                        strokeWidth={2.4}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    ))}
+                  </svg>
+                ) : (
+                  <img src={imageSrc(stamp)} alt="" className="max-h-[64px] object-contain" />
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="flex items-center gap-3">
+            <PenLine className="size-5 text-sub" />
+            <span className="flex-1 text-[13px] font-bold text-title">{t('لا يوجد توقيع أو ختم محفوظ')}</span>
+            <Link to="/settings/signature" className="text-[12.5px] font-extrabold text-brand">
+              {t('إضافة توقيع أو ختم')}
+            </Link>
+          </div>
+        )}
+      </div>
+      <div className="mb-3 rounded-card border border-line bg-white p-4">
+        {!targets.length ? (
+          <div className="flex items-start gap-3">
+            <Link2Off className="mt-0.5 size-5 text-sub" />
+            <div>
+              <p className="text-[13px] font-bold text-title">{t('لا توجد سجلات للربط بها بعد')}</p>
+              <p className="text-[11.5px] text-sub">{t('أضف شخصًا أو عقارًا ليمكن ربط المستند به')}</p>
+            </div>
+          </div>
+        ) : (
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] font-bold text-sub">{t('ربط المستند بـ (اختياري)')}</span>
+            <select
+              value={link?.id ?? ''}
+              onChange={(e) => setLink(targets.find((x) => x.id === e.target.value) ?? null)}
+              className={inputClass}
+            >
+              <option value="">{t('بدون ربط')}</option>
+              {link && !targets.some((x) => x.id === link.id) && (
+                <option value={link.id}>{`${t(link.kind)}: ${link.label}`}</option>
+              )}
+              {targets.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {`${t(x.kind)}: ${x.label}`}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {error && (
+        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{error}</p>
+      )}
+    </div>
+  )
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-brand-deep/40 sm:items-center sm:p-4">
       <div
@@ -684,140 +823,7 @@ function TemplateForm({
             <X className="size-4" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          {groups.map((g, i) => (
-            <div key={i} className="mb-3 rounded-card border border-line bg-white p-4">
-              {g.title && <p className="mb-2.5 text-[13px] font-extrabold text-brand">{t(g.title)}</p>}
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {g.fields.map((f) =>
-                  TABLE_FIELDS[f] ? (
-                    <div key={f} className="sm:col-span-2">
-                      {input(f)}
-                    </div>
-                  ) : (
-                    input(f)
-                  ),
-                )}
-              </div>
-            </div>
-          ))}
-          <div className="mb-3 grid gap-2.5 rounded-card border border-line bg-white p-4 sm:grid-cols-2">
-            {!formal && (
-              <>
-                <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-bold text-sub">{t('تاريخ الإصدار')}</span>
-                  {dateInput('تاريخ الإصدار', values['تاريخ الإصدار'] ?? '', (v) => set('تاريخ الإصدار', v))}
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-bold text-sub">{t('تاريخ الانتهاء')}</span>
-                  {dateInput('تاريخ الانتهاء', values['تاريخ الانتهاء'] ?? '', (v) => set('تاريخ الانتهاء', v))}
-                </label>
-              </>
-            )}
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-bold text-sub">{t('التذكير قبل الانتهاء')}</span>
-              <select value={reminder} onChange={(e) => setReminder(e.target.value)} className={inputClass}>
-                {REMINDER_LABELS.map((r) => (
-                  <option key={r} value={r}>
-                    {t(r)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 sm:col-span-2">
-              <span className="text-[12px] font-bold text-sub">{t('ملاحظات')}</span>
-              <textarea
-                rows={3}
-                dir="auto"
-                value={values['ملاحظات'] ?? ''}
-                onChange={(e) => set('ملاحظات', e.target.value)}
-                className={`${inputClass} h-auto py-2.5`}
-              />
-            </label>
-          </div>
-          <div className="mb-3 rounded-card border border-line bg-white p-4">
-            {strokes.length || stamp ? (
-              <>
-                <label className="flex cursor-pointer items-start gap-3">
-                  <input
-                    type="checkbox"
-                    checked={withSign}
-                    onChange={(e) => setWithSign(e.target.checked)}
-                    className="mt-1 size-4 accent-[#0A5A50]"
-                  />
-                  <span>
-                    <span className="block text-[13.5px] font-extrabold text-title">
-                      {t('إضافة توقيعي وختمي إلى النموذج')}
-                    </span>
-                    <span className="block text-[11.5px] text-sub">{t('اختياري ويمكن تعطيله لكل نموذج')}</span>
-                  </span>
-                </label>
-                {withSign && (
-                  <div className="mt-2 grid h-[72px] place-items-center rounded-[12px] border border-line bg-[#F7FAF9]">
-                    {strokes.length ? (
-                      <svg viewBox={signatureBox(strokes)} className="h-[60px] w-full">
-                        {strokes.map((s, i) => (
-                          <polyline
-                            key={i}
-                            points={s.map(([x, y]) => `${x},${y}`).join(' ')}
-                            fill="none"
-                            stroke="#0F2420"
-                            strokeWidth={2.4}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        ))}
-                      </svg>
-                    ) : (
-                      <img src={imageSrc(stamp)} alt="" className="max-h-[64px] object-contain" />
-                    )}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="flex items-center gap-3">
-                <PenLine className="size-5 text-sub" />
-                <span className="flex-1 text-[13px] font-bold text-title">{t('لا يوجد توقيع أو ختم محفوظ')}</span>
-                <Link to="/settings/signature" className="text-[12.5px] font-extrabold text-brand">
-                  {t('إضافة توقيع أو ختم')}
-                </Link>
-              </div>
-            )}
-          </div>
-          <div className="mb-3 rounded-card border border-line bg-white p-4">
-            {!targets.length ? (
-              <div className="flex items-start gap-3">
-                <Link2Off className="mt-0.5 size-5 text-sub" />
-                <div>
-                  <p className="text-[13px] font-bold text-title">{t('لا توجد سجلات للربط بها بعد')}</p>
-                  <p className="text-[11.5px] text-sub">{t('أضف شخصًا أو عقارًا ليمكن ربط المستند به')}</p>
-                </div>
-              </div>
-            ) : (
-              <label className="flex flex-col gap-1">
-                <span className="text-[12px] font-bold text-sub">{t('ربط المستند بـ (اختياري)')}</span>
-                <select
-                  value={link?.id ?? ''}
-                  onChange={(e) => setLink(targets.find((x) => x.id === e.target.value) ?? null)}
-                  className={inputClass}
-                >
-                  <option value="">{t('بدون ربط')}</option>
-                  {link && !targets.some((x) => x.id === link.id) && (
-                    <option value={link.id}>{`${t(link.kind)}: ${link.label}`}</option>
-                  )}
-                  {targets.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {`${t(x.kind)}: ${x.label}`}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-          </div>
-          {error && (
-            <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{error}</p>
-          )}
-        </div>
+        {renderGroups()}
         <div className="flex gap-2 border-t border-line bg-white p-3">
           <button
             type="button"

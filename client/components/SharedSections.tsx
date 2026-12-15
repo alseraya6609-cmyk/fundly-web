@@ -275,111 +275,113 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
     }
   }
 
-  return (
-    <>
-      {sections.map((s) => {
-        const stored = simpleEntries(details, s.key)
-        const rows = stored
-          .map((e, at) => ({ e, at }))
-          .reverse()
-          .filter(({ e }) => s.key !== DOCS_KEY_SHARED || !docsManagerOnly || (e.extra[DOC_BY_KEY] ?? '') === me.fnd)
-        if (!rows.length && !writable) return null
-        const Icon = s.icon
-        return (
-          <div key={s.key} className="mt-5">
-            <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
-              <span className="h-4 w-1 rounded-full bg-gold" />
-              {t(s.title)}
-              {rows.length > 0 && (
-                <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{rows.length}</span>
-              )}
-              {writable && (
-                <button
-                  type="button"
-                  aria-label={t('إضافة')}
-                  onClick={() => {
-                    setError('')
-                    if (s.key === FOLLOW_KEY_SHARED) setKindPick(true)
-                    else setForm({ section: s.key, kind: s.key === DOCS_KEY_SHARED ? 'مستند' : '' })
-                  }}
-                  className="ms-auto flex size-8 items-center justify-center rounded-inner bg-brand text-white hover:bg-brand-dark"
-                >
-                  <Plus className="size-4" />
-                </button>
-              )}
-            </p>
-            {s.key === DOCS_KEY_SHARED && docsManagerOnly && (
-              <p className="mb-2 rounded-inner bg-gold-soft px-3 py-2 text-[11.5px] font-bold text-gold-dark">
-                {t('مستندات هذا الالتزام يشاهدها المسؤول فقط — تظهر لك هنا المستندات التي أضفتها أنت (مثل هويتك).')}
-              </p>
+  const renderSections = () =>
+    sections.map((s) => {
+      const stored = simpleEntries(details, s.key)
+      const rows = stored
+        .map((e, at) => ({ e, at }))
+        .reverse()
+        .filter(({ e }) => s.key !== DOCS_KEY_SHARED || !docsManagerOnly || (e.extra[DOC_BY_KEY] ?? '') === me.fnd)
+      if (!rows.length && !writable) return null
+      const Icon = s.icon
+      return (
+        <div key={s.key} className="mt-5">
+          <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
+            <span className="h-4 w-1 rounded-full bg-gold" />
+            {t(s.title)}
+            {rows.length > 0 && (
+              <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{rows.length}</span>
             )}
-            <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
-              {rows.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t(s.empty)}</p>}
-              {rows.map(({ e, at }) => {
-                const done = (e.extra['الحالة'] ?? '') === 'مكتملة'
-                return (
-                  <div key={at} className="card-inner flex items-center gap-2 px-3 py-2">
-                    <Icon className="size-4 shrink-0 text-brand" />
-                    <button type="button" onClick={() => setViewing(e)} className="min-w-0 flex-1 text-start">
-                      <p dir="auto" className={`text-[13px] font-extrabold text-title ${done ? 'line-through' : ''}`}>
-                        {e.title}
-                      </p>
-                      {done && <p className="text-[10.5px] font-bold text-brand">{t('مكتملة')}</p>}
-                      <p dir="auto" className="truncate text-[11px] text-muted">
-                        {t(e.kind)}
-                        {e.date ? ` · ${e.date}` : ''}
-                        {e.note ? ` · ${e.note}` : ''}
-                      </p>
+            {writable && (
+              <button
+                type="button"
+                aria-label={t('إضافة')}
+                onClick={() => {
+                  setError('')
+                  if (s.key === FOLLOW_KEY_SHARED) setKindPick(true)
+                  else setForm({ section: s.key, kind: s.key === DOCS_KEY_SHARED ? 'مستند' : '' })
+                }}
+                className="ms-auto flex size-8 items-center justify-center rounded-inner bg-brand text-white hover:bg-brand-dark"
+              >
+                <Plus className="size-4" />
+              </button>
+            )}
+          </p>
+          {s.key === DOCS_KEY_SHARED && docsManagerOnly && (
+            <p className="mb-2 rounded-inner bg-gold-soft px-3 py-2 text-[11.5px] font-bold text-gold-dark">
+              {t('مستندات هذا الالتزام يشاهدها المسؤول فقط — تظهر لك هنا المستندات التي أضفتها أنت (مثل هويتك).')}
+            </p>
+          )}
+          <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
+            {rows.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t(s.empty)}</p>}
+            {rows.map(({ e, at }) => {
+              const done = (e.extra['الحالة'] ?? '') === 'مكتملة'
+              return (
+                <div key={at} className="card-inner flex items-center gap-2 px-3 py-2">
+                  <Icon className="size-4 shrink-0 text-brand" />
+                  <button type="button" onClick={() => setViewing(e)} className="min-w-0 flex-1 text-start">
+                    <p dir="auto" className={`text-[13px] font-extrabold text-title ${done ? 'line-through' : ''}`}>
+                      {e.title}
+                    </p>
+                    {done && <p className="text-[10.5px] font-bold text-brand">{t('مكتملة')}</p>}
+                    <p dir="auto" className="truncate text-[11px] text-muted">
+                      {t(e.kind)}
+                      {e.date ? ` · ${e.date}` : ''}
+                      {e.note ? ` · ${e.note}` : ''}
+                    </p>
+                  </button>
+                  {e.extra['المرفق'] && <Paperclip className="size-4 shrink-0 text-brand" />}
+                  {/* المواقع: علامة عين تعرض الموقع وتفاصيله (ملف المالك). */}
+                  {s.key === PLACES_KEY_SHARED && (
+                    <button
+                      type="button"
+                      data-testid="shared-place-view"
+                      title={t('عرض الموقع')}
+                      aria-label={t('عرض الموقع')}
+                      onClick={() => setViewing(e)}
+                      className="p-1.5 text-brand"
+                    >
+                      <Eye className="size-4" />
                     </button>
-                    {e.extra['المرفق'] && <Paperclip className="size-4 shrink-0 text-brand" />}
-                    {/* المواقع: علامة عين تعرض الموقع وتفاصيله (ملف المالك). */}
-                    {s.key === PLACES_KEY_SHARED && (
+                  )}
+                  {s.key === FOLLOW_KEY_SHARED && writable && (
+                    <span className="flex shrink-0 items-center">
                       <button
                         type="button"
-                        data-testid="shared-place-view"
-                        title={t('عرض الموقع')}
-                        aria-label={t('عرض الموقع')}
-                        onClick={() => setViewing(e)}
+                        title={t(done ? 'إلغاء الاكتمال' : 'اكتمال')}
+                        onClick={() => (setError(''), setTask({ mode: 'done', at, e }))}
                         className="p-1.5 text-brand"
                       >
-                        <Eye className="size-4" />
+                        {done ? <CheckCircle2 className="size-4" /> : <Circle className="size-4" />}
                       </button>
-                    )}
-                    {s.key === FOLLOW_KEY_SHARED && writable && (
-                      <span className="flex shrink-0 items-center">
-                        <button
-                          type="button"
-                          title={t(done ? 'إلغاء الاكتمال' : 'اكتمال')}
-                          onClick={() => (setError(''), setTask({ mode: 'done', at, e }))}
-                          className="p-1.5 text-brand"
-                        >
-                          {done ? <CheckCircle2 className="size-4" /> : <Circle className="size-4" />}
-                        </button>
-                        <button
-                          type="button"
-                          title={t('تعديل')}
-                          onClick={() => (setError(''), setForm({ section: s.key, kind: e.kind, at, was: e }))}
-                          className="p-1.5 text-brand"
-                        >
-                          <Pencil className="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          title={t('حذف')}
-                          onClick={() => (setError(''), setTask({ mode: 'delete', at, e }))}
-                          className="p-1.5 text-danger"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
-                      </span>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
+                      <button
+                        type="button"
+                        title={t('تعديل')}
+                        onClick={() => (setError(''), setForm({ section: s.key, kind: e.kind, at, was: e }))}
+                        className="p-1.5 text-brand"
+                      >
+                        <Pencil className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        title={t('حذف')}
+                        onClick={() => (setError(''), setTask({ mode: 'delete', at, e }))}
+                        className="p-1.5 text-danger"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </span>
+                  )}
+                </div>
+              )
+            })}
           </div>
-        )
-      })}
+        </div>
+      )
+    })
+  return (
+    <>
+      {renderSections()}
 
       <Sheet open={kindPick} onClose={() => setKindPick(false)}>
         <p className="text-[17px] font-extrabold text-title">{t('المتابعة والتخطيط')}</p>
@@ -680,6 +682,143 @@ function SimpleForm({
   )
 
   const built = build()
+  const renderFormFields = () => (
+    <div className="mt-4 grid grid-cols-2 gap-3">
+      {isFollow && (
+        <>
+          {text('title', 'العنوان', { required: true })}
+          {text('desc', 'الوصف', { area: true, hint: `${t('أوصف')} ${t(label)}` })}
+          {dateIn('date', 'التاريخ', true)}
+          <label className="flex flex-col gap-1">
+            <span className="text-[12px] font-bold text-sub">{t('الوقت')}</span>
+            <input type="time" value={v.time} onChange={(e) => set('time', e.target.value)} className={input} />
+          </label>
+          <label className="col-span-2 flex h-12 items-center justify-between rounded-field bg-field px-3">
+            <span className="text-[13px] font-extrabold text-title">{t('تفعيل تذكير')}</span>
+            <input
+              type="checkbox"
+              checked={remind}
+              onChange={(e) => setRemind(e.target.checked)}
+              className="size-5 accent-brand"
+            />
+          </label>
+          {remind && (
+            <>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] font-bold text-sub">{t('وقت التذكير')}</span>
+                <select value={lead[0]} onChange={(e) => setLead([e.target.value, lead[1]])} className={input}>
+                  <option value="">{t('اختر')}</option>
+                  {LEADS.map((o) => (
+                    <option key={o} value={o}>
+                      {t(o)}
+                    </option>
+                  ))}
+                </select>
+                {lead[0].startsWith('مخصص') && (
+                  <input
+                    inputMode="numeric"
+                    dir="ltr"
+                    value={lead[1]}
+                    placeholder={t(lead[0] === 'مخصص بالساعات' ? 'كم ساعة قبل الموعد؟' : 'كم يومًا قبل الموعد؟')}
+                    onChange={(e) => setLead([lead[0], e.target.value.replace(/[^0-9]/g, '')])}
+                    className={input}
+                  />
+                )}
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] font-bold text-sub">{t('التكرار')}</span>
+                <select value={repeat[0]} onChange={(e) => setRepeat([e.target.value, repeat[1]])} className={input}>
+                  <option value="">{t('اختر')}</option>
+                  {[...REPEATS, 'مخصص'].map((o) => (
+                    <option key={o} value={o}>
+                      {t(o)}
+                    </option>
+                  ))}
+                </select>
+                {repeat[0] === 'مخصص' && (
+                  <input
+                    dir="auto"
+                    value={repeat[1]}
+                    placeholder={t('مثال: كل 3 أيام')}
+                    onChange={(e) => setRepeat(['مخصص', e.target.value])}
+                    className={input}
+                  />
+                )}
+              </label>
+            </>
+          )}
+          {text('notes', 'ملاحظات', { area: true })}
+        </>
+      )}
+      {isDoc && (
+        <>
+          {text('title', 'اسم المستند', { required: true })}
+          {text('number', 'رقم المستند', { wide: false })}
+          {text('issuer', 'الجهة المصدرة', { wide: false })}
+          {dateIn('issued', 'تاريخ الإصدار')}
+          {dateIn('expiry', 'تاريخ الانتهاء', true)}
+          {select('reminder', 'تذكير', DOC_REMINDERS)}
+          <span />
+          {text('notes', 'ملاحظات', { area: true })}
+        </>
+      )}
+      {!isFollow && !isDoc && (
+        <>
+          <PlaceModes onValue={(value) => set('link', value)} />
+          {text('title', 'اسم المكان', { required: true })}
+          {text('link', 'الموقع أو الرابط', { required: true, hint: 'https://maps.google.com/…' })}
+          {text('address', 'العنوان')}
+          {select('category', 'التصنيف', [...PLACE_CATEGORIES, '+ إضافة أخرى'], true)}
+          {v.category === '+ إضافة أخرى' ? (
+            text('categoryCustom', 'التصنيف', { required: true, wide: false })
+          ) : (
+            <span />
+          )}
+          {text('notes', 'ملاحظات', { area: true })}
+        </>
+      )}
+      <div className="col-span-2">
+        {file ? (
+          <span className="flex h-11 items-center justify-between gap-2 rounded-field bg-field px-3 text-[12.5px] font-bold text-ink">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Paperclip className="size-4 shrink-0 text-brand" />
+              <span className="truncate" dir="auto">
+                {file.split(/[\\/]/).pop()}
+              </span>
+            </span>
+            <button type="button" aria-label={t('إزالة')} onClick={() => setFile('')} className="text-danger">
+              <X className="size-4" />
+            </button>
+          </span>
+        ) : (
+          <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+            {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
+            {t('إرفاق مستند')}
+            <input
+              type="file"
+              className="hidden"
+              accept="image/*,application/pdf"
+              disabled={uploading}
+              onChange={async (e) => {
+                const f = await namedFile(e.target.files?.[0])
+                e.target.value = ''
+                if (!f) return
+                setUploading(true)
+                setError('')
+                try {
+                  setFile(await uploadDeviceFile(f))
+                } catch (err) {
+                  setError(err instanceof FileError ? err.message : 'تعذّر رفع الملف. حاول مرة أخرى.')
+                } finally {
+                  setUploading(false)
+                }
+              }}
+            />
+          </label>
+        )}
+      </div>
+    </div>
+  )
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">
@@ -694,141 +833,7 @@ function SimpleForm({
               : 'حفظ مكان مهم وبيانات الوصول إليه',
         )}
       </p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {isFollow && (
-          <>
-            {text('title', 'العنوان', { required: true })}
-            {text('desc', 'الوصف', { area: true, hint: `${t('أوصف')} ${t(label)}` })}
-            {dateIn('date', 'التاريخ', true)}
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-bold text-sub">{t('الوقت')}</span>
-              <input type="time" value={v.time} onChange={(e) => set('time', e.target.value)} className={input} />
-            </label>
-            <label className="col-span-2 flex h-12 items-center justify-between rounded-field bg-field px-3">
-              <span className="text-[13px] font-extrabold text-title">{t('تفعيل تذكير')}</span>
-              <input
-                type="checkbox"
-                checked={remind}
-                onChange={(e) => setRemind(e.target.checked)}
-                className="size-5 accent-brand"
-              />
-            </label>
-            {remind && (
-              <>
-                <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-bold text-sub">{t('وقت التذكير')}</span>
-                  <select value={lead[0]} onChange={(e) => setLead([e.target.value, lead[1]])} className={input}>
-                    <option value="">{t('اختر')}</option>
-                    {LEADS.map((o) => (
-                      <option key={o} value={o}>
-                        {t(o)}
-                      </option>
-                    ))}
-                  </select>
-                  {lead[0].startsWith('مخصص') && (
-                    <input
-                      inputMode="numeric"
-                      dir="ltr"
-                      value={lead[1]}
-                      placeholder={t(lead[0] === 'مخصص بالساعات' ? 'كم ساعة قبل الموعد؟' : 'كم يومًا قبل الموعد؟')}
-                      onChange={(e) => setLead([lead[0], e.target.value.replace(/[^0-9]/g, '')])}
-                      className={input}
-                    />
-                  )}
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="text-[12px] font-bold text-sub">{t('التكرار')}</span>
-                  <select value={repeat[0]} onChange={(e) => setRepeat([e.target.value, repeat[1]])} className={input}>
-                    <option value="">{t('اختر')}</option>
-                    {[...REPEATS, 'مخصص'].map((o) => (
-                      <option key={o} value={o}>
-                        {t(o)}
-                      </option>
-                    ))}
-                  </select>
-                  {repeat[0] === 'مخصص' && (
-                    <input
-                      dir="auto"
-                      value={repeat[1]}
-                      placeholder={t('مثال: كل 3 أيام')}
-                      onChange={(e) => setRepeat(['مخصص', e.target.value])}
-                      className={input}
-                    />
-                  )}
-                </label>
-              </>
-            )}
-            {text('notes', 'ملاحظات', { area: true })}
-          </>
-        )}
-        {isDoc && (
-          <>
-            {text('title', 'اسم المستند', { required: true })}
-            {text('number', 'رقم المستند', { wide: false })}
-            {text('issuer', 'الجهة المصدرة', { wide: false })}
-            {dateIn('issued', 'تاريخ الإصدار')}
-            {dateIn('expiry', 'تاريخ الانتهاء', true)}
-            {select('reminder', 'تذكير', DOC_REMINDERS)}
-            <span />
-            {text('notes', 'ملاحظات', { area: true })}
-          </>
-        )}
-        {!isFollow && !isDoc && (
-          <>
-            <PlaceModes onValue={(value) => set('link', value)} />
-            {text('title', 'اسم المكان', { required: true })}
-            {text('link', 'الموقع أو الرابط', { required: true, hint: 'https://maps.google.com/…' })}
-            {text('address', 'العنوان')}
-            {select('category', 'التصنيف', [...PLACE_CATEGORIES, '+ إضافة أخرى'], true)}
-            {v.category === '+ إضافة أخرى' ? (
-              text('categoryCustom', 'التصنيف', { required: true, wide: false })
-            ) : (
-              <span />
-            )}
-            {text('notes', 'ملاحظات', { area: true })}
-          </>
-        )}
-        <div className="col-span-2">
-          {file ? (
-            <span className="flex h-11 items-center justify-between gap-2 rounded-field bg-field px-3 text-[12.5px] font-bold text-ink">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <Paperclip className="size-4 shrink-0 text-brand" />
-                <span className="truncate" dir="auto">
-                  {file.split(/[\\/]/).pop()}
-                </span>
-              </span>
-              <button type="button" aria-label={t('إزالة')} onClick={() => setFile('')} className="text-danger">
-                <X className="size-4" />
-              </button>
-            </span>
-          ) : (
-            <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
-              {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
-              {t('إرفاق مستند')}
-              <input
-                type="file"
-                className="hidden"
-                accept="image/*,application/pdf"
-                disabled={uploading}
-                onChange={async (e) => {
-                  const f = await namedFile(e.target.files?.[0])
-                  e.target.value = ''
-                  if (!f) return
-                  setUploading(true)
-                  setError('')
-                  try {
-                    setFile(await uploadDeviceFile(f))
-                  } catch (err) {
-                    setError(err instanceof FileError ? err.message : 'تعذّر رفع الملف. حاول مرة أخرى.')
-                  } finally {
-                    setUploading(false)
-                  }
-                }}
-              />
-            </label>
-          )}
-        </div>
-      </div>
+      {renderFormFields()}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
       )}

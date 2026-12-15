@@ -20,7 +20,7 @@ import {
   validateSpend,
   type SettleMode,
 } from '@/lib/custodyWrite'
-import { ReceiptPicker } from './SharedDetails'
+import { ReceiptPicker } from '@/components/SharedParts'
 import { Confirm } from './Confirm'
 import { Sheet } from './ui'
 
@@ -358,6 +358,113 @@ export function CustodyPanel({
   }
 
   const btn = 'flex h-11 items-center justify-center gap-1.5 rounded-inner text-[13px] font-extrabold'
+  const renderActions = () => (
+    <div className="mt-3 grid grid-cols-2 gap-2">
+      {a.spend && (
+        <button
+          type="button"
+          onClick={() => setForm('spend')}
+          className={`${btn} bg-brand text-white hover:bg-brand-dark`}
+        >
+          <MinusCircle className="size-4" />
+          {t('صرف من العهدة')}
+        </button>
+      )}
+      {a.topUp && (
+        <button
+          type="button"
+          onClick={() => setForm('topup')}
+          className={`${btn} border border-brand text-brand hover:bg-brand-soft`}
+        >
+          <PlusCircle className="size-4" />
+          {t('إضافة مبلغ')}
+        </button>
+      )}
+      {a.settle && (
+        <button
+          type="button"
+          onClick={() => (setError(''), setForm('settle'))}
+          className={`${btn} bg-brand-mid text-white hover:bg-brand`}
+        >
+          <Handshake className="size-4" />
+          {t('تسوية العهدة')}
+        </button>
+      )}
+      {a.freeze && (
+        <button
+          type="button"
+          onClick={() => (setError(''), setTask({ kind: 'freeze' }))}
+          className={`${btn} bg-surface text-body hover:bg-line`}
+        >
+          <Snowflake className="size-4" />
+          {t(a.frozen ? 'إلغاء التجميد' : 'تجميد العهدة')}
+        </button>
+      )}
+      {a.reopen && (
+        <button
+          type="button"
+          onClick={() => (setError(''), setTask({ kind: 'reopen' }))}
+          className={`${btn} bg-surface text-body hover:bg-line`}
+        >
+          <RotateCcw className="size-4" />
+          {t('إعادة فتح العهدة')}
+        </button>
+      )}
+    </div>
+  )
+  const renderConfirm = () => (
+    <Confirm
+      open={!!task}
+      title={
+        task?.kind === 'decide'
+          ? task.approve
+            ? 'اعتماد'
+            : 'رفض'
+          : task?.kind === 'freeze'
+            ? a.frozen
+              ? 'إلغاء التجميد'
+              : 'تجميد العهدة'
+            : 'إعادة فتح العهدة'
+      }
+      message={
+        task?.kind === 'decide'
+          ? `${money(parseFloat(task.row['المبلغ']) || 0, t(currency))} · ${task.row['الغرض'] ?? ''}`
+          : task?.kind === 'freeze'
+            ? t(
+                a.frozen
+                  ? 'ستعود العهدة نشطة ويُصرف منها من جديد. هل تريد المتابعة؟'
+                  : 'سيتوقف الصرف من العهدة والإضافة عليها حتى تُلغي التجميد، وتبقى بياناتها وسجلها كما هي. هل تريد المتابعة؟',
+              )
+            : `${t('ستعود العهدة نشطة، ويُصرف منها من جديد من المتبقي')}: ${money(custodyRemaining(entry), t(currency))}. ${t('هل تريد المتابعة؟')}`
+      }
+      confirmLabel={
+        task?.kind === 'decide'
+          ? task.approve
+            ? 'اعتماد'
+            : 'رفض'
+          : task?.kind === 'freeze'
+            ? a.frozen
+              ? 'إلغاء التجميد'
+              : 'تجميد'
+            : 'إعادة الفتح'
+      }
+      danger={task?.kind === 'decide' && !task.approve}
+      busy={busy}
+      error={error}
+      onConfirm={() => {
+        if (!task) return
+        if (task.kind === 'decide')
+          run(
+            () => decideSpend(entry, task.index, task.row, task.approve, me.fnd),
+            task.approve ? 'اعتُمد المصروف وخُصم من العهدة' : 'رُفض المصروف ولم يُخصم من العهدة',
+          )
+        else if (task.kind === 'freeze')
+          run(() => toggleFreeze(entry, me.fnd), a.frozen ? 'أُلغي التجميد — العهدة نشطة' : 'جُمّدت العهدة')
+        else run(() => reopenCustody(entry, me.fnd), 'أُعيد فتح العهدة — يمكن الصرف من المتبقي')
+      }}
+      onCancel={() => setTask(null)}
+    />
+  )
   return (
     <div className="mt-5">
       <p className="mb-2 text-[14px] font-extrabold text-title">{t('إدارة العهدة')}</p>
@@ -413,58 +520,7 @@ export function CustodyPanel({
           ))}
         </div>
       )}
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        {a.spend && (
-          <button
-            type="button"
-            onClick={() => setForm('spend')}
-            className={`${btn} bg-brand text-white hover:bg-brand-dark`}
-          >
-            <MinusCircle className="size-4" />
-            {t('صرف من العهدة')}
-          </button>
-        )}
-        {a.topUp && (
-          <button
-            type="button"
-            onClick={() => setForm('topup')}
-            className={`${btn} border border-brand text-brand hover:bg-brand-soft`}
-          >
-            <PlusCircle className="size-4" />
-            {t('إضافة مبلغ')}
-          </button>
-        )}
-        {a.settle && (
-          <button
-            type="button"
-            onClick={() => (setError(''), setForm('settle'))}
-            className={`${btn} bg-brand-mid text-white hover:bg-brand`}
-          >
-            <Handshake className="size-4" />
-            {t('تسوية العهدة')}
-          </button>
-        )}
-        {a.freeze && (
-          <button
-            type="button"
-            onClick={() => (setError(''), setTask({ kind: 'freeze' }))}
-            className={`${btn} bg-surface text-body hover:bg-line`}
-          >
-            <Snowflake className="size-4" />
-            {t(a.frozen ? 'إلغاء التجميد' : 'تجميد العهدة')}
-          </button>
-        )}
-        {a.reopen && (
-          <button
-            type="button"
-            onClick={() => (setError(''), setTask({ kind: 'reopen' }))}
-            className={`${btn} bg-surface text-body hover:bg-line`}
-          >
-            <RotateCcw className="size-4" />
-            {t('إعادة فتح العهدة')}
-          </button>
-        )}
-      </div>
+      {renderActions()}
       {form === 'spend' && (
         <SpendForm
           entry={entry}
@@ -507,57 +563,7 @@ export function CustodyPanel({
           onCancel={() => setForm(null)}
         />
       )}
-      <Confirm
-        open={!!task}
-        title={
-          task?.kind === 'decide'
-            ? task.approve
-              ? 'اعتماد'
-              : 'رفض'
-            : task?.kind === 'freeze'
-              ? a.frozen
-                ? 'إلغاء التجميد'
-                : 'تجميد العهدة'
-              : 'إعادة فتح العهدة'
-        }
-        message={
-          task?.kind === 'decide'
-            ? `${money(parseFloat(task.row['المبلغ']) || 0, t(currency))} · ${task.row['الغرض'] ?? ''}`
-            : task?.kind === 'freeze'
-              ? t(
-                  a.frozen
-                    ? 'ستعود العهدة نشطة ويُصرف منها من جديد. هل تريد المتابعة؟'
-                    : 'سيتوقف الصرف من العهدة والإضافة عليها حتى تُلغي التجميد، وتبقى بياناتها وسجلها كما هي. هل تريد المتابعة؟',
-                )
-              : `${t('ستعود العهدة نشطة، ويُصرف منها من جديد من المتبقي')}: ${money(custodyRemaining(entry), t(currency))}. ${t('هل تريد المتابعة؟')}`
-        }
-        confirmLabel={
-          task?.kind === 'decide'
-            ? task.approve
-              ? 'اعتماد'
-              : 'رفض'
-            : task?.kind === 'freeze'
-              ? a.frozen
-                ? 'إلغاء التجميد'
-                : 'تجميد'
-              : 'إعادة الفتح'
-        }
-        danger={task?.kind === 'decide' && !task.approve}
-        busy={busy}
-        error={error}
-        onConfirm={() => {
-          if (!task) return
-          if (task.kind === 'decide')
-            run(
-              () => decideSpend(entry, task.index, task.row, task.approve, me.fnd),
-              task.approve ? 'اعتُمد المصروف وخُصم من العهدة' : 'رُفض المصروف ولم يُخصم من العهدة',
-            )
-          else if (task.kind === 'freeze')
-            run(() => toggleFreeze(entry, me.fnd), a.frozen ? 'أُلغي التجميد — العهدة نشطة' : 'جُمّدت العهدة')
-          else run(() => reopenCustody(entry, me.fnd), 'أُعيد فتح العهدة — يمكن الصرف من المتبقي')
-        }}
-        onCancel={() => setTask(null)}
-      />
+      {renderConfirm()}
     </div>
   )
 }

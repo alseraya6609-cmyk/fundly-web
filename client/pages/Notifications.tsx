@@ -176,6 +176,104 @@ export default function Notifications() {
     navigate(i.to || '/calendar')
   }
 
+  const renderTabContent = () =>
+    tab === 'support' ? (
+      <div className="flex flex-col gap-2">
+        <Link
+          to="/support"
+          data-testid="notifications-support-new"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft"
+        >
+          <Plus className="size-4" />
+          {t('إرسال بلاغ أو اقتراح')}
+        </Link>
+        {tickets.isLoading ? (
+          <Loading />
+        ) : (tickets.data ?? []).length === 0 ? (
+          <Empty icon={LifeBuoy} text="لا توجد طلبات دعم" />
+        ) : (
+          (tickets.data ?? []).map((tk) => (
+            <Link key={tk.id} to="/support" className="card flex items-center gap-3 p-3 hover:bg-line/70">
+              {tk.admin_reply?.trim() ? (
+                <MailCheck className="size-5 shrink-0 text-brand" />
+              ) : (
+                <LifeBuoy className="size-5 shrink-0 text-brand" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-extrabold text-title">{tk.subject || t(tk.category)}</p>
+                <p className="line-clamp-2 text-[11.5px] text-sub">
+                  {t(statusLabel(tk.status))} · {date(new Date(tk.created_at))}
+                  {tk.admin_reply?.trim() ? ` · ${t('الرد')}: ${tk.admin_reply.trim()}` : ''}
+                </p>
+              </div>
+              <Chevron />
+            </Link>
+          ))
+        )}
+      </div>
+    ) : loading ? (
+      <Loading />
+    ) : shown.length === 0 ? (
+      <Empty icon={Bell} text="لا توجد بيانات حالياً" />
+    ) : (
+      <div className="flex flex-col gap-2">
+        {shown.map((i, n) => {
+          const isRead = read.has(keyFor(i))
+          return (
+            <div key={`${keyFor(i)}-${n}`} className="card flex items-center gap-2 p-3">
+              <button
+                type="button"
+                onClick={() => open(i)}
+                className="flex min-w-0 flex-1 items-center gap-3 text-start"
+              >
+                {isRead ? (
+                  <Bell className="size-5 shrink-0 text-muted" />
+                ) : (
+                  <BellRing className="size-5 shrink-0 text-brand" />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span
+                    dir="auto"
+                    className={cn(
+                      'block break-words text-[14px]',
+                      isRead ? 'font-bold text-muted' : 'font-extrabold text-title',
+                    )}
+                  >
+                    {i.title}
+                  </span>
+                  <span className="block text-[11.5px] text-sub">
+                    {t(i.module)} · {date(i.date)}
+                    {i.time ? ` · ${i.time}` : ''}
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setRead(i, !isRead)}
+                aria-label={t(isRead ? 'وضع كغير مقروء' : 'وضع كمقروء')}
+                title={t(isRead ? 'وضع كغير مقروء' : 'وضع كمقروء')}
+                className="grid size-9 place-items-center rounded-full bg-surface text-brand hover:bg-line"
+              >
+                {isRead ? <MailOpen className="size-4" /> : <Check className="size-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  // «مسح»: يختفي حتى يتجدد استحقاقه، ويُعدّ مقروءًا (dismissAll).
+                  await change(DISMISSED_KEY, (list) => [...new Set([...list, keyFor(i)])].slice(-500))
+                  await setRead(i, true)
+                }}
+                aria-label={t('مسح التنبيه')}
+                title={t('مسح التنبيه')}
+                className="grid size-9 place-items-center rounded-full bg-surface text-danger hover:bg-line"
+              >
+                <Trash2 className="size-4" />
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    )
   return (
     <div>
       <PageHeader
@@ -234,103 +332,7 @@ export default function Notifications() {
         />
       </div>
 
-      {tab === 'support' ? (
-        <div className="flex flex-col gap-2">
-          <Link
-            to="/support"
-            data-testid="notifications-support-new"
-            className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft"
-          >
-            <Plus className="size-4" />
-            {t('إرسال بلاغ أو اقتراح')}
-          </Link>
-          {tickets.isLoading ? (
-            <Loading />
-          ) : (tickets.data ?? []).length === 0 ? (
-            <Empty icon={LifeBuoy} text="لا توجد طلبات دعم" />
-          ) : (
-            (tickets.data ?? []).map((tk) => (
-              <Link key={tk.id} to="/support" className="card flex items-center gap-3 p-3 hover:bg-line/70">
-                {tk.admin_reply?.trim() ? (
-                  <MailCheck className="size-5 shrink-0 text-brand" />
-                ) : (
-                  <LifeBuoy className="size-5 shrink-0 text-brand" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-extrabold text-title">{tk.subject || t(tk.category)}</p>
-                  <p className="line-clamp-2 text-[11.5px] text-sub">
-                    {t(statusLabel(tk.status))} · {date(new Date(tk.created_at))}
-                    {tk.admin_reply?.trim() ? ` · ${t('الرد')}: ${tk.admin_reply.trim()}` : ''}
-                  </p>
-                </div>
-                <Chevron />
-              </Link>
-            ))
-          )}
-        </div>
-      ) : loading ? (
-        <Loading />
-      ) : shown.length === 0 ? (
-        <Empty icon={Bell} text="لا توجد بيانات حالياً" />
-      ) : (
-        <div className="flex flex-col gap-2">
-          {shown.map((i, n) => {
-            const isRead = read.has(keyFor(i))
-            return (
-              <div key={`${keyFor(i)}-${n}`} className="card flex items-center gap-2 p-3">
-                <button
-                  type="button"
-                  onClick={() => open(i)}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-start"
-                >
-                  {isRead ? (
-                    <Bell className="size-5 shrink-0 text-muted" />
-                  ) : (
-                    <BellRing className="size-5 shrink-0 text-brand" />
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span
-                      dir="auto"
-                      className={cn(
-                        'block break-words text-[14px]',
-                        isRead ? 'font-bold text-muted' : 'font-extrabold text-title',
-                      )}
-                    >
-                      {i.title}
-                    </span>
-                    <span className="block text-[11.5px] text-sub">
-                      {t(i.module)} · {date(i.date)}
-                      {i.time ? ` · ${i.time}` : ''}
-                    </span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRead(i, !isRead)}
-                  aria-label={t(isRead ? 'وضع كغير مقروء' : 'وضع كمقروء')}
-                  title={t(isRead ? 'وضع كغير مقروء' : 'وضع كمقروء')}
-                  className="grid size-9 place-items-center rounded-full bg-surface text-brand hover:bg-line"
-                >
-                  {isRead ? <MailOpen className="size-4" /> : <Check className="size-4" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    // «مسح»: يختفي حتى يتجدد استحقاقه، ويُعدّ مقروءًا (dismissAll).
-                    await change(DISMISSED_KEY, (list) => [...new Set([...list, keyFor(i)])].slice(-500))
-                    await setRead(i, true)
-                  }}
-                  aria-label={t('مسح التنبيه')}
-                  title={t('مسح التنبيه')}
-                  className="grid size-9 place-items-center rounded-full bg-surface text-danger hover:bg-line"
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              </div>
-            )
-          })}
-        </div>
-      )}
+      {renderTabContent()}
     </div>
   )
 }

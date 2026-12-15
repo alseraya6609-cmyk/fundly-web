@@ -132,6 +132,115 @@ export function SharedActions({
       ? `«${title}» — ${t('يُؤرشف عندك وحدك ويبقى عند بقية الأعضاء، ويصلهم إشعار. هل تريد الأرشفة؟')}`
       : `«${title}» — ${t('سيختفي من الالتزامات المشتركة وتجده في «الأرشيف»، ويمكنك إخراجه لاحقًا. هل تريد الأرشفة؟')}`
 
+  const renderDeleteSheet = () => (
+    <Sheet open={step === 'reason'} onClose={() => !busy && setStep(null)}>
+      <p className="text-[18px] font-extrabold text-title">{t('حذف الالتزام')}</p>
+      <p className="mt-3 rounded-inner bg-gold-soft px-3 py-2.5 text-center text-[12px] font-extrabold text-gold-dark">
+        ⚠️ {t('أرشف لكي تحافظ على تقاريرك، الحذف يفقدك المعلومات')}
+      </p>
+      <p dir="auto" className="mt-3 text-center text-[13px] leading-relaxed text-sub">
+        «{title}» —{' '}
+        {t(
+          shared
+            ? 'سيُلغى عند بقية الأعضاء ويصلهم إشعار، ويُحذف نهائيًا بعد موافقتهم جميعًا.'
+            : 'سينتقل إلى «المحذوفة عندي»، ويمكنك استعادته منها.',
+        )}
+      </p>
+      <label className="mt-3 flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('سبب الحذف *')}</span>
+        <textarea
+          dir="auto"
+          rows={2}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          className="w-full rounded-field border border-line bg-field px-3 py-2.5 text-[13.5px] font-bold text-title outline-none focus:border-gold"
+        />
+      </label>
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
+      <div className="mt-5 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => run(() => setSharedArchived(entry, me.fnd, true), 'تمت أرشفة الالتزام بنجاح')}
+          className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-line text-[14px] font-extrabold text-ink"
+        >
+          <Archive className="size-4" />
+          {t('أرشفة')}
+        </button>
+        <button
+          type="button"
+          disabled={busy || !reason.trim()}
+          onClick={() =>
+            run(
+              async () => {
+                if (shared)
+                  await cancelSharedForAll(
+                    entry,
+                    me.fnd,
+                    myMemberName(details, me.fnd, me.myNames) ?? me.shown,
+                    reason,
+                    t,
+                  )
+                else await markMine(entry, REMOVED_KEY, me.fnd, true)
+              },
+              shared ? 'أُلغي الالتزام عند الأعضاء، ويُحذف نهائيًا بعد موافقتهم' : 'نُقل الالتزام إلى «المحذوفة عندي»',
+            )
+          }
+          className="flex h-12 items-center justify-center gap-1.5 rounded-field bg-danger text-[14px] font-extrabold text-white disabled:opacity-50"
+        >
+          {busy && <Loader2 className="size-4 animate-spin" />}
+          {t('حذف')}
+        </button>
+      </div>
+    </Sheet>
+  )
+  const renderHistorySheet = () => (
+    <Sheet open={step === 'history'} onClose={() => !busy && setStep(null)}>
+      <p className="flex items-center gap-2 text-[18px] font-extrabold text-title">
+        <History className="size-5 text-gold-dark" />
+        {t('لم تتم تسوية الحساب')}
+      </p>
+      <p dir="auto" className="mt-3 text-[13px] leading-relaxed text-sub">
+        ⚠️ {t('ما لم تتم تسويته لا يُمسح')}. {t('سينتقل')} «{title}»{' '}
+        {t('إلى «السجل التاريخي» للمتابعة لاحقًا، حفظًا لحقوق الأعضاء')}.
+      </p>
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
+      <div className="mt-5 flex flex-col gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() =>
+            run(
+              async () => void (await markMine(entry, HISTORY_KEY, me.fnd, true)),
+              'نُقل الالتزام إلى «السجل التاريخي» — تجده أسفل قائمة الالتزامات المشتركة',
+            )
+          }
+          className="flex h-12 items-center justify-center gap-2 rounded-field bg-gold-dark text-[14px] font-extrabold text-white disabled:opacity-60"
+        >
+          {busy && <Loader2 className="size-4 animate-spin" />}
+          {t('نقله للسجل التاريخي')}
+        </button>
+        {/* «تسوية الحساب» للمسؤول وحده. */}
+        {!circle && manager && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setStep(null)
+              setSettling(true)
+            }}
+            className="h-12 rounded-field border border-brand text-[14px] font-extrabold text-brand"
+          >
+            {t('تسوية الحساب')}
+          </button>
+        )}
+      </div>
+    </Sheet>
+  )
   return (
     <>
       <button
@@ -152,113 +261,10 @@ export function SharedActions({
       </button>
 
       {/* لم تتم التسوية: لا يُمسح — ينتقل للسجل التاريخي أو يُسوّى الآن. */}
-      <Sheet open={step === 'history'} onClose={() => !busy && setStep(null)}>
-        <p className="flex items-center gap-2 text-[18px] font-extrabold text-title">
-          <History className="size-5 text-gold-dark" />
-          {t('لم تتم تسوية الحساب')}
-        </p>
-        <p dir="auto" className="mt-3 text-[13px] leading-relaxed text-sub">
-          ⚠️ {t('ما لم تتم تسويته لا يُمسح')}. {t('سينتقل')} «{title}»{' '}
-          {t('إلى «السجل التاريخي» للمتابعة لاحقًا، حفظًا لحقوق الأعضاء')}.
-        </p>
-        {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
-        )}
-        <div className="mt-5 flex flex-col gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() =>
-              run(
-                async () => void (await markMine(entry, HISTORY_KEY, me.fnd, true)),
-                'نُقل الالتزام إلى «السجل التاريخي» — تجده أسفل قائمة الالتزامات المشتركة',
-              )
-            }
-            className="flex h-12 items-center justify-center gap-2 rounded-field bg-gold-dark text-[14px] font-extrabold text-white disabled:opacity-60"
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('نقله للسجل التاريخي')}
-          </button>
-          {/* «تسوية الحساب» للمسؤول وحده. */}
-          {!circle && manager && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setStep(null)
-                setSettling(true)
-              }}
-              className="h-12 rounded-field border border-brand text-[14px] font-extrabold text-brand"
-            >
-              {t('تسوية الحساب')}
-            </button>
-          )}
-        </div>
-      </Sheet>
+      {renderHistorySheet()}
 
       {/* المسؤول: الحذف بسبب، ونصيحة الأرشفة. */}
-      <Sheet open={step === 'reason'} onClose={() => !busy && setStep(null)}>
-        <p className="text-[18px] font-extrabold text-title">{t('حذف الالتزام')}</p>
-        <p className="mt-3 rounded-inner bg-gold-soft px-3 py-2.5 text-center text-[12px] font-extrabold text-gold-dark">
-          ⚠️ {t('أرشف لكي تحافظ على تقاريرك، الحذف يفقدك المعلومات')}
-        </p>
-        <p dir="auto" className="mt-3 text-center text-[13px] leading-relaxed text-sub">
-          «{title}» —{' '}
-          {t(
-            shared
-              ? 'سيُلغى عند بقية الأعضاء ويصلهم إشعار، ويُحذف نهائيًا بعد موافقتهم جميعًا.'
-              : 'سينتقل إلى «المحذوفة عندي»، ويمكنك استعادته منها.',
-          )}
-        </p>
-        <label className="mt-3 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('سبب الحذف *')}</span>
-          <textarea
-            dir="auto"
-            rows={2}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            className="w-full rounded-field border border-line bg-field px-3 py-2.5 text-[13.5px] font-bold text-title outline-none focus:border-gold"
-          />
-        </label>
-        {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
-        )}
-        <div className="mt-5 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => run(() => setSharedArchived(entry, me.fnd, true), 'تمت أرشفة الالتزام بنجاح')}
-            className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-line text-[14px] font-extrabold text-ink"
-          >
-            <Archive className="size-4" />
-            {t('أرشفة')}
-          </button>
-          <button
-            type="button"
-            disabled={busy || !reason.trim()}
-            onClick={() =>
-              run(
-                async () => {
-                  if (shared)
-                    await cancelSharedForAll(
-                      entry,
-                      me.fnd,
-                      myMemberName(details, me.fnd, me.myNames) ?? me.shown,
-                      reason,
-                      t,
-                    )
-                  else await markMine(entry, REMOVED_KEY, me.fnd, true)
-                },
-                shared ? 'أُلغي الالتزام عند الأعضاء، ويُحذف نهائيًا بعد موافقتهم' : 'نُقل الالتزام إلى «المحذوفة عندي»',
-              )
-            }
-            className="flex h-12 items-center justify-center gap-1.5 rounded-field bg-danger text-[14px] font-extrabold text-white disabled:opacity-50"
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('حذف')}
-          </button>
-        </div>
-      </Sheet>
+      {renderDeleteSheet()}
 
       <Confirm
         open={step === 'leave'}
