@@ -5,11 +5,11 @@ import { cn, money } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
 import { useCurrency, type Asset, type UnitContract, type UnitPayment } from '@/lib/data'
 import { usePageContracts, usePageEntries, usePagePayments } from '@/lib/delegatedAssets'
-import { errorText, supabase } from '@/lib/supabase'
+import { errorText } from '@/lib/supabase'
 import { splitLogs } from '@/lib/vehicleWrite'
 import { ACTIVITY_UNIT_KEY, activityLicenseFromMeta } from '@/lib/activityWrite'
 import { ACTIVITY_TYPES, K, contractNumber, decodeLease, emptyLease, encodeLease, pretty, shareText } from '@/lib/lease'
-import { contractClosed, contractEnded } from '@/lib/leaseActions'
+import { cancelActivityContract, contractClosed, contractEnded } from '@/lib/leaseActions'
 import { printText, type Renewal } from './LeaseForm'
 import { useLeasePrint } from './LeasePrint'
 import { Confirm } from './Confirm'
@@ -292,11 +292,7 @@ export function ActivityLeaseBox({
           setBusy(true)
           setError('')
           try {
-            const { error: e } = await supabase
-              .from('property_unit_contracts')
-              .update({ status: 'cancelled' })
-              .eq('id', contract.id)
-            if (e) throw e
+            await cancelActivityContract(contract.id)
             await refresh()
             setCancelling(false)
             onDone('أُلغي العقد')

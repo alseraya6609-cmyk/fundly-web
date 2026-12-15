@@ -7,7 +7,7 @@ import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
 import { cn } from '@/lib/format'
-import { supabase } from '@/lib/supabase'
+import { currentEmail, sendPhoneChangeCode, verifyPhoneChangeCode } from '@/lib/account'
 import { NICK_RULES, cleanNickname, filterNickInput, myNickname, nicknameProblem, setNickname } from '@/lib/nickname'
 
 import {
@@ -67,11 +67,11 @@ export function ProfileSettings() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return setNotice({ text: nickProblem, tone: 'error' })
     }
-    const email = (await supabase.auth.getUser()).data.user?.email ?? ''
+    const email = await currentEmail()
     if (phoneChanged && !verified && email) {
       setNotice(null)
       setBusy(true)
-      const { error } = await supabase.auth.resetPasswordForEmail(email)
+      const error = await sendPhoneChangeCode(email)
       setBusy(false)
       if (error) return setNotice({ text: 'تعذّر إرسال رمز التحقق — حاول مرة أخرى', tone: 'error' })
       setCode('')
@@ -240,8 +240,7 @@ export function ProfileSettings() {
                   const token = code.replace(/\s/g, '')
                   if (token.length < 6) return setCodeError('أدخل الرمز المرسل إلى بريدك')
                   setBusy(true)
-                  const email = (await supabase.auth.getUser()).data.user?.email ?? ''
-                  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' })
+                  const error = await verifyPhoneChangeCode(token)
                   setBusy(false)
                   if (error) return setCodeError('الرمز غير صحيح أو انتهت صلاحيته')
                   setCodeAsk(false)

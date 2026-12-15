@@ -164,3 +164,19 @@ export async function resetWithCode(email: string, code: string, newPassword: st
   const { error: updateError } = await supabase.auth.updateUser({ password: newPassword })
   if (updateError) throw new AccountError(authMessage(updateError))
 }
+
+/** تغيير الجوال في البيانات الشخصية: رمز يصل إلى بريد الحساب الحالي. */
+export async function currentEmail() {
+  return (await supabase.auth.getUser()).data.user?.email ?? ''
+}
+
+export async function sendPhoneChangeCode(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email)
+  return error
+}
+
+export async function verifyPhoneChangeCode(token: string) {
+  const email = await currentEmail()
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' })
+  return error
+}

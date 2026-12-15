@@ -15,7 +15,7 @@ import {
   createBranchAsset,
   mergeActivityMeta,
 } from '@/lib/activityWrite'
-import { errorText, supabase } from '@/lib/supabase'
+import { errorText } from '@/lib/supabase'
 import { AssetError } from '@/lib/assetWrite'
 import { VEHICLE_UNIT_KEY, setVehicleTenant, splitLogs } from '@/lib/vehicleWrite'
 import { discardDraftContract } from '@/lib/leaseActions'
@@ -53,6 +53,7 @@ import {
   rentTaxable,
   rowProblem,
   saveUnitLease,
+  expireContract,
   signatureStrokes,
   syncDerived,
   syncEndDate,
@@ -444,7 +445,7 @@ export function LeaseForm({
         peopleSource: activity ? `عقد إيجار النشاط — ${subjectName}` : undefined,
       })
       if (renewal?.expireId && renewal.expireId !== saved.id) {
-        await supabase.from('property_unit_contracts').update({ status: 'expired' }).eq('id', renewal.expireId)
+        await expireContract(renewal.expireId)
       }
       if (activity) {
         const leaseMeta = activityMetaFromLease(l)

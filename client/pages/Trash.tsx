@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   ArchiveRestore,
   Building2,
@@ -12,15 +12,14 @@ import {
 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
-import { supabase, errorText } from '@/lib/supabase'
-import { ENTRY_COLUMNS, assetUnits, useAssets, type Asset, type Entry } from '@/lib/data'
+import { errorText } from '@/lib/supabase'
+import { assetUnits, useAssets, type Asset, type Entry } from '@/lib/data'
 import { splitLogs } from '@/lib/vehicleWrite'
 import { PERSONAL_GROUPS, personalGroup } from '@/lib/catalog'
 import { AssetError } from '@/lib/assetWrite'
 import {
   DELETED_AT_KEY,
   SOURCE_KEY,
-  TRASH_STATUS,
   UNIT_TRASHED,
   applyTrashedUnits,
   deleteAssetForever,
@@ -33,6 +32,7 @@ import { SHARED_REMOVED_KEY, SharedError, markMine, purgeSharedAlone, sharedWith
 import { useRemovedByMe } from '@/components/SharedLifecycle'
 import { Confirm } from '@/components/Confirm'
 import { Empty, IconBadge, Loading, PageHeader, SectionTitle } from '@/components/ui'
+import { useTrashed } from '@/lib/trashed'
 
 /*
   سلة المهملات (trash_screen.dart): الحذف لا يمسح السجل بل يضع حالته «محذوف»
@@ -61,28 +61,6 @@ const sourceOfAsset = (a: Asset, meta: Record<string, string>) =>
     : a.category === 'equipment'
       ? 'المركبات ووسائل النقل'
       : 'الأنشطة التجارية')
-
-function useTrashed() {
-  const { user } = useSession()
-  return useQuery({
-    queryKey: ['personal', 'trash', user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const [personal, assets] = await Promise.all([
-        supabase
-          .from('personal_entries')
-          .select(ENTRY_COLUMNS)
-          .eq('user_id', user!.id)
-          .eq('status', TRASH_STATUS)
-          .order('updated_at', { ascending: false }),
-        supabase.from('project_assets').select('*').eq('user_id', user!.id).eq('status', TRASH_STATUS),
-      ])
-      if (personal.error) throw personal.error
-      if (assets.error) throw assets.error
-      return { personal: (personal.data ?? []) as Entry[], assets: (assets.data ?? []) as Asset[] }
-    },
-  })
-}
 
 export default function Trash() {
   const { t } = useI18n()
