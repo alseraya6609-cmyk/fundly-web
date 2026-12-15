@@ -17,8 +17,13 @@ npm run dev
 ```powershell
 npm run typecheck
 npm run format:check
+npm run check:structure
 npm run build
 ```
+
+الأربعة تعمل أيضًا في GitHub Actions على كل PR (`.github/workflows/ci.yml`).
+
+`check:structure` يفحص حدود الحجم بالأرقام المعتمدة في التطبيق: لا ملف أطول من 2,000 سطر، ولا صفحة أو مكوّن أطول من 1,500، ولا مكوّن أطول من 600 سطر، ولا دالة ترجع أكثر من 150 سطرًا من JSX (القواميس والملفات المولَّدة مستثناة). ويفشل إن استعملت صفحة أو مكوّن عميل Supabase مباشرة؛ الاستعلامات مكانها `client/lib`.
 
 التنسيق بـ Prettier (`.prettierrc.json`: بلا فاصلة منقوطة، علامة تنصيص مفردة، 120 حرفًا في السطر). `npm run format` ينسّق المشروع كله، و`format:check` يفشل إن بقي ملف غير منسّق. الملف المولَّد `personalForms.gen.ts` خارج التنسيق لأنه يُكتب من السكربت.
 

@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: فحص الأنواع
+        run: npm run typecheck
+      - name: التنسيق
+        run: npm run format:check
+      - name: حدود الحجم وفصل الطبقات
+        run: npm run check:structure
+      - name: البناء
+        run: npm run build
