@@ -18,7 +18,7 @@ import {
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { cn } from '@/lib/format'
-import { supabase } from '@/lib/supabase'
+import { fetchDelegateEdits } from '@/lib/delegations'
 import {
   NEEDS_APPROVAL,
   answerOf,
@@ -406,19 +406,9 @@ function DelegateEditsLog({ fnd, since }: { fnd: string; since: string | null })
     queryKey: ['delegate-edits', user?.id, fnd, since],
     enabled: !!user && !!fnd,
     queryFn: async () => {
-      let query = supabase
-        .from('fundly_inbox')
-        .select('title, entry_type, note, created_at')
-        .eq('recipient_id', user!.id)
-        .eq('sender_fnd', fnd)
-        .eq('action', 'activity')
-        .order('created_at', { ascending: false })
-        .limit(100)
-      if (since) query = query.gte('created_at', new Date(`${since}T00:00:00`).toISOString())
-      const { data, error } = await query
-      if (error) throw error
+      const rows = await fetchDelegateEdits(user!.id, fnd, since)
       const out: { at: Date; text: string }[] = []
-      for (const row of (data ?? []) as { title?: string; entry_type?: string; note?: string; created_at: string }[]) {
+      for (const row of rows) {
         let note: Record<string, unknown> = {}
         try {
           note = JSON.parse(row.note ?? '') as Record<string, unknown>

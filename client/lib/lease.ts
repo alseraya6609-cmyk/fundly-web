@@ -1316,3 +1316,8 @@ export function maintBlocksLease(extras: Row): boolean {
     return false
   }
 }
+
+/** التجديد: العقد السابق يصير منتهيًا بعد حفظ الجديد. */
+export async function expireContract(id: string) {
+  await supabase.from('property_unit_contracts').update({ status: 'expired' }).eq('id', id)
+}

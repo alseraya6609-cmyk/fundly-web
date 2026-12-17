@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Entry } from './data'
+import { ENTRY_COLUMNS, type Entry } from './data'
 import {
   POT,
   ROSCA_PENDING,
@@ -1341,3 +1341,13 @@ export async function purgeSharedAlone(entry: Entry, me: string) {
 }
 
 export { REMOVED_KEY as SHARED_REMOVED_KEY }
+
+/** كل الالتزامات المشتركة التي تعيدها سياسات RLS، الأحدث أولًا (لـ«المحذوفة عندي»). */
+export async function fetchSharedEntries() {
+  const { data, error } = await supabase
+    .from('shared_entries')
+    .select(ENTRY_COLUMNS)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as Entry[]
+}

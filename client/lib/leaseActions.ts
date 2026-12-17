@@ -417,3 +417,9 @@ export async function discardDraftContract(contract: UnitContract): Promise<stri
   }
   return drafts.map((c) => c.unit_key)
 }
+
+/** إلغاء عقد إيجار النشاط (يصير «ملغي»). */
+export async function cancelActivityContract(id: string) {
+  const { error } = await supabase.from('property_unit_contracts').update({ status: 'cancelled' }).eq('id', id)
+  if (error) throw error
+}

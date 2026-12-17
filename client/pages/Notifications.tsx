@@ -20,7 +20,8 @@ import { useStore } from '@/lib/data'
 import { CLOSED_STATUSES, NO_REMINDER, useMetrics, type CalItem } from '@/lib/metrics'
 import { reminderSettings } from '@/lib/notify'
 import { mutateStore } from '@/lib/storeWrite'
-import { supabase, errorText } from '@/lib/supabase'
+import { errorText } from '@/lib/supabase'
+import { fetchSupportTickets } from '@/lib/support'
 import { cn, date } from '@/lib/format'
 import { Chevron, Chip, Empty, Loading, PageHeader } from '@/components/ui'
 
@@ -114,14 +115,7 @@ export default function Notifications() {
     queryKey: ['support', user?.id, 'center'],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error: e } = await supabase
-        .from('fundly_support_tickets')
-        .select('id, category, subject, status, admin_reply, created_at')
-        .eq('user_id', user!.id)
-        .order('created_at', { ascending: false })
-        .limit(50)
-      if (e) throw e
-      return (data ?? []) as Ticket[]
+      return fetchSupportTickets<Ticket>(user!.id, 'id, category, subject, status, admin_reply, created_at')
     },
   })
 

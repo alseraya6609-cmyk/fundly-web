@@ -668,3 +668,19 @@ export async function delegationVisits(delegationId: string): Promise<Delegation
 }
 
 export const RECEIVED = RECEIVED_MARKER
+
+/** إشعارات التعديل التي أرسلها المفوَّض لي (fundly_inbox)، الأحدث أولًا. */
+export async function fetchDelegateEdits(userId: string, fnd: string, since: string | null) {
+  let query = supabase
+    .from('fundly_inbox')
+    .select('title, entry_type, note, created_at')
+    .eq('recipient_id', userId)
+    .eq('sender_fnd', fnd)
+    .eq('action', 'activity')
+    .order('created_at', { ascending: false })
+    .limit(100)
+  if (since) query = query.gte('created_at', new Date(`${since}T00:00:00`).toISOString())
+  const { data, error } = await query
+  if (error) throw error
+  return (data ?? []) as { title?: string; entry_type?: string; note?: string; created_at: string }[]
+}

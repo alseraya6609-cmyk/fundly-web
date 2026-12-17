@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox, LifeBuoy, Loader2, MailCheck, Send } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { WEB_VERSION, useSession } from '@/lib/session'
-import { supabase, errorText } from '@/lib/supabase'
+import { errorText } from '@/lib/supabase'
+import { createSupportTicket, fetchSupportTickets } from '@/lib/support'
 import { cn } from '@/lib/format'
 import { Empty, ErrorBox, Loading, PageHeader, SectionTitle } from '@/components/ui'
 
@@ -35,14 +36,7 @@ function useTickets() {
     queryKey: ['support', user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('fundly_support_tickets')
-        .select('id, category, subject, body, status, admin_reply, created_at')
-        .eq('user_id', user!.id)
-        .order('created_at', { ascending: false })
-        .limit(50)
-      if (error) throw error
-      return (data ?? []) as Ticket[]
+      return fetchSupportTickets<Ticket>(user!.id, 'id, category, subject, body, status, admin_reply, created_at')
     },
   })
 }
@@ -115,20 +109,15 @@ export default function Support() {
     setBusy(true)
     setError('')
     try {
-      const { data: created, error: e } = await supabase
-        .from('fundly_support_tickets')
-        .insert({
-          user_id: user!.id,
-          category,
-          subject: s,
-          body: b,
-          platform: 'web',
-          app_version: `web ${WEB_VERSION}`,
-        })
-        .select('id')
-        .single()
-      if (e) throw e
-      setSentNo(ticketNo(String((created as { id?: string } | null)?.id ?? '')))
+      const id = await createSupportTicket({
+        user_id: user!.id,
+        category,
+        subject: s,
+        body: b,
+        platform: 'web',
+        app_version: `web ${WEB_VERSION}`,
+      })
+      setSentNo(ticketNo(id))
       setSubject('')
       setBody('')
       await qc.invalidateQueries({ queryKey: ['support'] })

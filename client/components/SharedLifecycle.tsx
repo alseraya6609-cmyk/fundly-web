@@ -3,12 +3,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, History, Loader2, LogOut, PlaneTakeoff, Trash2, Undo2, UserPlus } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
-import { ENTRY_COLUMNS, useStore, type Entry } from '@/lib/data'
-import { supabase, errorText } from '@/lib/supabase'
+import { useStore, type Entry } from '@/lib/data'
+import { errorText } from '@/lib/supabase'
 import { publicName as publicNameOf } from '@/lib/requestsWrite'
 import { iAmManager, memberNames, withoutFnd } from '@/lib/shared'
 import { money } from '@/lib/format'
 import {
+  fetchSharedEntries,
   CANCEL_REASON_KEY,
   HISTORY_KEY,
   SharedError,
@@ -498,12 +499,7 @@ export function useRemovedByMe() {
     enabled: !!user && !!fnd,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('shared_entries')
-        .select(ENTRY_COLUMNS)
-        .order('created_at', { ascending: false })
-      if (error) throw error
-      const mine = ((data ?? []) as Entry[]).filter((e) => e.status !== 'محذوف' && removedForMe(e, fnd))
+      const mine = (await fetchSharedEntries()).filter((e) => e.status !== 'محذوف' && removedForMe(e, fnd))
       const kept: Entry[] = []
       for (const e of mine) if (!(await purgeIfRemovedByAll(e).catch(() => false))) kept.push(e)
       return kept
