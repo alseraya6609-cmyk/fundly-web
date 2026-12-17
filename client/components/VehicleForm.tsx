@@ -314,6 +314,188 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
       ? 'إضافة مركبة بحرية'
       : 'إضافة مركبة برية'
 
+  const renderOtherDocs = () => (
+    <div className="mt-5 flex flex-col gap-2">
+      {otherDocs.map((doc, i) => (
+        <span
+          key={`${doc}-${i}`}
+          className="flex h-11 items-center justify-between gap-2 rounded-field bg-field px-3 text-[12.5px] font-bold text-ink"
+        >
+          <span className="flex min-w-0 items-center gap-1.5">
+            <Paperclip className="size-4 shrink-0 text-brand" />
+            <span className="truncate" dir="auto">
+              {doc.split(/[\\/]/).pop()}
+            </span>
+          </span>
+          <button
+            type="button"
+            aria-label={t('إزالة')}
+            onClick={() => setOtherDocs((x) => x.filter((_, j) => j !== i))}
+            className="text-danger"
+          >
+            <X className="size-4" />
+          </button>
+        </span>
+      ))}
+      <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+        {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
+        {t('إرفاق مستندات أخرى')}
+        <input
+          type="file"
+          className="hidden"
+          accept="image/*,application/pdf"
+          disabled={uploading}
+          onChange={async (e) => {
+            const file = await namedFile(e.target.files?.[0])
+            e.target.value = ''
+            if (!file) return
+            setUploading(true)
+            setError('')
+            try {
+              const stored = await uploadDeviceFile(file)
+              setOtherDocs((x) => [...x, stored])
+            } catch (err) {
+              setError(err instanceof FileError ? err.message : 'تعذّر رفع الملف. حاول مرة أخرى.')
+            } finally {
+              setUploading(false)
+            }
+          }}
+        />
+      </label>
+    </div>
+  )
+  const renderFields = () => (
+    <>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {text(marine ? 'اسم المركبة البحرية' : road ? 'اسم المركبة' : 'اسم المعدة / الآلية', name, setName, {
+          required: true,
+          hint: marine
+            ? 'اسم القارب / اليخت – رقمه'
+            : road
+              ? 'مثال: تويوتا لاندكروزر – رقم المركبة'
+              : 'اسم المعدة – رقم المعدة – نوع المعدة',
+        })}
+        {text(
+          marine
+            ? 'الموديل / الطول / الشركة المصنّعة'
+            : road
+              ? 'الماركة / الموديل / سنة الصنع'
+              : 'موديل المعدة / نوعها / حجمها',
+          model,
+          setModel,
+        )}
+        {road && text('رقم اللوحة', values[EQ.plate] ?? '', (v) => set(EQ.plate, v))}
+        {marine && (
+          <>
+            {text('رقم التسجيل البحري', values[EQ.registration] ?? '', (v) => set(EQ.registration, v), {
+              wide: false,
+            })}
+            {text('السعة (عدد الركاب)', values[EQ.capacity] ?? '', (v) => set(EQ.capacity, v), {
+              wide: false,
+              numeric: true,
+            })}
+            {text('المرسى / الميناء', values[EQ.marina] ?? '', (v) => set(EQ.marina, v))}
+          </>
+        )}
+        {text(
+          marine ? 'رقم الهيكل (HIN)' : road ? 'رقم الشاصي (الهيكل)' : 'رقم الشاصي / الرقم التسلسلي',
+          serial,
+          setSerial,
+        )}
+      </div>
+
+      <p className="mt-5 mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
+        <span className="h-4 w-1 rounded-full bg-gold" />
+        {t('إكسسوارات المركبة')}
+      </p>
+      <div className="flex flex-col gap-2">
+        {accessories.map((row, i) => (
+          <div key={i} className="flex items-end gap-2">
+            <label className="flex flex-[3] flex-col gap-1">
+              {label('نوع الإكسسوار')}
+              <input
+                dir="auto"
+                value={row.name}
+                onChange={(e) => setAccessories((x) => x.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)))}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-[2] flex-col gap-1">
+              {label('العدد')}
+              <input
+                inputMode="numeric"
+                dir="ltr"
+                value={row.count}
+                onChange={(e) =>
+                  setAccessories((x) => x.map((r, j) => (j === i ? { ...r, count: e.target.value } : r)))
+                }
+                className={inputClass}
+              />
+            </label>
+            {accessories.length > 1 && (
+              <button
+                type="button"
+                aria-label={t('حذف')}
+                onClick={() => setAccessories((x) => x.filter((_, j) => j !== i))}
+                className="mb-3 text-danger"
+              >
+                <MinusCircle className="size-5" />
+              </button>
+            )}
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={() => setAccessories((x) => [...x, { name: '', count: '' }])}
+          className="flex items-center gap-1 self-start text-[12.5px] font-extrabold text-brand"
+        >
+          <Plus className="size-4" />
+          {t('إضافة إكسسوار آخر')}
+        </button>
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        {text('رقم التواصل', values[EQ.contactPhone] ?? '', (v) => set(EQ.contactPhone, v), {
+          required: true,
+          numeric: true,
+          wide: false,
+        })}
+        {text('البريد الإلكتروني', values[EQ.contactEmail] ?? '', (v) => set(EQ.contactEmail, v), {
+          required: true,
+          wide: false,
+        })}
+        {dateField(
+          marine ? 'انتهاء رخصة الملاحة / الملكية' : road ? 'انتهاء الاستمارة / الملكية' : 'تاريخ انتهاء الملكية',
+          EQ.ownershipEnd,
+        )}
+        {lead(EQ.ownershipReminder, EQ.ownershipCustom)}
+        {!equipment && (
+          <>
+            {dateField('تاريخ انتهاء التأمين', EQ.insuranceEnd)}
+            {lead(EQ.insuranceReminder, EQ.insuranceCustom)}
+          </>
+        )}
+        {dateField('تاريخ انتهاء الضمان (إن وجد)', EQ.warrantyEnd)}
+        {lead(EQ.warrantyReminder, EQ.warrantyCustom)}
+      </div>
+
+      {renderOtherDocs()}
+
+      {error && (
+        <p className="mt-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {tr(error)}
+        </p>
+      )}
+      <button
+        type="button"
+        disabled={uploading}
+        onClick={submit}
+        className="mt-5 flex w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
+      >
+        {t(editing ? 'حفظ التعديل' : 'إضافة المركبة')}
+      </button>
+    </>
+  )
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">{t(title)}</p>
@@ -364,185 +546,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
           </div>
         </div>
       ) : (
-        <>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            {text(marine ? 'اسم المركبة البحرية' : road ? 'اسم المركبة' : 'اسم المعدة / الآلية', name, setName, {
-              required: true,
-              hint: marine
-                ? 'اسم القارب / اليخت – رقمه'
-                : road
-                  ? 'مثال: تويوتا لاندكروزر – رقم المركبة'
-                  : 'اسم المعدة – رقم المعدة – نوع المعدة',
-            })}
-            {text(
-              marine
-                ? 'الموديل / الطول / الشركة المصنّعة'
-                : road
-                  ? 'الماركة / الموديل / سنة الصنع'
-                  : 'موديل المعدة / نوعها / حجمها',
-              model,
-              setModel,
-            )}
-            {road && text('رقم اللوحة', values[EQ.plate] ?? '', (v) => set(EQ.plate, v))}
-            {marine && (
-              <>
-                {text('رقم التسجيل البحري', values[EQ.registration] ?? '', (v) => set(EQ.registration, v), {
-                  wide: false,
-                })}
-                {text('السعة (عدد الركاب)', values[EQ.capacity] ?? '', (v) => set(EQ.capacity, v), {
-                  wide: false,
-                  numeric: true,
-                })}
-                {text('المرسى / الميناء', values[EQ.marina] ?? '', (v) => set(EQ.marina, v))}
-              </>
-            )}
-            {text(
-              marine ? 'رقم الهيكل (HIN)' : road ? 'رقم الشاصي (الهيكل)' : 'رقم الشاصي / الرقم التسلسلي',
-              serial,
-              setSerial,
-            )}
-          </div>
-
-          <p className="mt-5 mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
-            <span className="h-4 w-1 rounded-full bg-gold" />
-            {t('إكسسوارات المركبة')}
-          </p>
-          <div className="flex flex-col gap-2">
-            {accessories.map((row, i) => (
-              <div key={i} className="flex items-end gap-2">
-                <label className="flex flex-[3] flex-col gap-1">
-                  {label('نوع الإكسسوار')}
-                  <input
-                    dir="auto"
-                    value={row.name}
-                    onChange={(e) =>
-                      setAccessories((x) => x.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)))
-                    }
-                    className={inputClass}
-                  />
-                </label>
-                <label className="flex flex-[2] flex-col gap-1">
-                  {label('العدد')}
-                  <input
-                    inputMode="numeric"
-                    dir="ltr"
-                    value={row.count}
-                    onChange={(e) =>
-                      setAccessories((x) => x.map((r, j) => (j === i ? { ...r, count: e.target.value } : r)))
-                    }
-                    className={inputClass}
-                  />
-                </label>
-                {accessories.length > 1 && (
-                  <button
-                    type="button"
-                    aria-label={t('حذف')}
-                    onClick={() => setAccessories((x) => x.filter((_, j) => j !== i))}
-                    className="mb-3 text-danger"
-                  >
-                    <MinusCircle className="size-5" />
-                  </button>
-                )}
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => setAccessories((x) => [...x, { name: '', count: '' }])}
-              className="flex items-center gap-1 self-start text-[12.5px] font-extrabold text-brand"
-            >
-              <Plus className="size-4" />
-              {t('إضافة إكسسوار آخر')}
-            </button>
-          </div>
-
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            {text('رقم التواصل', values[EQ.contactPhone] ?? '', (v) => set(EQ.contactPhone, v), {
-              required: true,
-              numeric: true,
-              wide: false,
-            })}
-            {text('البريد الإلكتروني', values[EQ.contactEmail] ?? '', (v) => set(EQ.contactEmail, v), {
-              required: true,
-              wide: false,
-            })}
-            {dateField(
-              marine ? 'انتهاء رخصة الملاحة / الملكية' : road ? 'انتهاء الاستمارة / الملكية' : 'تاريخ انتهاء الملكية',
-              EQ.ownershipEnd,
-            )}
-            {lead(EQ.ownershipReminder, EQ.ownershipCustom)}
-            {!equipment && (
-              <>
-                {dateField('تاريخ انتهاء التأمين', EQ.insuranceEnd)}
-                {lead(EQ.insuranceReminder, EQ.insuranceCustom)}
-              </>
-            )}
-            {dateField('تاريخ انتهاء الضمان (إن وجد)', EQ.warrantyEnd)}
-            {lead(EQ.warrantyReminder, EQ.warrantyCustom)}
-          </div>
-
-          <div className="mt-5 flex flex-col gap-2">
-            {otherDocs.map((doc, i) => (
-              <span
-                key={`${doc}-${i}`}
-                className="flex h-11 items-center justify-between gap-2 rounded-field bg-field px-3 text-[12.5px] font-bold text-ink"
-              >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <Paperclip className="size-4 shrink-0 text-brand" />
-                  <span className="truncate" dir="auto">
-                    {doc.split(/[\\/]/).pop()}
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  aria-label={t('إزالة')}
-                  onClick={() => setOtherDocs((x) => x.filter((_, j) => j !== i))}
-                  className="text-danger"
-                >
-                  <X className="size-4" />
-                </button>
-              </span>
-            ))}
-            <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
-              {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
-              {t('إرفاق مستندات أخرى')}
-              <input
-                type="file"
-                className="hidden"
-                accept="image/*,application/pdf"
-                disabled={uploading}
-                onChange={async (e) => {
-                  const file = await namedFile(e.target.files?.[0])
-                  e.target.value = ''
-                  if (!file) return
-                  setUploading(true)
-                  setError('')
-                  try {
-                    const stored = await uploadDeviceFile(file)
-                    setOtherDocs((x) => [...x, stored])
-                  } catch (err) {
-                    setError(err instanceof FileError ? err.message : 'تعذّر رفع الملف. حاول مرة أخرى.')
-                  } finally {
-                    setUploading(false)
-                  }
-                }}
-              />
-            </label>
-          </div>
-
-          {error && (
-            <p className="mt-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-              {tr(error)}
-            </p>
-          )}
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={submit}
-            className="mt-5 flex w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
-          >
-            {t(editing ? 'حفظ التعديل' : 'إضافة المركبة')}
-          </button>
-        </>
+        renderFields()
       )}
     </Sheet>
   )

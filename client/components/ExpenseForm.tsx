@@ -20,7 +20,7 @@ import {
 import { Sheet } from './ui'
 import { exchangeRate, rateText as rateTextOf } from '@/lib/exchangeRates'
 import { Confirm } from './Confirm'
-import { ReceiptPicker } from './SharedDetails'
+import { ReceiptPicker } from '@/components/SharedParts'
 import { FileError, uploadDeviceFile } from '@/lib/files'
 
 /*
@@ -218,6 +218,171 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
     }
   }
 
+  const renderParticipants = () => (
+    <div className="col-span-2">
+      <p className="mb-1.5 text-[12px] font-bold text-sub">
+        {t('المشاركون')} ({list.length} / {members.length})
+      </p>
+      <div className="flex flex-col gap-1.5 rounded-inner bg-surface p-2">
+        {members.map((n) => (
+          <div key={n} className="flex items-center gap-2 rounded-inner bg-white px-3 py-2">
+            <input
+              type="checkbox"
+              checked={included.has(n)}
+              onChange={(e) => {
+                const next = new Set(included)
+                if (e.target.checked) next.add(n)
+                else next.delete(n)
+                setIncluded(next)
+              }}
+              className="size-4 accent-[#0A5A50]"
+            />
+            <span dir="auto" className="min-w-0 flex-1 text-[13px] font-bold text-ink">
+              {withoutFnd(n) || n}
+              <span className="block text-[11px] font-semibold text-muted">
+                {t('نصيبه')} {fmt(moneyFor(n))} {t(cur)}
+              </span>
+            </span>
+            {method !== 'بالتساوي' && included.has(n) && (
+              <input
+                dir="ltr"
+                inputMode="decimal"
+                value={inputs[n] ?? ''}
+                onChange={(e) => setInputs((x) => ({ ...x, [n]: e.target.value }))}
+                placeholder={method === 'بالنسبة' ? '%' : method === 'بالحصص' ? t('الحصص') : t('المبلغ')}
+                className="h-9 w-24 rounded-inner border border-line bg-field px-2 text-[13px] font-bold outline-none focus:border-gold"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+      <p className={cn('mt-1.5 text-[12px] font-bold', split[1] ? 'text-brand' : 'text-gold-dark')}>{split[0]}</p>
+    </div>
+  )
+  const renderFields = () => (
+    <div className="mt-4 grid grid-cols-2 gap-3">
+      <label className="col-span-2 flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('اسم المصروف')}</span>
+        <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('فئة المصروف')}</span>
+        <select
+          value={category}
+          onChange={(e) => {
+            setCategory(e.target.value)
+            setSub('')
+          }}
+          className={inputClass}
+        >
+          <option value="">{t('اختر')}</option>
+          {Object.keys(EXPENSE_CATEGORIES).map((c) => (
+            <option key={c} value={c}>
+              {t(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('التصنيف الفرعي')}</span>
+        <select
+          value={sub}
+          onChange={(e) => setSub(e.target.value)}
+          disabled={!EXPENSE_CATEGORIES[category]?.length}
+          className={cn(inputClass, 'disabled:opacity-50')}
+        >
+          <option value="">{t('بدون')}</option>
+          {(EXPENSE_CATEGORIES[category] ?? []).map((c) => (
+            <option key={c} value={c}>
+              {t(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="col-span-2 flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('من دفع المصروف')}</span>
+        <select value={payer} onChange={(e) => setPayer(e.target.value)} className={inputClass}>
+          {payers.map((p) => (
+            <option key={p} value={p}>
+              {p === POT ? t(POT) : withoutFnd(p) || p}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('المبلغ')}</span>
+        <input
+          dir="ltr"
+          inputMode="decimal"
+          value={amountText}
+          onChange={(e) => setAmountText(e.target.value)}
+          className={inputClass}
+        />
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('عملة المصروف')}</span>
+        <select
+          value={cur}
+          onChange={(e) => {
+            const next = e.target.value
+            setCur(next)
+            setRateText('')
+            // يُحوَّل تلقائيًا إلى عملة الالتزام بسعر اليوم (قابل للتعديل).
+            if (next !== currency) {
+              setRateLoading(true)
+              exchangeRate(next, currency).then((r) => {
+                setRateLoading(false)
+                if (r) setRateText((cur2) => cur2 || rateTextOf(r))
+              })
+            }
+          }}
+          className={inputClass}
+        >
+          {[currency, ...CURRENCIES.filter((c) => c !== currency)].map((c) => (
+            <option key={c} value={c}>
+              {t(c)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {foreign && (
+        <label className="col-span-2 flex flex-col gap-1">
+          <span className="text-[12px] font-bold text-sub">
+            1 {t(cur)} = ? {t(currency)}
+          </span>
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={rateText}
+            onChange={(e) => setRateText(e.target.value)}
+            className={inputClass}
+          />
+          <span className="text-[11px] text-muted">
+            {rateLoading
+              ? t('جارٍ جلب سعر الصرف…')
+              : rate > 0
+                ? `${t('يعادل')} ${fmt(amount * rate)} ${t(currency)}`
+                : t('اكتب سعر الصرف ليُحسب ما يعادله بعملة الالتزام')}
+          </span>
+        </label>
+      )}
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('التقسيم')}</span>
+        <select value={method} onChange={(e) => changeMethod(e.target.value)} className={inputClass}>
+          {EXPENSE_METHODS.map((m) => (
+            <option key={m} value={m}>
+              {t(m)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
+        <input type="date" value={toInput(date)} onChange={(e) => pickDate(e.target.value)} className={inputClass} />
+      </label>
+      {renderParticipants()}
+    </div>
+  )
   return (
     <div>
       <p className="text-[18px] font-extrabold text-title">{t('مصروف جديد')}</p>
@@ -225,166 +390,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
         {entry.title}
         {!manager && needsApproval(details) ? ` · ${t('يُرسل لموافقة المسؤول')}` : ''}
       </p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('اسم المصروف')}</span>
-          <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('فئة المصروف')}</span>
-          <select
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value)
-              setSub('')
-            }}
-            className={inputClass}
-          >
-            <option value="">{t('اختر')}</option>
-            {Object.keys(EXPENSE_CATEGORIES).map((c) => (
-              <option key={c} value={c}>
-                {t(c)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('التصنيف الفرعي')}</span>
-          <select
-            value={sub}
-            onChange={(e) => setSub(e.target.value)}
-            disabled={!EXPENSE_CATEGORIES[category]?.length}
-            className={cn(inputClass, 'disabled:opacity-50')}
-          >
-            <option value="">{t('بدون')}</option>
-            {(EXPENSE_CATEGORIES[category] ?? []).map((c) => (
-              <option key={c} value={c}>
-                {t(c)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('من دفع المصروف')}</span>
-          <select value={payer} onChange={(e) => setPayer(e.target.value)} className={inputClass}>
-            {payers.map((p) => (
-              <option key={p} value={p}>
-                {p === POT ? t(POT) : withoutFnd(p) || p}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('المبلغ')}</span>
-          <input
-            dir="ltr"
-            inputMode="decimal"
-            value={amountText}
-            onChange={(e) => setAmountText(e.target.value)}
-            className={inputClass}
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('عملة المصروف')}</span>
-          <select
-            value={cur}
-            onChange={(e) => {
-              const next = e.target.value
-              setCur(next)
-              setRateText('')
-              // يُحوَّل تلقائيًا إلى عملة الالتزام بسعر اليوم (قابل للتعديل).
-              if (next !== currency) {
-                setRateLoading(true)
-                exchangeRate(next, currency).then((r) => {
-                  setRateLoading(false)
-                  if (r) setRateText((cur2) => cur2 || rateTextOf(r))
-                })
-              }
-            }}
-            className={inputClass}
-          >
-            {[currency, ...CURRENCIES.filter((c) => c !== currency)].map((c) => (
-              <option key={c} value={c}>
-                {t(c)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {foreign && (
-          <label className="col-span-2 flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">
-              1 {t(cur)} = ? {t(currency)}
-            </span>
-            <input
-              dir="ltr"
-              inputMode="decimal"
-              value={rateText}
-              onChange={(e) => setRateText(e.target.value)}
-              className={inputClass}
-            />
-            <span className="text-[11px] text-muted">
-              {rateLoading
-                ? t('جارٍ جلب سعر الصرف…')
-                : rate > 0
-                  ? `${t('يعادل')} ${fmt(amount * rate)} ${t(currency)}`
-                  : t('اكتب سعر الصرف ليُحسب ما يعادله بعملة الالتزام')}
-            </span>
-          </label>
-        )}
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('التقسيم')}</span>
-          <select value={method} onChange={(e) => changeMethod(e.target.value)} className={inputClass}>
-            {EXPENSE_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {t(m)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
-          <input type="date" value={toInput(date)} onChange={(e) => pickDate(e.target.value)} className={inputClass} />
-        </label>
-        <div className="col-span-2">
-          <p className="mb-1.5 text-[12px] font-bold text-sub">
-            {t('المشاركون')} ({list.length} / {members.length})
-          </p>
-          <div className="flex flex-col gap-1.5 rounded-inner bg-surface p-2">
-            {members.map((n) => (
-              <div key={n} className="flex items-center gap-2 rounded-inner bg-white px-3 py-2">
-                <input
-                  type="checkbox"
-                  checked={included.has(n)}
-                  onChange={(e) => {
-                    const next = new Set(included)
-                    if (e.target.checked) next.add(n)
-                    else next.delete(n)
-                    setIncluded(next)
-                  }}
-                  className="size-4 accent-[#0A5A50]"
-                />
-                <span dir="auto" className="min-w-0 flex-1 text-[13px] font-bold text-ink">
-                  {withoutFnd(n) || n}
-                  <span className="block text-[11px] font-semibold text-muted">
-                    {t('نصيبه')} {fmt(moneyFor(n))} {t(cur)}
-                  </span>
-                </span>
-                {method !== 'بالتساوي' && included.has(n) && (
-                  <input
-                    dir="ltr"
-                    inputMode="decimal"
-                    value={inputs[n] ?? ''}
-                    onChange={(e) => setInputs((x) => ({ ...x, [n]: e.target.value }))}
-                    placeholder={method === 'بالنسبة' ? '%' : method === 'بالحصص' ? t('الحصص') : t('المبلغ')}
-                    className="h-9 w-24 rounded-inner border border-line bg-field px-2 text-[13px] font-bold outline-none focus:border-gold"
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-          <p className={cn('mt-1.5 text-[12px] font-bold', split[1] ? 'text-brand' : 'text-gold-dark')}>{split[0]}</p>
-        </div>
-      </div>
+      {renderFields()}
       <div className="mt-3">
         <ReceiptPicker file={file} onChange={setFile} label="إرفاق فاتورة / إيصال" />
       </div>

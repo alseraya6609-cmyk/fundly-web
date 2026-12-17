@@ -14,7 +14,7 @@ import {
   type Me,
 } from '@/lib/personalWrite'
 import { FileError } from '@/lib/files'
-import { ReceiptPicker } from './SharedDetails'
+import { ReceiptPicker } from '@/components/SharedParts'
 import { Confirm } from './Confirm'
 import { Sheet } from './ui'
 

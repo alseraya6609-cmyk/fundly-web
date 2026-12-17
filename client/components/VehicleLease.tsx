@@ -31,7 +31,8 @@ import {
 import { errorText } from '@/lib/supabase'
 import { usePeopleAll } from '@/lib/data'
 import { Sheet } from './ui'
-import type { Renewal, VehicleMode } from './LeaseForm'
+import { Renewal } from './LeaseForm'
+import { VehicleMode } from '@/components/LeaseFormSections'
 import { ActionTile, CancelContractFlow, DuesBox, ExtendFlow, PaymentForm } from './UnitLease'
 import { SettleRent } from './SettleRent'
 import { useLeasePrint } from './LeasePrint'
@@ -253,6 +254,106 @@ export function VehicleLeaseBox({
   // بعد انتهاء المدة «تجديد العقد» مكان التمديد (ممنوع مع صيانة تمنع التأجير).
   const pastEnd = !!contract.end_date && contract.end_date.slice(0, 10) < isoOf(new Date())
 
+  const renderLeaseTerm = () => (
+    <div className="mt-3 rounded-inner border border-line p-3">
+      <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
+      {endedByDate && (
+        <p className="mb-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
+          {t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح المركبة شاغرة، أو تجديده.')}
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          ['بداية العقد', contract.start_date ? pretty(contract.start_date) : '—'],
+          ['نهاية العقد', contract.end_date ? pretty(contract.end_date) : '—'],
+          ['المستأجر', contract.tenant_name || '—'],
+          lease
+            ? ['قيمة العقد', money(Number(contract.annual_rent) || 0, t(currency))]
+            : (() => {
+                // العقد القديم: «المبلغ المتفق عليه» لكل شهر/يوم/ساعة.
+                const extra = equipContractExtra(contract.notes)
+                const rate = parseFloat(extra.rate ?? '') || 0
+                const basis = extra.basis ?? contract.payment_cycle
+                return [
+                  'المبلغ المتفق عليه',
+                  rate > 0 ? `${money(rate, t(currency))} / ${t(equipRatePer(basis))}` : t(basis),
+                ]
+              })(),
+          // عقد بالساعات أو يومي: إيجار الساعة / اليوم من قيمة العقد ومدته.
+          ...(() => {
+            const unit = lease ? unitRent(contract) : null
+            return unit ? [[unit[0], money(unit[1], t(currency))]] : []
+          })(),
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-inner bg-surface px-3 py-2">
+            <p className="text-[11px] font-bold text-muted">{t(label)}</p>
+            <p dir="auto" className="text-[13.5px] font-extrabold text-title">
+              {value}
+            </p>
+          </div>
+        ))}
+      </div>
+      {editable && (
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {pastEnd ? (
+            <ActionTile
+              icon={RefreshCw}
+              label="تجديد العقد"
+              onClick={() =>
+                blocked ? setError(blockedMessage) : (setError(''), onRenew(contract, vehicleRenewal(contract)))
+              }
+            />
+          ) : (
+            <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
+          )}
+          <ActionTile icon={XCircle} label="إلغاء العقد" danger onClick={() => (setError(''), setCancelling(true))} />
+        </div>
+      )}
+    </div>
+  )
+  const renderStatusRow = () => (
+    <div className="flex items-center gap-2">
+      <span className={cn('rounded-full px-3 py-1 text-[12px] font-extrabold', statusClass)}>{t(statusLabel)}</span>
+      <span className="flex-1" />
+      {lease ? (
+        <>
+          <button
+            type="button"
+            onClick={() =>
+              leasePrint.open({
+                lease: decodeLease(contract.notes),
+                title: `${t('عقد تأجير')} ${t(meta[EQ.vehicleClass] || VEHICLE_LAND)}`,
+                assetMeta: meta,
+                assetId: contract.asset_id,
+              })
+            }
+            className="rounded-inner border border-brand px-3 py-2 text-[12px] font-extrabold text-brand"
+          >
+            {t('طباعة العقد')}
+          </button>
+          <button
+            type="button"
+            onClick={() => onLease(contract)}
+            className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
+          >
+            <Maximize2 className="size-4" />
+            {t('العقد كامل')}
+          </button>
+        </>
+      ) : (
+        editable && (
+          <button
+            type="button"
+            onClick={() => setLegacy(true)}
+            className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
+          >
+            <Maximize2 className="size-4" />
+            {t('تعديل عقد التأجير')}
+          </button>
+        )
+      )}
+    </div>
+  )
   return (
     <div className="mt-5">
       {heading}
@@ -262,104 +363,10 @@ export function VehicleLeaseBox({
       {error && (
         <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
       )}
-      <div className="flex items-center gap-2">
-        <span className={cn('rounded-full px-3 py-1 text-[12px] font-extrabold', statusClass)}>{t(statusLabel)}</span>
-        <span className="flex-1" />
-        {lease ? (
-          <>
-            <button
-              type="button"
-              onClick={() =>
-                leasePrint.open({
-                  lease: decodeLease(contract.notes),
-                  title: `${t('عقد تأجير')} ${t(meta[EQ.vehicleClass] || VEHICLE_LAND)}`,
-                  assetMeta: meta,
-                  assetId: contract.asset_id,
-                })
-              }
-              className="rounded-inner border border-brand px-3 py-2 text-[12px] font-extrabold text-brand"
-            >
-              {t('طباعة العقد')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onLease(contract)}
-              className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
-            >
-              <Maximize2 className="size-4" />
-              {t('العقد كامل')}
-            </button>
-          </>
-        ) : (
-          editable && (
-            <button
-              type="button"
-              onClick={() => setLegacy(true)}
-              className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
-            >
-              <Maximize2 className="size-4" />
-              {t('تعديل عقد التأجير')}
-            </button>
-          )
-        )}
-      </div>
+      {renderStatusRow()}
       {leasePrint.ui}
 
-      <div className="mt-3 rounded-inner border border-line p-3">
-        <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
-        {endedByDate && (
-          <p className="mb-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
-            {t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح المركبة شاغرة، أو تجديده.')}
-          </p>
-        )}
-        <div className="grid grid-cols-2 gap-2">
-          {[
-            ['بداية العقد', contract.start_date ? pretty(contract.start_date) : '—'],
-            ['نهاية العقد', contract.end_date ? pretty(contract.end_date) : '—'],
-            ['المستأجر', contract.tenant_name || '—'],
-            lease
-              ? ['قيمة العقد', money(Number(contract.annual_rent) || 0, t(currency))]
-              : (() => {
-                  // العقد القديم: «المبلغ المتفق عليه» لكل شهر/يوم/ساعة.
-                  const extra = equipContractExtra(contract.notes)
-                  const rate = parseFloat(extra.rate ?? '') || 0
-                  const basis = extra.basis ?? contract.payment_cycle
-                  return [
-                    'المبلغ المتفق عليه',
-                    rate > 0 ? `${money(rate, t(currency))} / ${t(equipRatePer(basis))}` : t(basis),
-                  ]
-                })(),
-            // عقد بالساعات أو يومي: إيجار الساعة / اليوم من قيمة العقد ومدته.
-            ...(() => {
-              const unit = lease ? unitRent(contract) : null
-              return unit ? [[unit[0], money(unit[1], t(currency))]] : []
-            })(),
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-inner bg-surface px-3 py-2">
-              <p className="text-[11px] font-bold text-muted">{t(label)}</p>
-              <p dir="auto" className="text-[13.5px] font-extrabold text-title">
-                {value}
-              </p>
-            </div>
-          ))}
-        </div>
-        {editable && (
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {pastEnd ? (
-              <ActionTile
-                icon={RefreshCw}
-                label="تجديد العقد"
-                onClick={() =>
-                  blocked ? setError(blockedMessage) : (setError(''), onRenew(contract, vehicleRenewal(contract)))
-                }
-              />
-            ) : (
-              <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
-            )}
-            <ActionTile icon={XCircle} label="إلغاء العقد" danger onClick={() => (setError(''), setCancelling(true))} />
-          </div>
-        )}
-      </div>
+      {renderLeaseTerm()}
 
       <DuesBox
         payments={payments}

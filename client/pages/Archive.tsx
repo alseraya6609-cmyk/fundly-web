@@ -205,6 +205,152 @@ export default function Archive() {
     })
   }
 
+  const renderList = () =>
+    loading ? (
+      <Loading />
+    ) : list.length === 0 ? (
+      <Empty icon={ArchiveIcon} text="لا توجد عناصر في الأرشيف" />
+    ) : (
+      <>
+        <div className="grid gap-2 lg:grid-cols-2">
+          {list.map((r) => {
+            const s = SOURCES.find((x) => x.key === r.source)!
+            return (
+              <div key={r.key} className="card flex items-center gap-3 p-4">
+                <IconBadge icon={s.icon} color={s.color} size={44} />
+                <div className="min-w-0 flex-1">
+                  <p dir="auto" className="break-words text-[14px] font-extrabold text-title">
+                    {r.title}
+                  </p>
+                  <p className="text-[12px] font-bold" style={{ color: s.color }}>
+                    {t(r.source)}
+                  </p>
+                  {r.subtitle && (
+                    <p dir="auto" className="text-[11px] text-muted">
+                      {r.subtitle}
+                    </p>
+                  )}
+                </div>
+                {r.shared && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRestoreError('')
+                      setRestoringShared(r.shared!)
+                    }}
+                    className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
+                  >
+                    <ArchiveRestore className="size-4" />
+                    <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
+                  </button>
+                )}
+                {(r.asset || r.unit || r.completed) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRestoreError('')
+                      setAssetAction({ kind: r.asset ? 'asset' : r.unit ? 'unit' : 'completed', row: r })
+                    }}
+                    className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
+                  >
+                    <ArchiveRestore className="size-4" />
+                    <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
+                  </button>
+                )}
+                {r.unit && (
+                  <button
+                    type="button"
+                    aria-label={t('حذف')}
+                    title={t('حذف')}
+                    onClick={() => {
+                      setRestoreError('')
+                      setAssetAction({ kind: 'unit-trash', row: r })
+                    }}
+                    className="grid size-10 shrink-0 place-items-center rounded-inner border border-line bg-white text-danger hover:bg-danger-soft"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                )}
+                {r.person && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRestoreError('')
+                      setRestoringPerson(r.person!)
+                    }}
+                    className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
+                  >
+                    <ArchiveRestore className="size-4" />
+                    <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
+                  </button>
+                )}
+                {r.entry && canEdit(r.entry, user?.id) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRestoreError('')
+                      setRestoring(r.entry!)
+                    }}
+                    className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
+                  >
+                    <ArchiveRestore className="size-4" />
+                    <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
+                  </button>
+                )}
+              </div>
+            )
+          })}
+        </div>
+        <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
+          {t('الإخراج من الأرشيف يعيد العنصر إلى قسمه، والوحدة المحذوفة تنتقل إلى سلة المهملات.')}
+        </p>
+      </>
+    )
+  const renderAssetConfirm = () => (
+    <Confirm
+      open={!!assetAction}
+      title={assetAction?.kind === 'unit-trash' ? 'حذف' : 'إخراج من الأرشيف'}
+      message={
+        assetAction
+          ? `«${assetAction.row.title}» — ${t(
+              assetAction.kind === 'unit-trash'
+                ? 'ستنتقل الوحدة إلى سلة المهملات، ويمكنك استعادتها منها. هل تريد المتابعة؟'
+                : assetAction.kind === 'unit'
+                  ? 'ستعود الوحدة شاغرة إلى وحدات عقارها. هل تريد المتابعة؟'
+                  : assetAction.kind === 'asset'
+                    ? 'سيعود إلى العقارات والأنشطة والمركبات بحالة «نشط». هل تريد المتابعة؟'
+                    : 'سيعود إلى قائمة الالتزامات المشتركة وتبقى حالته «مكتملة». هل تريد المتابعة؟',
+            )}`
+          : ''
+      }
+      confirmLabel={assetAction?.kind === 'unit-trash' ? 'حذف' : 'إخراج من الأرشيف'}
+      danger={assetAction?.kind === 'unit-trash'}
+      busy={busy}
+      error={restoreError}
+      onConfirm={async () => {
+        if (!assetAction) return
+        const { kind, row } = assetAction
+        setBusy(true)
+        setRestoreError('')
+        try {
+          if (kind === 'asset') await unarchiveAsset(row.asset!.id)
+          else if (kind === 'unit') await unarchiveUnit(row.unit!.asset.id, row.unit!.key)
+          else if (kind === 'unit-trash')
+            await archivedUnitToTrash(row.unit!.asset.id, row.unit!.key, row.unit!.asset.title)
+          else await showCompletedShared(row.completed!.id)
+          await Promise.all(['assets', 'store', 'shared'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+          setAssetAction(null)
+          setNotice(kind === 'unit-trash' ? 'نُقلت الوحدة إلى سلة المهملات' : 'تم الإخراج من الأرشيف بنجاح')
+          window.setTimeout(() => setNotice(''), 4000)
+        } catch (e) {
+          setRestoreError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+        } finally {
+          setBusy(false)
+        }
+      }}
+      onCancel={() => setAssetAction(null)}
+    />
+  )
   return (
     <div>
       <PageHeader icon={ArchiveIcon} color="#0A5A50" title="الأرشيف" subtitle="ما أرشفته من كل الأقسام" back={false} />
@@ -245,150 +391,9 @@ export default function Archive() {
           </button>
         )}
       </div>
-      {loading ? (
-        <Loading />
-      ) : list.length === 0 ? (
-        <Empty icon={ArchiveIcon} text="لا توجد عناصر في الأرشيف" />
-      ) : (
-        <>
-          <div className="grid gap-2 lg:grid-cols-2">
-            {list.map((r) => {
-              const s = SOURCES.find((x) => x.key === r.source)!
-              return (
-                <div key={r.key} className="card flex items-center gap-3 p-4">
-                  <IconBadge icon={s.icon} color={s.color} size={44} />
-                  <div className="min-w-0 flex-1">
-                    <p dir="auto" className="break-words text-[14px] font-extrabold text-title">
-                      {r.title}
-                    </p>
-                    <p className="text-[12px] font-bold" style={{ color: s.color }}>
-                      {t(r.source)}
-                    </p>
-                    {r.subtitle && (
-                      <p dir="auto" className="text-[11px] text-muted">
-                        {r.subtitle}
-                      </p>
-                    )}
-                  </div>
-                  {r.shared && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRestoreError('')
-                        setRestoringShared(r.shared!)
-                      }}
-                      className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
-                    >
-                      <ArchiveRestore className="size-4" />
-                      <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
-                    </button>
-                  )}
-                  {(r.asset || r.unit || r.completed) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRestoreError('')
-                        setAssetAction({ kind: r.asset ? 'asset' : r.unit ? 'unit' : 'completed', row: r })
-                      }}
-                      className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
-                    >
-                      <ArchiveRestore className="size-4" />
-                      <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
-                    </button>
-                  )}
-                  {r.unit && (
-                    <button
-                      type="button"
-                      aria-label={t('حذف')}
-                      title={t('حذف')}
-                      onClick={() => {
-                        setRestoreError('')
-                        setAssetAction({ kind: 'unit-trash', row: r })
-                      }}
-                      className="grid size-10 shrink-0 place-items-center rounded-inner border border-line bg-white text-danger hover:bg-danger-soft"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  )}
-                  {r.person && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRestoreError('')
-                        setRestoringPerson(r.person!)
-                      }}
-                      className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
-                    >
-                      <ArchiveRestore className="size-4" />
-                      <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
-                    </button>
-                  )}
-                  {r.entry && canEdit(r.entry, user?.id) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRestoreError('')
-                        setRestoring(r.entry!)
-                      }}
-                      className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
-                    >
-                      <ArchiveRestore className="size-4" />
-                      <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
-                    </button>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-          <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-            {t('الإخراج من الأرشيف يعيد العنصر إلى قسمه، والوحدة المحذوفة تنتقل إلى سلة المهملات.')}
-          </p>
-        </>
-      )}
+      {renderList()}
       <ReportPreview doc={preview} onClose={() => setPreview(null)} />
-      <Confirm
-        open={!!assetAction}
-        title={assetAction?.kind === 'unit-trash' ? 'حذف' : 'إخراج من الأرشيف'}
-        message={
-          assetAction
-            ? `«${assetAction.row.title}» — ${t(
-                assetAction.kind === 'unit-trash'
-                  ? 'ستنتقل الوحدة إلى سلة المهملات، ويمكنك استعادتها منها. هل تريد المتابعة؟'
-                  : assetAction.kind === 'unit'
-                    ? 'ستعود الوحدة شاغرة إلى وحدات عقارها. هل تريد المتابعة؟'
-                    : assetAction.kind === 'asset'
-                      ? 'سيعود إلى العقارات والأنشطة والمركبات بحالة «نشط». هل تريد المتابعة؟'
-                      : 'سيعود إلى قائمة الالتزامات المشتركة وتبقى حالته «مكتملة». هل تريد المتابعة؟',
-              )}`
-            : ''
-        }
-        confirmLabel={assetAction?.kind === 'unit-trash' ? 'حذف' : 'إخراج من الأرشيف'}
-        danger={assetAction?.kind === 'unit-trash'}
-        busy={busy}
-        error={restoreError}
-        onConfirm={async () => {
-          if (!assetAction) return
-          const { kind, row } = assetAction
-          setBusy(true)
-          setRestoreError('')
-          try {
-            if (kind === 'asset') await unarchiveAsset(row.asset!.id)
-            else if (kind === 'unit') await unarchiveUnit(row.unit!.asset.id, row.unit!.key)
-            else if (kind === 'unit-trash')
-              await archivedUnitToTrash(row.unit!.asset.id, row.unit!.key, row.unit!.asset.title)
-            else await showCompletedShared(row.completed!.id)
-            await Promise.all(['assets', 'store', 'shared'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
-            setAssetAction(null)
-            setNotice(kind === 'unit-trash' ? 'نُقلت الوحدة إلى سلة المهملات' : 'تم الإخراج من الأرشيف بنجاح')
-            window.setTimeout(() => setNotice(''), 4000)
-          } catch (e) {
-            setRestoreError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
-          } finally {
-            setBusy(false)
-          }
-        }}
-        onCancel={() => setAssetAction(null)}
-      />
+      {renderAssetConfirm()}
       <Confirm
         open={!!restoring}
         title="إخراج من الأرشيف"

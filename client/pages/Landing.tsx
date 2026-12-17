@@ -45,109 +45,115 @@ export default function Landing() {
   const { user } = useSession()
   const q = `?lang=${lang}`
   const year = new Date().getFullYear()
-  return (
-    <div className="min-h-screen bg-page">
-      {/* الشريط العلوي */}
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          <Link to="/welcome" className="flex items-center gap-2">
-            <img src="/img/logo.png" alt="" className="h-10 w-auto" />
-            <span className="text-[20px] font-extrabold text-title">{t('فوندلي')}</span>
-          </Link>
-          <nav className="hidden items-center gap-5 text-[14px] font-bold text-body md:flex">
-            <a href="#features" className="hover:text-brand">
-              {t('المزايا')}
-            </a>
-            <a href="#company" className="hover:text-brand">
-              {t('عن الشركة')}
-            </a>
-            <a href={`${SITE}/privacy.html${q}`} className="hover:text-brand">
-              {t('سياسة الخصوصية')}
-            </a>
-          </nav>
-          <div className="ms-auto flex flex-wrap items-center gap-2">
-            <LanguagePicker compact />
+  const renderHero = () => (
+    <section className="relative overflow-hidden bg-brand">
+      <div className="absolute -start-24 -top-24 size-80 rounded-full bg-white/5" />
+      <div className="absolute -bottom-32 -end-20 size-96 rounded-full bg-white/5" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-20">
+        <div>
+          <p className="mb-3 inline-block rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-bold text-white/85">
+            {t('التطبيق مجاني بالكامل')}
+          </p>
+          <h1 className="text-[30px] font-extrabold leading-snug text-white sm:text-[40px]">
+            {t('أموالك، أصولك، التزاماتك وعلاقاتك في لوحة واحدة')}
+          </h1>
+          <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/80">
+            {t(
+              'تطبيق لتسجيل وتنظيم ومتابعة التزاماتك الشخصية والمشتركة، والأفراد والجهات، والعقارات والمركبات والأنشطة التجارية، والمستندات.',
+            )}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
             {user ? (
               <Link
                 to="/"
-                className="rounded-field bg-brand px-4 py-2.5 text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
+                className="rounded-field bg-white px-6 py-3.5 text-[15px] font-extrabold text-brand hover:bg-brand-soft"
               >
                 {t('الدخول إلى حسابي')}
               </Link>
             ) : (
               <>
                 <Link
-                  to="/login"
-                  className="rounded-field border border-brand px-4 py-2.5 text-[13.5px] font-extrabold text-brand hover:bg-brand-soft"
+                  to="/login?mode=signup"
+                  className="rounded-field bg-white px-6 py-3.5 text-[15px] font-extrabold text-brand hover:bg-brand-soft"
                 >
-                  {t('تسجيل الدخول')}
+                  {t('أنشئ حسابك مجانًا')}
                 </Link>
                 <Link
-                  to="/login?mode=signup"
-                  className="rounded-field bg-brand px-4 py-2.5 text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
+                  to="/login"
+                  className="rounded-field border border-white/60 px-6 py-3.5 text-[15px] font-extrabold text-white hover:bg-white/10"
                 >
-                  {t('إنشاء حساب')}
+                  {t('تسجيل الدخول')}
                 </Link>
               </>
             )}
           </div>
+          <div className="mt-7">
+            <p className="mb-2 text-[13px] font-bold text-white/70">{t('حمّل التطبيق')}</p>
+            <StoreLinks />
+          </div>
         </div>
-      </header>
+        <div className="hidden justify-center lg:flex">
+          <div className="grid size-72 place-items-center rounded-[48px] bg-white/10">
+            <img src="/img/logo.png" alt="" className="h-40 w-auto rounded-3xl bg-white p-5" />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+  const renderTopBar = () => (
+    <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+        <Link to="/welcome" className="flex items-center gap-2">
+          <img src="/img/logo.png" alt="" className="h-10 w-auto" />
+          <span className="text-[20px] font-extrabold text-title">{t('فوندلي')}</span>
+        </Link>
+        <nav className="hidden items-center gap-5 text-[14px] font-bold text-body md:flex">
+          <a href="#features" className="hover:text-brand">
+            {t('المزايا')}
+          </a>
+          <a href="#company" className="hover:text-brand">
+            {t('عن الشركة')}
+          </a>
+          <a href={`${SITE}/privacy.html${q}`} className="hover:text-brand">
+            {t('سياسة الخصوصية')}
+          </a>
+        </nav>
+        <div className="ms-auto flex flex-wrap items-center gap-2">
+          <LanguagePicker compact />
+          {user ? (
+            <Link
+              to="/"
+              className="rounded-field bg-brand px-4 py-2.5 text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
+            >
+              {t('الدخول إلى حسابي')}
+            </Link>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="rounded-field border border-brand px-4 py-2.5 text-[13.5px] font-extrabold text-brand hover:bg-brand-soft"
+              >
+                {t('تسجيل الدخول')}
+              </Link>
+              <Link
+                to="/login?mode=signup"
+                className="rounded-field bg-brand px-4 py-2.5 text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
+              >
+                {t('إنشاء حساب')}
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+  return (
+    <div className="min-h-screen bg-page">
+      {/* الشريط العلوي */}
+      {renderTopBar()}
 
       {/* التعريف */}
-      <section className="relative overflow-hidden bg-brand">
-        <div className="absolute -start-24 -top-24 size-80 rounded-full bg-white/5" />
-        <div className="absolute -bottom-32 -end-20 size-96 rounded-full bg-white/5" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-20">
-          <div>
-            <p className="mb-3 inline-block rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-bold text-white/85">
-              {t('التطبيق مجاني بالكامل')}
-            </p>
-            <h1 className="text-[30px] font-extrabold leading-snug text-white sm:text-[40px]">
-              {t('أموالك، أصولك، التزاماتك وعلاقاتك في لوحة واحدة')}
-            </h1>
-            <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/80">
-              {t(
-                'تطبيق لتسجيل وتنظيم ومتابعة التزاماتك الشخصية والمشتركة، والأفراد والجهات، والعقارات والمركبات والأنشطة التجارية، والمستندات.',
-              )}
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              {user ? (
-                <Link
-                  to="/"
-                  className="rounded-field bg-white px-6 py-3.5 text-[15px] font-extrabold text-brand hover:bg-brand-soft"
-                >
-                  {t('الدخول إلى حسابي')}
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/login?mode=signup"
-                    className="rounded-field bg-white px-6 py-3.5 text-[15px] font-extrabold text-brand hover:bg-brand-soft"
-                  >
-                    {t('أنشئ حسابك مجانًا')}
-                  </Link>
-                  <Link
-                    to="/login"
-                    className="rounded-field border border-white/60 px-6 py-3.5 text-[15px] font-extrabold text-white hover:bg-white/10"
-                  >
-                    {t('تسجيل الدخول')}
-                  </Link>
-                </>
-              )}
-            </div>
-            <div className="mt-7">
-              <p className="mb-2 text-[13px] font-bold text-white/70">{t('حمّل التطبيق')}</p>
-              <StoreLinks />
-            </div>
-          </div>
-          <div className="hidden justify-center lg:flex">
-            <div className="grid size-72 place-items-center rounded-[48px] bg-white/10">
-              <img src="/img/logo.png" alt="" className="h-40 w-auto rounded-3xl bg-white p-5" />
-            </div>
-          </div>
-        </div>
-      </section>
+      {renderHero()}
 
       {/* المزايا */}
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">

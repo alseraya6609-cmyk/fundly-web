@@ -336,431 +336,46 @@ function Body({
   }
 
   const name = f.name.trim()
-  return (
-    <div>
-      <p className="text-[18px] font-extrabold text-title">
-        {t(person ? (entity ? 'تعديل بيانات جهة' : 'تعديل بيانات شخص') : entity ? 'إضافة جهة' : 'إضافة شخص')}
-        {typeLabel ? ` · ${t(typeLabel)}` : ''}
-      </p>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        {/* الجهة: النوع أولًا؛ والشخص: النوع داخل «حقول إضافية» (اختياري). */}
-        {entity && (
-          <>
-            <Field label={entity ? 'نوع الجهة' : 'النوع'} required>
-              <select
-                value={f.typeKey}
-                onChange={(e) => {
-                  const key = e.target.value
-                  const label = types.find((x) => x.key === key)?.label
-                  setF((x) => ({ ...x, typeKey: key, additional: x.additional.filter((a) => a !== label) }))
-                }}
-                className={inputClass}
-              >
-                <option value="">{t('اختر')}</option>
-                {types.map((x) => (
-                  <option key={x.key} value={x.key}>
-                    {t(x.label)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {f.typeKey.endsWith('_other') && (
-              <Field label={entity ? 'اكتب نوع الجهة' : 'اكتب النوع'}>
-                <input
-                  dir="auto"
-                  data-testid="person-custom-type"
-                  value={f.customType}
-                  onChange={(e) => set('customType', e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-            )}
-          </>
-        )}
-        <Field label={entity ? 'اسم الجهة' : 'الاسم'} required>
-          <input dir="auto" value={f.name} onChange={(e) => set('name', e.target.value)} className={inputClass} />
-        </Field>
-        <Field label="رقم الهاتف" required={!person} wide={entity ? false : true}>
-          <input
-            dir="ltr"
-            inputMode="tel"
-            value={f.phone}
-            onChange={(e) => set('phone', e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-        {/* ربطه بحسابه في فوندلي: بالرقم التعريفي أو بالاسم المختصر (Nickname). */}
-        {/* الرقم التعريفي واسم المستخدم في سطر واحد (ملف المالك). */}
-        {!entity && (
-          <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('الرقم التعريفي')}</span>
+  const renderDocuments = () =>
+    entity ? (
+      <>
+        <p className="mb-2 mt-5 text-[14px] font-extrabold text-title">{t('الوثائق')}</p>
+        <div className="grid grid-cols-2 gap-3">
+          {f.docs.map((doc, i) => (
+            <DocBlock
+              key={entity ? i : doc.name}
+              doc={doc}
+              entity={entity}
+              onChange={(d) =>
+                set(
+                  'docs',
+                  f.docs.map((x, j) => (j === i ? d : x)),
+                )
+              }
+              onRemove={
+                entity
+                  ? () =>
+                      set(
+                        'docs',
+                        f.docs.filter((_, j) => j !== i),
+                      )
+                  : undefined
+              }
+            />
+          ))}
+          {entity && (
             <button
               type="button"
-              data-testid="person-fnd-box"
-              onClick={() => setPickingFnd(true)}
-              className={cn(
-                'flex h-12 w-full items-center gap-2 rounded-field border bg-field px-3 text-start',
-                f.fnd ? 'border-brand' : 'border-line',
-              )}
+              onClick={() =>
+                set('docs', [...f.docs, { name: '', number: '', expiry: '', reminder: 'بلا تذكير', file: '' }])
+              }
+              className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-inner border border-dashed border-brand text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
             >
-              {f.fnd ? (
-                <BadgeCheck className="size-5 shrink-0 text-brand" />
-              ) : (
-                <AtSign className="size-5 shrink-0 text-muted" />
-              )}
-              <span className="min-w-0 flex-1 truncate">
-                {f.fnd ? (
-                  <span className="ltr text-[12.5px] font-extrabold text-brand">
-                    {fndOwner ? `${fndOwner} · ${f.fnd}` : f.fnd}
-                  </span>
-                ) : (
-                  <span className="ltr text-[13px] font-semibold text-muted">FND-XXXX-XXXX</span>
-                )}
-              </span>
-              {f.fnd && (
-                <span
-                  role="button"
-                  tabIndex={0}
-                  aria-label={t('إزالة')}
-                  title={t('إزالة')}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    set('fnd', '')
-                    setFndOwner('')
-                  }}
-                  className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-line/60"
-                >
-                  <X className="size-4" />
-                </span>
-              )}
+              <Plus className="size-4" />
+              {t('إضافة وثيقة أخرى')}
             </button>
-            <FndPickSheet
-              open={pickingFnd}
-              title="الرقم التعريفي أو الاسم المختصر"
-              confirmLabel="ربط"
-              onPick={(id, owner) => {
-                setF((x) => ({ ...x, fnd: id, name: x.name.trim() ? x.name : owner }))
-                setFndOwner(owner)
-              }}
-              onClose={() => setPickingFnd(false)}
-            />
-          </div>
-        )}
-        {!entity && (
-          <Field label="اسم المستخدم (اختياري)" wide={false}>
-            <input
-              dir="ltr"
-              data-testid="person-nick"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              value={f.nick}
-              placeholder="@username"
-              onChange={(e) => set('nick', e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-        )}
-        {/* البريد للجهة هنا؛ وللشخص مع الجنسية داخل «حقول إضافية» (ملف المالك). */}
-        {entity && (
-          <Field label="البريد الإلكتروني" wide={false}>
-            <input
-              dir="ltr"
-              type="email"
-              value={f.email}
-              onChange={(e) => set('email', e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-        )}
-        {entity ? (
-          <>
-            <Field label={entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'} required={!person && entity} wide={entity}>
-              <input
-                type="date"
-                value={toInputDate(f.birthday)}
-                onChange={(e) => set('birthday', fromInputDate(e.target.value))}
-                className={inputClass}
-              />
-            </Field>
-            <Field label="الموقع">
-              <span className="relative block">
-                <input
-                  dir="auto"
-                  value={f.location}
-                  placeholder={t('الموقع')}
-                  onChange={(e) => set('location', e.target.value)}
-                  className={cn(inputClass, 'pe-11')}
-                />
-                <PersonPlaceButton value={f.location} onValue={(value) => set('location', value)} />
-              </span>
-            </Field>
-            <div className="col-span-2">
-              <p className="mb-1.5 text-[12px] font-bold text-sub">{t('تصنيفات إضافية (اختياري)')}</p>
-              <div className="flex flex-wrap gap-2">
-                {types
-                  .filter((x) => x.key !== f.typeKey)
-                  .map((x) => {
-                    const on = f.additional.includes(x.label)
-                    return (
-                      <button
-                        key={x.key}
-                        type="button"
-                        onClick={() =>
-                          set('additional', on ? f.additional.filter((a) => a !== x.label) : [...f.additional, x.label])
-                        }
-                        className={cn(
-                          'h-9 rounded-full border px-3 text-[12px] font-bold',
-                          on
-                            ? 'border-brand bg-brand-soft text-brand'
-                            : 'border-line bg-white text-sub hover:border-hairline',
-                        )}
-                      >
-                        {t(x.label)}
-                      </button>
-                    )
-                  })}
-              </div>
-            </div>
-            <Field label="ملاحظات">
-              <textarea
-                rows={2}
-                dir="auto"
-                value={f.notes}
-                onChange={(e) => set('notes', e.target.value)}
-                className={cn(inputClass, 'h-auto py-3')}
-              />
-            </Field>
-            {/* «معلومات إضافية» حُذفت من النموذج (ملف المالك)؛ المحفوظ منها يبقى. */}
-          </>
-        ) : (
-          <>
-            <FoldButton title="حقول إضافية" open={extraOpen} onClick={() => setExtraOpen(!extraOpen)} />
-            {extraOpen && (
-              <>
-                <Field label="البريد الإلكتروني" wide={false}>
-                  <input
-                    dir="ltr"
-                    type="email"
-                    data-testid="person-email"
-                    value={f.email}
-                    onChange={(e) => set('email', e.target.value)}
-                    className={inputClass}
-                  />
-                </Field>
-                <Field label="الجنسية" wide={false}>
-                  <input
-                    dir="auto"
-                    value={f.nationality}
-                    onChange={(e) => set('nationality', e.target.value)}
-                    className={inputClass}
-                  />
-                </Field>
-                <Field label={entity ? 'نوع الجهة' : 'النوع'}>
-                  <select
-                    value={f.typeKey}
-                    onChange={(e) => {
-                      const key = e.target.value
-                      const label = types.find((x) => x.key === key)?.label
-                      setF((x) => ({ ...x, typeKey: key, additional: x.additional.filter((a) => a !== label) }))
-                    }}
-                    className={inputClass}
-                  >
-                    <option value="">{t('اختر')}</option>
-                    {types.map((x) => (
-                      <option key={x.key} value={x.key}>
-                        {t(x.label)}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                {f.typeKey.endsWith('_other') && (
-                  <Field label={entity ? 'اكتب نوع الجهة' : 'اكتب النوع'}>
-                    <input
-                      dir="auto"
-                      data-testid="person-custom-type"
-                      value={f.customType}
-                      onChange={(e) => set('customType', e.target.value)}
-                      className={inputClass}
-                    />
-                  </Field>
-                )}
-                <Field label={entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'} required={!person && entity} wide={entity}>
-                  <input
-                    type="date"
-                    value={toInputDate(f.birthday)}
-                    onChange={(e) => set('birthday', fromInputDate(e.target.value))}
-                    className={inputClass}
-                  />
-                </Field>
-                <Field label="الموقع">
-                  <span className="relative block">
-                    <input
-                      dir="auto"
-                      value={f.location}
-                      placeholder={t('الموقع')}
-                      onChange={(e) => set('location', e.target.value)}
-                      className={cn(inputClass, 'pe-11')}
-                    />
-                    <PersonPlaceButton value={f.location} onValue={(value) => set('location', value)} />
-                  </span>
-                </Field>
-                <div className="col-span-2">
-                  <p className="mb-1.5 text-[12px] font-bold text-sub">{t('تصنيفات إضافية (اختياري)')}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {types
-                      .filter((x) => x.key !== f.typeKey)
-                      .map((x) => {
-                        const on = f.additional.includes(x.label)
-                        return (
-                          <button
-                            key={x.key}
-                            type="button"
-                            onClick={() =>
-                              set(
-                                'additional',
-                                on ? f.additional.filter((a) => a !== x.label) : [...f.additional, x.label],
-                              )
-                            }
-                            className={cn(
-                              'h-9 rounded-full border px-3 text-[12px] font-bold',
-                              on
-                                ? 'border-brand bg-brand-soft text-brand'
-                                : 'border-line bg-white text-sub hover:border-hairline',
-                            )}
-                          >
-                            {t(x.label)}
-                          </button>
-                        )
-                      })}
-                  </div>
-                </div>
-                <Field label="ملاحظات">
-                  <textarea
-                    rows={2}
-                    dir="auto"
-                    value={f.notes}
-                    onChange={(e) => set('notes', e.target.value)}
-                    className={cn(inputClass, 'h-auto py-3')}
-                  />
-                </Field>
-                {/* «معلومات إضافية» حُذفت من النموذج (ملف المالك)؛ المحفوظ منها يبقى. */}
-              </>
-            )}
-          </>
-        )}
-      </div>
-      {entity ? (
-        <>
-          <p className="mb-2 mt-5 text-[14px] font-extrabold text-title">{t('الوثائق')}</p>
-          <div className="grid grid-cols-2 gap-3">
-            {f.docs.map((doc, i) => (
-              <DocBlock
-                key={entity ? i : doc.name}
-                doc={doc}
-                entity={entity}
-                onChange={(d) =>
-                  set(
-                    'docs',
-                    f.docs.map((x, j) => (j === i ? d : x)),
-                  )
-                }
-                onRemove={
-                  entity
-                    ? () =>
-                        set(
-                          'docs',
-                          f.docs.filter((_, j) => j !== i),
-                        )
-                    : undefined
-                }
-              />
-            ))}
-            {entity && (
-              <button
-                type="button"
-                onClick={() =>
-                  set('docs', [...f.docs, { name: '', number: '', expiry: '', reminder: 'بلا تذكير', file: '' }])
-                }
-                className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-inner border border-dashed border-brand text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
-              >
-                <Plus className="size-4" />
-                {t('إضافة وثيقة أخرى')}
-              </button>
-            )}
-            {!entity && (
-              <div className="col-span-2 flex flex-col gap-2 rounded-inner bg-field p-3">
-                <p className="text-[13px] font-extrabold text-title">{t('مرفقات أخرى')}</p>
-                {f.otherFiles.map((file, i) => (
-                  <FilePick
-                    key={file}
-                    file={file}
-                    label=""
-                    onChange={(name) =>
-                      set(
-                        'otherFiles',
-                        name
-                          ? f.otherFiles.map((x, j) => (j === i ? name : x))
-                          : f.otherFiles.filter((_, j) => j !== i),
-                      )
-                    }
-                  />
-                ))}
-                <FilePick
-                  file=""
-                  label="إضافة مرفق"
-                  onChange={(name) => name && set('otherFiles', [...f.otherFiles, name])}
-                />
-              </div>
-            )}
-          </div>
-        </>
-      ) : (
-        /* «إرفاق مستندات»: لكل مستند الاسم والرقم والتاريخ والتذكير والمرفق، و«إرفاق مستند آخر». */
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <FoldButton
-            title="إرفاق مستندات"
-            count={f.docs.filter((d) => d.name.trim() || d.file).length}
-            open={docsOpen}
-            onClick={() => setDocsOpen(!docsOpen)}
-          />
-          {docsOpen && (
-            <>
-              {f.docs.map((doc, i) => (
-                <DocBlock
-                  key={i}
-                  doc={doc}
-                  entity={false}
-                  onChange={(d) =>
-                    set(
-                      'docs',
-                      f.docs.map((x, j) => (j === i ? d : x)),
-                    )
-                  }
-                  onRemove={
-                    f.docs.length > 1
-                      ? () =>
-                          set(
-                            'docs',
-                            f.docs.filter((_, j) => j !== i),
-                          )
-                      : undefined
-                  }
-                />
-              ))}
-              <button
-                type="button"
-                data-testid="person-doc-another"
-                onClick={() => set('docs', [...f.docs, emptyDoc()])}
-                className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-inner border border-dashed border-brand text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
-              >
-                <Plus className="size-4" />
-                {t('إرفاق مستند آخر')}
-              </button>
-            </>
           )}
-          {/* مرفقات قديمة حُفظت قبل «إرفاق مستندات». */}
-          {f.otherFiles.length > 0 && (
+          {!entity && (
             <div className="col-span-2 flex flex-col gap-2 rounded-inner bg-field p-3">
               <p className="text-[13px] font-extrabold text-title">{t('مرفقات أخرى')}</p>
               {f.otherFiles.map((file, i) => (
@@ -776,10 +391,400 @@ function Body({
                   }
                 />
               ))}
+              <FilePick
+                file=""
+                label="إضافة مرفق"
+                onChange={(name) => name && set('otherFiles', [...f.otherFiles, name])}
+              />
             </div>
           )}
         </div>
+      </>
+    ) : (
+      /* «إرفاق مستندات»: لكل مستند الاسم والرقم والتاريخ والتذكير والمرفق، و«إرفاق مستند آخر». */
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <FoldButton
+          title="إرفاق مستندات"
+          count={f.docs.filter((d) => d.name.trim() || d.file).length}
+          open={docsOpen}
+          onClick={() => setDocsOpen(!docsOpen)}
+        />
+        {docsOpen && (
+          <>
+            {f.docs.map((doc, i) => (
+              <DocBlock
+                key={i}
+                doc={doc}
+                entity={false}
+                onChange={(d) =>
+                  set(
+                    'docs',
+                    f.docs.map((x, j) => (j === i ? d : x)),
+                  )
+                }
+                onRemove={
+                  f.docs.length > 1
+                    ? () =>
+                        set(
+                          'docs',
+                          f.docs.filter((_, j) => j !== i),
+                        )
+                    : undefined
+                }
+              />
+            ))}
+            <button
+              type="button"
+              data-testid="person-doc-another"
+              onClick={() => set('docs', [...f.docs, emptyDoc()])}
+              className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-inner border border-dashed border-brand text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
+            >
+              <Plus className="size-4" />
+              {t('إرفاق مستند آخر')}
+            </button>
+          </>
+        )}
+        {/* مرفقات قديمة حُفظت قبل «إرفاق مستندات». */}
+        {f.otherFiles.length > 0 && (
+          <div className="col-span-2 flex flex-col gap-2 rounded-inner bg-field p-3">
+            <p className="text-[13px] font-extrabold text-title">{t('مرفقات أخرى')}</p>
+            {f.otherFiles.map((file, i) => (
+              <FilePick
+                key={file}
+                file={file}
+                label=""
+                onChange={(name) =>
+                  set(
+                    'otherFiles',
+                    name ? f.otherFiles.map((x, j) => (j === i ? name : x)) : f.otherFiles.filter((_, j) => j !== i),
+                  )
+                }
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  const renderExtraFields = () => (
+    <>
+      <FoldButton title="حقول إضافية" open={extraOpen} onClick={() => setExtraOpen(!extraOpen)} />
+      {extraOpen && (
+        <>
+          <Field label="البريد الإلكتروني" wide={false}>
+            <input
+              dir="ltr"
+              type="email"
+              data-testid="person-email"
+              value={f.email}
+              onChange={(e) => set('email', e.target.value)}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="الجنسية" wide={false}>
+            <input
+              dir="auto"
+              value={f.nationality}
+              onChange={(e) => set('nationality', e.target.value)}
+              className={inputClass}
+            />
+          </Field>
+          <Field label={entity ? 'نوع الجهة' : 'النوع'}>
+            <select
+              value={f.typeKey}
+              onChange={(e) => {
+                const key = e.target.value
+                const label = types.find((x) => x.key === key)?.label
+                setF((x) => ({ ...x, typeKey: key, additional: x.additional.filter((a) => a !== label) }))
+              }}
+              className={inputClass}
+            >
+              <option value="">{t('اختر')}</option>
+              {types.map((x) => (
+                <option key={x.key} value={x.key}>
+                  {t(x.label)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {f.typeKey.endsWith('_other') && (
+            <Field label={entity ? 'اكتب نوع الجهة' : 'اكتب النوع'}>
+              <input
+                dir="auto"
+                data-testid="person-custom-type"
+                value={f.customType}
+                onChange={(e) => set('customType', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+          )}
+          <Field label={entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'} required={!person && entity} wide={entity}>
+            <input
+              type="date"
+              value={toInputDate(f.birthday)}
+              onChange={(e) => set('birthday', fromInputDate(e.target.value))}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="الموقع">
+            <span className="relative block">
+              <input
+                dir="auto"
+                value={f.location}
+                placeholder={t('الموقع')}
+                onChange={(e) => set('location', e.target.value)}
+                className={cn(inputClass, 'pe-11')}
+              />
+              <PersonPlaceButton value={f.location} onValue={(value) => set('location', value)} />
+            </span>
+          </Field>
+          <div className="col-span-2">
+            <p className="mb-1.5 text-[12px] font-bold text-sub">{t('تصنيفات إضافية (اختياري)')}</p>
+            <div className="flex flex-wrap gap-2">
+              {types
+                .filter((x) => x.key !== f.typeKey)
+                .map((x) => {
+                  const on = f.additional.includes(x.label)
+                  return (
+                    <button
+                      key={x.key}
+                      type="button"
+                      onClick={() =>
+                        set('additional', on ? f.additional.filter((a) => a !== x.label) : [...f.additional, x.label])
+                      }
+                      className={cn(
+                        'h-9 rounded-full border px-3 text-[12px] font-bold',
+                        on
+                          ? 'border-brand bg-brand-soft text-brand'
+                          : 'border-line bg-white text-sub hover:border-hairline',
+                      )}
+                    >
+                      {t(x.label)}
+                    </button>
+                  )
+                })}
+            </div>
+          </div>
+          <Field label="ملاحظات">
+            <textarea
+              rows={2}
+              dir="auto"
+              value={f.notes}
+              onChange={(e) => set('notes', e.target.value)}
+              className={cn(inputClass, 'h-auto py-3')}
+            />
+          </Field>
+          {/* «معلومات إضافية» حُذفت من النموذج (ملف المالك)؛ المحفوظ منها يبقى. */}
+        </>
       )}
+    </>
+  )
+  const renderEntityFields = () =>
+    entity ? (
+      <>
+        <Field label={entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'} required={!person && entity} wide={entity}>
+          <input
+            type="date"
+            value={toInputDate(f.birthday)}
+            onChange={(e) => set('birthday', fromInputDate(e.target.value))}
+            className={inputClass}
+          />
+        </Field>
+        <Field label="الموقع">
+          <span className="relative block">
+            <input
+              dir="auto"
+              value={f.location}
+              placeholder={t('الموقع')}
+              onChange={(e) => set('location', e.target.value)}
+              className={cn(inputClass, 'pe-11')}
+            />
+            <PersonPlaceButton value={f.location} onValue={(value) => set('location', value)} />
+          </span>
+        </Field>
+        <div className="col-span-2">
+          <p className="mb-1.5 text-[12px] font-bold text-sub">{t('تصنيفات إضافية (اختياري)')}</p>
+          <div className="flex flex-wrap gap-2">
+            {types
+              .filter((x) => x.key !== f.typeKey)
+              .map((x) => {
+                const on = f.additional.includes(x.label)
+                return (
+                  <button
+                    key={x.key}
+                    type="button"
+                    onClick={() =>
+                      set('additional', on ? f.additional.filter((a) => a !== x.label) : [...f.additional, x.label])
+                    }
+                    className={cn(
+                      'h-9 rounded-full border px-3 text-[12px] font-bold',
+                      on
+                        ? 'border-brand bg-brand-soft text-brand'
+                        : 'border-line bg-white text-sub hover:border-hairline',
+                    )}
+                  >
+                    {t(x.label)}
+                  </button>
+                )
+              })}
+          </div>
+        </div>
+        <Field label="ملاحظات">
+          <textarea
+            rows={2}
+            dir="auto"
+            value={f.notes}
+            onChange={(e) => set('notes', e.target.value)}
+            className={cn(inputClass, 'h-auto py-3')}
+          />
+        </Field>
+        {/* «معلومات إضافية» حُذفت من النموذج (ملف المالك)؛ المحفوظ منها يبقى. */}
+      </>
+    ) : (
+      renderExtraFields()
+    )
+  const renderMainFields = () => (
+    <div className="mt-4 grid grid-cols-2 gap-3">
+      {/* الجهة: النوع أولًا؛ والشخص: النوع داخل «حقول إضافية» (اختياري). */}
+      {entity && (
+        <>
+          <Field label={entity ? 'نوع الجهة' : 'النوع'} required>
+            <select
+              value={f.typeKey}
+              onChange={(e) => {
+                const key = e.target.value
+                const label = types.find((x) => x.key === key)?.label
+                setF((x) => ({ ...x, typeKey: key, additional: x.additional.filter((a) => a !== label) }))
+              }}
+              className={inputClass}
+            >
+              <option value="">{t('اختر')}</option>
+              {types.map((x) => (
+                <option key={x.key} value={x.key}>
+                  {t(x.label)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {f.typeKey.endsWith('_other') && (
+            <Field label={entity ? 'اكتب نوع الجهة' : 'اكتب النوع'}>
+              <input
+                dir="auto"
+                data-testid="person-custom-type"
+                value={f.customType}
+                onChange={(e) => set('customType', e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+          )}
+        </>
+      )}
+      <Field label={entity ? 'اسم الجهة' : 'الاسم'} required>
+        <input dir="auto" value={f.name} onChange={(e) => set('name', e.target.value)} className={inputClass} />
+      </Field>
+      <Field label="رقم الهاتف" required={!person} wide={entity ? false : true}>
+        <input
+          dir="ltr"
+          inputMode="tel"
+          value={f.phone}
+          onChange={(e) => set('phone', e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+      {/* ربطه بحسابه في فوندلي: بالرقم التعريفي أو بالاسم المختصر (Nickname). */}
+      {/* الرقم التعريفي واسم المستخدم في سطر واحد (ملف المالك). */}
+      {!entity && (
+        <div className="flex flex-col gap-1">
+          <span className="text-[12px] font-bold text-sub">{t('الرقم التعريفي')}</span>
+          <button
+            type="button"
+            data-testid="person-fnd-box"
+            onClick={() => setPickingFnd(true)}
+            className={cn(
+              'flex h-12 w-full items-center gap-2 rounded-field border bg-field px-3 text-start',
+              f.fnd ? 'border-brand' : 'border-line',
+            )}
+          >
+            {f.fnd ? (
+              <BadgeCheck className="size-5 shrink-0 text-brand" />
+            ) : (
+              <AtSign className="size-5 shrink-0 text-muted" />
+            )}
+            <span className="min-w-0 flex-1 truncate">
+              {f.fnd ? (
+                <span className="ltr text-[12.5px] font-extrabold text-brand">
+                  {fndOwner ? `${fndOwner} · ${f.fnd}` : f.fnd}
+                </span>
+              ) : (
+                <span className="ltr text-[13px] font-semibold text-muted">FND-XXXX-XXXX</span>
+              )}
+            </span>
+            {f.fnd && (
+              <span
+                role="button"
+                tabIndex={0}
+                aria-label={t('إزالة')}
+                title={t('إزالة')}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  set('fnd', '')
+                  setFndOwner('')
+                }}
+                className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-line/60"
+              >
+                <X className="size-4" />
+              </span>
+            )}
+          </button>
+          <FndPickSheet
+            open={pickingFnd}
+            title="الرقم التعريفي أو الاسم المختصر"
+            confirmLabel="ربط"
+            onPick={(id, owner) => {
+              setF((x) => ({ ...x, fnd: id, name: x.name.trim() ? x.name : owner }))
+              setFndOwner(owner)
+            }}
+            onClose={() => setPickingFnd(false)}
+          />
+        </div>
+      )}
+      {!entity && (
+        <Field label="اسم المستخدم (اختياري)" wide={false}>
+          <input
+            dir="ltr"
+            data-testid="person-nick"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            value={f.nick}
+            placeholder="@username"
+            onChange={(e) => set('nick', e.target.value)}
+            className={inputClass}
+          />
+        </Field>
+      )}
+      {/* البريد للجهة هنا؛ وللشخص مع الجنسية داخل «حقول إضافية» (ملف المالك). */}
+      {entity && (
+        <Field label="البريد الإلكتروني" wide={false}>
+          <input
+            dir="ltr"
+            type="email"
+            value={f.email}
+            onChange={(e) => set('email', e.target.value)}
+            className={inputClass}
+          />
+        </Field>
+      )}
+      {renderEntityFields()}
+    </div>
+  )
+  return (
+    <div>
+      <p className="text-[18px] font-extrabold text-title">
+        {t(person ? (entity ? 'تعديل بيانات جهة' : 'تعديل بيانات شخص') : entity ? 'إضافة جهة' : 'إضافة شخص')}
+        {typeLabel ? ` · ${t(typeLabel)}` : ''}
+      </p>
+      {renderMainFields()}
+      {renderDocuments()}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
           {error

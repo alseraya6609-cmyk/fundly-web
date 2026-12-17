@@ -171,6 +171,115 @@ export default function Calendar() {
   const Prev = dir === 'rtl' ? ChevronRight : ChevronLeft
   const Next = dir === 'rtl' ? ChevronLeft : ChevronRight
 
+  const renderMonth = () => (
+    <div>
+      <div className="card p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => shift(-1)}
+            className="grid size-9 place-items-center rounded-full hover:bg-line"
+            aria-label={t('الشهر السابق')}
+          >
+            <Prev className="size-5 text-body" />
+          </button>
+          <p className="text-[17px] font-extrabold text-title">
+            {t(MONTHS[month.getMonth()])} {month.getFullYear()}
+          </p>
+          <button
+            type="button"
+            onClick={() => shift(1)}
+            className="grid size-9 place-items-center rounded-full hover:bg-line"
+            aria-label={t('الشهر التالي')}
+          >
+            <Next className="size-5 text-body" />
+          </button>
+        </div>
+        <div className="grid grid-cols-7 text-center text-[11px] font-bold text-sub">
+          {/* أسماء الأيام كاملة، تصغر لتتسع في عمودها بلا قطع (FittedBox scaleDown). */}
+          {DAYS.map((d) => (
+            <FitText key={d} text={t(d)} />
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-1">
+          {cells.map((day) => {
+            const own = day.getMonth() === month.getMonth()
+            const its = filtered(items.filter((i) => sameDay(i.date, day)))
+            const isSel =
+              (!ranged && selected && sameDay(day, selected)) || (anchor && sameDay(day, anchor)) || dayInRange(day)
+            const isToday = sameDay(day, today)
+            return (
+              <button
+                key={day.toISOString()}
+                type="button"
+                data-testid={`calendar-day-${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`}
+                onClick={(e) => tapDay(day, e.shiftKey)}
+                onPointerDown={() => pressDown(day)}
+                onPointerUp={pressEnd}
+                onPointerLeave={pressEnd}
+                onContextMenu={(e) => e.preventDefault()}
+                className={cn(
+                  'flex h-12 select-none flex-col items-center justify-center rounded-inner text-[13px] font-bold transition-colors',
+                  !own && 'opacity-35',
+                  isSel ? 'bg-brand text-white' : its.length ? 'bg-brand-tint text-title' : 'text-title hover:bg-line',
+                )}
+              >
+                {/* اليوم الحالي داخل دائرة. */}
+                <span
+                  data-today={isToday ? '1' : undefined}
+                  className={cn(
+                    'grid size-6 place-items-center rounded-full',
+                    isToday && (isSel ? 'border-2 border-white' : 'border-2 border-brand'),
+                  )}
+                >
+                  {day.getDate()}
+                </span>
+                <span className="mt-0.5 flex h-1.5 gap-0.5">
+                  {its.slice(0, 3).map((i) => (
+                    <span
+                      key={i.key}
+                      className="size-1.5 rounded-full"
+                      style={{ background: isSel ? '#fff' : colorOf(i) }}
+                    />
+                  ))}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        {/* تاريخان من التقويم نفسه: «تحديد فترة» ثم أول يوم ثم آخر يوم (أو ضغط مطوّل). */}
+        <div className="mt-3 flex justify-center">
+          <button
+            type="button"
+            data-testid="calendar-range-mode"
+            onClick={() => {
+              setRangeMode((v) => !v)
+              setAnchor(null)
+              if (!rangeMode) setRange(null)
+            }}
+            className={cn(
+              'flex h-9 items-center gap-1.5 rounded-full border border-line px-4 text-[12.5px] font-extrabold text-brand',
+              rangeMode ? 'bg-brand-soft' : 'bg-white',
+            )}
+          >
+            {rangeMode ? <X className="size-4" /> : <CalendarRange className="size-4" />}
+            {t(rangeMode ? (anchor ? 'اضغط آخر يوم في الفترة' : 'اضغط أول يوم في الفترة') : 'تحديد فترة من / إلى')}
+          </button>
+        </div>
+        <p className="mt-3 mb-2 text-[13px] font-extrabold text-title">{t('دليل الألوان')}</p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+          {LEGEND.filter(([, c]) => c === COLORS.overdue || c === COLORS.high || c === COLORS.follow).map(
+            ([label, color]) => (
+              <span key={label} className="flex items-center gap-1.5 text-[11px] text-sub">
+                <span className="size-2 rounded-full" style={{ background: color }} />
+                {t(label)}
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+    </div>
+  )
   return (
     <div>
       <PageHeader
@@ -218,121 +327,7 @@ export default function Calendar() {
         <Loading />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div>
-            <div className="card p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => shift(-1)}
-                  className="grid size-9 place-items-center rounded-full hover:bg-line"
-                  aria-label={t('الشهر السابق')}
-                >
-                  <Prev className="size-5 text-body" />
-                </button>
-                <p className="text-[17px] font-extrabold text-title">
-                  {t(MONTHS[month.getMonth()])} {month.getFullYear()}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => shift(1)}
-                  className="grid size-9 place-items-center rounded-full hover:bg-line"
-                  aria-label={t('الشهر التالي')}
-                >
-                  <Next className="size-5 text-body" />
-                </button>
-              </div>
-              <div className="grid grid-cols-7 text-center text-[11px] font-bold text-sub">
-                {/* أسماء الأيام كاملة، تصغر لتتسع في عمودها بلا قطع (FittedBox scaleDown). */}
-                {DAYS.map((d) => (
-                  <FitText key={d} text={t(d)} />
-                ))}
-              </div>
-              <div className="grid grid-cols-7 gap-1">
-                {cells.map((day) => {
-                  const own = day.getMonth() === month.getMonth()
-                  const its = filtered(items.filter((i) => sameDay(i.date, day)))
-                  const isSel =
-                    (!ranged && selected && sameDay(day, selected)) ||
-                    (anchor && sameDay(day, anchor)) ||
-                    dayInRange(day)
-                  const isToday = sameDay(day, today)
-                  return (
-                    <button
-                      key={day.toISOString()}
-                      type="button"
-                      data-testid={`calendar-day-${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`}
-                      onClick={(e) => tapDay(day, e.shiftKey)}
-                      onPointerDown={() => pressDown(day)}
-                      onPointerUp={pressEnd}
-                      onPointerLeave={pressEnd}
-                      onContextMenu={(e) => e.preventDefault()}
-                      className={cn(
-                        'flex h-12 select-none flex-col items-center justify-center rounded-inner text-[13px] font-bold transition-colors',
-                        !own && 'opacity-35',
-                        isSel
-                          ? 'bg-brand text-white'
-                          : its.length
-                            ? 'bg-brand-tint text-title'
-                            : 'text-title hover:bg-line',
-                      )}
-                    >
-                      {/* اليوم الحالي داخل دائرة. */}
-                      <span
-                        data-today={isToday ? '1' : undefined}
-                        className={cn(
-                          'grid size-6 place-items-center rounded-full',
-                          isToday && (isSel ? 'border-2 border-white' : 'border-2 border-brand'),
-                        )}
-                      >
-                        {day.getDate()}
-                      </span>
-                      <span className="mt-0.5 flex h-1.5 gap-0.5">
-                        {its.slice(0, 3).map((i) => (
-                          <span
-                            key={i.key}
-                            className="size-1.5 rounded-full"
-                            style={{ background: isSel ? '#fff' : colorOf(i) }}
-                          />
-                        ))}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-              {/* تاريخان من التقويم نفسه: «تحديد فترة» ثم أول يوم ثم آخر يوم (أو ضغط مطوّل). */}
-              <div className="mt-3 flex justify-center">
-                <button
-                  type="button"
-                  data-testid="calendar-range-mode"
-                  onClick={() => {
-                    setRangeMode((v) => !v)
-                    setAnchor(null)
-                    if (!rangeMode) setRange(null)
-                  }}
-                  className={cn(
-                    'flex h-9 items-center gap-1.5 rounded-full border border-line px-4 text-[12.5px] font-extrabold text-brand',
-                    rangeMode ? 'bg-brand-soft' : 'bg-white',
-                  )}
-                >
-                  {rangeMode ? <X className="size-4" /> : <CalendarRange className="size-4" />}
-                  {t(
-                    rangeMode ? (anchor ? 'اضغط آخر يوم في الفترة' : 'اضغط أول يوم في الفترة') : 'تحديد فترة من / إلى',
-                  )}
-                </button>
-              </div>
-              <p className="mt-3 mb-2 text-[13px] font-extrabold text-title">{t('دليل الألوان')}</p>
-              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-                {LEGEND.filter(([, c]) => c === COLORS.overdue || c === COLORS.high || c === COLORS.follow).map(
-                  ([label, color]) => (
-                    <span key={label} className="flex items-center gap-1.5 text-[11px] text-sub">
-                      <span className="size-2 rounded-full" style={{ background: color }} />
-                      {t(label)}
-                    </span>
-                  ),
-                )}
-              </div>
-            </div>
-          </div>
+          {renderMonth()}
 
           <div>
             {(ranged || anchor) && (

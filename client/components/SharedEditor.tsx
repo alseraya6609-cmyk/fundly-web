@@ -538,6 +538,159 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           )}
         </div>
       )
+    const renderMembersList = () =>
+      people.map(
+        (n, i) =>
+          (isRosca || n !== v.manager) && (
+            <div
+              key={n}
+              data-testid="team-member"
+              className="flex flex-wrap items-center gap-2 rounded-inner bg-field px-3 py-2"
+            >
+              {isRosca && (
+                <span className="grid size-6 place-items-center rounded-full bg-white text-[11px] font-extrabold text-brand">
+                  {i + 1}
+                </span>
+              )}
+              {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('العضو')}</span>}
+              <span className="min-w-0 flex-1" dir="auto">
+                <span className="block truncate text-[13px] font-bold text-ink">
+                  {n !== v.manager && fndIn(n) ? `${t('الاسم')}: ` : ''}
+                  {n === v.manager || !fndIn(n) ? memberShown(n) : withoutFnd(n) || fndIn(n)}
+                  {n === v.manager && (
+                    <span className="ms-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
+                      {t('المسؤول')}
+                    </span>
+                  )}
+                </span>
+                {n !== v.manager && fndIn(n) && (
+                  <span className="block text-[11px] font-bold text-muted" data-testid="team-member-fnd">
+                    {t('الرقم التعريفي')}: <span dir="ltr">{fndIn(n)}</span>
+                  </span>
+                )}
+              </span>
+              {f.kind === 'team' && lump && (isRosca || n !== v.manager) && (
+                <input
+                  dir="ltr"
+                  inputMode="decimal"
+                  aria-label={`${t('المساهمة')} ${shown(n)}`}
+                  value={v.shares[n] ?? ''}
+                  placeholder={t('المساهمة')}
+                  onChange={(e) => setV((x) => ({ ...x, shares: { ...x.shares, [n]: e.target.value } }))}
+                  className={cn(inputClass, 'h-9 w-28 bg-white')}
+                />
+              )}
+              {isRosca && (
+                <>
+                  <button
+                    type="button"
+                    aria-label={t('أعلى')}
+                    disabled={i === 0}
+                    onClick={() => move(n, -1)}
+                    className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30"
+                  >
+                    <ArrowUp className="size-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t('أسفل')}
+                    disabled={i === people.length - 1}
+                    onClick={() => move(n, 1)}
+                    className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30"
+                  >
+                    <ArrowDown className="size-4" />
+                  </button>
+                </>
+              )}
+              {n !== v.manager && (
+                <button
+                  type="button"
+                  aria-label={t('إزالة')}
+                  onClick={() => removePerson(n)}
+                  className="grid size-8 place-items-center rounded-inner text-danger hover:bg-white"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
+            </div>
+          ),
+      )
+    const renderMemberAdd = (needsCollect: boolean, needsTotal: boolean) => (
+      <div data-testid="team-add" className="flex flex-col gap-2 rounded-inner bg-field p-2.5">
+        <p className="text-[13px] font-extrabold text-title">{t('العضو')}</p>
+        <div className="flex gap-2">
+          <input
+            dir="auto"
+            data-testid="team-new-name"
+            value={newName}
+            placeholder={t('اسم العضو')}
+            aria-label={t('الاسم')}
+            onChange={(e) => setNewName(e.target.value)}
+            className={cn(inputClass, 'bg-white')}
+          />
+          <button
+            type="button"
+            aria-label={t('من الأفراد')}
+            title={t('من الأفراد')}
+            onClick={() => {
+              if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
+              if (needsTotal) return setError('أدخل المساهمة أولًا')
+              setError('')
+              setPicking(true)
+            }}
+            className="grid size-12 shrink-0 place-items-center rounded-field border border-brand bg-white text-brand"
+          >
+            <UserPlus className="size-5" />
+          </button>
+        </div>
+        {/* الرقم التعريفي أو اسم المستخدم — واحدة منهما (كالتطبيق). */}
+        <FndOrNicknameField
+          key={addGen}
+          testId="team-new-fnd"
+          value={newFnd}
+          onChange={setNewFnd}
+          onName={(name) => setNewName((cur) => (cur.trim() ? cur : name))}
+          fndLabel="الرقم التعريفي"
+          nickLabel="اسم المستخدم"
+        />
+        {/* المساهمة مع العضو نفسه، قبل إضافته. */}
+        {lump && (
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            data-testid="team-new-share"
+            value={newShare}
+            placeholder={t('المساهمة')}
+            aria-label={t('المساهمة')}
+            onChange={(e) => setNewShare(e.target.value)}
+            className={cn(inputClass, 'bg-white')}
+          />
+        )}
+        <label className="flex items-center gap-2 text-[12px] font-bold text-body">
+          <input
+            type="checkbox"
+            data-testid="team-save-person"
+            checked={savePerson}
+            onChange={(e) => setSavePerson(e.target.checked)}
+            className="size-4 accent-[#0E7161]"
+          />
+          {t('حفظ العضو في الأشخاص لمشاركته لاحقًا')}
+        </label>
+        <button
+          type="button"
+          data-testid="team-add-button"
+          onClick={() => {
+            if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
+            if (needsTotal) return setError('أدخل المساهمة أولًا')
+            addInline()
+          }}
+          className="flex h-11 w-full items-center justify-center gap-1.5 rounded-field bg-[#E3E7E6] text-[13.5px] font-extrabold text-title hover:bg-[#D8DDDC]"
+        >
+          <Plus className="size-4" />
+          {t('إضافة عضو آخر')}
+        </button>
+      </div>
+    )
     if (f.kind === 'team' || f.kind === 'people') {
       const needsCollect = f.kind === 'team' && !v.select[COLLECT_KEY]
       const needsTotal = isRosca && total <= 0
@@ -593,82 +746,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             )}
           </div>
           {isRosca && <p className="text-[11.5px] text-muted">{t('ترتيب الاستلام — الأول يستلم أولًا')}</p>}
-          {people.map(
-            (n, i) =>
-              (isRosca || n !== v.manager) && (
-                <div
-                  key={n}
-                  data-testid="team-member"
-                  className="flex flex-wrap items-center gap-2 rounded-inner bg-field px-3 py-2"
-                >
-                  {isRosca && (
-                    <span className="grid size-6 place-items-center rounded-full bg-white text-[11px] font-extrabold text-brand">
-                      {i + 1}
-                    </span>
-                  )}
-                  {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('العضو')}</span>}
-                  <span className="min-w-0 flex-1" dir="auto">
-                    <span className="block truncate text-[13px] font-bold text-ink">
-                      {n !== v.manager && fndIn(n) ? `${t('الاسم')}: ` : ''}
-                      {n === v.manager || !fndIn(n) ? memberShown(n) : withoutFnd(n) || fndIn(n)}
-                      {n === v.manager && (
-                        <span className="ms-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
-                          {t('المسؤول')}
-                        </span>
-                      )}
-                    </span>
-                    {n !== v.manager && fndIn(n) && (
-                      <span className="block text-[11px] font-bold text-muted" data-testid="team-member-fnd">
-                        {t('الرقم التعريفي')}: <span dir="ltr">{fndIn(n)}</span>
-                      </span>
-                    )}
-                  </span>
-                  {f.kind === 'team' && lump && (isRosca || n !== v.manager) && (
-                    <input
-                      dir="ltr"
-                      inputMode="decimal"
-                      aria-label={`${t('المساهمة')} ${shown(n)}`}
-                      value={v.shares[n] ?? ''}
-                      placeholder={t('المساهمة')}
-                      onChange={(e) => setV((x) => ({ ...x, shares: { ...x.shares, [n]: e.target.value } }))}
-                      className={cn(inputClass, 'h-9 w-28 bg-white')}
-                    />
-                  )}
-                  {isRosca && (
-                    <>
-                      <button
-                        type="button"
-                        aria-label={t('أعلى')}
-                        disabled={i === 0}
-                        onClick={() => move(n, -1)}
-                        className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30"
-                      >
-                        <ArrowUp className="size-4" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t('أسفل')}
-                        disabled={i === people.length - 1}
-                        onClick={() => move(n, 1)}
-                        className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30"
-                      >
-                        <ArrowDown className="size-4" />
-                      </button>
-                    </>
-                  )}
-                  {n !== v.manager && (
-                    <button
-                      type="button"
-                      aria-label={t('إزالة')}
-                      onClick={() => removePerson(n)}
-                      className="grid size-8 place-items-center rounded-inner text-danger hover:bg-white"
-                    >
-                      <X className="size-4" />
-                    </button>
-                  )}
-                </div>
-              ),
-          )}
+          {renderMembersList()}
           {f.kind === 'team' && lump && (
             <div className="flex items-center justify-between rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand">
               <span>{t('إجمالي المساهمة')}</span>
@@ -693,80 +771,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             </div>
           )}
           {/* ٢) و٣) الطرف الآخر ورقمه التعريفي تحت بعض، ثم «+ إضافة عضو» (كأسماء القرعة). */}
-          <div data-testid="team-add" className="flex flex-col gap-2 rounded-inner bg-field p-2.5">
-            <p className="text-[13px] font-extrabold text-title">{t('العضو')}</p>
-            <div className="flex gap-2">
-              <input
-                dir="auto"
-                data-testid="team-new-name"
-                value={newName}
-                placeholder={t('اسم العضو')}
-                aria-label={t('الاسم')}
-                onChange={(e) => setNewName(e.target.value)}
-                className={cn(inputClass, 'bg-white')}
-              />
-              <button
-                type="button"
-                aria-label={t('من الأفراد')}
-                title={t('من الأفراد')}
-                onClick={() => {
-                  if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
-                  if (needsTotal) return setError('أدخل المساهمة أولًا')
-                  setError('')
-                  setPicking(true)
-                }}
-                className="grid size-12 shrink-0 place-items-center rounded-field border border-brand bg-white text-brand"
-              >
-                <UserPlus className="size-5" />
-              </button>
-            </div>
-            {/* الرقم التعريفي أو اسم المستخدم — واحدة منهما (كالتطبيق). */}
-            <FndOrNicknameField
-              key={addGen}
-              testId="team-new-fnd"
-              value={newFnd}
-              onChange={setNewFnd}
-              onName={(name) => setNewName((cur) => (cur.trim() ? cur : name))}
-              fndLabel="الرقم التعريفي"
-              nickLabel="اسم المستخدم"
-            />
-            {/* المساهمة مع العضو نفسه، قبل إضافته. */}
-            {lump && (
-              <input
-                dir="ltr"
-                inputMode="decimal"
-                data-testid="team-new-share"
-                value={newShare}
-                placeholder={t('المساهمة')}
-                aria-label={t('المساهمة')}
-                onChange={(e) => setNewShare(e.target.value)}
-                className={cn(inputClass, 'bg-white')}
-              />
-            )}
-            <label className="flex items-center gap-2 text-[12px] font-bold text-body">
-              <input
-                type="checkbox"
-                data-testid="team-save-person"
-                checked={savePerson}
-                onChange={(e) => setSavePerson(e.target.checked)}
-                className="size-4 accent-[#0E7161]"
-              />
-              {t('حفظ العضو في الأشخاص لمشاركته لاحقًا')}
-            </label>
-            <button
-              type="button"
-              data-testid="team-add-button"
-              onClick={() => {
-                if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
-                if (needsTotal) return setError('أدخل المساهمة أولًا')
-                addInline()
-              }}
-              className="flex h-11 w-full items-center justify-center gap-1.5 rounded-field bg-[#E3E7E6] text-[13.5px] font-extrabold text-title hover:bg-[#D8DDDC]"
-            >
-              <Plus className="size-4" />
-              {t('إضافة عضو آخر')}
-            </button>
-          </div>
+          {renderMemberAdd(needsCollect, needsTotal)}
         </div>
       )
     }
