@@ -7,7 +7,16 @@ import { useSession } from '@/lib/session'
 import { useStore, type Entry } from '@/lib/data'
 import { POT, hasBudget, iAmManager, memberNames, remaining, withoutFnd } from '@/lib/shared'
 import { publicName as publicNameOf } from '@/lib/requestsWrite'
-import { EXPENSE_CATEGORIES, EXPENSE_METHODS, SharedError, activeOn, addSharedExpense, myMemberName, needsApproval, parseMoney } from '@/lib/sharedWrite'
+import {
+  EXPENSE_CATEGORIES,
+  EXPENSE_METHODS,
+  SharedError,
+  activeOn,
+  addSharedExpense,
+  myMemberName,
+  needsApproval,
+  parseMoney,
+} from '@/lib/sharedWrite'
 import { Sheet } from './ui'
 import { exchangeRate, rateText as rateTextOf } from '@/lib/exchangeRates'
 import { Confirm } from './Confirm'
@@ -20,7 +29,24 @@ import { FileError, uploadDeviceFile } from '@/lib/files'
   والمشاركون ونصيب كل منهم لحظيًا.
 */
 
-const CURRENCIES = ['جنيه سوداني', 'جنيه مصري', 'درهم', 'دولار', 'دينار أردني', 'دينار بحريني', 'دينار', 'روبية باكستانية', 'روبية هندية', 'ريال', 'ريال عماني', 'ريال قطري', 'ليرة سورية', 'ليرة لبنانية', 'يوان صيني', 'يورو']
+const CURRENCIES = [
+  'جنيه سوداني',
+  'جنيه مصري',
+  'درهم',
+  'دولار',
+  'دينار أردني',
+  'دينار بحريني',
+  'دينار',
+  'روبية باكستانية',
+  'روبية هندية',
+  'ريال',
+  'ريال عماني',
+  'ريال قطري',
+  'ليرة سورية',
+  'ليرة لبنانية',
+  'يوان صيني',
+  'يورو',
+]
 
 const inputClass =
   'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
@@ -29,7 +55,9 @@ const fmt = (v: number) => v.toFixed(Math.abs(v) % 1 === 0 ? 0 : 2)
 const dmy = (d: Date) => `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`
 function toInput(v: string) {
   const p = v.split('/').map((x) => parseInt(x, 10))
-  return p.length === 3 && !p.some(Number.isNaN) ? `${p[2]}-${String(p[1]).padStart(2, '0')}-${String(p[0]).padStart(2, '0')}` : ''
+  return p.length === 3 && !p.some(Number.isNaN)
+    ? `${p[2]}-${String(p[1]).padStart(2, '0')}-${String(p[0]).padStart(2, '0')}`
+    : ''
 }
 function fromInput(v: string) {
   const [y, m, d] = v.split('-').map((x) => parseInt(x, 10))
@@ -51,7 +79,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
   const payers = [...(budget ? [POT] : []), ...members]
   const manager = iAmManager(details, me, myNames)
   const mine = myMemberName(details, me, myNames)
-  const initialPayer = manager && budget ? POT : mine && payers.includes(mine) ? mine : payers[0] ?? ''
+  const initialPayer = manager && budget ? POT : mine && payers.includes(mine) ? mine : (payers[0] ?? '')
 
   const [name, setName] = useState('')
   const [category, setCategory] = useState('')
@@ -63,7 +91,9 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
   const [rateLoading, setRateLoading] = useState(false)
   const [method, setMethod] = useState('بالتساوي')
   const [date, setDate] = useState(dmy(new Date()))
-  const [included, setIncluded] = useState<Set<string>>(() => new Set(members.filter((m) => activeOn(details, m, new Date()))))
+  const [included, setIncluded] = useState<Set<string>>(
+    () => new Set(members.filter((m) => activeOn(details, m, new Date()))),
+  )
   const [inputs, setInputs] = useState<Record<string, string>>({})
   const [error, setError] = useState('')
   const [confirming, setConfirming] = useState(false)
@@ -98,7 +128,10 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
     }
     if (method === 'بالمبلغ المحدد') {
       const ok = amount > 0 && Math.abs(sum - amount) < 0.01
-      return [ok ? `${t('المبالغ تساوي إجمالي المصروف')} ✓` : `${t('مجموع المبالغ')} ${fmt(sum)} / ${fmt(amount)} ${t(cur)}`, ok]
+      return [
+        ok ? `${t('المبالغ تساوي إجمالي المصروف')} ✓` : `${t('مجموع المبالغ')} ${fmt(sum)} / ${fmt(amount)} ${t(cur)}`,
+        ok,
+      ]
     }
     if (method === 'بالحصص') {
       const ok = list.every((n) => input(n) > 0)
@@ -128,17 +161,18 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
 
   function ask() {
     // اسم المصروف وفئته اختياريان؛ المبلغ وحده إلزامي (ملف المالك).
-    const problem = amount <= 0
-          ? 'اكتب مبلغ المصروف'
-          : !payer
-            ? 'اختر من دفع المصروف'
-            : !split[1]
-              ? split[0]
-              : foreign && rate <= 0
-                ? 'اكتب سعر الصرف'
-                : payer === POT && (foreign ? amount * rate : amount) > remaining(details) + 0.01
-                  ? `${t('المتبقي في الميزانية')} ${fmt(remaining(details))} ${t(currency)} — ${t('اختر من دفع الفرق أو أضف ميزانية إضافية')}`
-                  : ''
+    const problem =
+      amount <= 0
+        ? 'اكتب مبلغ المصروف'
+        : !payer
+          ? 'اختر من دفع المصروف'
+          : !split[1]
+            ? split[0]
+            : foreign && rate <= 0
+              ? 'اكتب سعر الصرف'
+              : payer === POT && (foreign ? amount * rate : amount) > remaining(details) + 0.01
+                ? `${t('المتبقي في الميزانية')} ${fmt(remaining(details))} ${t(currency)} — ${t('اختر من دفع الفرق أو أضف ميزانية إضافية')}`
+                : ''
     setError(problem)
     if (!problem) {
       setSaveError('')
@@ -176,7 +210,9 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
       setConfirming(false)
       onDone(status === 'معتمد' ? 'تم حفظ المصروف' : 'تم حفظ المصروف — أُرسل لموافقة المسؤول')
     } catch (e) {
-      setSaveError(e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setSaveError(
+        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+      )
     } finally {
       setBusy(false)
     }
@@ -214,7 +250,12 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('التصنيف الفرعي')}</span>
-          <select value={sub} onChange={(e) => setSub(e.target.value)} disabled={!EXPENSE_CATEGORIES[category]?.length} className={cn(inputClass, 'disabled:opacity-50')}>
+          <select
+            value={sub}
+            onChange={(e) => setSub(e.target.value)}
+            disabled={!EXPENSE_CATEGORIES[category]?.length}
+            className={cn(inputClass, 'disabled:opacity-50')}
+          >
             <option value="">{t('بدون')}</option>
             {(EXPENSE_CATEGORIES[category] ?? []).map((c) => (
               <option key={c} value={c}>
@@ -235,7 +276,13 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('المبلغ')}</span>
-          <input dir="ltr" inputMode="decimal" value={amountText} onChange={(e) => setAmountText(e.target.value)} className={inputClass} />
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={amountText}
+            onChange={(e) => setAmountText(e.target.value)}
+            className={inputClass}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('عملة المصروف')}</span>
@@ -268,9 +315,19 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
             <span className="text-[12px] font-bold text-sub">
               1 {t(cur)} = ? {t(currency)}
             </span>
-            <input dir="ltr" inputMode="decimal" value={rateText} onChange={(e) => setRateText(e.target.value)} className={inputClass} />
+            <input
+              dir="ltr"
+              inputMode="decimal"
+              value={rateText}
+              onChange={(e) => setRateText(e.target.value)}
+              className={inputClass}
+            />
             <span className="text-[11px] text-muted">
-              {rateLoading ? t('جارٍ جلب سعر الصرف…') : rate > 0 ? `${t('يعادل')} ${fmt(amount * rate)} ${t(currency)}` : t('اكتب سعر الصرف ليُحسب ما يعادله بعملة الالتزام')}
+              {rateLoading
+                ? t('جارٍ جلب سعر الصرف…')
+                : rate > 0
+                  ? `${t('يعادل')} ${fmt(amount * rate)} ${t(currency)}`
+                  : t('اكتب سعر الصرف ليُحسب ما يعادله بعملة الالتزام')}
             </span>
           </label>
         )}
@@ -331,7 +388,9 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
       <div className="mt-3">
         <ReceiptPicker file={file} onChange={setFile} label="إرفاق فاتورة / إيصال" />
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={ask}
@@ -352,7 +411,19 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
   )
 }
 
-export function ExpenseForm({ open, entry, currency, onClose, onDone }: { open: boolean; entry: Entry; currency: string; onClose: () => void; onDone: (message: string) => void }) {
+export function ExpenseForm({
+  open,
+  entry,
+  currency,
+  onClose,
+  onDone,
+}: {
+  open: boolean
+  entry: Entry
+  currency: string
+  onClose: () => void
+  onDone: (message: string) => void
+}) {
   return (
     <Sheet open={open} onClose={onClose}>
       {open && <Body entry={entry} currency={currency} onDone={onDone} />}

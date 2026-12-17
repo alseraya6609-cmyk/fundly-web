@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Loader2, Paperclip, Plus, X } from 'lucide-react'
+import {
+  CalendarDays,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Loader2,
+  Paperclip,
+  Plus,
+  X,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { revealField } from '@/lib/reveal'
 import { cn } from '@/lib/format'
@@ -136,7 +146,12 @@ function FieldInput({
           }}
           className={cn('relative h-7 w-12 rounded-full transition-colors', on ? 'bg-brand-mid' : 'bg-hairline')}
         >
-          <span className={cn('absolute top-1 size-5 rounded-full bg-white shadow transition-all', on ? 'start-6' : 'start-1')} />
+          <span
+            className={cn(
+              'absolute top-1 size-5 rounded-full bg-white shadow transition-all',
+              on ? 'start-6' : 'start-1',
+            )}
+          />
         </button>
       </div>
     )
@@ -215,10 +230,20 @@ function FieldInput({
     const needsCustom = [ADD_OTHER, CUSTOM, LEAD_HOURS, LEAD_DAYS, 'أخرى'].includes(value)
     const reminder = ['تذكيرات', 'تذكير', 'التذكيرات'].includes(field.label)
     const placeholder =
-      value === LEAD_HOURS ? 'كم ساعة قبل الموعد؟' : reminder || value === LEAD_DAYS ? 'كم يومًا قبل الموعد؟' : value === 'أخرى' ? `${t('اكتب')} ${t(field.display || field.label)}` : t(field.display || field.label)
+      value === LEAD_HOURS
+        ? 'كم ساعة قبل الموعد؟'
+        : reminder || value === LEAD_DAYS
+          ? 'كم يومًا قبل الموعد؟'
+          : value === 'أخرى'
+            ? `${t('اكتب')} ${t(field.display || field.label)}`
+            : t(field.display || field.label)
     return (
       <Label field={field}>
-        <select value={options.includes(value) ? value : ''} onChange={(e) => set(field.label, e.target.value)} className={inputClass}>
+        <select
+          value={options.includes(value) ? value : ''}
+          onChange={(e) => set(field.label, e.target.value)}
+          className={inputClass}
+        >
           <option value="">{field.hint ? t(field.hint) : t('اختر')}</option>
           {options.map((o) => (
             <option key={o} value={o}>
@@ -256,7 +281,12 @@ function FieldInput({
   if (field.kind === 'date') {
     return (
       <Label field={field}>
-        <input type="date" value={toInputDate(value)} onChange={(e) => set(field.label, fromInputDate(e.target.value))} className={inputClass} />
+        <input
+          type="date"
+          value={toInputDate(value)}
+          onChange={(e) => set(field.label, fromInputDate(e.target.value))}
+          className={inputClass}
+        />
       </Label>
     )
   }
@@ -274,7 +304,13 @@ function FieldInput({
     return (
       <Label field={field}>
         <span className="relative block">
-          <input dir="auto" value={value} placeholder={field.hint ? t(field.hint) : undefined} onChange={(e) => set(field.label, e.target.value)} className={cn(inputClass, 'pe-11')} />
+          <input
+            dir="auto"
+            value={value}
+            placeholder={field.hint ? t(field.hint) : undefined}
+            onChange={(e) => set(field.label, e.target.value)}
+            className={cn(inputClass, 'pe-11')}
+          />
           <GeoFieldButton filled={!!value.trim()} onValue={(v) => set(field.label, v)} />
         </span>
       </Label>
@@ -323,7 +359,15 @@ function useFndName(raw: string, me: string, onName: (name: string) => void) {
 
 /** الدين: الرقم التعريفي أو اسم المستخدم للطرف الآخر (اختياري) — يجلب اسمه
     إلى «الطرف الآخر» إن كان فارغًا، و«جلب من الأفراد» يكتب الاسم والرقم. */
-function DebtIdField({ field, values, set }: { field: FormField; values: Values; set: (l: string, v: string) => void }) {
+function DebtIdField({
+  field,
+  values,
+  set,
+}: {
+  field: FormField
+  values: Values
+  set: (l: string, v: string) => void
+}) {
   const value = values[field.label] ?? ''
   const nameRef = useRef(values['اسم الجهة'] ?? '')
   nameRef.current = values['اسم الجهة'] ?? ''
@@ -339,7 +383,12 @@ function DebtIdField({ field, values, set }: { field: FormField; values: Values;
           if (!nameRef.current.trim()) set('اسم الجهة', name)
         }}
       />
-      <button type="button" data-testid="debt-party-people" onClick={() => setPicking(true)} className="h-10 self-start rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand">
+      <button
+        type="button"
+        data-testid="debt-party-people"
+        onClick={() => setPicking(true)}
+        className="h-10 self-start rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand"
+      >
         {t('جلب من الأفراد')}
       </button>
       <PeoplePickSheet
@@ -355,7 +404,15 @@ function DebtIdField({ field, values, set }: { field: FormField; values: Values;
 }
 
 /** العهدة: المستلم برقمه التعريفي واسمه، واعتماد المصروفات (التطبيق: اسم المستلم). */
-function CustodyRecipient({ values, set, me }: { values: Values; set: (l: string, v: string) => void; me: { fnd: string; name: string } }) {
+function CustodyRecipient({
+  values,
+  set,
+  me,
+}: {
+  values: Values
+  set: (l: string, v: string) => void
+  me: { fnd: string; name: string }
+}) {
   const { t } = useI18n()
   const id = values[CUSTODY_ID_LABEL] ?? ''
   const found = useFndName(id, me.fnd, (name) => set('اسم المستلم', name))
@@ -376,25 +433,42 @@ function CustodyRecipient({ values, set, me }: { values: Values; set: (l: string
         nickLabel="اسم المستخدم"
       />
       {/* اسم صاحب الرقم يظهر تحت الخانتين؛ رقم جديد بلا اسم: يُكتب مرة. */}
-      {found ? null : (
-        isValidFnd(normalizeFnd(id)) && (
-          <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">
-              {t('اسم المستلم')}
-              <span className="text-danger"> *</span>
-            </span>
-            <input dir="auto" value={values['اسم المستلم'] ?? ''} placeholder={t('رقم جديد — اكتب اسمه مرة واحدة')} onChange={(e) => set('اسم المستلم', e.target.value)} className={inputClass} />
-          </label>
-        )
-      )}
+      {found
+        ? null
+        : isValidFnd(normalizeFnd(id)) && (
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-bold text-sub">
+                {t('اسم المستلم')}
+                <span className="text-danger"> *</span>
+              </span>
+              <input
+                dir="auto"
+                value={values['اسم المستلم'] ?? ''}
+                placeholder={t('رقم جديد — اكتب اسمه مرة واحدة')}
+                onChange={(e) => set('اسم المستلم', e.target.value)}
+                className={inputClass}
+              />
+            </label>
+          )}
       <p className="text-[11px] leading-relaxed text-muted">
-        {t('يُربط المستلم بالعهدة المالية برقمه التعريفي ويصله طلب قبول. يظهر اسمه فقط — لا يُشارك رقم هاتفه ولا عنوانه إلا بموافقته.')}
+        {t(
+          'يُربط المستلم بالعهدة المالية برقمه التعريفي ويصله طلب قبول. يظهر اسمه فقط — لا يُشارك رقم هاتفه ولا عنوانه إلا بموافقته.',
+        )}
       </p>
-      <div className={cn('flex items-center gap-3 rounded-inner border px-3 py-2', approval ? 'border-brand-mid bg-brand-soft' : 'border-hairline bg-white')}>
+      <div
+        className={cn(
+          'flex items-center gap-3 rounded-inner border px-3 py-2',
+          approval ? 'border-brand-mid bg-brand-soft' : 'border-hairline bg-white',
+        )}
+      >
         <div className="flex-1">
           <p className="text-[12.5px] font-extrabold text-title">{t('يحتاج المصروف موافقة صاحب العهدة لاعتماده')}</p>
           <p className="text-[11px] leading-relaxed text-sub">
-            {t(approval ? 'كل مصروف يرسله المستلم يصلك لتعتمده أو ترفضه، ولا يُخصم من العهدة قبل اعتماده.' : 'مصروفات المستلم تُخصم من العهدة مباشرة بلا موافقة.')}
+            {t(
+              approval
+                ? 'كل مصروف يرسله المستلم يصلك لتعتمده أو ترفضه، ولا يُخصم من العهدة قبل اعتماده.'
+                : 'مصروفات المستلم تُخصم من العهدة مباشرة بلا موافقة.',
+            )}
           </p>
         </div>
         <button
@@ -402,9 +476,17 @@ function CustodyRecipient({ values, set, me }: { values: Values; set: (l: string
           role="switch"
           aria-checked={approval}
           onClick={() => set(CUSTODY_APPROVAL_LABEL, approval ? CUSTODY_APPROVAL_NONE : CUSTODY_APPROVAL_REQUIRED)}
-          className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors', approval ? 'bg-brand-mid' : 'bg-hairline')}
+          className={cn(
+            'relative h-7 w-12 shrink-0 rounded-full transition-colors',
+            approval ? 'bg-brand-mid' : 'bg-hairline',
+          )}
         >
-          <span className={cn('absolute top-1 size-5 rounded-full bg-white shadow transition-all', approval ? 'start-6' : 'start-1')} />
+          <span
+            className={cn(
+              'absolute top-1 size-5 rounded-full bg-white shadow transition-all',
+              approval ? 'start-6' : 'start-1',
+            )}
+          />
         </button>
       </div>
     </div>
@@ -432,7 +514,9 @@ function InstallmentsTable({
     next[i].date = value
     const picked = parseDmy(value)
     // الخانات الفارغة بعده تُملأ شهريًا ويمكن تغيير أي منها.
-    if (picked) for (let j = i + 1; j < next.length; j++) if (!next[j].date.trim()) next[j].date = dmyOf(addMonthsClamped(picked, j - i))
+    if (picked)
+      for (let j = i + 1; j < next.length; j++)
+        if (!next[j].date.trim()) next[j].date = dmyOf(addMonthsClamped(picked, j - i))
     onChange(next, false)
   }
   return (
@@ -444,9 +528,17 @@ function InstallmentsTable({
           role="switch"
           aria-checked={equalSplit}
           onClick={() => onToggle(!equalSplit)}
-          className={cn('relative h-7 w-12 rounded-full transition-colors', equalSplit ? 'bg-brand-mid' : 'bg-hairline')}
+          className={cn(
+            'relative h-7 w-12 rounded-full transition-colors',
+            equalSplit ? 'bg-brand-mid' : 'bg-hairline',
+          )}
         >
-          <span className={cn('absolute top-1 size-5 rounded-full bg-white shadow transition-all', equalSplit ? 'start-6' : 'start-1')} />
+          <span
+            className={cn(
+              'absolute top-1 size-5 rounded-full bg-white shadow transition-all',
+              equalSplit ? 'start-6' : 'start-1',
+            )}
+          />
         </button>
       </div>
       {rows.map((r, i) => (
@@ -455,7 +547,13 @@ function InstallmentsTable({
             <CalendarDays className="size-3.5" />
             {t('القسط')} {i + 1}
           </span>
-          <input type="date" aria-label={`${t('تاريخ القسط')} ${i + 1}`} value={toInputDate(r.date)} onChange={(e) => setDate(i, fromInputDate(e.target.value))} className={inputClass} />
+          <input
+            type="date"
+            aria-label={`${t('تاريخ القسط')} ${i + 1}`}
+            value={toInputDate(r.date)}
+            onChange={(e) => setDate(i, fromInputDate(e.target.value))}
+            className={inputClass}
+          />
           <div className="relative w-full">
             <input
               dir="ltr"
@@ -469,7 +567,9 @@ function InstallmentsTable({
               }}
               className={cn(inputClass, 'pr-14')}
             />
-            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] font-bold text-muted">{t(unit)}</span>
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[11px] font-bold text-muted">
+              {t(unit)}
+            </span>
           </div>
         </div>
       ))}
@@ -512,9 +612,10 @@ function FormBody({
     // القيم المعبّأة مسبقًا (من تفاصيل فرد) لحقول النموذج وحدها.
     if (!entry && prefill) for (const [k, v] of Object.entries(prefill)) if (k in init.values) init.values[k] = v
     // «مقدم الطلب» في الدين الجديد: الاسم الظاهر للآخرين، ويُعدَّل.
-    if (!entry && REQUESTER_LABEL in init.values && !init.values[REQUESTER_LABEL]) init.values[REQUESTER_LABEL] = me.name
+    if (!entry && REQUESTER_LABEL in init.values && !init.values[REQUESTER_LABEL])
+      init.values[REQUESTER_LABEL] = me.name
     return init
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, entry, copyFrom, newCourse, currency, prefill])
   const [values, setValues] = useState<Values>(start.values)
   const [custom, setCustomState] = useState<Values>(start.custom)
@@ -592,34 +693,36 @@ function FormBody({
   const foldForm = FOLD_FORMS.has(form.label)
   const mainFields = foldForm ? fields.filter((f) => f.isPrimary) : fields
   const extraFields = foldForm ? fields.filter((f) => !f.isPrimary) : []
-  const extraFilled = extraFields.filter((f) => !['', 'بلا تذكير', 'لا'].includes((values[f.label] ?? '').trim())).length
+  const extraFilled = extraFields.filter(
+    (f) => !['', 'بلا تذكير', 'لا'].includes((values[f.label] ?? '').trim()),
+  ).length
 
   const renderField = (field: FormField) =>
-          form.label === 'عهدة مالية' && field.label === 'اسم المستلم' ? (
-            <CustodyRecipient key={field.label} values={values} set={set} me={me} />
-          ) : field.label === DEBT_ID_LABEL ? (
-            <DebtIdField key={field.label} field={field} values={values} set={set} />
-          ) : (
-            <span key={field.label} className="contents">
-              <FieldInput form={form} field={field} values={values} custom={custom} set={set} setCustom={setCustom} />
-              {isInstallment && field.label === 'عدد الأقساط' && (
-                <InstallmentsTable
-                  rows={installments}
-                  equalSplit={equalSplit}
-                  unit={(values['العملة'] ?? '').trim() || currency}
-                  onToggle={(on) => {
-                    // إيقاف التقسيم يُبقي المبالغ الظاهرة لتعديلها.
-                    if (!on) setInstStore((all) => [...installments, ...all.slice(installments.length)])
-                    setEqualSplit(on)
-                  }}
-                  onChange={(rows, manual) => {
-                    setInstStore((all) => [...rows, ...all.slice(rows.length)])
-                    if (manual) setEqualSplit(false)
-                  }}
-                />
-              )}
-            </span>
-          )
+    form.label === 'عهدة مالية' && field.label === 'اسم المستلم' ? (
+      <CustodyRecipient key={field.label} values={values} set={set} me={me} />
+    ) : field.label === DEBT_ID_LABEL ? (
+      <DebtIdField key={field.label} field={field} values={values} set={set} />
+    ) : (
+      <span key={field.label} className="contents">
+        <FieldInput form={form} field={field} values={values} custom={custom} set={set} setCustom={setCustom} />
+        {isInstallment && field.label === 'عدد الأقساط' && (
+          <InstallmentsTable
+            rows={installments}
+            equalSplit={equalSplit}
+            unit={(values['العملة'] ?? '').trim() || currency}
+            onToggle={(on) => {
+              // إيقاف التقسيم يُبقي المبالغ الظاهرة لتعديلها.
+              if (!on) setInstStore((all) => [...installments, ...all.slice(installments.length)])
+              setEqualSplit(on)
+            }}
+            onChange={(rows, manual) => {
+              setInstStore((all) => [...rows, ...all.slice(rows.length)])
+              if (manual) setEqualSplit(false)
+            }}
+          />
+        )}
+      </span>
+    )
 
   return (
     <div>
@@ -663,7 +766,10 @@ function FormBody({
           />
         ))}
         {(file || entry?.attachment_url) && (
-          <label data-testid="add-extra-attachment" className="col-span-2 flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-field text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+          <label
+            data-testid="add-extra-attachment"
+            className="col-span-2 flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-field text-[13px] font-extrabold text-brand hover:bg-brand-soft"
+          >
             <Plus className="size-4" />
             {t('إضافة مرفق آخر')}
             <input
@@ -710,30 +816,40 @@ function FormBody({
       >
         {t(entry ? 'حفظ التعديل' : 'حفظ')}
       </button>
-        <Confirm
-          open={confirming}
-          title={entry && newCourse ? (isCustody ? 'بدء عهدة جديدة' : 'بدء كورس جديد') : entry ? 'تأكيد التعديل' : 'تأكيد الحفظ'}
-          message={t(
-            entry && newCourse
-              ? isCustody
-                ? 'ستبدأ عهدة جديدة، وتُحفظ الحالية بكل معلوماتها في السجل. هل تريد المتابعة؟'
-                : 'سيبدأ كورس جديد ويُنقل الحالي إلى السجل. هل تريد المتابعة؟'
-              : entry
-                ? 'هل تريد حفظ التعديل؟'
-                : 'هل تريد حفظ البيانات؟',
-          )}
-          busy={busy}
-          error={saveError}
-          onConfirm={() => save()}
-          onCancel={() => setConfirming(false)}
-        />
+      <Confirm
+        open={confirming}
+        title={
+          entry && newCourse
+            ? isCustody
+              ? 'بدء عهدة جديدة'
+              : 'بدء كورس جديد'
+            : entry
+              ? 'تأكيد التعديل'
+              : 'تأكيد الحفظ'
+        }
+        message={t(
+          entry && newCourse
+            ? isCustody
+              ? 'ستبدأ عهدة جديدة، وتُحفظ الحالية بكل معلوماتها في السجل. هل تريد المتابعة؟'
+              : 'سيبدأ كورس جديد ويُنقل الحالي إلى السجل. هل تريد المتابعة؟'
+            : entry
+              ? 'هل تريد حفظ التعديل؟'
+              : 'هل تريد حفظ البيانات؟',
+        )}
+        busy={busy}
+        error={saveError}
+        onConfirm={() => save()}
+        onCancel={() => setConfirming(false)}
+      />
     </div>
   )
 }
 
 const isoOfDmy = (value: string) => {
   const d = parseDmy(value)
-  return d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : ''
+  return d
+    ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    : ''
 }
 const dmyOfIso = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number)
@@ -758,7 +874,8 @@ function LegacyForm({ entry, onDone }: { entry: Entry; onDone: (message: string)
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState('')
   const statuses = LEGACY_STATUSES.includes(v.status) ? LEGACY_STATUSES : [v.status, ...LEGACY_STATUSES]
-  const input = 'h-11 w-full rounded-field bg-field px-3 text-[13px] text-title outline-none ring-1 ring-line focus:ring-2 focus:ring-gold'
+  const input =
+    'h-11 w-full rounded-field bg-field px-3 text-[13px] text-title outline-none ring-1 ring-line focus:ring-2 focus:ring-gold'
 
   async function save() {
     setBusy(true)
@@ -786,11 +903,22 @@ function LegacyForm({ entry, onDone }: { entry: Entry; onDone: (message: string)
         </label>
         <label className="block">
           <span className="mb-1 block text-[12px] font-bold text-body">{t('المبلغ')}</span>
-          <input inputMode="decimal" dir="ltr" value={v.amount} onChange={(e) => setV({ ...v, amount: e.target.value })} className={input} />
+          <input
+            inputMode="decimal"
+            dir="ltr"
+            value={v.amount}
+            onChange={(e) => setV({ ...v, amount: e.target.value })}
+            className={input}
+          />
         </label>
         <label className="block">
           <span className="mb-1 block text-[12px] font-bold text-body">{t('تاريخ الاستحقاق')}</span>
-          <input type="date" value={isoOfDmy(v.dueDate)} onChange={(e) => setV({ ...v, dueDate: dmyOfIso(e.target.value) })} className={input} />
+          <input
+            type="date"
+            value={isoOfDmy(v.dueDate)}
+            onChange={(e) => setV({ ...v, dueDate: dmyOfIso(e.target.value) })}
+            className={input}
+          />
         </label>
         <label className="col-span-2 block">
           <span className="mb-1 block text-[12px] font-bold text-body">{t('الحالة')}</span>
@@ -802,7 +930,9 @@ function LegacyForm({ entry, onDone }: { entry: Entry; onDone: (message: string)
             ))}
           </select>
         </label>
-        {keys.length > 0 && <p className="col-span-2 mt-1 text-[13px] font-extrabold text-title">{t('بيانات الالتزام')}</p>}
+        {keys.length > 0 && (
+          <p className="col-span-2 mt-1 text-[13px] font-extrabold text-title">{t('بيانات الالتزام')}</p>
+        )}
         {keys.map((k) => (
           <label key={k} className="col-span-2 block">
             <span className="mb-1 block text-[12px] font-bold text-body">{t(k)}</span>
@@ -815,12 +945,19 @@ function LegacyForm({ entry, onDone }: { entry: Entry; onDone: (message: string)
                 className="w-full rounded-field bg-field px-3 py-2 text-[13px] text-title outline-none ring-1 ring-line focus:ring-2 focus:ring-gold"
               />
             ) : (
-              <input dir="auto" value={v.details[k]} onChange={(e) => setV({ ...v, details: { ...v.details, [k]: e.target.value } })} className={input} />
+              <input
+                dir="auto"
+                value={v.details[k]}
+                onChange={(e) => setV({ ...v, details: { ...v.details, [k]: e.target.value } })}
+                className={input}
+              />
             )}
           </label>
         ))}
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -891,7 +1028,11 @@ export function PersonalEditor({
       ) : form ? (
         <>
           {!entry && !startType && (
-            <button type="button" onClick={() => setType(null)} className="mb-2 flex items-center gap-1 text-[12px] font-bold text-brand">
+            <button
+              type="button"
+              onClick={() => setType(null)}
+              className="mb-2 flex items-center gap-1 text-[12px] font-bold text-brand"
+            >
               <Back className="size-4" />
               {t('اختر نوعًا آخر')}
             </button>

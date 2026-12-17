@@ -15,7 +15,15 @@ import { Confirm } from './Confirm'
 
 const DELEGATED_COLOR = '#6A4C93'
 
-export function DelegationCard({ asset, delegation, onWithdrawn }: { asset: Asset; delegation: DelegatedAsset; onWithdrawn: (message: string) => void }) {
+export function DelegationCard({
+  asset,
+  delegation,
+  onWithdrawn,
+}: {
+  asset: Asset
+  delegation: DelegatedAsset
+  onWithdrawn: (message: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [asking, setAsking] = useState(false)
@@ -41,7 +49,10 @@ export function DelegationCard({ asset, delegation, onWithdrawn }: { asset: Asse
   }
 
   return (
-    <div className="mt-4 rounded-inner border px-4 py-3" style={{ borderColor: `${DELEGATED_COLOR}55`, background: `${DELEGATED_COLOR}0D` }}>
+    <div
+      className="mt-4 rounded-inner border px-4 py-3"
+      style={{ borderColor: `${DELEGATED_COLOR}55`, background: `${DELEGATED_COLOR}0D` }}
+    >
       <p className="flex items-center gap-1.5 text-[14px] font-black" style={{ color: DELEGATED_COLOR }}>
         <ShieldCheck className="size-4" />
         {t('صلاحيات التفويض')}

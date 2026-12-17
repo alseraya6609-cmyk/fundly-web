@@ -27,13 +27,23 @@ export function Confirm({
   const { t } = useI18n()
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" onClick={busy ? undefined : onCancel}>
-      <div role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
+    <div
+      className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4"
+      onClick={busy ? undefined : onCancel}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
+      >
         <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
         <p dir="auto" className="mt-2 text-[13px] leading-relaxed text-sub">
           {message}
         </p>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <div className="mt-5 flex gap-2">
           <button
             type="button"

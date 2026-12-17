@@ -3,7 +3,14 @@ import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { openFile, useAssetEntries, useCurrency, useStore } from '@/lib/data'
 import { signatureStrokes, type Lease, type Row } from '@/lib/lease'
-import { buildLeaseHtml, isImageFile, isInvestorLease, isVehicleLease, leaseAttachments, type LeaseAttachment } from '@/lib/leasePdf'
+import {
+  buildLeaseHtml,
+  isImageFile,
+  isInvestorLease,
+  isVehicleLease,
+  leaseAttachments,
+  type LeaseAttachment,
+} from '@/lib/leasePdf'
 import { HtmlPreview } from './RecordShare'
 
 /*
@@ -47,7 +54,13 @@ export function useLeasePrint(): { open: (job: Job) => void; ui: ReactNode } {
     setAttachments(list)
     let cancelled = false
     void (async () => {
-      const withUrls = await Promise.all(list.map(async (a) => (a.path && isImageFile(a.path) ? { ...a, url: (await openFile({ localPath: a.path }).catch(() => null)) ?? undefined } : a)))
+      const withUrls = await Promise.all(
+        list.map(async (a) =>
+          a.path && isImageFile(a.path)
+            ? { ...a, url: (await openFile({ localPath: a.path }).catch(() => null)) ?? undefined }
+            : a,
+        ),
+      )
       if (!cancelled) setAttachments(withUrls)
     })()
     return () => {

@@ -1,6 +1,18 @@
 import { useMemo } from 'react'
 import { useSession } from './session'
-import { answerOf, isActive, isEnded, isIncoming, mainScopeOf, ownerNameOf, subScopesOf, targetsOf, useDelegations, fndOf, type Delegation } from './delegations'
+import {
+  answerOf,
+  isActive,
+  isEnded,
+  isIncoming,
+  mainScopeOf,
+  ownerNameOf,
+  subScopesOf,
+  targetsOf,
+  useDelegations,
+  fndOf,
+  type Delegation,
+} from './delegations'
 import type { Asset } from './data'
 
 /*
@@ -51,7 +63,8 @@ export function useOutgoingDelegations(assets: Asset[] | undefined, isDelegatedT
           // قسم داخل العقار: العقار يُوسم «فوّضت غيري بإدارته».
           else if (t.kind === 'section') {
             const cut = t.id.indexOf('#')
-            if (cut > 0) add(t.id.slice(0, cut), { delegateName: name, wholeAsset: false, unitRefs: new Set(), pending })
+            if (cut > 0)
+              add(t.id.slice(0, cut), { delegateName: name, wholeAsset: false, unitRefs: new Set(), pending })
           } else if (t.kind === 'unit') {
             const cut = t.id.indexOf('#')
             if (cut <= 0) continue
@@ -104,7 +117,12 @@ function allowsUnit(o: Outgoing, number: string, name: string, index: number) {
 }
 
 /** وسم الوحدة: فُوِّضت بعينها (لا العقار كاملًا). */
-export function unitOutgoingBadge(list: Outgoing[] | undefined, number: string, name: string, index: number): string | null {
+export function unitOutgoingBadge(
+  list: Outgoing[] | undefined,
+  number: string,
+  name: string,
+  index: number,
+): string | null {
   const own = (list ?? []).filter((o) => !o.wholeAsset && allowsUnit(o, number, name, index))
   if (!own.length) return null
   return own.every((o) => o.pending) ? OUTGOING_PENDING_LABEL : OUTGOING_LABEL

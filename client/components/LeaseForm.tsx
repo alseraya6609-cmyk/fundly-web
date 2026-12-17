@@ -1,18 +1,54 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Bell, Ship, Printer, Calculator, Car, CheckSquare, Edit3, FileText, Landmark, Loader2, Pencil, Plus, Shield, Square, Trash2, User, Users, Wand2, X, ListChecks } from 'lucide-react'
+import {
+  Bell,
+  Ship,
+  Printer,
+  Calculator,
+  Car,
+  CheckSquare,
+  Edit3,
+  FileText,
+  Landmark,
+  Loader2,
+  Pencil,
+  Plus,
+  Shield,
+  Square,
+  Trash2,
+  User,
+  Users,
+  Wand2,
+  X,
+  ListChecks,
+} from 'lucide-react'
 import { cn } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
 import { OtherSelect } from '@/components/OtherSelect'
 import { docDisplayName, useCurrency, usePeopleAll, useStore, type Asset, type UnitContract } from '@/lib/data'
 import { currentTerms, TERMS_KEY, termsKindFor } from '@/lib/contractTerms'
 import { usePageContracts } from '@/lib/delegatedAssets'
-import { ACTIVITY_UNIT_KEY, activityMetaFromLease, activityReminders, createActivityAsset, createBranchAsset, mergeActivityMeta } from '@/lib/activityWrite'
+import {
+  ACTIVITY_UNIT_KEY,
+  activityMetaFromLease,
+  activityReminders,
+  createActivityAsset,
+  createBranchAsset,
+  mergeActivityMeta,
+} from '@/lib/activityWrite'
 import { errorText, supabase } from '@/lib/supabase'
 import { AssetError } from '@/lib/assetWrite'
 import { VEHICLE_UNIT_KEY, setVehicleTenant, splitLogs } from '@/lib/vehicleWrite'
 import { discardDraftContract } from '@/lib/leaseActions'
-import { AREA_UNIT_KEY, INNER_FACILITIES_KEY, METER_FIELDS, setUnitStatus, setUnitsStatus, unitKey, type PropertyUnit } from '@/lib/propertyWrite'
+import {
+  AREA_UNIT_KEY,
+  INNER_FACILITIES_KEY,
+  METER_FIELDS,
+  setUnitStatus,
+  setUnitsStatus,
+  unitKey,
+  type PropertyUnit,
+} from '@/lib/propertyWrite'
 import {
   ACTIVITY_REMINDERS,
   ACTIVITY_REQUIRED,
@@ -106,7 +142,8 @@ const storeOf = (l: Lease, scope: Scope): Row => (scope === 'rep' ? l.representa
 function leaseMetaOf(asset: Asset, unit: PropertyUnit): Row {
   const meta: Row = {}
   for (const [k, v] of Object.entries(splitLogs(asset.logs_json).meta)) if (v.trim()) meta[k] = v.trim()
-  for (const key of ['نوع العين', 'رقم العقار', INNER_FACILITIES_KEY]) if ((unit.extras[key] ?? '').trim()) meta[key] = unit.extras[key]
+  for (const key of ['نوع العين', 'رقم العقار', INNER_FACILITIES_KEY])
+    if ((unit.extras[key] ?? '').trim()) meta[key] = unit.extras[key]
   if (unit.area.trim()) {
     meta['مساحة العين'] = unit.area.trim()
     meta[AREA_UNIT_KEY] = unit.extras[AREA_UNIT_KEY] ?? 'م²'
@@ -124,14 +161,32 @@ export type Renewal = { notes: string | null; start: Date; end: Date; oldNo: str
 /** vehicle: عقد تأجير المركبة (_openEquipContractForm) — بيانات المركبة مكان العقار وبلا ممثل، و«شروط التأجير». */
 export type VehicleMode = { fields: string[]; values: Row; meta: Row; vehicleClass: string; template?: string }
 
-type Mode = { multi?: { key: string; name: string }[]; activity?: { prefill?: string }; vehicle?: VehicleMode; document?: LeaseDocument }
+type Mode = {
+  multi?: { key: string; name: string }[]
+  activity?: { prefill?: string }
+  vehicle?: VehicleMode
+  document?: LeaseDocument
+}
 
 /** عقد من «قوالب المستندات» (saveAsDocument): يُحفظ مستندًا لا عقد وحدة، وعملته تُختار له. */
-export type LeaseDocument = { title: string; prefill: string; currencies: string[]; save: (lease: Lease, draft: boolean) => Promise<void> }
+export type LeaseDocument = {
+  title: string
+  prefill: string
+  currencies: string[]
+  save: (lease: Lease, draft: boolean) => Promise<void>
+}
 export const DOC_CURRENCY_KEY = 'العملة'
 
-function initialLease(asset: Asset | undefined, unit: PropertyUnit | undefined, existing: UnitContract | undefined, renewal: Renewal | undefined, mode: Mode): Lease {
-  const l = decodeLease(existing?.notes ?? renewal?.notes ?? mode.document?.prefill ?? mode.activity?.prefill ?? mode.vehicle?.template)
+function initialLease(
+  asset: Asset | undefined,
+  unit: PropertyUnit | undefined,
+  existing: UnitContract | undefined,
+  renewal: Renewal | undefined,
+  mode: Mode,
+): Lease {
+  const l = decodeLease(
+    existing?.notes ?? renewal?.notes ?? mode.document?.prefill ?? mode.activity?.prefill ?? mode.vehicle?.template,
+  )
   // التجديد: نسخة من السابق بلا تواريخه ورقمه وتوقيعه ودفعاته ورسومه.
   if (!existing && renewal) {
     const oldNo = (l.contract[K.newNo] ?? '').trim()
@@ -160,14 +215,17 @@ function initialLease(asset: Asset | undefined, unit: PropertyUnit | undefined, 
     }
   }
   if (existing) {
-    if (!(l.contract[K.value] ?? '') && Number(existing.annual_rent) > 0) l.contract[K.value] = Number(existing.annual_rent).toFixed(2)
-    if (!(l.contract[K.startDate] ?? '') && existing.start_date) l.contract[K.startDate] = existing.start_date.slice(0, 10)
+    if (!(l.contract[K.value] ?? '') && Number(existing.annual_rent) > 0)
+      l.contract[K.value] = Number(existing.annual_rent).toFixed(2)
+    if (!(l.contract[K.startDate] ?? '') && existing.start_date)
+      l.contract[K.startDate] = existing.start_date.slice(0, 10)
     if (!(l.contract[K.endDate] ?? '') && existing.end_date) l.contract[K.endDate] = existing.end_date.slice(0, 10)
     if (!(l.tenant[K.name] ?? '') && (existing.tenant_name ?? '')) l.tenant[K.name] = existing.tenant_name!
     if (!(l.tenant[K.phone] ?? '') && (existing.tenant_phone ?? '')) l.tenant[K.phone] = existing.tenant_phone!
   }
   // عقد جديد للعقار أو المركبة: تذكير نهاية العقد «قبل شهر» افتراضيًا.
-  if (!existing && !mode.activity && !(l.contract[K.leaseReminder] ?? '').trim()) l.contract[K.leaseReminder] = 'قبل شهر'
+  if (!existing && !mode.activity && !(l.contract[K.leaseReminder] ?? '').trim())
+    l.contract[K.leaseReminder] = 'قبل شهر'
   if (mode.vehicle) {
     l.contract[K.subject] = SUBJECT_VEHICLE
     delete l.contract[K.purpose]
@@ -176,7 +234,9 @@ function initialLease(asset: Asset | undefined, unit: PropertyUnit | undefined, 
   }
   if (mode.activity) {
     // التذكيران «قبل شهر» افتراضيًا في العقد الجديد.
-    if (!existing) for (const key of [K.leaseReminder, K.licenseReminder]) if (!(l.license[key] ?? '').trim()) l.license[key] = 'قبل شهر'
+    if (!existing)
+      for (const key of [K.leaseReminder, K.licenseReminder])
+        if (!(l.license[key] ?? '').trim()) l.license[key] = 'قبل شهر'
     return l
   }
   migrateMeters(l.property)
@@ -233,12 +293,25 @@ export function LeaseForm({
   const unitName = unit?.name ?? ((activity || vehicle) && asset ? asset.title : '')
   const branch = !asset ? activity?.branch : undefined
   const propertyTitle = asset?.title ?? (branch ? `${t('فرع جديد لنشاط:')} ${branch.parent.title}` : 'نشاط تجاري جديد')
-  const numbers = useMemo(() => contractNumbers((contracts.data ?? []).filter((c) => !!asset && c.asset_id === asset.id), key, existing), [contracts.data, asset, key, existing])
-  const [lease, setLease] = useState<Lease>(() => initialLease(asset, unit, existing, renewal, { multi, activity, vehicle, document: doc }))
+  const numbers = useMemo(
+    () =>
+      contractNumbers(
+        (contracts.data ?? []).filter((c) => !!asset && c.asset_id === asset.id),
+        key,
+        existing,
+      ),
+    [contracts.data, asset, key, existing],
+  )
+  const [lease, setLease] = useState<Lease>(() =>
+    initialLease(asset, unit, existing, renewal, { multi, activity, vehicle, document: doc }),
+  )
   const [chosen, setChosen] = useState<string[]>([])
   const chosenList = (multi ?? []).filter((u) => chosen.includes(u.key))
   const [lines, setLines] = useState<string[]>(() => {
-    const list = (lease.license[K.activities] ?? '').split('\n').map((x) => x.trim()).filter(Boolean)
+    const list = (lease.license[K.activities] ?? '')
+      .split('\n')
+      .map((x) => x.trim())
+      .filter(Boolean)
     while (list.length < 3) list.push('')
     return list
   })
@@ -265,7 +338,9 @@ export function LeaseForm({
       return next
     })
   const [picker, setPicker] = useState<{ scope: Scope; nameKey: string } | null>(null)
-  const [rowEdit, setRowEdit] = useState<{ list: 'deposits' | 'payments' | 'adminFees'; index: number | null } | null>(null)
+  const [rowEdit, setRowEdit] = useState<{ list: 'deposits' | 'payments' | 'adminFees'; index: number | null } | null>(
+    null,
+  )
   const [taxAsk, setTaxAsk] = useState<{ fees: boolean; then: () => void } | null>(null)
   const [distributing, setDistributing] = useState(false)
   const [signing, setSigning] = useState(false)
@@ -285,7 +360,9 @@ export function LeaseForm({
     try {
       const keys = await discardDraftContract(existing)
       if (!activity && !vehicle) await setUnitsStatus(existing.asset_id, keys, 'شاغرة').catch(() => {})
-      await Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+      await Promise.all(
+        ['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
+      )
       setDiscarding(false)
       onDone('أُلغيت المسودة')
     } catch (e) {
@@ -302,7 +379,8 @@ export function LeaseForm({
   const fieldInput = (scope: Scope, spec: FieldSpec) => {
     const s = storeOf(lease, scope)
     const required = vehicle
-      ? (VEHICLE_REQUIRED[scope] ?? []).includes(spec.key) || (scope !== 'property' && (CONTRACT_REQUIRED[scope] ?? []).includes(spec.key))
+      ? (VEHICLE_REQUIRED[scope] ?? []).includes(spec.key) ||
+        (scope !== 'property' && (CONTRACT_REQUIRED[scope] ?? []).includes(spec.key))
       : ((activity ? ACTIVITY_REQUIRED : CONTRACT_REQUIRED)[scope] ?? []).includes(spec.key)
     const label = (
       <span className="text-[12px] font-bold text-sub">
@@ -320,7 +398,13 @@ export function LeaseForm({
       return (
         <label className="flex flex-col gap-1">
           {label}
-          <OtherSelect value={s[spec.key] ?? ''} options={spec.options} onChange={set} className={inputClass} label={spec.label} />
+          <OtherSelect
+            value={s[spec.key] ?? ''}
+            options={spec.options}
+            onChange={set}
+            className={inputClass}
+            label={spec.label}
+          />
         </label>
       )
     }
@@ -338,9 +422,19 @@ export function LeaseForm({
         <label className="flex flex-col gap-1">
           {label}
           <span className="relative">
-            <input type="date" value={/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : ''} onChange={(e) => set(e.target.value)} className={inputClass} />
+            <input
+              type="date"
+              value={/^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : ''}
+              onChange={(e) => set(e.target.value)}
+              className={inputClass}
+            />
             {raw && (
-              <button type="button" aria-label={t('مسح')} onClick={() => update((l) => void delete storeOf(l, scope)[spec.key])} className="absolute top-1/2 left-9 -translate-y-1/2 text-muted hover:text-danger">
+              <button
+                type="button"
+                aria-label={t('مسح')}
+                onClick={() => update((l) => void delete storeOf(l, scope)[spec.key])}
+                className="absolute top-1/2 left-9 -translate-y-1/2 text-muted hover:text-danger"
+              >
                 <X className="size-4" />
               </button>
             )}
@@ -353,9 +447,22 @@ export function LeaseForm({
       <label className="flex flex-col gap-1">
         {label}
         {spec.multiline ? (
-          <textarea dir="auto" rows={3} value={s[spec.key] ?? ''} onChange={(e) => set(e.target.value)} className={cn(inputClass, 'h-auto min-h-20 py-2.5')} />
+          <textarea
+            dir="auto"
+            rows={3}
+            value={s[spec.key] ?? ''}
+            onChange={(e) => set(e.target.value)}
+            className={cn(inputClass, 'h-auto min-h-20 py-2.5')}
+          />
         ) : (
-          <input dir="auto" readOnly={locked} inputMode={spec.numeric ? 'decimal' : undefined} value={s[spec.key] ?? ''} onChange={(e) => set(e.target.value)} className={cn(inputClass, locked && 'bg-[#E6ECEA]')} />
+          <input
+            dir="auto"
+            readOnly={locked}
+            inputMode={spec.numeric ? 'decimal' : undefined}
+            value={s[spec.key] ?? ''}
+            onChange={(e) => set(e.target.value)}
+            className={cn(inputClass, locked && 'bg-[#E6ECEA]')}
+          />
         )}
       </label>
     )
@@ -432,7 +539,11 @@ export function LeaseForm({
       <span className="text-[12px] font-bold text-sub">{t('التذكير')}</span>
       <select
         data-testid={inContract ? 'lease-end-reminder' : undefined}
-        value={ACTIVITY_REMINDERS.includes((inContract ? lease.contract : lease.license)[key] ?? '') ? (inContract ? lease.contract : lease.license)[key] : ''}
+        value={
+          ACTIVITY_REMINDERS.includes((inContract ? lease.contract : lease.license)[key] ?? '')
+            ? (inContract ? lease.contract : lease.license)[key]
+            : ''
+        }
         onChange={(e) => update((l) => void ((inContract ? l.contract : l.license)[key] = e.target.value))}
         className={inputClass}
       >
@@ -465,7 +576,11 @@ export function LeaseForm({
     Bell,
     <div className="grid grid-cols-2 gap-2.5">
       {reminderField(K.leaseReminder, true)}
-      {(lease.contract[K.leaseReminder] ?? '') === 'مخصص' ? fieldInput('contract', { key: K.leaseReminderDays, label: 'عدد الأيام قبل الانتهاء', numeric: true }) : <span />}
+      {(lease.contract[K.leaseReminder] ?? '') === 'مخصص' ? (
+        fieldInput('contract', { key: K.leaseReminderDays, label: 'عدد الأيام قبل الانتهاء', numeric: true })
+      ) : (
+        <span />
+      )}
     </div>,
   )
 
@@ -480,14 +595,25 @@ export function LeaseForm({
               {meterBlock(spec)}
             </div>
           ) : (
-            <div key={spec.key} className={spec.multiline || spec.key === K.name || spec.key === K.lessorCapacity || spec.key === K.repName ? 'col-span-2' : ''}>
+            <div
+              key={spec.key}
+              className={
+                spec.multiline || spec.key === K.name || spec.key === K.lessorCapacity || spec.key === K.repName
+                  ? 'col-span-2'
+                  : ''
+              }
+            >
               {fieldInput(scope, spec)}
             </div>
           ),
         )}
       </div>,
       nameKey ? (
-        <button type="button" onClick={() => setPicker({ scope, nameKey })} className="flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1.5 text-[11.5px] font-extrabold text-brand">
+        <button
+          type="button"
+          onClick={() => setPicker({ scope, nameKey })}
+          className="flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1.5 text-[11.5px] font-extrabold text-brand"
+        >
           <Users className="size-3.5" />
           {t('جلب من الأفراد')}
         </button>
@@ -503,7 +629,13 @@ export function LeaseForm({
         <span className="text-[13px] font-extrabold text-title">{t('الضريبة')}</span>
         {enabled && (
           <span className="flex items-center gap-1">
-            <input inputMode="decimal" value={lease.contract[rateKey] ?? ''} placeholder="0" onChange={(e) => update((l) => void (l.contract[rateKey] = e.target.value))} className="h-9 w-20 rounded-field border border-line bg-white px-2 text-center text-[13px] font-bold outline-none focus:border-gold" />
+            <input
+              inputMode="decimal"
+              value={lease.contract[rateKey] ?? ''}
+              placeholder="0"
+              onChange={(e) => update((l) => void (l.contract[rateKey] = e.target.value))}
+              className="h-9 w-20 rounded-field border border-line bg-white px-2 text-center text-[13px] font-bold outline-none focus:border-gold"
+            />
             <span className="text-[12px] font-bold text-sub">%</span>
           </span>
         )}
@@ -513,10 +645,17 @@ export function LeaseForm({
           role="switch"
           aria-checked={enabled}
           aria-label={t('الضريبة')}
-          onClick={() => update((l) => void (l.contract[fees ? K.adminFeesTaxable : K.rentTaxable] = enabled ? 'لا' : 'نعم'))}
+          onClick={() =>
+            update((l) => void (l.contract[fees ? K.adminFeesTaxable : K.rentTaxable] = enabled ? 'لا' : 'نعم'))
+          }
           className={cn('relative h-6 w-11 rounded-full transition', enabled ? 'bg-brand' : 'bg-line')}
         >
-          <span className={cn('absolute top-0.5 size-5 rounded-full bg-white shadow transition-all', enabled ? 'start-[22px]' : 'start-0.5')} />
+          <span
+            className={cn(
+              'absolute top-0.5 size-5 rounded-full bg-white shadow transition-all',
+              enabled ? 'start-[22px]' : 'start-0.5',
+            )}
+          />
         </button>
       </div>
     )
@@ -527,13 +666,21 @@ export function LeaseForm({
     const enabled = fees ? adminFeesTaxable(lease) : rentTaxable(lease)
     const rate = fees ? adminFeesTaxRate(lease) : taxRate(lease)
     setError('')
-    if (enabled && rate <= 0) return setError(`${t('اكتب نسبة الضريبة في مستطيل')} ${t(fees ? 'مبالغ رسوم إدارية' : 'مبالغ دفعات الإيجار')} ${t('أولًا')}`)
+    if (enabled && rate <= 0)
+      return setError(
+        `${t('اكتب نسبة الضريبة في مستطيل')} ${t(fees ? 'مبالغ رسوم إدارية' : 'مبالغ دفعات الإيجار')} ${t('أولًا')}`,
+      )
     setTaxAsk({ fees, then })
   }
 
   const money = (v: number) => v.toFixed(2)
   const line = (label: string, value: number, strong = false) => (
-    <div className={cn('flex justify-between gap-2 text-[12.5px]', strong ? 'font-extrabold text-title' : 'font-bold text-sub')}>
+    <div
+      className={cn(
+        'flex justify-between gap-2 text-[12.5px]',
+        strong ? 'font-extrabold text-title' : 'font-bold text-sub',
+      )}
+    >
       <span>{t(label)}</span>
       <span dir="ltr">{money(value)}</span>
     </div>
@@ -572,22 +719,40 @@ export function LeaseForm({
           <div key={i} className="mb-2 flex items-start gap-2 rounded-inner bg-surface px-3 py-2">
             <div className="min-w-0 flex-1">
               {o.lines(row).map((text, j) => (
-                <p key={j} dir="auto" className={j === 0 ? 'text-[13px] font-extrabold text-title' : 'text-[11.5px] font-semibold text-sub'}>
+                <p
+                  key={j}
+                  dir="auto"
+                  className={j === 0 ? 'text-[13px] font-extrabold text-title' : 'text-[11.5px] font-semibold text-sub'}
+                >
                   {text}
                 </p>
               ))}
             </div>
-            <button type="button" aria-label={t('تعديل')} onClick={() => setRowEdit({ list: o.list, index: i })} className="text-brand">
+            <button
+              type="button"
+              aria-label={t('تعديل')}
+              onClick={() => setRowEdit({ list: o.list, index: i })}
+              className="text-brand"
+            >
               <Pencil className="size-4" />
             </button>
-            <button type="button" aria-label={t('حذف')} onClick={() => update((l) => void l[o.list].splice(i, 1))} className="text-danger">
+            <button
+              type="button"
+              aria-label={t('حذف')}
+              onClick={() => update((l) => void l[o.list].splice(i, 1))}
+              className="text-danger"
+            >
               <Trash2 className="size-4" />
             </button>
           </div>
         ))}
         <button
           type="button"
-          onClick={() => (o.taxGate === undefined ? setRowEdit({ list: o.list, index: null }) : withTaxGate(o.taxGate, () => setRowEdit({ list: o.list, index: null })))}
+          onClick={() =>
+            o.taxGate === undefined
+              ? setRowEdit({ list: o.list, index: null })
+              : withTaxGate(o.taxGate, () => setRowEdit({ list: o.list, index: null }))
+          }
           className="flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-dashed border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
         >
           <Plus className="size-4" />
@@ -604,12 +769,16 @@ export function LeaseForm({
     setError('')
     const start = parseDay(lease.contract[K.startDate])
     const end = parseDay(lease.contract[K.endDate])
-    if (start && end && end.getTime() < start.getTime()) return setError('تاريخ نهاية العقد قبل تاريخ بدايته — صحّحه أولًا')
+    if (start && end && end.getTime() < start.getTime())
+      return setError('تاريخ نهاية العقد قبل تاريخ بدايته — صحّحه أولًا')
     if (isMulti && chosen.length < 2) return setError('اختر وحدتين على الأقل في «اختر الوحدات المشمولة»')
     if (activity && !asset && !doc && !tradeName) return setError('اكتب الاسم التجاري في «بيانات الرخصة»')
     const probe = cloneLease(lease)
     if (activity) {
-      probe.license[K.activities] = lines.map((x) => x.trim()).filter(Boolean).join('\n')
+      probe.license[K.activities] = lines
+        .map((x) => x.trim())
+        .filter(Boolean)
+        .join('\n')
       if (!(probe.tenant[K.name] ?? '').trim() && tradeName) probe.tenant[K.name] = tradeName
       if (!asDraft) {
         const missing = activityMissing(probe)
@@ -641,7 +810,10 @@ export function LeaseForm({
     syncDerived(probe)
     // «الشروط والأحكام» المعتمدة حاليًا لنوع العقد تُنسخ داخله عند إنشائه فقط.
     if (!probe.termsVersion) {
-      const terms = currentTerms(store.data?.[TERMS_KEY], termsKindFor(!!vehicle, vehicle?.vehicleClass === 'مركبات بحرية'))
+      const terms = currentTerms(
+        store.data?.[TERMS_KEY],
+        termsKindFor(!!vehicle, vehicle?.vehicleClass === 'مركبات بحرية'),
+      )
       if (terms) {
         probe.terms = `${terms.text}${terms.file ? `\n${t('مرفق')}: ${docDisplayName(terms.file)}` : ''}`.trim()
         probe.termsVersion = String(terms.version)
@@ -669,7 +841,8 @@ export function LeaseForm({
         // التوقيع والختم المختاران داخل العقد نفسه: يصل موقَّعًا لمن يُشارَك معه.
         const d = store.data ?? {}
         const strokes = sign ? signatureStrokes(d['user_signature_strokes_v1']) : []
-        const stampImage = stamp && typeof d['user_stamp_image_v1'] === 'string' ? (d['user_stamp_image_v1'] as string) : ''
+        const stampImage =
+          stamp && typeof d['user_stamp_image_v1'] === 'string' ? (d['user_stamp_image_v1'] as string) : ''
         if (strokes.length) l.signature = JSON.stringify(strokes)
         else delete l.signature
         if (stampImage) l.stamp = stampImage
@@ -701,7 +874,9 @@ export function LeaseForm({
       let assetId = asset?.id ?? createdId
       let createdTitle = ''
       if (!assetId && activity) {
-        const created = branch ? await createBranchAsset(l, branch.parent, branch.count) : await createActivityAsset(l, currency)
+        const created = branch
+          ? await createBranchAsset(l, branch.parent, branch.count)
+          : await createActivityAsset(l, currency)
         assetId = created.id
         createdTitle = created.title
         setCreatedId(created.id)
@@ -728,9 +903,15 @@ export function LeaseForm({
         // المستأجر على المركبة نفسها كما في التطبيق.
         await setVehicleTenant(assetId!, (saved.tenant_name ?? '').trim()).catch(() => {})
       } else if (isMulti) {
-        await setUnitsStatus(assetId!, chosenList.map((u) => u.key), saved.status === 'pending' ? 'مسودة' : 'مؤجرة').catch(() => {})
+        await setUnitsStatus(
+          assetId!,
+          chosenList.map((u) => u.key),
+          saved.status === 'pending' ? 'مسودة' : 'مؤجرة',
+        ).catch(() => {})
       } else await setUnitStatus(assetId!, key, saved.status === 'pending' ? 'مسودة' : 'مؤجرة').catch(() => {})
-      await Promise.all(['assets', 'unit-contracts', 'unit-payments', 'store'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+      await Promise.all(
+        ['assets', 'unit-contracts', 'unit-payments', 'store'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
+      )
       const missing = missingRequired(l)
       const base = draft
         ? missing.length
@@ -742,7 +923,7 @@ export function LeaseForm({
             ? `${t('تم إنشاء الفرع:')} ${createdTitle || tradeName}`
             : activity && !asset
               ? t('تمت إضافة النشاط التجاري وعقد الإيجار')
-            : t('تم حفظ العقد')
+              : t('تم حفظ العقد')
       onDone(paymentsIssue ? `${base}\n${t('حُفظ العقد، وتعذّر توليد الدفعات الآن')} (${paymentsIssue})` : base)
     } catch (e) {
       setReview(null)
@@ -752,7 +933,19 @@ export function LeaseForm({
     }
   }
 
-  const title = doc ? doc.title : renewal ? 'تجديد العقد' : vehicle ? `${t('عقد تأجير')} ${t(vehicle.vehicleClass)}` : multi && !existing ? 'عقد متعدد الوحدات' : branch ? 'عقد إيجار الفرع' : activity ? 'عقد إيجار النشاط' : 'عقد الإيجار'
+  const title = doc
+    ? doc.title
+    : renewal
+      ? 'تجديد العقد'
+      : vehicle
+        ? `${t('عقد تأجير')} ${t(vehicle.vehicleClass)}`
+        : multi && !existing
+          ? 'عقد متعدد الوحدات'
+          : branch
+            ? 'عقد إيجار الفرع'
+            : activity
+              ? 'عقد إيجار النشاط'
+              : 'عقد الإيجار'
   const printTitle = activity ? title : leasePrintTitle(lease, false, title)
   const vehicleMeta = vehicle?.meta
   const payDue = (row: Row) => {
@@ -763,14 +956,37 @@ export function LeaseForm({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-brand-deep/40 sm:items-center sm:p-4">
-      <div role="dialog" aria-modal="true" className="flex h-[96vh] w-full flex-col overflow-hidden rounded-t-card bg-page shadow-2xl sm:h-[92vh] sm:max-w-3xl sm:rounded-card">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="flex h-[96vh] w-full flex-col overflow-hidden rounded-t-card bg-page shadow-2xl sm:h-[92vh] sm:max-w-3xl sm:rounded-card"
+      >
         <div className="flex items-center justify-between gap-2 border-b border-line bg-white px-4 py-3">
           <p className="min-w-0 flex-1 text-[17px] font-extrabold text-title">{t(title)}</p>
-          <button type="button" onClick={() => leasePrint.open({ lease, title: printTitle, activity: !!activity, assetMeta: vehicleMeta, assetId: asset?.id })} aria-label={t('طباعة العقد')} title={t('طباعة العقد')} className="grid size-9 place-items-center rounded-full bg-surface text-brand">
+          <button
+            type="button"
+            onClick={() =>
+              leasePrint.open({
+                lease,
+                title: printTitle,
+                activity: !!activity,
+                assetMeta: vehicleMeta,
+                assetId: asset?.id,
+              })
+            }
+            aria-label={t('طباعة العقد')}
+            title={t('طباعة العقد')}
+            className="grid size-9 place-items-center rounded-full bg-surface text-brand"
+          >
             <Printer className="size-4" />
           </button>
           {leasePrint.ui}
-          <button type="button" onClick={onClose} aria-label={t('إغلاق')} className="grid size-9 place-items-center rounded-full bg-surface text-body">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('إغلاق')}
+            className="grid size-9 place-items-center rounded-full bg-surface text-body"
+          >
             <X className="size-4" />
           </button>
         </div>
@@ -779,7 +995,11 @@ export function LeaseForm({
             <div className="mb-3 rounded-card border border-line bg-white p-4">
               <label className="flex flex-col gap-1">
                 <span className="text-[12px] font-bold text-sub">{t('العملة')}</span>
-                <select value={lease.contract[DOC_CURRENCY_KEY] ?? ''} onChange={(e) => update((l) => void (l.contract[DOC_CURRENCY_KEY] = e.target.value))} className={inputClass}>
+                <select
+                  value={lease.contract[DOC_CURRENCY_KEY] ?? ''}
+                  onChange={(e) => update((l) => void (l.contract[DOC_CURRENCY_KEY] = e.target.value))}
+                  className={inputClass}
+                >
                   <option value="">—</option>
                   {doc.currencies.map((c) => (
                     <option key={c} value={c}>
@@ -790,31 +1010,33 @@ export function LeaseForm({
               </label>
             </div>
           ) : (
-          <div className="mb-3 flex items-center gap-3 rounded-card border border-line bg-white p-4">
-            <FileText className="size-6 text-brand" />
-            <div className="min-w-0">
-              <p dir="auto" className="text-[14px] font-extrabold text-title">
-                {[propertyType && t(propertyType), propertyTitle].filter(Boolean).join(' / ')}
-              </p>
-              {isMulti ? (
-                <p dir="auto" className="text-[12.5px] font-bold text-sub">
-                  {chosenList.length ? `${t('الوحدات:')} ${chosenList.map((u) => u.name).join('، ')}` : t('عقد متعدد الوحدات')}
+            <div className="mb-3 flex items-center gap-3 rounded-card border border-line bg-white p-4">
+              <FileText className="size-6 text-brand" />
+              <div className="min-w-0">
+                <p dir="auto" className="text-[14px] font-extrabold text-title">
+                  {[propertyType && t(propertyType), propertyTitle].filter(Boolean).join(' / ')}
                 </p>
-              ) : unit ? (
-                <p dir="auto" className="text-[12.5px] font-bold text-sub">
-                  {unit.type ? `${t(unit.type)} / ${unit.name}` : `${t('الوحدة')}: ${unit.name}`}
-                </p>
-              ) : activity && unitName ? (
-                <p dir="auto" className="text-[12.5px] font-bold text-sub">
-                  {t('النشاط')}: {unitName}
-                </p>
-              ) : vehicle && unitName ? (
-                <p dir="auto" className="text-[12.5px] font-bold text-sub">
-                  {t('المركبة')}: {unitName}
-                </p>
-              ) : null}
+                {isMulti ? (
+                  <p dir="auto" className="text-[12.5px] font-bold text-sub">
+                    {chosenList.length
+                      ? `${t('الوحدات:')} ${chosenList.map((u) => u.name).join('، ')}`
+                      : t('عقد متعدد الوحدات')}
+                  </p>
+                ) : unit ? (
+                  <p dir="auto" className="text-[12.5px] font-bold text-sub">
+                    {unit.type ? `${t(unit.type)} / ${unit.name}` : `${t('الوحدة')}: ${unit.name}`}
+                  </p>
+                ) : activity && unitName ? (
+                  <p dir="auto" className="text-[12.5px] font-bold text-sub">
+                    {t('النشاط')}: {unitName}
+                  </p>
+                ) : vehicle && unitName ? (
+                  <p dir="auto" className="text-[12.5px] font-bold text-sub">
+                    {t('المركبة')}: {unitName}
+                  </p>
+                ) : null}
+              </div>
             </div>
-          </div>
           )}
           {isMulti &&
             card(
@@ -825,13 +1047,25 @@ export function LeaseForm({
                   {multi!.map((u) => {
                     const on = chosen.includes(u.key)
                     return (
-                      <button key={u.key} type="button" onClick={() => setChosen((x) => (on ? x.filter((k) => k !== u.key) : [...x, u.key]))} className={cn('rounded-full border px-3 py-1.5 text-[12.5px] font-extrabold', on ? 'border-brand bg-brand/15 text-brand' : 'border-line text-ink')}>
+                      <button
+                        key={u.key}
+                        type="button"
+                        onClick={() => setChosen((x) => (on ? x.filter((k) => k !== u.key) : [...x, u.key]))}
+                        className={cn(
+                          'rounded-full border px-3 py-1.5 text-[12.5px] font-extrabold',
+                          on ? 'border-brand bg-brand/15 text-brand' : 'border-line text-ink',
+                        )}
+                      >
                         <span dir="auto">{u.name}</span>
                       </button>
                     )
                   })}
                 </div>
-                <p className="mt-2 text-[11.5px] font-semibold leading-relaxed text-muted">{t('اختر وحدتين على الأقل. الدفعات والتأمين تُسجَّل على أول وحدة مختارة، والإيجار السنوي يُوزَّع على الوحدات بالتساوي.')}</p>
+                <p className="mt-2 text-[11.5px] font-semibold leading-relaxed text-muted">
+                  {t(
+                    'اختر وحدتين على الأقل. الدفعات والتأمين تُسجَّل على أول وحدة مختارة، والإيجار السنوي يُوزَّع على الوحدات بالتساوي.',
+                  )}
+                </p>
               </div>,
               <span className="text-[13px] font-extrabold text-brand">{chosen.length}</span>,
             )}
@@ -848,16 +1082,34 @@ export function LeaseForm({
                   {fieldInput('contract', { key: K.startDate, label: 'تاريخ بداية العقد', date: true })}
                   {fieldInput('contract', { key: K.endDate, label: 'تاريخ نهاية العقد', date: true })}
                   {reminderField(K.leaseReminder)}
-                  {(lease.license[K.leaseReminder] ?? '') === 'مخصص' ? fieldInput('license', { key: K.leaseReminderDays, label: 'عدد الأيام قبل الانتهاء', numeric: true }) : <span />}
+                  {(lease.license[K.leaseReminder] ?? '') === 'مخصص' ? (
+                    fieldInput('license', { key: K.leaseReminderDays, label: 'عدد الأيام قبل الانتهاء', numeric: true })
+                  ) : (
+                    <span />
+                  )}
                 </div>,
               )}
               {card(
                 'بيانات الرخصة',
                 Shield,
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="col-span-2">{fieldInput('license', { key: K.tradeName, label: 'الاسم التجاري' })}</div>
-                  <div className="col-span-2">{fieldInput('license', { key: K.activityLocation, label: 'موقع النشاط' })}</div>
-                  {fieldInput('license', { key: K.activityClass, label: 'تصنيف النشاط', options: [...activity.classOptions, ...((lease.license[K.activityClass] ?? '') && !activity.classOptions.includes(lease.license[K.activityClass]) ? [lease.license[K.activityClass]] : [])] })}
+                  <div className="col-span-2">
+                    {fieldInput('license', { key: K.tradeName, label: 'الاسم التجاري' })}
+                  </div>
+                  <div className="col-span-2">
+                    {fieldInput('license', { key: K.activityLocation, label: 'موقع النشاط' })}
+                  </div>
+                  {fieldInput('license', {
+                    key: K.activityClass,
+                    label: 'تصنيف النشاط',
+                    options: [
+                      ...activity.classOptions,
+                      ...((lease.license[K.activityClass] ?? '') &&
+                      !activity.classOptions.includes(lease.license[K.activityClass])
+                        ? [lease.license[K.activityClass]]
+                        : []),
+                    ],
+                  })}
                   {fieldInput('license', { key: K.legalForm, label: 'الشكل القانوني', options: LEGAL_FORMS })}
                   {fieldInput('license', { key: K.licenseNo, label: 'رقم الرخصة التجارية' })}
                   {fieldInput('license', { key: K.licenseIssue, label: 'تاريخ الإصدار', date: true })}
@@ -866,7 +1118,11 @@ export function LeaseForm({
                   {(lease.license[K.licenseReminder] ?? '') === 'مخصص' && (
                     <>
                       <span />
-                      {fieldInput('license', { key: K.licenseReminderDays, label: 'عدد الأيام قبل الانتهاء', numeric: true })}
+                      {fieldInput('license', {
+                        key: K.licenseReminderDays,
+                        label: 'عدد الأيام قبل الانتهاء',
+                        numeric: true,
+                      })}
                     </>
                   )}
                   {fieldInput('license', { key: K.chamber, label: 'عضوية الغرفة' })}
@@ -877,10 +1133,19 @@ export function LeaseForm({
                       {lines.map((value, i) => (
                         <div key={i} className="flex items-center gap-2">
                           <span className="w-5 text-[12px] font-extrabold text-muted">{i + 1}.</span>
-                          <input dir="auto" value={value} onChange={(e) => setLines((x) => x.map((v, j) => (j === i ? e.target.value : v)))} className="h-10 flex-1 rounded-field bg-white px-3 text-[13px] font-bold text-title outline-none focus:ring-1 focus:ring-gold" />
+                          <input
+                            dir="auto"
+                            value={value}
+                            onChange={(e) => setLines((x) => x.map((v, j) => (j === i ? e.target.value : v)))}
+                            className="h-10 flex-1 rounded-field bg-white px-3 text-[13px] font-bold text-title outline-none focus:ring-1 focus:ring-gold"
+                          />
                         </div>
                       ))}
-                      <button type="button" onClick={() => setLines((x) => [...x, ''])} className="flex items-center gap-1 self-start text-[12px] font-extrabold text-brand">
+                      <button
+                        type="button"
+                        onClick={() => setLines((x) => [...x, ''])}
+                        className="flex items-center gap-1 self-start text-[12px] font-extrabold text-brand"
+                      >
                         <Plus className="size-4" />
                         {t('المزيد')}
                       </button>
@@ -899,7 +1164,15 @@ export function LeaseForm({
                   {[
                     ...VEHICLE_CONTRACT_FIELDS,
                     // الإيجار بالساعات: تنبيه عند الانتهاء أو قبله.
-                    ...((lease.contract[K.termMode] ?? '').trim() === 'بالساعات' ? [{ key: HOURLY_END_ALERT_KEY, label: 'تنبيه انتهاء الإيجار', options: HOURLY_END_ALERT_OPTIONS }] : []),
+                    ...((lease.contract[K.termMode] ?? '').trim() === 'بالساعات'
+                      ? [
+                          {
+                            key: HOURLY_END_ALERT_KEY,
+                            label: 'تنبيه انتهاء الإيجار',
+                            options: HOURLY_END_ALERT_OPTIONS,
+                          },
+                        ]
+                      : []),
                   ].map((spec) => (
                     <div key={spec.key} className={spec.key === K.termMode ? 'col-span-2' : ''}>
                       {fieldInput('contract', spec)}
@@ -911,7 +1184,12 @@ export function LeaseForm({
                   aria-label={t('بسائق أو بدون سائق')}
                   value={lease.contract[DRIVER_KEY] ?? ''}
                   onChange={(e) => update((l) => void (l.contract[DRIVER_KEY] = e.target.value))}
-                  className={cn('h-8 rounded-full border px-2 text-[11.5px] font-extrabold outline-none', (lease.contract[DRIVER_KEY] ?? '') ? 'border-brand bg-brand-soft text-brand' : 'border-danger text-danger')}
+                  className={cn(
+                    'h-8 rounded-full border px-2 text-[11.5px] font-extrabold outline-none',
+                    (lease.contract[DRIVER_KEY] ?? '')
+                      ? 'border-brand bg-brand-soft text-brand'
+                      : 'border-danger text-danger',
+                  )}
                 >
                   <option value="">{t('بسائق أو بدون سائق')} *</option>
                   {DRIVER_OPTIONS.map((o) => (
@@ -922,25 +1200,48 @@ export function LeaseForm({
                 </select>,
               )}
               {endReminderCard}
-              {section('بيانات المركبة', Car, 'property', vehicle.fields.map((k) => ({ key: k, label: k })))}
+              {section(
+                'بيانات المركبة',
+                Car,
+                'property',
+                vehicle.fields.map((k) => ({ key: k, label: k })),
+              )}
             </>
           ) : (
             <>
               {section('بيانات عقد الإيجار', FileText, 'contract', CONTRACT_FIELDS)}
               {endReminderCard}
-              {section('بيانات العقار', Landmark, 'property', PROPERTY_FIELDS.map((f) => (f.key === 'مساحة العين' && (lease.property[K.areaUnit] ?? '').trim() && lease.property[K.areaUnit] !== 'م²' ? { ...f, label: `مساحة العين (${lease.property[K.areaUnit]})` } : f)))}
+              {section(
+                'بيانات العقار',
+                Landmark,
+                'property',
+                PROPERTY_FIELDS.map((f) =>
+                  f.key === 'مساحة العين' &&
+                  (lease.property[K.areaUnit] ?? '').trim() &&
+                  lease.property[K.areaUnit] !== 'م²'
+                    ? { ...f, label: `مساحة العين (${lease.property[K.areaUnit]})` }
+                    : f,
+                ),
+              )}
             </>
           )}
           {section('بيانات المؤجر', Landmark, 'lessor', LESSOR_FIELDS, K.name)}
           {section('بيانات المستأجر', User, 'tenant', TENANT_FIELDS, K.name)}
           {!activity && !vehicle && section('بيانات ممثل المستأجر', User, 'rep', REP_FIELDS, K.repName)}
           {vehicle && section('شروط التأجير', ListChecks, 'contract', VEHICLE_TERMS_FIELDS)}
-          {vehicle?.vehicleClass === 'مركبات بحرية' && section('بيانات تأجير المركبة البحرية', Ship, 'contract', MARINE_TERMS_FIELDS)}
+          {vehicle?.vehicleClass === 'مركبات بحرية' &&
+            section('بيانات تأجير المركبة البحرية', Ship, 'contract', MARINE_TERMS_FIELDS)}
           {/* مستندات العقار/المركبة (شروطك مثلًا) تُختار وتُرفق بالعقد. */}
           {asset && (
             <ContractDocsBox
               assetId={asset.id}
-              label={vehicle ? (vehicle.vehicleClass === 'مركبات بحرية' ? 'مستندات المركبة البحرية' : 'مستندات المركبة البرية') : 'مستندات العقار'}
+              label={
+                vehicle
+                  ? vehicle.vehicleClass === 'مركبات بحرية'
+                    ? 'مستندات المركبة البحرية'
+                    : 'مستندات المركبة البرية'
+                  : 'مستندات العقار'
+              }
               value={lease.contract[K.attachedDocs] ?? ''}
               onChange={(v) =>
                 update((l) => {
@@ -961,15 +1262,29 @@ export function LeaseForm({
               if ((row[K.collectMethod] ?? '') === 'شيك') {
                 const no = (row[K.paymentCheque] ?? '').trim()
                 const date = (row[K.paymentChequeDate] ?? '').trim()
-                return [first, [no && `${t('شيك رقم')} ${no}`, date ? `${t('تاريخ الشيك:')} ${pretty(date)}` : t('بلا تاريخ'), receipt && `${t('إيصال رقم')} ${receipt}`].filter(Boolean).join(' · ')]
+                return [
+                  first,
+                  [
+                    no && `${t('شيك رقم')} ${no}`,
+                    date ? `${t('تاريخ الشيك:')} ${pretty(date)}` : t('بلا تاريخ'),
+                    receipt && `${t('إيصال رقم')} ${receipt}`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · '),
+                ]
               }
               const date = row['تاريخ تحصيل التأمين'] ?? ''
-              return [first, `${t('تاريخ التحصيل:')} ${date ? pretty(date) : t('غير محدد')}${receipt ? ` · ${t('إيصال رقم')} ${receipt}` : ''}`]
+              return [
+                first,
+                `${t('تاريخ التحصيل:')} ${date ? pretty(date) : t('غير محدد')}${receipt ? ` · ${t('إيصال رقم')} ${receipt}` : ''}`,
+              ]
             },
             footer: (
               <>
                 <div className="mt-2">{line('مجموع التأمين', tot.depositsTotal, true)}</div>
-                <p className="mt-1 text-[11px] font-semibold leading-relaxed text-muted">{t('مبلغ مُحتجز يُرد عند انتهاء العقد بعد خصم ما يستحق — لا ضريبة عليه ولا يدخل في قيمة العقد.')}</p>
+                <p className="mt-1 text-[11px] font-semibold leading-relaxed text-muted">
+                  {t('مبلغ مُحتجز يُرد عند انتهاء العقد بعد خصم ما يستحق — لا ضريبة عليه ولا يدخل في قيمة العقد.')}
+                </p>
               </>
             ),
           })}
@@ -980,7 +1295,11 @@ export function LeaseForm({
             addLabel: 'تسجيل دفعة',
             taxGate: false,
             headerAction: (
-              <button type="button" onClick={() => withTaxGate(false, () => setDistributing(true))} className="flex items-center gap-1 text-[12px] font-extrabold text-brand">
+              <button
+                type="button"
+                onClick={() => withTaxGate(false, () => setDistributing(true))}
+                className="flex items-center gap-1 text-[12px] font-extrabold text-brand"
+              >
                 <Wand2 className="size-4" />
                 {t('توزيع تلقائي')}
               </button>
@@ -998,18 +1317,31 @@ export function LeaseForm({
                     <p className="text-[14px] font-extrabold text-title">{lease.payments.length}</p>
                   </div>
                 </div>
-                <p className="mt-1.5 text-[11px] font-semibold text-muted">{t('القيمة والعدد يُحسبان تلقائيًا من الدفعات التي تسجّلها.')}</p>
+                <p className="mt-1.5 text-[11px] font-semibold text-muted">
+                  {t('القيمة والعدد يُحسبان تلقائيًا من الدفعات التي تسجّلها.')}
+                </p>
               </div>
             ),
             lines: (row) => {
               const amount = num(row[K.paymentAmount])
               const tax = paymentTaxOf(lease, row)
-              return [(row[K.paymentFee] ?? '').trim() || t('دفعة'), `${t('المبلغ')} ${amount.toFixed(2)} + ${t('الضريبة')} ${tax.toFixed(2)} = ${t('الإجمالي')} ${(amount + tax).toFixed(2)}`, payDue(row)]
+              return [
+                (row[K.paymentFee] ?? '').trim() || t('دفعة'),
+                `${t('المبلغ')} ${amount.toFixed(2)} + ${t('الضريبة')} ${tax.toFixed(2)} = ${t('الإجمالي')} ${(amount + tax).toFixed(2)}`,
+                payDue(row),
+              ]
             },
             footer: (
               <>
                 {netAndGross(tot.paymentsTotal, tot.paymentsTax)}
-                <textarea dir="auto" rows={1} placeholder={t('ملاحظات')} value={lease.contract[K.paymentsNote] ?? ''} onChange={(e) => update((l) => void (l.contract[K.paymentsNote] = e.target.value))} className={cn(inputClass, 'mt-2 h-auto min-h-11 py-2.5')} />
+                <textarea
+                  dir="auto"
+                  rows={1}
+                  placeholder={t('ملاحظات')}
+                  value={lease.contract[K.paymentsNote] ?? ''}
+                  onChange={(e) => update((l) => void (l.contract[K.paymentsNote] = e.target.value))}
+                  className={cn(inputClass, 'mt-2 h-auto min-h-11 py-2.5')}
+                />
               </>
             ),
           })}
@@ -1034,7 +1366,11 @@ export function LeaseForm({
             footer: (
               <>
                 {netAndGross(tot.adminFeesTotal, tot.adminFeesTax)}
-                <p className="mt-1 text-[11px] font-semibold leading-relaxed text-muted">{t('تُدفع مرة واحدة عند التوقيع، وخارج قيمة الإيجار — لأن الإيجار مبلغ متكرر يُقسَّط، والرسم حدث واحد لا يتكرر.')}</p>
+                <p className="mt-1 text-[11px] font-semibold leading-relaxed text-muted">
+                  {t(
+                    'تُدفع مرة واحدة عند التوقيع، وخارج قيمة الإيجار — لأن الإيجار مبلغ متكرر يُقسَّط، والرسم حدث واحد لا يتكرر.',
+                  )}
+                </p>
               </>
             ),
           })}
@@ -1047,7 +1383,15 @@ export function LeaseForm({
                 {[SCOPE_PAYMENTS_ONLY, SCOPE_WITH_FEES].map((option) => {
                   const selected = (lease.contract[K.contractScope] ?? '').trim() === option
                   return (
-                    <button key={option} type="button" onClick={() => update((l) => void (l.contract[K.contractScope] = option))} className={cn('rounded-inner border px-3 py-2.5 text-start text-[12px] font-extrabold', selected ? 'border-brand bg-brand/5 text-brand' : 'border-line text-ink')}>
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => update((l) => void (l.contract[K.contractScope] = option))}
+                      className={cn(
+                        'rounded-inner border px-3 py-2.5 text-start text-[12px] font-extrabold',
+                        selected ? 'border-brand bg-brand/5 text-brand' : 'border-line text-ink',
+                      )}
+                    >
                       {t(option)}
                     </button>
                   )
@@ -1056,7 +1400,9 @@ export function LeaseForm({
               <div className="grid grid-cols-2 gap-2">
                 {[
                   ['الدفعات الإيجارية', tot.paymentsTotal, tot.paymentsTax, 'قيمة الدفعات'],
-                  ...(includesAdminFees(lease) ? [['الرسوم الإدارية', tot.adminFeesTotal, tot.adminFeesTax, 'قيمة الرسوم']] : []),
+                  ...(includesAdminFees(lease)
+                    ? [['الرسوم الإدارية', tot.adminFeesTotal, tot.adminFeesTax, 'قيمة الرسوم']]
+                    : []),
                 ].map(([label, net, tax, netLabel]) => (
                   <div key={String(label)} className="flex flex-col gap-1 rounded-inner bg-surface p-3 text-center">
                     <p className="text-[12px] font-extrabold text-brand">{t(String(label))}</p>
@@ -1078,22 +1424,47 @@ export function LeaseForm({
           <div className="mb-3 rounded-card border border-line bg-white p-4">
             <label className="flex flex-col gap-1">
               <span className="text-[12px] font-bold text-sub">{t('ملاحظات على العقد')}</span>
-              <textarea dir="auto" rows={3} value={lease.note} onChange={(e) => update((l) => void (l.note = e.target.value))} className={cn(inputClass, 'h-auto min-h-20 py-2.5')} />
+              <textarea
+                dir="auto"
+                rows={3}
+                value={lease.note}
+                onChange={(e) => update((l) => void (l.note = e.target.value))}
+                className={cn(inputClass, 'h-auto min-h-20 py-2.5')}
+              />
             </label>
           </div>
         </div>
         <div className="border-t border-line bg-white px-4 py-3">
-          {error && <p className="mb-2 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+          {error && (
+            <p className="mb-2 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+              {t(error)}
+            </p>
+          )}
           <div className="flex gap-2">
             {openDraft && (
-              <button type="button" disabled={busy} onClick={() => (setDiscardError(''), setDiscarding(true))} className="h-12 flex-1 rounded-field border border-danger text-[14px] font-extrabold text-danger disabled:opacity-60">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => (setDiscardError(''), setDiscarding(true))}
+                className="h-12 flex-1 rounded-field border border-danger text-[14px] font-extrabold text-danger disabled:opacity-60"
+              >
                 {t('إلغاء المسودة')}
               </button>
             )}
-            <button type="button" disabled={busy} onClick={() => startSave(true)} className="h-12 flex-1 rounded-field border border-gold text-[14px] font-extrabold text-gold-dark disabled:opacity-60">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => startSave(true)}
+              className="h-12 flex-1 rounded-field border border-gold text-[14px] font-extrabold text-gold-dark disabled:opacity-60"
+            >
               {t('حفظ كمسودة')}
             </button>
-            <button type="button" disabled={busy} onClick={() => startSave(false)} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => startSave(false)}
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+            >
               {busy && <Loader2 className="size-4 animate-spin" />}
               {t(busy ? 'جارٍ الحفظ...' : renewal ? 'تجديد العقد' : activity ? 'حفظ عقد النشاط' : 'حفظ العقد')}
             </button>
@@ -1187,18 +1558,33 @@ export function LeaseForm({
               </p>
               {lease.payments.map((row, i) => (
                 <p key={i} dir="auto" className="text-[12px] leading-relaxed text-ink">
-                  {[row[K.paymentFee] || t('دفعة'), row[K.paymentAmount] || '0', (row[K.paymentDue] ?? '') && pretty(row[K.paymentDue]), (row[K.collectMethod] ?? '') && t(row[K.collectMethod])].filter(Boolean).join(' · ')}
+                  {[
+                    row[K.paymentFee] || t('دفعة'),
+                    row[K.paymentAmount] || '0',
+                    (row[K.paymentDue] ?? '') && pretty(row[K.paymentDue]),
+                    (row[K.collectMethod] ?? '') && t(row[K.collectMethod]),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               ))}
             </div>
           )}
           {(missingRequired(lease).length > 0 || review.draft) && (
             <p className="mt-3 rounded-inner bg-gold/10 px-3 py-2 text-[12px] font-bold leading-relaxed text-gold-dark">
-              {missingRequired(lease).length ? `${t('سيُحفظ العقد كمسودة لوجود حقول إلزامية لم تُعبّأ:')} ${missingRequired(lease).map((m) => t(m)).join('، ')}.` : t('سيُحفظ العقد كمسودة كما اخترت.')}
+              {missingRequired(lease).length
+                ? `${t('سيُحفظ العقد كمسودة لوجود حقول إلزامية لم تُعبّأ:')} ${missingRequired(lease)
+                    .map((m) => t(m))
+                    .join('، ')}.`
+                : t('سيُحفظ العقد كمسودة كما اخترت.')}
             </p>
           )}
           {/* عناوين الأقسام («— بيانات … —») أغمق وأثقل من سطورها. */}
-          <div dir="auto" data-testid="lease-review" className="mt-3 max-h-[42vh] overflow-y-auto whitespace-pre-wrap rounded-inner border border-line bg-white p-3 text-[12px] leading-relaxed text-ink">
+          <div
+            dir="auto"
+            data-testid="lease-review"
+            className="mt-3 max-h-[42vh] overflow-y-auto whitespace-pre-wrap rounded-inner border border-line bg-white p-3 text-[12px] leading-relaxed text-ink"
+          >
             {shareText(lease)
               .split('\n')
               .map((line, i) =>
@@ -1211,13 +1597,25 @@ export function LeaseForm({
                 ),
               )}
           </div>
-          {error && <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>}
+          {error && (
+            <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>
+          )}
           <div className="mt-3 flex gap-2">
-            <button type="button" disabled={busy} onClick={() => setReview(null)} className="h-12 flex-1 rounded-field border border-line text-[13px] font-extrabold text-ink">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setReview(null)}
+              className="h-12 flex-1 rounded-field border border-line text-[13px] font-extrabold text-ink"
+            >
               {t('رجوع للتعديل')}
             </button>
             {(missingRequired(lease).length > 0 || review.draft) && (
-              <button type="button" disabled={busy} onClick={() => save(true)} className="flex h-12 flex-1 items-center justify-center gap-1 rounded-field border border-gold text-[13px] font-extrabold text-gold-dark">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => save(true)}
+                className="flex h-12 flex-1 items-center justify-center gap-1 rounded-field border border-gold text-[13px] font-extrabold text-gold-dark"
+              >
                 {busy && <Loader2 className="size-4 animate-spin" />}
                 {t('احفظ كمسودة')}
               </button>
@@ -1239,13 +1637,21 @@ export function LeaseForm({
 }
 
 /** _pickFromDirectory: من الأفراد والجهات بالاسم أو التصنيف. */
-function DirectoryPicker({ onClose, onPick }: { onClose: () => void; onPick: (name: string, details: Record<string, string>) => void }) {
+function DirectoryPicker({
+  onClose,
+  onPick,
+}: {
+  onClose: () => void
+  onPick: (name: string, details: Record<string, string>) => void
+}) {
   const { t } = useI18n()
   const people = usePeopleAll()
   const [query, setQuery] = useState('')
   const all = people.data ?? []
   const q = query.trim()
-  const list = all.filter((p) => !q || p.fullName.includes(q) || String((p as { categoryName?: string }).categoryName ?? '').includes(q))
+  const list = all.filter(
+    (p) => !q || p.fullName.includes(q) || String((p as { categoryName?: string }).categoryName ?? '').includes(q),
+  )
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('اختر من الأفراد والجهات')}</p>
@@ -1253,14 +1659,25 @@ function DirectoryPicker({ onClose, onPick }: { onClose: () => void; onPick: (na
         <p className="mt-3 text-[13px] text-muted">{t('لا يوجد أفراد أو جهات مسجّلة بعد')}</p>
       ) : (
         <>
-          <input dir="auto" value={query} placeholder={t('ابحث بالاسم أو التصنيف')} onChange={(e) => setQuery(e.target.value)} className={cn(inputClass, 'mt-3')} />
+          <input
+            dir="auto"
+            value={query}
+            placeholder={t('ابحث بالاسم أو التصنيف')}
+            onChange={(e) => setQuery(e.target.value)}
+            className={cn(inputClass, 'mt-3')}
+          />
           <div className="mt-2 flex max-h-80 flex-col divide-y divide-line overflow-y-auto">
             {list.map((p, i) => {
               const details = (p.details ?? {}) as Record<string, string>
               const phone = String(details['رقم الجوال'] ?? '').trim() || String(details['رقم الهاتف'] ?? '').trim()
               const category = String((p as { categoryName?: string }).categoryName ?? '')
               return (
-                <button key={`${p.fullName}-${i}`} type="button" onClick={() => onPick(p.fullName, details)} className="flex flex-col items-start px-1 py-2.5 text-start hover:bg-surface">
+                <button
+                  key={`${p.fullName}-${i}`}
+                  type="button"
+                  onClick={() => onPick(p.fullName, details)}
+                  className="flex flex-col items-start px-1 py-2.5 text-start hover:bg-surface"
+                >
                   <span dir="auto" className="text-[13.5px] font-extrabold text-title">
                     {p.fullName}
                   </span>
@@ -1276,7 +1693,19 @@ function DirectoryPicker({ onClose, onPick }: { onClose: () => void; onPick: (na
 }
 
 /** _editRow: سطر تأمين أو دفعة أو رسم. */
-export function RowEditor({ list, initial, number, onClose, onSave }: { list: 'deposits' | 'payments' | 'adminFees'; initial?: Row; number: number; onClose: () => void; onSave: (row: Row, another: boolean) => void }) {
+export function RowEditor({
+  list,
+  initial,
+  number,
+  onClose,
+  onSave,
+}: {
+  list: 'deposits' | 'payments' | 'adminFees'
+  initial?: Row
+  number: number
+  onClose: () => void
+  onSave: (row: Row, another: boolean) => void
+}) {
   const { t } = useI18n()
   const fields = list === 'deposits' ? DEPOSIT_FIELDS : list === 'payments' ? PAYMENT_FIELDS : ADMIN_FEE_FIELDS
   const addLabel = list === 'deposits' ? 'تسجيل تأمين' : list === 'payments' ? 'تسجيل دفعة' : 'تسجيل رسم إداري'
@@ -1284,15 +1713,27 @@ export function RowEditor({ list, initial, number, onClose, onSave }: { list: 'd
   const [error, setError] = useState('')
   const seq = sequenceTitle(addLabel, number)
   const method = row[K.collectMethod] ?? ''
-  const shown = fields.filter((f) => (!f.chequeOnly || method === 'شيك') && (!f.hideForCheque || method !== 'شيك') && (!f.customReminderOnly || (row[K.paymentReminder] ?? '') === REMINDER_CUSTOM))
+  const shown = fields.filter(
+    (f) =>
+      (!f.chequeOnly || method === 'شيك') &&
+      (!f.hideForCheque || method !== 'شيك') &&
+      (!f.customReminderOnly || (row[K.paymentReminder] ?? '') === REMINDER_CUSTOM),
+  )
   const set = (k: string, v: string) => setRow((r) => ({ ...r, [k]: v }))
   const submit = (another: boolean) => {
     const next: Row = {}
-    for (const [k, v] of Object.entries(row)) next[k] = fields.some((f) => f.key === k) && !fields.find((f) => f.key === k)?.options && !fields.find((f) => f.key === k)?.date ? v.trim() : v
+    for (const [k, v] of Object.entries(row))
+      next[k] =
+        fields.some((f) => f.key === k) &&
+        !fields.find((f) => f.key === k)?.options &&
+        !fields.find((f) => f.key === k)?.date
+          ? v.trim()
+          : v
     syncChequeDue(next)
     const problem = rowProblem(fields, next)
     if (problem) return setError(problem)
-    if (K.paymentAmount in next || list === 'payments') if (!(next[K.paymentStatus] ?? '').trim()) next[K.paymentStatus] = 'مستحقة'
+    if (K.paymentAmount in next || list === 'payments')
+      if (!(next[K.paymentStatus] ?? '').trim()) next[K.paymentStatus] = 'مستحقة'
     onSave(next, another)
   }
   return (
@@ -1306,25 +1747,58 @@ export function RowEditor({ list, initial, number, onClose, onSave }: { list: 'd
             <label key={f.key} className="flex flex-col gap-1">
               <span className="text-[12px] font-bold text-sub">{label}</span>
               {f.options ? (
-                <OtherSelect value={row[f.key] ?? ''} options={f.options} onChange={(v) => set(f.key, v)} className={inputClass} label={f.label} />
+                <OtherSelect
+                  value={row[f.key] ?? ''}
+                  options={f.options}
+                  onChange={(v) => set(f.key, v)}
+                  className={inputClass}
+                  label={f.label}
+                />
               ) : f.date ? (
-                <input type="date" value={(row[f.key] ?? '').slice(0, 10)} onChange={(e) => set(f.key, e.target.value)} className={inputClass} />
+                <input
+                  type="date"
+                  value={(row[f.key] ?? '').slice(0, 10)}
+                  onChange={(e) => set(f.key, e.target.value)}
+                  className={inputClass}
+                />
               ) : f.multiline ? (
-                <textarea dir="auto" rows={3} value={row[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={cn(inputClass, 'h-auto min-h-20 py-2.5')} />
+                <textarea
+                  dir="auto"
+                  rows={3}
+                  value={row[f.key] ?? ''}
+                  onChange={(e) => set(f.key, e.target.value)}
+                  className={cn(inputClass, 'h-auto min-h-20 py-2.5')}
+                />
               ) : (
-                <input dir="auto" inputMode={f.numeric ? 'decimal' : undefined} value={row[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} className={inputClass} />
+                <input
+                  dir="auto"
+                  inputMode={f.numeric ? 'decimal' : undefined}
+                  value={row[f.key] ?? ''}
+                  onChange={(e) => set(f.key, e.target.value)}
+                  className={inputClass}
+                />
               )}
             </label>
           )
         })}
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       {list === 'payments' && !initial && (
-        <button type="button" onClick={() => submit(true)} className="mt-4 h-12 w-full rounded-field border border-brand text-[13.5px] font-extrabold text-brand">
+        <button
+          type="button"
+          onClick={() => submit(true)}
+          className="mt-4 h-12 w-full rounded-field border border-brand text-[13.5px] font-extrabold text-brand"
+        >
           {t('حفظ وإضافة دفعة أخرى')}
         </button>
       )}
-      <button type="button" onClick={() => submit(false)} className="mt-2 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        onClick={() => submit(false)}
+        className="mt-2 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+      >
         {t('حفظ')}
       </button>
     </Sheet>
@@ -1332,7 +1806,19 @@ export function RowEditor({ list, initial, number, onClose, onSave }: { list: 'd
 }
 
 /** _autoDistributePayments */
-function DistributeSheet({ startDate, total: initialTotal, existing, onClose, onDone }: { startDate: string; total: string; existing: number; onClose: () => void; onDone: (rows: Row[]) => void }) {
+function DistributeSheet({
+  startDate,
+  total: initialTotal,
+  existing,
+  onClose,
+  onDone,
+}: {
+  startDate: string
+  total: string
+  existing: number
+  onClose: () => void
+  onDone: (rows: Row[]) => void
+}) {
   const { t } = useI18n()
   const [total, setTotal] = useState(initialTotal)
   const [count, setCount] = useState('12')
@@ -1346,7 +1832,9 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('توزيع الدفعات تلقائيًا')}</p>
-      <p className="mt-1 text-[12px] leading-relaxed text-sub">{t('اكتب الإجمالي وعدد الدفعات، ويوزّعها النظام بالتساوي على التواريخ. بعدها راجعها وعدّل أيّ دفعة كما تريد.')}</p>
+      <p className="mt-1 text-[12px] leading-relaxed text-sub">
+        {t('اكتب الإجمالي وعدد الدفعات، ويوزّعها النظام بالتساوي على التواريخ. بعدها راجعها وعدّل أيّ دفعة كما تريد.')}
+      </p>
       <div className="mt-3 flex flex-col gap-2.5">
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('إجمالي مبلغ الإيجار')}</span>
@@ -1355,7 +1843,12 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('عدد الدفعات')}</span>
-            <input inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} className={inputClass} />
+            <input
+              inputMode="numeric"
+              value={count}
+              onChange={(e) => setCount(e.target.value)}
+              className={inputClass}
+            />
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('كل دفعة')}</span>
@@ -1371,12 +1864,23 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
         {DISTRIBUTE_PERIODS[period] === 0 && (
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('كل كم سنة')}</span>
-            <input inputMode="numeric" data-testid="auto-years" value={years} onChange={(e) => setYears(e.target.value)} className={inputClass} />
+            <input
+              inputMode="numeric"
+              data-testid="auto-years"
+              value={years}
+              onChange={(e) => setYears(e.target.value)}
+              className={inputClass}
+            />
           </label>
         )}
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('تاريخ أول دفعة')}</span>
-          <input type="date" value={first} onChange={(e) => e.target.value && setFirst(e.target.value)} className={inputClass} />
+          <input
+            type="date"
+            value={first}
+            onChange={(e) => e.target.value && setFirst(e.target.value)}
+            className={inputClass}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('طريقة التحصيل')}</span>
@@ -1390,7 +1894,10 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
         </label>
         {n > 0 && sum > 0 && (
           <p className="text-[12.5px] font-extrabold text-brand">
-            {n} {t('دفعات')} × {(sum / n).toFixed(2)} — {DISTRIBUTE_PERIODS[period] === 0 ? `${t('كل')} ${years.trim()} ${t('سنة')}` : t(period === 'شهري' ? 'كل شهر' : period)}
+            {n} {t('دفعات')} × {(sum / n).toFixed(2)} —{' '}
+            {DISTRIBUTE_PERIODS[period] === 0
+              ? `${t('كل')} ${years.trim()} ${t('سنة')}`
+              : t(period === 'شهري' ? 'كل شهر' : period)}
           </p>
         )}
         {existing > 0 && (
@@ -1398,7 +1905,9 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
             {t('تنبيه: سيحلّ التوزيع محلّ الدفعات المسجلة')} ({existing}).
           </p>
         )}
-        {error && <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -1418,7 +1927,15 @@ function DistributeSheet({ startDate, total: initialTotal, existing, onClose, on
 }
 
 /** _askSignature: التوقيع والختم المحفوظان في «المزيد» (من بيانات المستخدم). */
-function SignatureChoice({ store, onClose, onPick }: { store: Record<string, unknown>; onClose: () => void; onPick: (sign: boolean, stamp: boolean) => void }) {
+function SignatureChoice({
+  store,
+  onClose,
+  onPick,
+}: {
+  store: Record<string, unknown>
+  onClose: () => void
+  onPick: (sign: boolean, stamp: boolean) => void
+}) {
   const { t } = useI18n()
   const strokes = signatureStrokes(store['user_signature_strokes_v1'])
   const stampRaw = typeof store['user_stamp_image_v1'] === 'string' ? (store['user_stamp_image_v1'] as string) : ''
@@ -1429,7 +1946,16 @@ function SignatureChoice({ store, onClose, onPick }: { store: Record<string, unk
   const [none, setNone] = useState(!hasSign && !hasStamp)
   const chosen = sign || stamp || none
   const option = (title: string, value: boolean, enabled: boolean, onChange: (v: boolean) => void, note?: string) => (
-    <button type="button" disabled={!enabled} onClick={() => onChange(!value)} className={cn('flex items-center gap-2 rounded-inner border px-3 py-3 text-start text-[13px] font-extrabold', value ? 'border-brand text-brand' : 'border-line text-ink', !enabled && 'opacity-50')}>
+    <button
+      type="button"
+      disabled={!enabled}
+      onClick={() => onChange(!value)}
+      className={cn(
+        'flex items-center gap-2 rounded-inner border px-3 py-3 text-start text-[13px] font-extrabold',
+        value ? 'border-brand text-brand' : 'border-line text-ink',
+        !enabled && 'opacity-50',
+      )}
+    >
       {value ? <CheckSquare className="size-5" /> : <Square className="size-5 text-muted" />}
       {t(title)}
       {note && <span className="text-[11px] font-semibold text-muted">({t(note)})</span>}
@@ -1437,13 +1963,32 @@ function SignatureChoice({ store, onClose, onPick }: { store: Record<string, unk
   )
   const xs = strokes.flat().map((p) => p[0])
   const ys = strokes.flat().map((p) => p[1])
-  const box = hasSign ? [Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) - Math.min(...xs) + 8, Math.max(...ys) - Math.min(...ys) + 8] : [0, 0, 1, 1]
+  const box = hasSign
+    ? [
+        Math.min(...xs) - 4,
+        Math.min(...ys) - 4,
+        Math.max(...xs) - Math.min(...xs) + 8,
+        Math.max(...ys) - Math.min(...ys) + 8,
+      ]
+    : [0, 0, 1, 1]
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('كيف تريد حفظ العقد؟')}</p>
       <div className="mt-3 flex flex-col gap-2">
-        {option('بتوقيع إلكتروني', sign, hasSign, (v) => (setSign(v), v && setNone(false)), hasSign ? undefined : 'غير مسجَّل في المزيد')}
-        {option('بختم إلكتروني', stamp, hasStamp, (v) => (setStamp(v), v && setNone(false)), hasStamp ? undefined : 'غير مسجَّل في المزيد')}
+        {option(
+          'بتوقيع إلكتروني',
+          sign,
+          hasSign,
+          (v) => (setSign(v), v && setNone(false)),
+          hasSign ? undefined : 'غير مسجَّل في المزيد',
+        )}
+        {option(
+          'بختم إلكتروني',
+          stamp,
+          hasStamp,
+          (v) => (setStamp(v), v && setNone(false)),
+          hasStamp ? undefined : 'غير مسجَّل في المزيد',
+        )}
         {option('بدون توقيع ولا ختم', none, true, (v) => (setNone(v), v && (setSign(false), setStamp(false))))}
       </div>
       {((sign && hasSign) || (stamp && hasStamp)) && (
@@ -1451,14 +1996,33 @@ function SignatureChoice({ store, onClose, onPick }: { store: Record<string, unk
           {sign && hasSign && (
             <svg viewBox={box.join(' ')} className="h-full flex-1" preserveAspectRatio="xMidYMid meet">
               {strokes.map((s, i) => (
-                <polyline key={i} points={s.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#0F1F1C" strokeWidth={Math.max(box[2], box[3]) / 80} strokeLinecap="round" strokeLinejoin="round" />
+                <polyline
+                  key={i}
+                  points={s.map(([x, y]) => `${x},${y}`).join(' ')}
+                  fill="none"
+                  stroke="#0F1F1C"
+                  strokeWidth={Math.max(box[2], box[3]) / 80}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               ))}
             </svg>
           )}
-          {stamp && hasStamp && <img src={`data:image/png;base64,${stampRaw}`} alt={t('بختم إلكتروني')} className="h-full flex-1 object-contain" />}
+          {stamp && hasStamp && (
+            <img
+              src={`data:image/png;base64,${stampRaw}`}
+              alt={t('بختم إلكتروني')}
+              className="h-full flex-1 object-contain"
+            />
+          )}
         </div>
       )}
-      <button type="button" disabled={!chosen} onClick={() => onPick(sign, stamp)} className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50">
+      <button
+        type="button"
+        disabled={!chosen}
+        onClick={() => onPick(sign, stamp)}
+        className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
+      >
         {t('متابعة')}
       </button>
     </Sheet>
@@ -1476,7 +2040,9 @@ export function printText(title: string, text: string) {
   const doc = frame.contentDocument!
   const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   doc.open()
-  doc.write(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:16mm}body{font-family:Cairo,Tahoma,sans-serif;font-size:12.5px;line-height:1.9;color:#0F1F1C;white-space:pre-wrap}</style></head><body>${esc(text)}</body></html>`)
+  doc.write(
+    `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:16mm}body{font-family:Cairo,Tahoma,sans-serif;font-size:12.5px;line-height:1.9;color:#0F1F1C;white-space:pre-wrap}</style></head><body>${esc(text)}</body></html>`,
+  )
   doc.close()
   window.setTimeout(() => {
     frame.contentWindow?.focus()

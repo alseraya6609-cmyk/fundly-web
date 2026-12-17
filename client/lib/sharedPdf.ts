@@ -49,7 +49,8 @@ const shownName = (t: Tr, name: string) => (name === POT ? t(POT) : withoutFnd(n
 
 /** _memberMath: ما وضعه العضو (حصته الأساسية + الإضافات المعتمدة) ونصيبه من المصروفات. */
 export function memberMath(d: D, name: string) {
-  const put = (baseShares(d)[name] ?? 0) + approvedContributions(d).reduce((s, c) => s + (c.member === name ? c.amount : 0), 0)
+  const put =
+    (baseShares(d)[name] ?? 0) + approvedContributions(d).reduce((s, c) => s + (c.member === name ? c.amount : 0), 0)
   const share = approvedExpenses(d).reduce((s, e) => s + (shareOf(e)[name] ?? 0), 0)
   return { put, share }
 }
@@ -112,7 +113,10 @@ function dueDmy(iso: string | null) {
 }
 
 /** _shareCommitment */
-export function commitmentDoc(entry: Entry, opts: { letterhead: boolean; t: Tr; currency: string; status: string }): RecordDoc {
+export function commitmentDoc(
+  entry: Entry,
+  opts: { letterhead: boolean; t: Tr; currency: string; status: string },
+): RecordDoc {
   const { t, currency } = opts
   const d = (entry.details ?? {}) as D
   const rosca = isRosca(entry.entry_type)
@@ -128,7 +132,8 @@ export function commitmentDoc(entry: Entry, opts: { letterhead: boolean; t: Tr; 
   if (manager) pairs.push(['المسؤول', pdfSafeText(shownName(t, manager))])
   if (rosca) {
     const ends = roscaWithEnoughEnd(asStrings(d))
-    for (const key of ['تاريخ البداية', 'تاريخ النهاية', 'تكرار المساهمة']) if ((ends[key] ?? '').trim()) pairs.push([key, pdfSafeText(t(ends[key].trim()))])
+    for (const key of ['تاريخ البداية', 'تاريخ النهاية', 'تكرار المساهمة'])
+      if ((ends[key] ?? '').trim()) pairs.push([key, pdfSafeText(t(ends[key].trim()))])
   }
   if (withBudget) {
     pairs.push(['إجمالي المساهمة', money(budget(d))])
@@ -136,21 +141,32 @@ export function commitmentDoc(entry: Entry, opts: { letterhead: boolean; t: Tr; 
   }
   const rows = members(d)
     .filter((m) => m.name.trim())
-    .map((m) => [pdfSafeText(shownName(t, m.name)), pdfSafeText(t(m.role)), ...(withBudget ? [money(memberMath(d, m.name).put)] : [])])
+    .map((m) => [
+      pdfSafeText(shownName(t, m.name)),
+      pdfSafeText(t(m.role)),
+      ...(withBudget ? [money(memberMath(d, m.name).put)] : []),
+    ])
   return {
     title: pdfSafeText(entry.title),
     subtitle: 'SHARED COMMITMENT',
     letterhead: opts.letterhead,
     sections: [
       { title: 'البيانات', pairs },
-      ...(rows.length ? [{ title: 'الأعضاء', heads: ['العضو', 'الدور', ...(withBudget ? ['المساهمة'] : [])], rows }] : []),
+      ...(rows.length
+        ? [{ title: 'الأعضاء', heads: ['العضو', 'الدور', ...(withBudget ? ['المساهمة'] : [])], rows }]
+        : []),
       ...(rosca ? roscaSections(d, t, currency) : []),
     ],
   }
 }
 
 /** _shareSettlementPdf: بترويسة دائمًا كما في التطبيق. */
-export function settlementDoc(entry: Entry, transfers: Transfer[], date: string, opts: { t: Tr; currency: string; memberList: string[] }): RecordDoc {
+export function settlementDoc(
+  entry: Entry,
+  transfers: Transfer[],
+  date: string,
+  opts: { t: Tr; currency: string; memberList: string[] },
+): RecordDoc {
   const { t, currency } = opts
   const d = (entry.details ?? {}) as D
   const money = (v: number) => pdfMoney(v, currency)
@@ -172,7 +188,17 @@ export function settlementDoc(entry: Entry, transfers: Transfer[], date: string,
     sections: [
       { title: 'البيانات', pairs },
       ...(transfers.length
-        ? [{ title: 'التحويلات', heads: ['من', 'إلى', 'المبلغ'], rows: transfers.map((x) => [pdfSafeText(shownName(t, x.from)), pdfSafeText(shownName(t, x.to)), money(x.amount)]) }]
+        ? [
+            {
+              title: 'التحويلات',
+              heads: ['من', 'إلى', 'المبلغ'],
+              rows: transfers.map((x) => [
+                pdfSafeText(shownName(t, x.from)),
+                pdfSafeText(shownName(t, x.to)),
+                money(x.amount),
+              ]),
+            },
+          ]
         : []),
       ...(withBudget
         ? [

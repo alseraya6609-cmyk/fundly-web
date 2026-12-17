@@ -1,7 +1,24 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { AtSign, BadgeCheck, ChevronDown, ChevronUp, CheckCircle2, Eye, History, LogIn, LogOut, MoreVertical, Pin, Plus, ShieldCheck, Undo2, UserCheck, UserPlus } from 'lucide-react'
+import {
+  AtSign,
+  BadgeCheck,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  Eye,
+  History,
+  LogIn,
+  LogOut,
+  MoreVertical,
+  Pin,
+  Plus,
+  ShieldCheck,
+  Undo2,
+  UserCheck,
+  UserPlus,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { usePeople, useStore } from '@/lib/data'
@@ -65,8 +82,15 @@ import { Chip, Empty, ErrorBox, Loading, PageHeader, SearchField, Sheet } from '
 import { FndPickSheet } from '@/components/FndPick'
 import { Confirm } from '@/components/Confirm'
 
-const input = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
-const TONE = { ok: 'bg-brand-soft text-brand', warn: 'bg-gold-soft text-gold-dark', bad: 'bg-danger-soft text-danger', muted: 'bg-surface text-sub', info: 'bg-brand-soft text-brand-mid' }
+const input =
+  'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
+const TONE = {
+  ok: 'bg-brand-soft text-brand',
+  warn: 'bg-gold-soft text-gold-dark',
+  bad: 'bg-danger-soft text-danger',
+  muted: 'bg-surface text-sub',
+  info: 'bg-brand-soft text-brand-mid',
+}
 const FILTERS = [
   ['all', 'الكل'],
   ['active', 'النشطة'],
@@ -79,7 +103,8 @@ const fromInput = (v: string) => {
   const [y, m, d] = v.split('-').map((x) => parseInt(x, 10))
   return new Date(y, m - 1, d)
 }
-const toInput = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const toInput = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 function periodSummary(d: Delegation, t: (s: string) => string) {
   if (isEnded(d)) return `${t('منتهي في')} ${fmtDay(endOf(d))}`
@@ -104,7 +129,9 @@ export default function Delegations() {
     const raw = params.get('target')
     return raw ? decodeTarget(`@target:${raw}`) : null
   }, [params])
-  const [form, setForm] = useState<{ existing?: Delegation; preset?: string } | null>(() => (params.get('new') || params.get('target') ? { preset: params.get('new') ?? '' } : null))
+  const [form, setForm] = useState<{ existing?: Delegation; preset?: string } | null>(() =>
+    params.get('new') || params.get('target') ? { preset: params.get('new') ?? '' } : null,
+  )
   const [viewing, setViewing] = useState<Delegation | null>(null)
   const [incoming, setIncoming] = useState<Delegation | null>(null)
   const [menu, setMenu] = useState<Delegation | null>(null)
@@ -139,7 +166,15 @@ export default function Delegations() {
     ended: source.filter(isEnded).length,
   }
   const shown = source.filter((d) =>
-    filter === 'active' ? isActive(d) && !isExpiringSoon(d) : filter === 'expiring' ? isExpiringSoon(d) : filter === 'ended' ? isEnded(d) : filter === 'paused' ? d.is_paused && !isEnded(d) : true,
+    filter === 'active'
+      ? isActive(d) && !isExpiringSoon(d)
+      : filter === 'expiring'
+        ? isExpiringSoon(d)
+        : filter === 'ended'
+          ? isEnded(d)
+          : filter === 'paused'
+            ? d.is_paused && !isEnded(d)
+            : true,
   )
 
   async function run() {
@@ -150,7 +185,12 @@ export default function Delegations() {
       if (ask.action === 'delete') await deleteDelegation(ask.d.id)
       else await ownerAction(ask.d, ask.action)
       await qc.invalidateQueries({ queryKey: ['delegations'] })
-      const done = { toggle: ask.d.is_paused ? 'تم تفعيل التفويض' : 'تم إيقاف التفويض', extend: 'تم تمديد التفويض شهرًا', revoke: 'تم إلغاء التفويض فورًا', delete: 'تم حذف التفويض بنجاح' }[ask.action]
+      const done = {
+        toggle: ask.d.is_paused ? 'تم تفعيل التفويض' : 'تم إيقاف التفويض',
+        extend: 'تم تمديد التفويض شهرًا',
+        revoke: 'تم إلغاء التفويض فورًا',
+        delete: 'تم حذف التفويض بنجاح',
+      }[ask.action]
       setAsk(null)
       flash(done)
     } catch (e) {
@@ -162,14 +202,23 @@ export default function Delegations() {
 
   return (
     <div>
-      <PageHeader icon={ShieldCheck} color="#0A5A50" title="التفويضات" subtitle="امنح وصولًا محددًا ولمدة واضحة. يمكنك إيقاف التفويض في أي وقت." />
+      <PageHeader
+        icon={ShieldCheck}
+        color="#0A5A50"
+        title="التفويضات"
+        subtitle="امنح وصولًا محددًا ولمدة واضحة. يمكنك إيقاف التفويض في أي وقت."
+      />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
           {t(notice)}
         </p>
       )}
-      <button type="button" onClick={() => setForm({})} className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        onClick={() => setForm({})}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+      >
         <Plus className="size-5" />
         {t('إنشاء تفويض جديد')}
       </button>
@@ -187,7 +236,10 @@ export default function Delegations() {
               setDirection(key)
               setFilter('all')
             }}
-            className={cn('flex h-14 items-center justify-center gap-2 rounded-inner border text-[13.5px] font-extrabold', direction === key ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub')}
+            className={cn(
+              'flex h-14 items-center justify-center gap-2 rounded-inner border text-[13.5px] font-extrabold',
+              direction === key ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
+            )}
           >
             <Icon className="size-5" />
             {t(label)}
@@ -217,7 +269,11 @@ export default function Delegations() {
               const count = targetsOf(d.permissions).length
               return (
                 <div key={d.id} className="card flex items-start gap-3 p-4">
-                  <button type="button" onClick={() => (inc ? setIncoming(d) : setViewing(d))} className="min-w-0 flex-1 text-start">
+                  <button
+                    type="button"
+                    onClick={() => (inc ? setIncoming(d) : setViewing(d))}
+                    className="min-w-0 flex-1 text-start"
+                  >
                     <p dir="auto" className="text-[14.5px] font-extrabold text-title">
                       {inc && owner ? owner : d.delegate_name}
                     </p>
@@ -228,11 +284,21 @@ export default function Delegations() {
                     <p className="mt-1 text-[11.5px] text-muted">
                       {fmtDay(startOf(d))} — {fmtDay(endOf(d))} · {periodSummary(d, t)}
                     </p>
-                    <span className={cn('mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold', TONE[st.tone])}>
+                    <span
+                      className={cn(
+                        'mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold',
+                        TONE[st.tone],
+                      )}
+                    >
                       {st.label === 'بانتظار القبول' ? `${t('بانتظار قبول')} ${d.delegate_name}` : t(st.label)}
                     </span>
                   </button>
-                  <button type="button" aria-label={t('خيارات التفويض')} onClick={() => (inc ? setIncoming(d) : setMenu(d))} className="grid size-9 place-items-center rounded-full bg-surface text-sub">
+                  <button
+                    type="button"
+                    aria-label={t('خيارات التفويض')}
+                    onClick={() => (inc ? setIncoming(d) : setMenu(d))}
+                    className="grid size-9 place-items-center rounded-full bg-surface text-sub"
+                  >
                     <MoreVertical className="size-5" />
                   </button>
                 </div>
@@ -266,7 +332,10 @@ export default function Delegations() {
                   else if (key === 'edit') setForm({ existing: d })
                   else setAsk({ d, action: key as 'toggle' | 'extend' | 'revoke' | 'delete' })
                 }}
-                className={cn('h-12 rounded-inner border border-line bg-white px-3 text-start text-[13.5px] font-bold', key === 'revoke' || key === 'delete' ? 'text-danger' : 'text-ink')}
+                className={cn(
+                  'h-12 rounded-inner border border-line bg-white px-3 text-start text-[13.5px] font-bold',
+                  key === 'revoke' || key === 'delete' ? 'text-danger' : 'text-ink',
+                )}
               >
                 {t(label)}
               </button>
@@ -276,7 +345,16 @@ export default function Delegations() {
       </Sheet>
       <Confirm
         open={!!ask}
-        title={ask ? { toggle: ask.d.is_paused ? 'إعادة تفعيل التفويض' : 'إيقاف التفويض مؤقتًا', extend: 'تمديد التفويض شهرًا', revoke: 'إلغاء التفويض فورًا', delete: 'حذف التفويض' }[ask.action] : ''}
+        title={
+          ask
+            ? {
+                toggle: ask.d.is_paused ? 'إعادة تفعيل التفويض' : 'إيقاف التفويض مؤقتًا',
+                extend: 'تمديد التفويض شهرًا',
+                revoke: 'إلغاء التفويض فورًا',
+                delete: 'حذف التفويض',
+              }[ask.action]
+            : ''
+        }
         message={
           ask?.action === 'delete'
             ? t('سيُحذف التفويض نهائيًا ولا يمكن التراجع. هل تريد الحذف؟')
@@ -398,7 +476,13 @@ function DelegateEditsLog({ fnd, since }: { fnd: string; since: string | null })
         const what = String(note.what ?? '').trim()
         out.push({
           at: new Date(row.created_at),
-          text: [t(what || 'عدّل السجل'), row.title ? `«${row.title}»` : '', row.entry_type ? `(${t(row.entry_type)})` : ''].filter(Boolean).join(' '),
+          text: [
+            t(what || 'عدّل السجل'),
+            row.title ? `«${row.title}»` : '',
+            row.entry_type ? `(${t(row.entry_type)})` : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
         })
       }
       return out
@@ -417,7 +501,8 @@ function DelegateEditsLog({ fnd, since }: { fnd: string; since: string | null })
           <p key={i} className="mt-1 flex items-start gap-1.5 text-[12px] text-ink">
             <History className="mt-0.5 size-3.5 shrink-0 text-brand" />
             <span dir="auto">
-              {x.text} — {two(x.at.getDate())}/{two(x.at.getMonth() + 1)}/{x.at.getFullYear()} {two(x.at.getHours())}:{two(x.at.getMinutes())}
+              {x.text} — {two(x.at.getDate())}/{two(x.at.getMonth() + 1)}/{x.at.getFullYear()} {two(x.at.getHours())}:
+              {two(x.at.getMinutes())}
             </span>
           </p>
         ))
@@ -431,7 +516,8 @@ function DelegateVisitsLog({ delegationId }: { delegationId: string }) {
   const { t } = useI18n()
   const q = useQuery({ queryKey: ['delegate-visits', delegationId], queryFn: () => delegationVisits(delegationId) })
   const two = (n: number) => String(n).padStart(2, '0')
-  const stamp = (at: Date) => `${at.getDate()}/${at.getMonth() + 1}/${at.getFullYear()} ${two(at.getHours())}:${two(at.getMinutes())}`
+  const stamp = (at: Date) =>
+    `${at.getDate()}/${at.getMonth() + 1}/${at.getFullYear()} ${two(at.getHours())}:${two(at.getMinutes())}`
   const duration = (ms: number) => {
     const minutes = Math.floor(ms / 60000)
     if (minutes < 1) return t('أقل من دقيقة')
@@ -451,7 +537,11 @@ function DelegateVisitsLog({ delegationId }: { delegationId: string }) {
           const sameDay = !!x.leftAt && x.leftAt.toDateString() === x.enteredAt.toDateString()
           return (
             <p key={i} className="mt-1 flex items-start gap-1.5 text-[12px] text-ink" data-testid="delegate-visit">
-              {x.leftAt ? <LogOut className="mt-0.5 size-3.5 shrink-0 text-brand" /> : <LogIn className="mt-0.5 size-3.5 shrink-0 text-brand" />}
+              {x.leftAt ? (
+                <LogOut className="mt-0.5 size-3.5 shrink-0 text-brand" />
+              ) : (
+                <LogIn className="mt-0.5 size-3.5 shrink-0 text-brand" />
+              )}
               <span dir="auto">
                 {t('دخول')} {stamp(x.enteredAt)} —{' '}
                 {x.leftAt
@@ -480,10 +570,15 @@ function DelegationDetails({ d }: { d: Delegation }) {
       <div className="mt-3">
         <Row label="الحالة" value={t(statusOf(d, user?.id ?? '').label)} />
         <Row label="النطاق" value={t(mainScopeOf(d.scope))} />
-        {subScopesOf(d.scope).length > 0 && <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t).join('، ')} />}
+        {subScopesOf(d.scope).length > 0 && (
+          <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t).join('، ')} />
+        )}
         <Row label="المستوى" value={t(levelOf(plainPermissions(d.permissions)))} />
         <Row label="الصلاحيات" value={perms.map(t).join('، ')} />
-        <Row label="موافقة المالك" value={t(d.permissions.includes(NEEDS_APPROVAL) ? 'ما يُدخله يحتاج موافقة المالك' : 'لا يحتاج موافقة')} />
+        <Row
+          label="موافقة المالك"
+          value={t(d.permissions.includes(NEEDS_APPROVAL) ? 'ما يُدخله يحتاج موافقة المالك' : 'لا يحتاج موافقة')}
+        />
         <Row label="المدة" value={`${fmtDay(startOf(d))} — ${fmtDay(endOf(d))}`} />
         {limit !== null && <Row label="سقف المبلغ للعملية الواحدة" value={String(limit)} />}
         {(d.notes ?? '').trim() && <Row label="الغرض من التفويض" value={d.notes!.trim()} />}
@@ -507,13 +602,16 @@ function DelegationDetails({ d }: { d: Delegation }) {
           <p key={i} className="mt-1 flex items-start gap-1.5 text-[12px] text-ink">
             <History className="mt-0.5 size-3.5 shrink-0 text-brand" />
             <span dir="auto">
-              {t(what)} — {two(at.getDate())}/{two(at.getMonth() + 1)}/{at.getFullYear()} {two(at.getHours())}:{two(at.getMinutes())}
+              {t(what)} — {two(at.getDate())}/{two(at.getMonth() + 1)}/{at.getFullYear()} {two(at.getHours())}:
+              {two(at.getMinutes())}
             </span>
           </p>
         ))
       )}
       {/* ما عدّله المفوَّض ومتى: لتفويض أرسلتُه بالرقم التعريفي. */}
-      {!isReceived(d, user?.id ?? '') && fndOf(d.permissions) && <DelegateEditsLog fnd={fndOf(d.permissions)} since={d.start_date} />}
+      {!isReceived(d, user?.id ?? '') && fndOf(d.permissions) && (
+        <DelegateEditsLog fnd={fndOf(d.permissions)} since={d.start_date} />
+      )}
       {/* أوقات دخول المفوَّض وخروجه. */}
       {!isReceived(d, user?.id ?? '') && fndOf(d.permissions) && <DelegateVisitsLog delegationId={d.id} />}
     </div>
@@ -544,9 +642,18 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
       await setAnswer(d.id, ask === 'rejoin' ? 'accepted' : ask)
       await qc.invalidateQueries({ queryKey: ['delegations'] })
       setAsk(null)
-      onDone({ accepted: 'تم قبول التفويض', rejected: 'تم رفض التفويض', withdrawn: 'تم إلغاء التفويض من عندك', rejoin: 'عدتَ للتفويض' }[ask])
+      onDone(
+        {
+          accepted: 'تم قبول التفويض',
+          rejected: 'تم رفض التفويض',
+          withdrawn: 'تم إلغاء التفويض من عندك',
+          rejoin: 'عدتَ للتفويض',
+        }[ask],
+      )
     } catch (e) {
-      setError(ask === 'rejoin' ? 'تعذّرت العودة — ربما أنهى صاحبه التفويض.' : fail(e, 'تعذّر إرسال الرد. حاول مرة أخرى.'))
+      setError(
+        ask === 'rejoin' ? 'تعذّرت العودة — ربما أنهى صاحبه التفويض.' : fail(e, 'تعذّر إرسال الرد. حاول مرة أخرى.'),
+      )
     } finally {
       setBusy(false)
     }
@@ -564,46 +671,88 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
             {t('من')}: {owner || '—'}
           </p>
         </div>
-        <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-extrabold', TONE[status.tone])}>{t(status.label)}</span>
+        <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-extrabold', TONE[status.tone])}>
+          {t(status.label)}
+        </span>
       </div>
       <div className="mt-4">
         <Row label="النطاق" value={t(mainScopeOf(d.scope))} />
-        {subScopesOf(d.scope).length > 0 && <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t).join('، ')} />}
-        {targetsOf(d.permissions).length > 0 && <Row label="عناصر محددة" value={targetsOf(d.permissions).map((x) => x.label).join('، ')} />}
+        {subScopesOf(d.scope).length > 0 && (
+          <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t).join('، ')} />
+        )}
+        {targetsOf(d.permissions).length > 0 && (
+          <Row
+            label="عناصر محددة"
+            value={targetsOf(d.permissions)
+              .map((x) => x.label)
+              .join('، ')}
+          />
+        )}
         <Row label="الصلاحيات" value={perms.map(t).join('، ')} />
         {limit !== null && <Row label="سقف المبلغ" value={String(limit)} />}
-        <Row label="موافقة المالك" value={t(d.permissions.includes(NEEDS_APPROVAL) ? 'ما تُدخله يحتاج موافقة المالك' : 'لا يحتاج موافقة')} />
+        <Row
+          label="موافقة المالك"
+          value={t(d.permissions.includes(NEEDS_APPROVAL) ? 'ما تُدخله يحتاج موافقة المالك' : 'لا يحتاج موافقة')}
+        />
         <Row label="المدة" value={`${fmtDay(startOf(d))} — ${fmtDay(endOf(d))}`} />
         {(d.notes ?? '').trim() && <Row label="الغرض" value={d.notes!.trim()} />}
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <div className="mt-4 flex flex-col gap-2">
         {answer !== 'accepted' && answer !== 'rejected' && answer !== 'withdrawn' && (
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => (setError(''), setAsk('rejected'))} className="h-12 rounded-field border border-danger text-[14px] font-extrabold text-danger">
+            <button
+              type="button"
+              onClick={() => (setError(''), setAsk('rejected'))}
+              className="h-12 rounded-field border border-danger text-[14px] font-extrabold text-danger"
+            >
               {t('رفض')}
             </button>
-            <button type="button" onClick={() => (setError(''), setAsk('accepted'))} className="h-12 rounded-field bg-brand text-[14px] font-extrabold text-white">
+            <button
+              type="button"
+              onClick={() => (setError(''), setAsk('accepted'))}
+              className="h-12 rounded-field bg-brand text-[14px] font-extrabold text-white"
+            >
               {t('قبول')}
             </button>
           </div>
         )}
         {answer === 'withdrawn' && !isEnded(d) && (
-          <button type="button" onClick={() => (setError(''), setAsk('rejoin'))} className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-brand text-[14px] font-extrabold text-brand">
+          <button
+            type="button"
+            onClick={() => (setError(''), setAsk('rejoin'))}
+            className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-brand text-[14px] font-extrabold text-brand"
+          >
             <Undo2 className="size-4" />
             {t('العودة للتفويض')}
           </button>
         )}
-        {answer === 'withdrawn' && isEnded(d) && <p className="text-center text-[12px] text-muted">{t('انتهى التفويض — لا يمكن العودة إليه.')}</p>}
+        {answer === 'withdrawn' && isEnded(d) && (
+          <p className="text-center text-[12px] text-muted">{t('انتهى التفويض — لا يمكن العودة إليه.')}</p>
+        )}
         {canView && (
-          <button type="button" onClick={() => setViewing(true)} className="flex h-12 items-center justify-center gap-1.5 rounded-field bg-brand text-[14px] font-extrabold text-white">
+          <button
+            type="button"
+            onClick={() => setViewing(true)}
+            className="flex h-12 items-center justify-center gap-1.5 rounded-field bg-brand text-[14px] font-extrabold text-white"
+          >
             <Eye className="size-4" />
             {t('عرض البيانات المفوَّضة')}
           </button>
         )}
-        {answer === 'accepted' && !canView && <p className="text-center text-[12px] text-muted">{t('عرض البيانات متاح أثناء مدة التفويض وما دام غير موقوف.')}</p>}
+        {answer === 'accepted' && !canView && (
+          <p className="text-center text-[12px] text-muted">
+            {t('عرض البيانات متاح أثناء مدة التفويض وما دام غير موقوف.')}
+          </p>
+        )}
         {answer === 'accepted' && !isEnded(d) && (
-          <button type="button" onClick={() => (setError(''), setAsk('withdrawn'))} className="flex h-11 items-center justify-center gap-1.5 rounded-field border border-line text-[13px] font-extrabold text-danger">
+          <button
+            type="button"
+            onClick={() => (setError(''), setAsk('withdrawn'))}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-field border border-line text-[13px] font-extrabold text-danger"
+          >
             <LogOut className="size-4" />
             {t('إلغاء التفويض من عندي')}
           </button>
@@ -611,7 +760,15 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
       </div>
       <Confirm
         open={!!ask}
-        title={ask === 'accepted' ? 'قبول التفويض' : ask === 'rejected' ? 'رفض التفويض' : ask === 'rejoin' ? 'العودة للتفويض' : 'إلغاء التفويض'}
+        title={
+          ask === 'accepted'
+            ? 'قبول التفويض'
+            : ask === 'rejected'
+              ? 'رفض التفويض'
+              : ask === 'rejoin'
+                ? 'العودة للتفويض'
+                : 'إلغاء التفويض'
+        }
         message={t(
           ask === 'accepted'
             ? 'بقبولك تستطيع الاطلاع على البيانات المفوَّضة خلال مدة التفويض، ويصل للمالك إشعار بقبولك. هل تريد المتابعة؟'
@@ -621,7 +778,9 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
                 ? 'ستعود لإدارة ما فُوِّضتَ به بنفس الصلاحيات والمدة، ويصل لصاحبه إشعار بعودتك. هل تريد المتابعة؟'
                 : 'ستتوقف عن إدارة ما فُوِّضتَ به فورًا، ويصل لصاحبه إشعار بإلغائك للتفويض. تستطيع العودة إليه ما دام صاحبه لم يُنهِه. هل تريد المتابعة؟',
         )}
-        confirmLabel={ask === 'accepted' ? 'قبول' : ask === 'rejected' ? 'رفض' : ask === 'rejoin' ? 'عودة' : 'إلغاء التفويض'}
+        confirmLabel={
+          ask === 'accepted' ? 'قبول' : ask === 'rejected' ? 'رفض' : ask === 'rejoin' ? 'عودة' : 'إلغاء التفويض'
+        }
         danger={ask === 'rejected' || ask === 'withdrawn'}
         busy={busy}
         error={error}
@@ -678,9 +837,15 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
       <p className="text-[18px] font-extrabold text-title">{t('البيانات المفوَّضة')}</p>
       {owner && <p className="text-[12.5px] text-sub">{owner}</p>}
       <p className="mt-3 rounded-inner bg-surface px-3 py-2 text-[12px] text-sub">
-        {t(manages ? 'اضغط على السجل لإدارته حسب صلاحياتك — وكل ما تفعله يصل إشعاره للمالك. العقارات والأنشطة والمركبات المفوَّضة تديرها من صفحة «الأصول».' : 'للاطلاع فقط — تظهر هنا سجلات المالك في نطاق التفويض وأثناء مدته.')}
+        {t(
+          manages
+            ? 'اضغط على السجل لإدارته حسب صلاحياتك — وكل ما تفعله يصل إشعاره للمالك. العقارات والأنشطة والمركبات المفوَّضة تديرها من صفحة «الأصول».'
+            : 'للاطلاع فقط — تظهر هنا سجلات المالك في نطاق التفويض وأثناء مدته.',
+        )}
       </p>
-      {notice && <p className="mt-2 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">{t(notice)}</p>}
+      {notice && (
+        <p className="mt-2 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">{t(notice)}</p>
+      )}
       <div className="mt-3 flex flex-col gap-2">
         {rows.isLoading ? (
           <Loading />
@@ -692,7 +857,13 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
           (rows.data ?? []).map((r) => {
             const clickable = manages && (r.source === 'personal_entries' || r.source === 'shared_entries')
             return (
-              <button key={`${r.source}-${r.id}`} type="button" disabled={!clickable} onClick={() => setOpen(r)} className="card-inner flex items-center justify-between gap-3 px-3 py-2.5 text-start disabled:cursor-default">
+              <button
+                key={`${r.source}-${r.id}`}
+                type="button"
+                disabled={!clickable}
+                onClick={() => setOpen(r)}
+                className="card-inner flex items-center justify-between gap-3 px-3 py-2.5 text-start disabled:cursor-default"
+              >
                 <span className="min-w-0">
                   <span dir="auto" className="block truncate text-[13.5px] font-extrabold text-title">
                     {r.title.trim() || t(r.kind)}
@@ -701,7 +872,9 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
                     {[t(SOURCE_LABEL[r.source] ?? r.source), t(r.kind), t(r.status), r.due].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                {r.amount !== 0 && <span className="shrink-0 text-[12.5px] font-extrabold text-ink">{Math.round(r.amount)}</span>}
+                {r.amount !== 0 && (
+                  <span className="shrink-0 text-[12.5px] font-extrabold text-ink">{Math.round(r.amount)}</span>
+                )}
               </button>
             )
           })
@@ -726,11 +899,29 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
   )
 }
 
-function DelegatedEntry({ delegationId, row, canEdit, canAct, canDelete, onClose, onDone }: { delegationId: string; row: DelegatedRow; canEdit: boolean; canAct: boolean; canDelete: boolean; onClose: () => void; onDone: () => void }) {
+function DelegatedEntry({
+  delegationId,
+  row,
+  canEdit,
+  canAct,
+  canDelete,
+  onClose,
+  onDone,
+}: {
+  delegationId: string
+  row: DelegatedRow
+  canEdit: boolean
+  canAct: boolean
+  canDelete: boolean
+  onClose: () => void
+  onDone: () => void
+}) {
   const { t } = useI18n()
   const statuses = ['نشطة', 'مكتملة', 'تمت التسوية', 'ملغاة']
   const [title, setTitle] = useState(row.title)
-  const [amount, setAmount] = useState(row.amount ? String(row.amount % 1 === 0 ? Math.round(row.amount) : row.amount) : '')
+  const [amount, setAmount] = useState(
+    row.amount ? String(row.amount % 1 === 0 ? Math.round(row.amount) : row.amount) : '',
+  )
   const [due, setDue] = useState(row.due.slice(0, 10))
   const [status, setStatus] = useState(row.status)
   const [note, setNote] = useState('')
@@ -756,7 +947,11 @@ function DelegatedEntry({ delegationId, row, canEdit, canAct, canDelete, onClose
       setAsk(null)
       onDone()
     } catch {
-      setError(ask === 'trash' ? 'تعذّر النقل — قد تكون الصلاحية أو مدة التفويض انتهت.' : 'تعذّر الحفظ — قد تكون الصلاحية أو مدة التفويض انتهت.')
+      setError(
+        ask === 'trash'
+          ? 'تعذّر النقل — قد تكون الصلاحية أو مدة التفويض انتهت.'
+          : 'تعذّر الحفظ — قد تكون الصلاحية أو مدة التفويض انتهت.',
+      )
     } finally {
       setBusy(false)
     }
@@ -774,7 +969,13 @@ function DelegatedEntry({ delegationId, row, canEdit, canAct, canDelete, onClose
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('المبلغ')}</span>
-            <input dir="ltr" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={input} />
+            <input
+              dir="ltr"
+              inputMode="decimal"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className={input}
+            />
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('تاريخ الاستحقاق')}</span>
@@ -791,29 +992,55 @@ function DelegatedEntry({ delegationId, row, canEdit, canAct, canDelete, onClose
           <p className="mt-4 text-[12px] font-bold text-sub">{t('الحالة')}</p>
           <div className="mt-1 flex flex-wrap gap-2">
             {[...statuses, ...(status && !statuses.includes(status) ? [status] : [])].map((s) => (
-              <button key={s} type="button" onClick={() => setStatus(s)} className={cn('h-9 rounded-full border px-3 text-[12px] font-bold', status === s ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub')}>
+              <button
+                key={s}
+                type="button"
+                onClick={() => setStatus(s)}
+                className={cn(
+                  'h-9 rounded-full border px-3 text-[12px] font-bold',
+                  status === s ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
+                )}
+              >
                 {t(s)}
               </button>
             ))}
           </div>
           <label className="mt-3 flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('ملاحظة للمالك')}</span>
-            <textarea dir="auto" rows={2} value={note} onChange={(e) => setNote(e.target.value)} className={`${input} h-auto py-2.5`} />
+            <textarea
+              dir="auto"
+              rows={2}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className={`${input} h-auto py-2.5`}
+            />
           </label>
-          <button type="button" onClick={() => (setError(''), setAsk('save'))} className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white">
+          <button
+            type="button"
+            onClick={() => (setError(''), setAsk('save'))}
+            className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white"
+          >
             {t('حفظ')}
           </button>
         </>
       )}
       {canDelete && (
-        <button type="button" onClick={() => (setError(''), setAsk('trash'))} className="mt-2 h-12 w-full rounded-field border border-danger text-[14px] font-extrabold text-danger">
+        <button
+          type="button"
+          onClick={() => (setError(''), setAsk('trash'))}
+          className="mt-2 h-12 w-full rounded-field border border-danger text-[14px] font-extrabold text-danger"
+        >
           {t('نقل إلى سلة المالك')}
         </button>
       )}
       <Confirm
         open={!!ask}
         title={ask === 'trash' ? 'نقل إلى سلة المالك' : 'حفظ التغيير'}
-        message={t(ask === 'trash' ? 'سيُنقل السجل إلى سلة المهملات عند المالك (يستطيع استعادته)، ويصله إشعار بذلك. هل تريد المتابعة؟' : 'سيُحفظ التغيير في سجل المالك ويصله إشعار به. هل تريد المتابعة؟')}
+        message={t(
+          ask === 'trash'
+            ? 'سيُنقل السجل إلى سلة المهملات عند المالك (يستطيع استعادته)، ويصله إشعار بذلك. هل تريد المتابعة؟'
+            : 'سيُحفظ التغيير في سجل المالك ويصله إشعار به. هل تريد المتابعة؟',
+        )}
         confirmLabel={ask === 'trash' ? 'نقل' : 'تأكيد'}
         danger={ask === 'trash'}
         busy={busy}
@@ -852,7 +1079,13 @@ function DelegationForm({
   const [received, setReceived] = useState(existing ? isReceived(existing, uid) : direction === 'received')
   const [name, setName] = useState(existing?.delegate_name ?? preset ?? '')
   // «مقدم الطلب»: اسمي كما يظهر للمفوَّض (يكتبه صاحب التفويض).
-  const [requester, setRequester] = useState(() => (existing ? ownerNameOf(existing.permissions) : '') || String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name || '')
+  const [requester, setRequester] = useState(
+    () =>
+      (existing ? ownerNameOf(existing.permissions) : '') ||
+      String(store.data?.['settings_profile_name'] ?? '').trim() ||
+      profile?.display_name ||
+      '',
+  )
   const [fnd, setFnd] = useState(existing ? fndOf(existing.permissions) : '')
   // الرقم التعريفي للمفوَّض من «الأفراد والجهات» إن كان مسجلًا.
   useEffect(() => {
@@ -868,14 +1101,24 @@ function DelegationForm({
   // «شخص جديد» أو «تغيير»: الرقم التعريفي أو اسم المستخدم.
   const [askingFnd, setAskingFnd] = useState(false)
   const [subsOpen, setSubsOpen] = useState(true)
-  const presetMain = presetTarget ? (presetTarget.kind === 'personal' ? 'الالتزامات الشخصية' : presetTarget.kind === 'shared' ? 'الالتزامات المشتركة' : 'العقارات والأنشطة والمركبات') : null
+  const presetMain = presetTarget
+    ? presetTarget.kind === 'personal'
+      ? 'الالتزامات الشخصية'
+      : presetTarget.kind === 'shared'
+        ? 'الالتزامات المشتركة'
+        : 'العقارات والأنشطة والمركبات'
+    : null
   const [main, setMain] = useState(presetMain ?? mainScopeOf(existing?.scope ?? null))
-  const [subs, setSubs] = useState<string[]>(existing ? subScopesOf(existing.scope) : presetTarget ? [presetTarget.sub] : [])
+  const [subs, setSubs] = useState<string[]>(
+    existing ? subScopesOf(existing.scope) : presetTarget ? [presetTarget.sub] : [],
+  )
   const [perms, setPerms] = useState<Set<string>>(() => {
     const initial = new Set(existing ? plainPermissions(existing.permissions) : ['عرض البيانات'])
     return applyLevel(initial, levelOf([...initial]))
   })
-  const [targets, setTargets] = useState<Target[]>(() => (existing ? targetsOf(existing.permissions) : presetTarget ? [presetTarget] : []))
+  const [targets, setTargets] = useState<Target[]>(() =>
+    existing ? targetsOf(existing.permissions) : presetTarget ? [presetTarget] : [],
+  )
   const [targetsFor, setTargetsFor] = useState<string | null>(null)
   const [limit, setLimit] = useState(() => {
     const l = existing ? limitOf(existing.permissions) : null
@@ -943,7 +1186,14 @@ function DelegationForm({
     const startDate = fromInput(start)
     const endDate = fromInput(end)
     const fullName = String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name || ''
-    const idMeta = !received && isValidFnd(id) ? [`@fnd:${id}`, `@ownername:${requester.trim() || fullName}`, `@accept:${existing && fndOf(existing.permissions) === id && previousAnswer ? previousAnswer : 'pending'}`] : []
+    const idMeta =
+      !received && isValidFnd(id)
+        ? [
+            `@fnd:${id}`,
+            `@ownername:${requester.trim() || fullName}`,
+            `@accept:${existing && fndOf(existing.permissions) === id && previousAnswer ? previousAnswer : 'pending'}`,
+          ]
+        : []
     const limitN = parseInt(limit.trim(), 10)
     const event = (() => {
       if (!existing) return 'إنشاء التفويض'
@@ -957,9 +1207,13 @@ function DelegationForm({
       const parts = [
         added.length ? `أُضيفت صلاحية: ${added.join('، ')}` : '',
         removed.length ? `أُزيلت صلاحية: ${removed.join('، ')}` : '',
-        !sameDay(startOf(existing), startDate) || !sameDay(endOf(existing), endDate) ? `المدة: ${fmtDay(startDate)} - ${fmtDay(endDate)}` : '',
+        !sameDay(startOf(existing), startDate) || !sameDay(endOf(existing), endDate)
+          ? `المدة: ${fmtDay(startDate)} - ${fmtDay(endDate)}`
+          : '',
         existing.scope !== scope ? `النطاق: ${scope}` : '',
-        oldTargets.size !== newTargets.size || ![...newTargets].every((x) => oldTargets.has(x)) ? 'تغيّرت العناصر المفوَّض بها' : '',
+        oldTargets.size !== newTargets.size || ![...newTargets].every((x) => oldTargets.has(x))
+          ? 'تغيّرت العناصر المفوَّض بها'
+          : '',
         existing.delegate_name.trim() !== name.trim() ? `المفوَّض: ${name.trim()}` : '',
       ].filter(Boolean)
       return parts.length ? `تعديل التفويض — ${parts.join(' · ')}` : 'تعديل التفويض'
@@ -978,7 +1232,11 @@ function DelegationForm({
       await saveDelegation({
         id: existing?.id,
         delegate_name: name.trim(),
-        delegate_ref: received ? RECEIVED : existing && isReceived(existing, uid) ? null : (existing?.delegate_ref ?? null),
+        delegate_ref: received
+          ? RECEIVED
+          : existing && isReceived(existing, uid)
+            ? null
+            : (existing?.delegate_ref ?? null),
         scope,
         permissions,
         start: startDate,
@@ -1012,7 +1270,9 @@ function DelegationForm({
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">{t(existing ? 'تعديل التفويض' : 'إنشاء تفويض')}</p>
-      <p className="mt-0.5 text-[12px] text-muted">{t('امنح وصولًا محددًا ولمدة واضحة. يمكنك إيقاف التفويض في أي وقت.')}</p>
+      <p className="mt-0.5 text-[12px] text-muted">
+        {t('امنح وصولًا محددًا ولمدة واضحة. يمكنك إيقاف التفويض في أي وقت.')}
+      </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {(
           [
@@ -1020,7 +1280,15 @@ function DelegationForm({
             [true, 'تفويض مُنح لي'],
           ] as const
         ).map(([value, label]) => (
-          <button key={label} type="button" onClick={() => setReceived(value)} className={cn('h-11 rounded-inner border text-[13px] font-extrabold', received === value ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub')}>
+          <button
+            key={label}
+            type="button"
+            onClick={() => setReceived(value)}
+            className={cn(
+              'h-11 rounded-inner border text-[13px] font-extrabold',
+              received === value ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
+            )}
+          >
             {t(label)}
           </button>
         ))}
@@ -1029,13 +1297,29 @@ function DelegationForm({
       {!received && (
         <label className="mt-3 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('مقدم الطلب (اسمي كما يظهر للطرف الآخر)')}</span>
-          <input dir="auto" data-testid="delegation-requester" value={requester} onChange={(e) => setRequester(e.target.value)} className={input} />
+          <input
+            dir="auto"
+            data-testid="delegation-requester"
+            value={requester}
+            onChange={(e) => setRequester(e.target.value)}
+            className={input}
+          />
         </label>
       )}
       {section('1. الشخص أو الجهة المفوضة')}
       <div className="flex gap-2">
-        <input dir="auto" value={name} placeholder={t('الاسم')} onChange={(e) => setName(e.target.value)} className={input} />
-        <button type="button" onClick={() => setPicking(true)} className="h-12 shrink-0 rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand">
+        <input
+          dir="auto"
+          value={name}
+          placeholder={t('الاسم')}
+          onChange={(e) => setName(e.target.value)}
+          className={input}
+        />
+        <button
+          type="button"
+          onClick={() => setPicking(true)}
+          className="h-12 shrink-0 rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand"
+        >
           {t('جلب من الأفراد')}
         </button>
       </div>
@@ -1043,26 +1327,50 @@ function DelegationForm({
         <div className="mt-3 flex flex-col gap-1">
           {/* بلا خانة رقم منفصلة: سطر الرقم وصاحبه مع «تغيير»، أو زر إضافته (كالتطبيق). */}
           {isValidFnd(normalizeFnd(fnd)) ? (
-            <div data-testid="delegate-fnd-line" className="flex items-center gap-2 rounded-inner border border-brand/40 bg-brand-soft/50 px-3 py-2.5">
+            <div
+              data-testid="delegate-fnd-line"
+              className="flex items-center gap-2 rounded-inner border border-brand/40 bg-brand-soft/50 px-3 py-2.5"
+            >
               <BadgeCheck className="size-5 shrink-0 text-brand" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-extrabold text-brand">{looking ? t('جارٍ التحقق من صاحب الرقم...') : owner || normalizeFnd(fnd)}</span>
-                <span className="block text-[11.5px] font-bold text-muted" dir="ltr">{normalizeFnd(fnd)}</span>
+                <span className="block truncate text-[13px] font-extrabold text-brand">
+                  {looking ? t('جارٍ التحقق من صاحب الرقم...') : owner || normalizeFnd(fnd)}
+                </span>
+                <span className="block text-[11.5px] font-bold text-muted" dir="ltr">
+                  {normalizeFnd(fnd)}
+                </span>
               </span>
-              <button type="button" onClick={() => setAskingFnd(true)} className="h-9 shrink-0 rounded-inner border border-brand bg-white px-3 text-[12px] font-extrabold text-brand">
+              <button
+                type="button"
+                onClick={() => setAskingFnd(true)}
+                className="h-9 shrink-0 rounded-inner border border-brand bg-white px-3 text-[12px] font-extrabold text-brand"
+              >
                 {t('تغيير')}
               </button>
             </div>
           ) : (
-            <button type="button" data-testid="delegate-fnd-add" onClick={() => setAskingFnd(true)} className="flex h-12 items-center justify-center gap-2 rounded-field border border-dashed border-brand text-[12.5px] font-extrabold text-brand">
+            <button
+              type="button"
+              data-testid="delegate-fnd-add"
+              onClick={() => setAskingFnd(true)}
+              className="flex h-12 items-center justify-center gap-2 rounded-field border border-dashed border-brand text-[12.5px] font-extrabold text-brand"
+            >
               <AtSign className="size-4" />
               {t('أضف الرقم التعريفي أو اسم المستخدم (به يصله التفويض)')}
             </button>
           )}
-          {!looking && checked && owner === null && <span className="text-[11.5px] font-bold text-danger">{t('لم يُعثر على صاحب هذا الرقم — تأكد منه')}</span>}
+          {!looking && checked && owner === null && (
+            <span className="text-[11.5px] font-bold text-danger">{t('لم يُعثر على صاحب هذا الرقم — تأكد منه')}</span>
+          )}
           {answerLabel && (
             <span className="text-[11.5px] font-bold text-sub">
-              {t(answerLabel === 'accepted' ? 'قبِل المفوَّض هذا التفويض' : answerLabel === 'rejected' ? 'رفض المفوَّض هذا التفويض' : 'بانتظار قبول المفوَّض')}
+              {t(
+                answerLabel === 'accepted'
+                  ? 'قبِل المفوَّض هذا التفويض'
+                  : answerLabel === 'rejected'
+                    ? 'رفض المفوَّض هذا التفويض'
+                    : 'بانتظار قبول المفوَّض',
+              )}
             </span>
           )}
         </div>
@@ -1079,17 +1387,26 @@ function DelegationForm({
         className={input}
       >
         {/* الترتيب والأسماء: الكل، الأشخاص (أنا / أشخاص)، المشتركة... والقيمة المحفوظة كما هي. */}
-        {[...SCOPE_ORDER.filter((s) => SCOPES.includes(s)), ...SCOPES.filter((s) => !SCOPE_ORDER.includes(s))].map((s) => (
-          <option key={s} value={s}>
-            {scopeShown(s, t)}
-          </option>
-        ))}
+        {[...SCOPE_ORDER.filter((s) => SCOPES.includes(s)), ...SCOPES.filter((s) => !SCOPE_ORDER.includes(s))].map(
+          (s) => (
+            <option key={s} value={s}>
+              {scopeShown(s, t)}
+            </option>
+          ),
+        )}
       </select>
       {(SUB_SCOPES[main] ?? []).length > 0 && (
         <>
           {/* سهم يطوي الأقسام الفرعية، ومطويةً يظهر عددها. */}
-          <button type="button" data-testid="delegation-subs-toggle" onClick={() => setSubsOpen((o) => !o)} className="mt-2 flex w-full items-center gap-2 text-start">
-            <span className="flex-1 text-[11.5px] text-muted">{t('أقسام فرعية داخل النطاق (اتركها فارغة = النطاق كاملًا)')}</span>
+          <button
+            type="button"
+            data-testid="delegation-subs-toggle"
+            onClick={() => setSubsOpen((o) => !o)}
+            className="mt-2 flex w-full items-center gap-2 text-start"
+          >
+            <span className="flex-1 text-[11.5px] text-muted">
+              {t('أقسام فرعية داخل النطاق (اتركها فارغة = النطاق كاملًا)')}
+            </span>
             {!subsOpen && (
               <span data-testid="delegation-subs-count" className="text-[11.5px] font-extrabold text-brand">
                 {(SUB_SCOPES[main] ?? []).length} {t('عناصر')}
@@ -1097,31 +1414,40 @@ function DelegationForm({
             )}
             {subsOpen ? <ChevronUp className="size-4 text-brand" /> : <ChevronDown className="size-4 text-brand" />}
           </button>
-          {subsOpen && <div className="mt-1 flex flex-col gap-1.5">
-            {(SUB_SCOPES[main] ?? []).map((s) => {
-              const on = subs.includes(s)
-              const count = targets.filter((x) => x.sub === s).length
-              return (
-                <div key={s} className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubs((x) => (on ? x.filter((y) => y !== s) : [...x, s]))
-                      if (on) setTargets((x) => x.filter((y) => y.sub !== s))
-                    }}
-                    className={cn('h-10 flex-1 rounded-inner border px-3 text-start text-[12.5px] font-bold', on ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub')}
-                  >
-                    {t(s)}
-                  </button>
-                  {on && supportsTargets(main, s) && (
-                    <button type="button" onClick={() => setTargetsFor(s)} className="h-10 shrink-0 rounded-inner border border-line bg-white px-3 text-[11.5px] font-extrabold text-brand">
-                      {count ? `${count} ${t('عنصر محدد')}` : t('عناصر محددة')}
+          {subsOpen && (
+            <div className="mt-1 flex flex-col gap-1.5">
+              {(SUB_SCOPES[main] ?? []).map((s) => {
+                const on = subs.includes(s)
+                const count = targets.filter((x) => x.sub === s).length
+                return (
+                  <div key={s} className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubs((x) => (on ? x.filter((y) => y !== s) : [...x, s]))
+                        if (on) setTargets((x) => x.filter((y) => y.sub !== s))
+                      }}
+                      className={cn(
+                        'h-10 flex-1 rounded-inner border px-3 text-start text-[12.5px] font-bold',
+                        on ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
+                      )}
+                    >
+                      {t(s)}
                     </button>
-                  )}
-                </div>
-              )
-            })}
-          </div>}
+                    {on && supportsTargets(main, s) && (
+                      <button
+                        type="button"
+                        onClick={() => setTargetsFor(s)}
+                        className="h-10 shrink-0 rounded-inner border border-line bg-white px-3 text-[11.5px] font-extrabold text-brand"
+                      >
+                        {count ? `${count} ${t('عنصر محدد')}` : t('عناصر محددة')}
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </>
       )}
 
@@ -1138,7 +1464,13 @@ function DelegationForm({
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {ORDERED.map((p) => (
-          <span key={p} className={cn('rounded-full px-3 py-1.5 text-[11.5px] font-bold', perms.has(p) ? 'bg-brand text-white' : 'bg-surface text-muted')}>
+          <span
+            key={p}
+            className={cn(
+              'rounded-full px-3 py-1.5 text-[11.5px] font-bold',
+              perms.has(p) ? 'bg-brand text-white' : 'bg-surface text-muted',
+            )}
+          >
             {t(p)}
           </span>
         ))}
@@ -1150,7 +1482,10 @@ function DelegationForm({
               type="button"
               disabled={!allowed || level === FULL_LEVEL}
               onClick={() => toggle(p)}
-              className={cn('rounded-full border px-3 py-1.5 text-[11.5px] font-bold disabled:opacity-40', perms.has(p) ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub')}
+              className={cn(
+                'rounded-full border px-3 py-1.5 text-[11.5px] font-bold disabled:opacity-40',
+                perms.has(p) ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
+              )}
             >
               {t(p)}
             </button>
@@ -1160,15 +1495,31 @@ function DelegationForm({
       {perms.has('تنفيذ المدفوعات والتحويلات') && (
         <label className="mt-3 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('سقف المبلغ للعملية الواحدة (اختياري)')}</span>
-          <input dir="ltr" inputMode="numeric" value={limit} placeholder={t('اتركه فارغًا بلا سقف')} onChange={(e) => setLimit(e.target.value.replace(/[^0-9]/g, ''))} className={input} />
+          <input
+            dir="ltr"
+            inputMode="numeric"
+            value={limit}
+            placeholder={t('اتركه فارغًا بلا سقف')}
+            onChange={(e) => setLimit(e.target.value.replace(/[^0-9]/g, ''))}
+            className={input}
+          />
         </label>
       )}
       <label className="mt-3 flex items-start gap-3 rounded-inner bg-field px-3 py-3">
-        <input type="checkbox" checked={perms.has(NEEDS_APPROVAL)} onChange={() => toggle(NEEDS_APPROVAL)} className="mt-1 size-5 accent-brand" />
+        <input
+          type="checkbox"
+          checked={perms.has(NEEDS_APPROVAL)}
+          onChange={() => toggle(NEEDS_APPROVAL)}
+          className="mt-1 size-5 accent-brand"
+        />
         <span>
           <span className="block text-[13px] font-extrabold text-title">{t('يتطلب موافقة المالك')}</span>
           <span className="block text-[11.5px] text-sub">
-            {t(perms.has(NEEDS_APPROVAL) ? 'ما يدخله المفوَّض يُرسل للمالك ولا يُعتمد إلا بعد موافقته.' : 'المفوَّض يكتب ويعتمد مباشرة بلا موافقة المالك.')}
+            {t(
+              perms.has(NEEDS_APPROVAL)
+                ? 'ما يدخله المفوَّض يُرسل للمالك ولا يُعتمد إلا بعد موافقته.'
+                : 'المفوَّض يكتب ويعتمد مباشرة بلا موافقة المالك.',
+            )}
           </span>
         </span>
       </label>
@@ -1186,7 +1537,10 @@ function DelegationForm({
                 setEnd(toInput(new Date(s.getFullYear(), s.getMonth(), s.getDate() + days)))
               }
             }}
-            className={cn('h-9 rounded-full border px-3 text-[12px] font-bold', durationPreset === label ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub')}
+            className={cn(
+              'h-9 rounded-full border px-3 text-[12px] font-bold',
+              durationPreset === label ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
+            )}
           >
             {t(label)}
           </button>
@@ -1195,7 +1549,12 @@ function DelegationForm({
       <div className="mt-3 grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('تاريخ البداية')}</span>
-          <input type="date" value={start} onChange={(e) => e.target.value && setStart(e.target.value)} className={input} />
+          <input
+            type="date"
+            value={start}
+            onChange={(e) => e.target.value && setStart(e.target.value)}
+            className={input}
+          />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('تاريخ النهاية')}</span>
@@ -1204,9 +1563,18 @@ function DelegationForm({
       </div>
 
       {section('5. الغرض من التفويض')}
-      <textarea dir="auto" rows={2} value={notes} placeholder={t('مثال: متابعة تحصيل الإيجار أثناء سفري (اختياري)')} onChange={(e) => setNotes(e.target.value)} className={`${input} h-auto py-2.5`} />
+      <textarea
+        dir="auto"
+        rows={2}
+        value={notes}
+        placeholder={t('مثال: متابعة تحصيل الإيجار أثناء سفري (اختياري)')}
+        onChange={(e) => setNotes(e.target.value)}
+        className={`${input} h-auto py-2.5`}
+      />
 
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -1254,7 +1622,9 @@ function DelegationForm({
           </button>
         )}
         <div className="mt-3 flex max-h-96 flex-col gap-1 overflow-y-auto">
-          {peopleList.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>}
+          {peopleList.length === 0 && (
+            <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>
+          )}
           {peopleList.map((p) => {
             const id = String(p.details?.['الرقم التعريفي'] ?? '').trim()
             return (
@@ -1296,12 +1666,32 @@ function DelegationForm({
 }
 
 /** اختيار عناصر بعينها داخل القسم الفرعي (عهدة، رحلة، فرد، عقار، وحدة...). */
-function TargetsPicker({ main, sub, uid, selected, onClose, onDone }: { main: string; sub: string; uid: string; selected: Target[]; onClose: () => void; onDone: (picked: Target[]) => void }) {
+function TargetsPicker({
+  main,
+  sub,
+  uid,
+  selected,
+  onClose,
+  onDone,
+}: {
+  main: string
+  sub: string
+  uid: string
+  selected: Target[]
+  onClose: () => void
+  onDone: (picked: Target[]) => void
+}) {
   const { t } = useI18n()
   const q = useQuery({ queryKey: ['delegation-targets', main, sub, uid], queryFn: () => loadTargets(main, sub, uid) })
   const [picked, setPicked] = useState<Map<string, Target>>(() => new Map(selected.map((x) => [targetKey(x), x])))
   const [search, setSearch] = useState('')
-  const list = useMemo(() => (q.data ?? []).filter((x) => !search.trim() || x.label.includes(search.trim()) || (x.subtitle ?? '').includes(search.trim())), [q.data, search])
+  const list = useMemo(
+    () =>
+      (q.data ?? []).filter(
+        (x) => !search.trim() || x.label.includes(search.trim()) || (x.subtitle ?? '').includes(search.trim()),
+      ),
+    [q.data, search],
+  )
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">
@@ -1320,7 +1710,14 @@ function TargetsPicker({ main, sub, uid, selected, onClose, onDone }: { main: st
           list.map((x) => {
             const on = picked.has(targetKey(x))
             return (
-              <label key={targetKey(x)} className={cn('flex cursor-pointer items-start gap-3 rounded-inner px-3 py-2', on ? 'bg-brand-soft' : 'hover:bg-line/60', (x.kind === 'unit' || x.kind === 'section') && 'ms-5')}>
+              <label
+                key={targetKey(x)}
+                className={cn(
+                  'flex cursor-pointer items-start gap-3 rounded-inner px-3 py-2',
+                  on ? 'bg-brand-soft' : 'hover:bg-line/60',
+                  (x.kind === 'unit' || x.kind === 'section') && 'ms-5',
+                )}
+              >
                 <input
                   type="checkbox"
                   checked={on}
@@ -1345,10 +1742,13 @@ function TargetsPicker({ main, sub, uid, selected, onClose, onDone }: { main: st
           })
         )}
       </div>
-      <button type="button" onClick={() => onDone([...picked.values()])} className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white">
+      <button
+        type="button"
+        onClick={() => onDone([...picked.values()])}
+        className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white"
+      >
         {t('اعتماد')} ({picked.size})
       </button>
     </Sheet>
   )
 }
-

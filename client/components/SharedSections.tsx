@@ -1,7 +1,22 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Circle, ClipboardList, Eye, FileText, Loader2, MapPin, Paperclip, Pencil, Plus, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
+import {
+  CheckCircle2,
+  Circle,
+  ClipboardList,
+  Eye,
+  FileText,
+  Loader2,
+  MapPin,
+  Paperclip,
+  Pencil,
+  Plus,
+  Trash2,
+  UserMinus,
+  UserPlus,
+  X,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { useStore, type Entry } from '@/lib/data'
@@ -44,7 +59,8 @@ import { namedFile } from '@/components/DocName'
 */
 
 const CLOSED = ['مؤرشف', 'ملغاة', 'ملغية', 'محذوف']
-const input = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
+const input =
+  'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
 const fail = (e: unknown) => (e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
 const toDmy = (v: string) => {
   if (!v) return ''
@@ -104,7 +120,11 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
 
   return (
     <>
-      <button type="button" onClick={() => setMenu(true)} className="flex h-8 items-center gap-1 rounded-inner bg-brand px-2.5 text-[12px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        onClick={() => setMenu(true)}
+        className="flex h-8 items-center gap-1 rounded-inner bg-brand px-2.5 text-[12px] font-extrabold text-white hover:bg-brand-dark"
+      >
         <UserPlus className="size-4" />
         {t('الأعضاء')}
       </button>
@@ -150,7 +170,9 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
       <Sheet open={removing} onClose={() => setRemoving(false)}>
         <p className="text-[17px] font-extrabold text-title">{t('من تريد إلغاءه؟')}</p>
         <div className="mt-3 flex flex-col gap-1.5">
-          {candidates.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد عضو يمكن إلغاؤه')}</p>}
+          {candidates.length === 0 && (
+            <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد عضو يمكن إلغاؤه')}</p>
+          )}
           {candidates.map((n) => {
             const blocked = roscaRemoveBlocked(details, n)
             return (
@@ -225,7 +247,12 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
   }, [wantsDoc])
 
   const sections = [
-    { key: FOLLOW_KEY_SHARED, title: 'المتابعة والتخطيط', icon: ClipboardList, empty: 'لا توجد عناصر متابعة أو مهام بعد' },
+    {
+      key: FOLLOW_KEY_SHARED,
+      title: 'المتابعة والتخطيط',
+      icon: ClipboardList,
+      empty: 'لا توجد عناصر متابعة أو مهام بعد',
+    },
     { key: DOCS_KEY_SHARED, title: 'مستندات', icon: FileText, empty: 'لا توجد مستندات بعد' },
     { key: PLACES_KEY_SHARED, title: 'مواقع وأماكن', icon: MapPin, empty: 'لا توجد مواقع أو أماكن بعد' },
   ]
@@ -263,7 +290,9 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
             <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
               <span className="h-4 w-1 rounded-full bg-gold" />
               {t(s.title)}
-              {rows.length > 0 && <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{rows.length}</span>}
+              {rows.length > 0 && (
+                <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{rows.length}</span>
+              )}
               {writable && (
                 <button
                   type="button"
@@ -305,19 +334,41 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                     {e.extra['المرفق'] && <Paperclip className="size-4 shrink-0 text-brand" />}
                     {/* المواقع: علامة عين تعرض الموقع وتفاصيله (ملف المالك). */}
                     {s.key === PLACES_KEY_SHARED && (
-                      <button type="button" data-testid="shared-place-view" title={t('عرض الموقع')} aria-label={t('عرض الموقع')} onClick={() => setViewing(e)} className="p-1.5 text-brand">
+                      <button
+                        type="button"
+                        data-testid="shared-place-view"
+                        title={t('عرض الموقع')}
+                        aria-label={t('عرض الموقع')}
+                        onClick={() => setViewing(e)}
+                        className="p-1.5 text-brand"
+                      >
                         <Eye className="size-4" />
                       </button>
                     )}
                     {s.key === FOLLOW_KEY_SHARED && writable && (
                       <span className="flex shrink-0 items-center">
-                        <button type="button" title={t(done ? 'إلغاء الاكتمال' : 'اكتمال')} onClick={() => (setError(''), setTask({ mode: 'done', at, e }))} className="p-1.5 text-brand">
+                        <button
+                          type="button"
+                          title={t(done ? 'إلغاء الاكتمال' : 'اكتمال')}
+                          onClick={() => (setError(''), setTask({ mode: 'done', at, e }))}
+                          className="p-1.5 text-brand"
+                        >
                           {done ? <CheckCircle2 className="size-4" /> : <Circle className="size-4" />}
                         </button>
-                        <button type="button" title={t('تعديل')} onClick={() => (setError(''), setForm({ section: s.key, kind: e.kind, at, was: e }))} className="p-1.5 text-brand">
+                        <button
+                          type="button"
+                          title={t('تعديل')}
+                          onClick={() => (setError(''), setForm({ section: s.key, kind: e.kind, at, was: e }))}
+                          className="p-1.5 text-brand"
+                        >
                           <Pencil className="size-4" />
                         </button>
-                        <button type="button" title={t('حذف')} onClick={() => (setError(''), setTask({ mode: 'delete', at, e }))} className="p-1.5 text-danger">
+                        <button
+                          type="button"
+                          title={t('حذف')}
+                          onClick={() => (setError(''), setTask({ mode: 'delete', at, e }))}
+                          className="p-1.5 text-danger"
+                        >
                           <Trash2 className="size-4" />
                         </button>
                       </span>
@@ -349,7 +400,15 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
         </div>
       </Sheet>
 
-      {form && <SimpleForm entry={entry} form={form} me={me.fnd} onClose={() => setForm(null)} onDone={(m) => (setForm(null), onChanged(m))} />}
+      {form && (
+        <SimpleForm
+          entry={entry}
+          form={form}
+          me={me.fnd}
+          onClose={() => setForm(null)}
+          onDone={(m) => (setForm(null), onChanged(m))}
+        />
+      )}
 
       <Sheet open={!!viewing} onClose={() => setViewing(null)}>
         {viewing && (
@@ -361,8 +420,12 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
               {[
                 ['النوع', viewing.kind] as [string, string],
                 ...(viewing.date ? [['التاريخ', viewing.date] as [string, string]] : []),
-                ...Object.entries(viewing.extra).filter(([k, v]) => v.trim() && k !== 'المرفق' && k !== 'صورة المكان' && !k.startsWith('__')),
-                ...(viewing.note && !Object.values(viewing.extra).includes(viewing.note) ? [['ملاحظات', viewing.note] as [string, string]] : []),
+                ...Object.entries(viewing.extra).filter(
+                  ([k, v]) => v.trim() && k !== 'المرفق' && k !== 'صورة المكان' && !k.startsWith('__'),
+                ),
+                ...(viewing.note && !Object.values(viewing.extra).includes(viewing.note)
+                  ? [['ملاحظات', viewing.note] as [string, string]]
+                  : []),
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-3 border-b border-line py-2 text-[12.5px]">
                   <span className="text-sub">{t(k)}</span>
@@ -378,8 +441,12 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                 </div>
               ))}
             </div>
-            {viewing.extra['المرفق'] && <FileButton className="mt-3" file={{ localPath: viewing.extra['المرفق'] }} label="فتح المرفق" />}
-            {viewing.extra['صورة المكان'] && <FileButton className="mt-2" file={{ localPath: viewing.extra['صورة المكان'] }} label="صورة المكان" />}
+            {viewing.extra['المرفق'] && (
+              <FileButton className="mt-3" file={{ localPath: viewing.extra['المرفق'] }} label="فتح المرفق" />
+            )}
+            {viewing.extra['صورة المكان'] && (
+              <FileButton className="mt-2" file={{ localPath: viewing.extra['صورة المكان'] }} label="صورة المكان" />
+            )}
           </>
         )}
       </Sheet>
@@ -427,7 +494,19 @@ function leadValue(option: string, number: string): string {
   return option
 }
 
-function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: FormState; me: string; onClose: () => void; onDone: (m: string) => void }) {
+function SimpleForm({
+  entry,
+  form,
+  me,
+  onClose,
+  onDone,
+}: {
+  entry: Entry
+  form: FormState
+  me: string
+  onClose: () => void
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const isFollow = form.section === FOLLOW_KEY_SHARED
@@ -465,7 +544,12 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
 
   function build(): SimpleEntry | string {
     const val = (k: string) => (v[k] ?? '').trim()
-    const clean = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).filter(([, x]) => x.trim()).map(([k, x]) => [k, x.trim()]))
+    const clean = (m: Record<string, string>) =>
+      Object.fromEntries(
+        Object.entries(m)
+          .filter(([, x]) => x.trim())
+          .map(([k, x]) => [k, x.trim()]),
+      )
     if (!val('title')) return 'أكمل الحقول المطلوبة'
     if (isFollow) {
       if (!val('date')) return 'أكمل الحقول المطلوبة'
@@ -522,7 +606,15 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
       await saveSimpleEntry(entry, form.section, item, was && form.at !== undefined ? { at: form.at, was } : undefined)
       await qc.invalidateQueries({ queryKey: ['shared'] })
       setConfirming(false)
-      onDone(was ? 'تم حفظ التعديل' : isFollow ? `${t('تم حفظ')} ${t(form.kind)}` : isDoc ? 'تم حفظ المستند' : 'تم حفظ الموقع')
+      onDone(
+        was
+          ? 'تم حفظ التعديل'
+          : isFollow
+            ? `${t('تم حفظ')} ${t(form.kind)}`
+            : isDoc
+              ? 'تم حفظ المستند'
+              : 'تم حفظ الموقع',
+      )
     } catch (e) {
       setConfirming(false)
       setError(fail(e))
@@ -531,16 +623,33 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
     }
   }
 
-  const text = (k: string, title: string, opts: { required?: boolean; area?: boolean; hint?: string; wide?: boolean } = {}) => (
+  const text = (
+    k: string,
+    title: string,
+    opts: { required?: boolean; area?: boolean; hint?: string; wide?: boolean } = {},
+  ) => (
     <label className={`flex flex-col gap-1 ${opts.wide === false ? '' : 'col-span-2'}`}>
       <span className="text-[12px] font-bold text-sub">
         {t(title)}
         {opts.required && <span className="text-danger"> *</span>}
       </span>
       {opts.area ? (
-        <textarea dir="auto" rows={3} value={v[k]} placeholder={opts.hint} onChange={(e) => set(k, e.target.value)} className={`${input} h-auto py-2.5`} />
+        <textarea
+          dir="auto"
+          rows={3}
+          value={v[k]}
+          placeholder={opts.hint}
+          onChange={(e) => set(k, e.target.value)}
+          className={`${input} h-auto py-2.5`}
+        />
       ) : (
-        <input dir="auto" value={v[k]} placeholder={opts.hint} onChange={(e) => set(k, e.target.value)} className={input} />
+        <input
+          dir="auto"
+          value={v[k]}
+          placeholder={opts.hint}
+          onChange={(e) => set(k, e.target.value)}
+          className={input}
+        />
       )}
     </label>
   )
@@ -576,7 +685,15 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
       <p className="text-[18px] font-extrabold text-title">
         {was ? `${t('تعديل')} — ${t(label)}` : `${t('إضافة')} ${t(label)}`}
       </p>
-      <p className="mt-0.5 text-[12px] text-muted">{t(isFollow ? 'متابعة وتخطيط ضمن هذا الالتزام' : isDoc ? 'وثيقة أو عقد أو ملف مهم' : 'حفظ مكان مهم وبيانات الوصول إليه')}</p>
+      <p className="mt-0.5 text-[12px] text-muted">
+        {t(
+          isFollow
+            ? 'متابعة وتخطيط ضمن هذا الالتزام'
+            : isDoc
+              ? 'وثيقة أو عقد أو ملف مهم'
+              : 'حفظ مكان مهم وبيانات الوصول إليه',
+        )}
+      </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {isFollow && (
           <>
@@ -589,7 +706,12 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
             </label>
             <label className="col-span-2 flex h-12 items-center justify-between rounded-field bg-field px-3">
               <span className="text-[13px] font-extrabold text-title">{t('تفعيل تذكير')}</span>
-              <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="size-5 accent-brand" />
+              <input
+                type="checkbox"
+                checked={remind}
+                onChange={(e) => setRemind(e.target.checked)}
+                className="size-5 accent-brand"
+              />
             </label>
             {remind && (
               <>
@@ -624,7 +746,15 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
                       </option>
                     ))}
                   </select>
-                  {repeat[0] === 'مخصص' && <input dir="auto" value={repeat[1]} placeholder={t('مثال: كل 3 أيام')} onChange={(e) => setRepeat(['مخصص', e.target.value])} className={input} />}
+                  {repeat[0] === 'مخصص' && (
+                    <input
+                      dir="auto"
+                      value={repeat[1]}
+                      placeholder={t('مثال: كل 3 أيام')}
+                      onChange={(e) => setRepeat(['مخصص', e.target.value])}
+                      className={input}
+                    />
+                  )}
                 </label>
               </>
             )}
@@ -650,7 +780,11 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
             {text('link', 'الموقع أو الرابط', { required: true, hint: 'https://maps.google.com/…' })}
             {text('address', 'العنوان')}
             {select('category', 'التصنيف', [...PLACE_CATEGORIES, '+ إضافة أخرى'], true)}
-            {v.category === '+ إضافة أخرى' ? text('categoryCustom', 'التصنيف', { required: true, wide: false }) : <span />}
+            {v.category === '+ إضافة أخرى' ? (
+              text('categoryCustom', 'التصنيف', { required: true, wide: false })
+            ) : (
+              <span />
+            )}
             {text('notes', 'ملاحظات', { area: true })}
           </>
         )}
@@ -695,7 +829,9 @@ function SimpleForm({ entry, form, me, onClose, onDone }: { entry: Entry; form: 
           )}
         </div>
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         disabled={uploading}

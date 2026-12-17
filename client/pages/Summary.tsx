@@ -1,8 +1,30 @@
 import { Link } from 'react-router-dom'
-import { AlarmClock, Building2, ClipboardList, FileDown, HandCoins, LayoutDashboard, TrendingDown, TrendingUp, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import {
+  AlarmClock,
+  Building2,
+  ClipboardList,
+  FileDown,
+  HandCoins,
+  LayoutDashboard,
+  TrendingDown,
+  TrendingUp,
+  UserRound,
+  Users,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
-import { currencyOf, useAssets, useCurrency, usePeople, usePersonal, usePersonalAll, useShared, type Entry } from '@/lib/data'
+import {
+  currencyOf,
+  useAssets,
+  useCurrency,
+  usePeople,
+  usePersonal,
+  usePersonalAll,
+  useShared,
+  type Entry,
+} from '@/lib/data'
 import { DEBT_TYPES, EXPENSE_TYPES, INCOME_TYPES, MODULE_COLORS } from '@/lib/catalog'
 import { money } from '@/lib/format'
 import { Chevron, IconBadge, Loading, PageHeader, SectionTitle } from '@/components/ui'
@@ -51,16 +73,43 @@ export default function Summary() {
   ]
 
   const modules = [
-    { id: 'personal', title: 'أنا', icon: UserRound, color: MODULE_COLORS.personal, to: '/me', n: personal.data?.length },
+    {
+      id: 'personal',
+      title: 'أنا',
+      icon: UserRound,
+      color: MODULE_COLORS.personal,
+      to: '/me',
+      n: personal.data?.length,
+    },
     // «أنا» وبجانبها «الأشخاص» (ملف المالك).
     { id: 'people', title: 'الأشخاص', icon: Users, color: MODULE_COLORS.people, to: '/people', n: people.data?.length },
-    { id: 'shared', title: 'الالتزامات المشتركة', icon: UsersRound, color: MODULE_COLORS.shared, to: '/shared', n: shared.data?.length },
-    { id: 'assets', title: 'إجمالي الأصول', icon: Building2, color: MODULE_COLORS.assets, to: '/assets', n: assets.data?.length },
+    {
+      id: 'shared',
+      title: 'الالتزامات المشتركة',
+      icon: UsersRound,
+      color: MODULE_COLORS.shared,
+      to: '/shared',
+      n: shared.data?.length,
+    },
+    {
+      id: 'assets',
+      title: 'إجمالي الأصول',
+      icon: Building2,
+      color: MODULE_COLORS.assets,
+      to: '/assets',
+      n: assets.data?.length,
+    },
   ].filter((m) => !moduleHidden(hidden, m.id))
 
   return (
     <div>
-      <PageHeader icon={LayoutDashboard} color="#0A5A50" title="الملخص الشامل" subtitle="عرض جميع بياناتك هنا" back={false} />
+      <PageHeader
+        icon={LayoutDashboard}
+        color="#0A5A50"
+        title="الملخص الشامل"
+        subtitle="عرض جميع بياناتك هنا"
+        back={false}
+      />
       {/* تصدير الملخص PDF: نافذة الطباعة في المتصفح («حفظ بصيغة PDF»). */}
       <button
         type="button"
@@ -107,7 +156,11 @@ export default function Summary() {
               <SectionTitle>{t('المتابعة والتذكير')}</SectionTitle>
               <div data-testid="summary-follow" className="grid grid-cols-2 gap-3">
                 {follow.map(([label, n, Icon]) => (
-                  <Link key={label} to="/me?group=organization" className="card flex items-center gap-3 p-4 hover:bg-line/70">
+                  <Link
+                    key={label}
+                    to="/me?group=organization"
+                    className="card flex items-center gap-3 p-4 hover:bg-line/70"
+                  >
                     <IconBadge icon={Icon} color="#0E7161" size={38} />
                     <p className="min-w-0 flex-1 text-[14px] font-extrabold text-title">{t(label)}</p>
                     <span className="text-[20px] font-extrabold text-brand">{n}</span>

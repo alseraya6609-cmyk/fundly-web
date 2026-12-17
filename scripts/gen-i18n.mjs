@@ -2,9 +2,10 @@
 // مطابقة للتطبيق حرفًا بحرف.
 //
 // الاستعمال (من مجلد fundly-web):
-//   node scripts/gen-i18n.mjs C:\Users\alzai\fundly
+//   node scripts/gen-i18n.mjs C:\Users\alzai\fundly-owner
 //
-// يقرأ lib/l10n/app_translations*.dart من مجلد التطبيق، ويجمع كل نص عربي
+// يقرأ قواميس التطبيق من lib/core/l10n (وأجزاءها في translations/ بعد إعادة
+// الهيكلة)، أو من lib/l10n في نسخ التطبيق السابقة، ويجمع كل نص عربي
 // مكتوب في ملفات client/، ثم يكتب client/i18n/{en,fr,ur,zh}.json بالنصوص
 // المستعملة في الموقع فقط (القواميس كاملة أكبر من 2 ميغا).
 
@@ -25,6 +26,23 @@ const files = {
   zh: 'app_translations_zh.dart',
 }
 
+const l10nDir = fs.existsSync(path.join(appDir, 'lib', 'core', 'l10n'))
+  ? path.join(appDir, 'lib', 'core', 'l10n')
+  : path.join(appDir, 'lib', 'l10n')
+
+/** ملف اللغة الرئيسي ثم أجزاؤه بترتيبها (app_translations_en_1.dart، ...). */
+function langFiles(lang, file) {
+  const parts = path.join(l10nDir, 'translations')
+  const split = fs.existsSync(parts)
+    ? fs
+        .readdirSync(parts)
+        .filter((name) => new RegExp(`^app_translations_${lang}_\\d+\\.dart$`).test(name))
+        .sort((a, b) => Number(a.match(/(\d+)\.dart$/)[1]) - Number(b.match(/(\d+)\.dart$/)[1]))
+        .map((name) => path.join(parts, name))
+    : []
+  return [path.join(l10nDir, file), ...split]
+}
+
 function unescapeDart(text) {
   return text.replace(/\\(.)/g, (_, ch) => {
     if (ch === 'n') return '\n'
@@ -33,8 +51,8 @@ function unescapeDart(text) {
   })
 }
 
-function readDartMap(file) {
-  const source = fs.readFileSync(file, 'utf8')
+function readDartMap(paths) {
+  const source = paths.map((file) => fs.readFileSync(file, 'utf8')).join('\n')
   const map = new Map()
   const entry = /'((?:[^'\\]|\\.)*)'\s*:\s*'((?:[^'\\]|\\.)*)'/g
   let m
@@ -73,7 +91,7 @@ for (const file of walk(path.join(root, 'client'))) {
 const outDir = path.join(root, 'client', 'i18n')
 fs.mkdirSync(outDir, { recursive: true })
 for (const [lang, file] of Object.entries(files)) {
-  const dict = readDartMap(path.join(appDir, 'lib', 'l10n', file))
+  const dict = readDartMap(langFiles(lang, file))
   const out = {}
   const missing = []
   for (const key of [...used].sort()) {

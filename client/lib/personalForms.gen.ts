@@ -1,4 +1,4 @@
-/* مولَّد من التطبيق (personal_commitments_screen.dart ← _financialEntryForms
+/* مولَّد من التطبيق (personal_entry_forms.dart ← financialEntryForms
    وجداول التصنيفات) بالسكربت scripts/gen-forms.py، لا يُعدَّل يدويًا. */
 
 export type FieldKind = 'text' | 'number' | 'date' | 'time' | 'multiline' | 'secret' | 'select' | 'toggle' | 'header'

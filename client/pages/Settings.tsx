@@ -40,7 +40,15 @@ import { useStore } from '@/lib/data'
 import { ContractTermsPage } from '@/components/ContractTerms'
 import { cn } from '@/lib/format'
 import { errorText, supabase } from '@/lib/supabase'
-import { NICK_RULES, cleanNickname, filterNickInput, myNickname, nicknameProblem, setNickname, useMyNickname } from '@/lib/nickname'
+import {
+  NICK_RULES,
+  cleanNickname,
+  filterNickInput,
+  myNickname,
+  nicknameProblem,
+  setNickname,
+  useMyNickname,
+} from '@/lib/nickname'
 import { NicknameEditor } from '@/components/NicknameEditor'
 import { BirthdaySheet } from '@/components/Birthday'
 import { StoreError } from '@/lib/storeWrite'
@@ -104,7 +112,8 @@ import { SITE } from './Gates'
 const inputClass =
   'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
 
-const messageOf = (e: unknown) => (e instanceof SettingsError || e instanceof StoreError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+const messageOf = (e: unknown) =>
+  e instanceof SettingsError || e instanceof StoreError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.'
 
 function useRefresh() {
   const qc = useQueryClient()
@@ -119,11 +128,28 @@ function Notice({ text, tone = 'ok' }: { text: string; tone?: 'ok' | 'error' }) 
   const { t } = useI18n()
   if (!text) return null
   return (
-    <p className={cn('mb-3 whitespace-pre-line rounded-inner px-4 py-3 text-[13px] font-bold', tone === 'ok' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger')}>{t(text)}</p>
+    <p
+      className={cn(
+        'mb-3 whitespace-pre-line rounded-inner px-4 py-3 text-[13px] font-bold',
+        tone === 'ok' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger',
+      )}
+    >
+      {t(text)}
+    </p>
   )
 }
 
-function Switch({ on, onChange, disabled, label }: { on: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string }) {
+function Switch({
+  on,
+  onChange,
+  disabled,
+  label,
+}: {
+  on: boolean
+  onChange: (v: boolean) => void
+  disabled?: boolean
+  label: string
+}) {
   return (
     <button
       type="button"
@@ -132,29 +158,67 @@ function Switch({ on, onChange, disabled, label }: { on: boolean; onChange: (v: 
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40', on ? 'bg-brand-light' : 'bg-line')}
+      className={cn(
+        'relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40',
+        on ? 'bg-brand-light' : 'bg-line',
+      )}
     >
-      <span className={cn('absolute top-1 size-5 rounded-full bg-white shadow transition-all', on ? 'start-6' : 'start-1')} />
+      <span
+        className={cn('absolute top-1 size-5 rounded-full bg-white shadow transition-all', on ? 'start-6' : 'start-1')}
+      />
     </button>
   )
 }
 
-function LinkRow({ to, href, icon: Icon, color = '#0A5A50', title, subtitle, danger, onClick }: { to?: string; href?: string; icon: LucideIcon; color?: string; title: string; subtitle?: string; danger?: boolean; onClick?: () => void }) {
+function LinkRow({
+  to,
+  href,
+  icon: Icon,
+  color = '#0A5A50',
+  title,
+  subtitle,
+  danger,
+  onClick,
+}: {
+  to?: string
+  href?: string
+  icon: LucideIcon
+  color?: string
+  title: string
+  subtitle?: string
+  danger?: boolean
+  onClick?: () => void
+}) {
   const { t } = useI18n()
   const body = (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-inner" style={{ background: `${danger ? '#C4392E' : color}1a`, color: danger ? '#C4392E' : color }}>
+      <span
+        className="grid size-10 shrink-0 place-items-center rounded-inner"
+        style={{ background: `${danger ? '#C4392E' : color}1a`, color: danger ? '#C4392E' : color }}
+      >
         <Icon className="size-5" />
       </span>
       <span className="min-w-0 flex-1 text-start">
-        <span className={cn('block text-[14px] font-extrabold', danger ? 'text-danger' : 'text-title')}>{t(title)}</span>
+        <span className={cn('block text-[14px] font-extrabold', danger ? 'text-danger' : 'text-title')}>
+          {t(title)}
+        </span>
         {subtitle && <span className="mt-0.5 block text-[12px] text-sub">{t(subtitle)}</span>}
       </span>
     </>
   )
   const cls = 'card flex w-full items-center gap-3 px-4 py-3.5 hover:bg-line/60'
-  if (to) return <Link to={to} className={cls}>{body}</Link>
-  if (href) return <a href={href} target="_blank" rel="noreferrer" className={cls}>{body}</a>
+  if (to)
+    return (
+      <Link to={to} className={cls}>
+        {body}
+      </Link>
+    )
+  if (href)
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className={cls}>
+        {body}
+      </a>
+    )
   return (
     <button type="button" onClick={onClick} className={cls}>
       {body}
@@ -194,7 +258,11 @@ function SettingsHub() {
   const nickname = useMyNickname()
   const [nickOpen, setNickOpen] = useState(false)
   // أول حرف من كل كلمة كبير (الأسماء بالإنجليزية).
-  const capitalize = (v: string) => v.split(' ').map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(' ')
+  const capitalize = (v: string) =>
+    v
+      .split(' ')
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
+      .join(' ')
   return (
     <div>
       <PageHeader icon={SettingsIcon} color="#0A5A50" title="الإعدادات" />
@@ -203,13 +271,32 @@ function SettingsHub() {
       <div className="card mb-3 p-4">
         {/* بلا سهم ولا رابط: «البيانات الشخصية» تحته للعرض والتعديل. */}
         <div data-testid="settings-profile-header" className="flex items-center gap-3">
-          {photo ? <img src={imageSrc(photo)} alt="" className="size-14 rounded-full object-cover" /> : <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand"><UserRound className="size-7" /></span>}
+          {photo ? (
+            <img src={imageSrc(photo)} alt="" className="size-14 rounded-full object-cover" />
+          ) : (
+            <span className="grid size-14 place-items-center rounded-full bg-brand-soft text-brand">
+              <UserRound className="size-7" />
+            </span>
+          )}
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[17px] font-extrabold text-title">{name ? capitalize(name) : t('صاحب الحساب')}</span>
+            <span className="block truncate text-[17px] font-extrabold text-title">
+              {name ? capitalize(name) : t('صاحب الحساب')}
+            </span>
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
-              {profile?.fnd_id && <span data-testid="profile-header-fnd" className="ltr font-extrabold text-brand">{profile.fnd_id}</span>}
+              {profile?.fnd_id && (
+                <span data-testid="profile-header-fnd" className="ltr font-extrabold text-brand">
+                  {profile.fnd_id}
+                </span>
+              )}
               {/* بجانب الرقم: اسم المستخدم، أو «اسم المستخدم (اختياري)» يُضغط لتسجيله. */}
-              <button type="button" data-testid="profile-header-nickname" onClick={() => setNickOpen(true)} className={nickname ? 'ltr font-bold text-muted' : 'text-[12px] font-extrabold text-brand-mid underline'}>
+              <button
+                type="button"
+                data-testid="profile-header-nickname"
+                onClick={() => setNickOpen(true)}
+                className={
+                  nickname ? 'ltr font-bold text-muted' : 'text-[12px] font-extrabold text-brand-mid underline'
+                }
+              >
                 {nickname ? `@${nickname}` : t('اسم المستخدم (اختياري)')}
               </button>
             </span>
@@ -228,18 +315,72 @@ function SettingsHub() {
         <BirthdaySheet open={showBirthday} onClose={() => setShowBirthday(false)} raw={birthday} name={name} />
       </div>
       <div className="flex flex-col gap-2">
-        <LinkRow to="/settings/profile" icon={UserRound} title="البيانات الشخصية" subtitle="الاسم والصورة ووسائل التواصل" />
-        <LinkRow to="/settings/notifications" icon={Bell} title="التنبيهات والتذكير" subtitle={`${t('وقت التذكير الافتراضي')}: ${lead ? t(lead) : `${t('قبل')} ${reminderSettings(d).leadDays} ${t('يوم')}`}`} />
-        <LinkRow to="/settings/language" icon={Globe} title="اللغة والعملة والتقويم" subtitle={[LANGS.find((l) => l.code === lang)?.label, suffix && t(suffix)].filter(Boolean).join(' · ')} />
-        <LinkRow to="/settings/pages" icon={SlidersHorizontal} title="تخصيص الصفحات" subtitle="الصفحة الرئيسية وإخفاء الفئات والعناصر في كل صفحة" />
-        <LinkRow to="/settings/signature" icon={PenLine} title="التوقيع الإلكتروني والختم الإلكتروني" subtitle="إدارة التوقيع والختم المستخدمَين في المستندات" />
-        <LinkRow to="/templates" icon={FileText} title="قوالب المستندات والايصالات" subtitle="العقود والإيصالات والفواتير الجاهزة" />
+        <LinkRow
+          to="/settings/profile"
+          icon={UserRound}
+          title="البيانات الشخصية"
+          subtitle="الاسم والصورة ووسائل التواصل"
+        />
+        <LinkRow
+          to="/settings/notifications"
+          icon={Bell}
+          title="التنبيهات والتذكير"
+          subtitle={`${t('وقت التذكير الافتراضي')}: ${lead ? t(lead) : `${t('قبل')} ${reminderSettings(d).leadDays} ${t('يوم')}`}`}
+        />
+        <LinkRow
+          to="/settings/language"
+          icon={Globe}
+          title="اللغة والعملة والتقويم"
+          subtitle={[LANGS.find((l) => l.code === lang)?.label, suffix && t(suffix)].filter(Boolean).join(' · ')}
+        />
+        <LinkRow
+          to="/settings/pages"
+          icon={SlidersHorizontal}
+          title="تخصيص الصفحات"
+          subtitle="الصفحة الرئيسية وإخفاء الفئات والعناصر في كل صفحة"
+        />
+        <LinkRow
+          to="/settings/signature"
+          icon={PenLine}
+          title="التوقيع الإلكتروني والختم الإلكتروني"
+          subtitle="إدارة التوقيع والختم المستخدمَين في المستندات"
+        />
+        <LinkRow
+          to="/templates"
+          icon={FileText}
+          title="قوالب المستندات والايصالات"
+          subtitle="العقود والإيصالات والفواتير الجاهزة"
+        />
         <LinkRow to="/settings/about" icon={Info} title="حول التطبيق" subtitle={`${t('الإصدار')} ${WEB_VERSION}`} />
-        <LinkRow to="/legal" icon={ShieldCheck} title="سياسة الخصوصية وشروط الاستخدام" subtitle="بياناتك وحقوقك وشروط الخدمة" />
+        <LinkRow
+          to="/legal"
+          icon={ShieldCheck}
+          title="سياسة الخصوصية وشروط الاستخدام"
+          subtitle="بياناتك وحقوقك وشروط الخدمة"
+        />
         <LinkRow to="/support" icon={LifeBuoy} title="تواصل معنا" subtitle="إرسال ملاحظة أو طلب دعم" />
-        {(faq.data?.length ?? 0) > 0 && <LinkRow to="/settings/faq" icon={CircleHelp} title="الأسئلة الشائعة" subtitle="إجابات سريعة عن استخدام فَندلي" />}
-        <LinkRow icon={Trash2} danger title="حذف الحساب" subtitle="حذف حسابك وكل بياناته نهائيًا" onClick={() => setDeleting(true)} />
-        <LinkRow icon={LogOut} danger title="تسجيل الخروج" subtitle="الخروج من الحساب على هذا الجهاز" onClick={() => setLeaving(true)} />
+        {(faq.data?.length ?? 0) > 0 && (
+          <LinkRow
+            to="/settings/faq"
+            icon={CircleHelp}
+            title="الأسئلة الشائعة"
+            subtitle="إجابات سريعة عن استخدام فَندلي"
+          />
+        )}
+        <LinkRow
+          icon={Trash2}
+          danger
+          title="حذف الحساب"
+          subtitle="حذف حسابك وكل بياناته نهائيًا"
+          onClick={() => setDeleting(true)}
+        />
+        <LinkRow
+          icon={LogOut}
+          danger
+          title="تسجيل الخروج"
+          subtitle="الخروج من الحساب على هذا الجهاز"
+          onClick={() => setLeaving(true)}
+        />
       </div>
       {deleting && <DeleteAccount onClose={() => setDeleting(false)} />}
       <Confirm
@@ -340,14 +481,32 @@ function ProfileSettings() {
     <div>
       <PageHeader icon={UserRound} color="#0A5A50" title="تعديل الملف الشخصي" />
       {codeAsk && (
-        <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4" role="alertdialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4"
+          role="alertdialog"
+          aria-modal="true"
+        >
           <div className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
             <p className="text-[16px] font-extrabold text-title">{t('تأكيد رقم الهاتف')}</p>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-body">{t('أرسلنا رمز تحقق إلى بريدك')} — {t('أدخله لتأكيد تغيير الرقم (ابحث في Spam إن لم يصل).')}</p>
-            <input dir="ltr" inputMode="numeric" data-testid="phone-change-code" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('رمز التحقق')} className={cn(inputClass, 'mt-3')} />
+            <p className="mt-2 text-[12.5px] leading-relaxed text-body">
+              {t('أرسلنا رمز تحقق إلى بريدك')} — {t('أدخله لتأكيد تغيير الرقم (ابحث في Spam إن لم يصل).')}
+            </p>
+            <input
+              dir="ltr"
+              inputMode="numeric"
+              data-testid="phone-change-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder={t('رمز التحقق')}
+              className={cn(inputClass, 'mt-3')}
+            />
             {codeError && <p className="mt-2 text-[12px] font-bold text-danger">{t(codeError)}</p>}
             <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => setCodeAsk(false)} className="h-11 flex-1 rounded-field bg-surface text-[13px] font-extrabold text-body">
+              <button
+                type="button"
+                onClick={() => setCodeAsk(false)}
+                className="h-11 flex-1 rounded-field bg-surface text-[13px] font-extrabold text-body"
+              >
                 {t('إلغاء')}
               </button>
               <button
@@ -377,13 +536,22 @@ function ProfileSettings() {
         <div className="mb-5 flex flex-col items-center gap-2">
           <div className="relative">
             {form.photo ? (
-              <img src={imageSrc(form.photo)} alt="" className="size-32 rounded-full border-4 border-surface object-cover" />
+              <img
+                src={imageSrc(form.photo)}
+                alt=""
+                className="size-32 rounded-full border-4 border-surface object-cover"
+              />
             ) : (
               <span className="grid size-32 place-items-center rounded-full border-4 border-surface bg-field text-muted">
                 <UserRound className="size-16" />
               </span>
             )}
-            <button type="button" aria-label={t('تغيير الصورة الشخصية')} onClick={() => fileRef.current?.click()} className="absolute bottom-1 end-0 grid size-10 place-items-center rounded-full bg-brand text-white hover:bg-brand-dark">
+            <button
+              type="button"
+              aria-label={t('تغيير الصورة الشخصية')}
+              onClick={() => fileRef.current?.click()}
+              className="absolute bottom-1 end-0 grid size-10 place-items-center rounded-full bg-brand text-white hover:bg-brand-dark"
+            >
               <Camera className="size-5" />
             </button>
             <input
@@ -411,10 +579,22 @@ function ProfileSettings() {
         </div>
         <div className="flex flex-col gap-3">
           <Field label="اسمك الثلاثي *">
-            <input dir="auto" value={form.given} placeholder={t('مثل: عبدالعزيز حمود سالم')} onChange={(e) => set({ given: e.target.value })} className={inputClass} />
+            <input
+              dir="auto"
+              value={form.given}
+              placeholder={t('مثل: عبدالعزيز حمود سالم')}
+              onChange={(e) => set({ given: e.target.value })}
+              className={inputClass}
+            />
           </Field>
           <Field label="القبيلة / العائلة (اختياري)">
-            <input dir="auto" value={form.family} placeholder={t('اسم القبيلة أو العائلة')} onChange={(e) => set({ family: e.target.value })} className={inputClass} />
+            <input
+              dir="auto"
+              value={form.family}
+              placeholder={t('اسم القبيلة أو العائلة')}
+              onChange={(e) => set({ family: e.target.value })}
+              className={inputClass}
+            />
           </Field>
           {/* الاسم المختصر (Nickname) — مثل سناب شات: يضيفك به الآخرون بدل الرقم التعريفي. */}
           <Field label="اسم المستخدم (اختياري)">
@@ -432,15 +612,30 @@ function ProfileSettings() {
                 className={cn(inputClass, 'pe-9')}
               />
             </div>
-            <span className="text-[11px] leading-relaxed text-muted">{t(`يضيفك به الآخرون بدل الرقم التعريفي. ${NICK_RULES}`)}</span>
+            <span className="text-[11px] leading-relaxed text-muted">
+              {t(`يضيفك به الآخرون بدل الرقم التعريفي. ${NICK_RULES}`)}
+            </span>
           </Field>
           {/* «اسمي الظاهر للآخرين» حُذف كما في التطبيق: مرسل الطلب يحدد الاسم. */}
           <Field label="البريد الإلكتروني">
-            <input dir="ltr" type="email" value={form.email} placeholder="username@example.com" onChange={(e) => set({ email: e.target.value })} className={inputClass} />
+            <input
+              dir="ltr"
+              type="email"
+              value={form.email}
+              placeholder="username@example.com"
+              onChange={(e) => set({ email: e.target.value })}
+              className={inputClass}
+            />
           </Field>
           <Field label="تاريخ الميلاد *">
             <div className="flex gap-2">
-              <input dir="ltr" value={form.birthday} placeholder={t('يوم/شهر/سنة — مثل 17/9/1984')} onChange={(e) => set({ birthday: e.target.value })} className={inputClass} />
+              <input
+                dir="ltr"
+                value={form.birthday}
+                placeholder={t('يوم/شهر/سنة — مثل 17/9/1984')}
+                onChange={(e) => set({ birthday: e.target.value })}
+                className={inputClass}
+              />
               <input
                 type="date"
                 aria-label={t('اختيار من التقويم')}
@@ -454,25 +649,58 @@ function ProfileSettings() {
             </div>
           </Field>
           <Field label="رقم الهاتف *">
-            <input dir="ltr" type="tel" value={form.phone} placeholder={t('أدخل رقم الهاتف')} onChange={(e) => set({ phone: e.target.value })} className={inputClass} />
+            <input
+              dir="ltr"
+              type="tel"
+              value={form.phone}
+              placeholder={t('أدخل رقم الهاتف')}
+              onChange={(e) => set({ phone: e.target.value })}
+              className={inputClass}
+            />
           </Field>
           <Field label="المدينة *">
-            <input dir="auto" value={form.city} placeholder={t('أدخل المدينة')} onChange={(e) => set({ city: e.target.value })} className={inputClass} />
+            <input
+              dir="auto"
+              value={form.city}
+              placeholder={t('أدخل المدينة')}
+              onChange={(e) => set({ city: e.target.value })}
+              className={inputClass}
+            />
           </Field>
           <Field label="حسابات السوشيال ميديا">
-            <input dir="auto" value={form.social} placeholder={t('أضف اسم المستخدم أو رابط الحساب')} onChange={(e) => set({ social: e.target.value })} className={inputClass} />
+            <input
+              dir="auto"
+              value={form.social}
+              placeholder={t('أضف اسم المستخدم أو رابط الحساب')}
+              onChange={(e) => set({ social: e.target.value })}
+              className={inputClass}
+            />
           </Field>
         </div>
-        <button type="button" disabled={busy} onClick={() => save()} className="mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => save()}
+          className="mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        >
           {busy && <Loader2 className="size-4 animate-spin" />}
           {t(busy ? 'جارٍ الحفظ...' : 'حفظ التعديلات')}
         </button>
-        <button type="button" onClick={() => setPassword(true)} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-field border border-line text-[14px] font-extrabold text-brand hover:bg-brand-soft">
+        <button
+          type="button"
+          onClick={() => setPassword(true)}
+          className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-field border border-line text-[14px] font-extrabold text-brand hover:bg-brand-soft"
+        >
           <KeyRound className="size-4" />
           {t('تغيير كلمة المرور')}
         </button>
       </div>
-      {password && <ChangePassword onClose={() => setPassword(false)} onDone={() => (setPassword(false), setNotice({ text: 'تم تغيير كلمة المرور', tone: 'ok' }))} />}
+      {password && (
+        <ChangePassword
+          onClose={() => setPassword(false)}
+          onDone={() => (setPassword(false), setNotice({ text: 'تم تغيير كلمة المرور', tone: 'ok' }))}
+        />
+      )}
       <p className="mt-3 text-[11.5px] text-muted">{t('الاسم الكامل يبقى عندك، والآخرون يرون الاسم الظاهر فقط.')}</p>
     </div>
   )
@@ -490,16 +718,36 @@ function ChangePassword({ onClose, onDone }: { onClose: () => void; onDone: () =
       <p className="text-[17px] font-extrabold text-title">{t('تغيير كلمة المرور')}</p>
       <div className="mt-3 flex flex-col gap-3">
         <Field label="كلمة المرور الحالية">
-          <input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className={inputClass} />
+          <input
+            type="password"
+            autoComplete="current-password"
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+            className={inputClass}
+          />
         </Field>
         <Field label="كلمة المرور الجديدة">
-          <input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className={inputClass} />
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={next}
+            onChange={(e) => setNext(e.target.value)}
+            className={inputClass}
+          />
         </Field>
         <Field label="تأكيد كلمة المرور الجديدة">
-          <input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} className={inputClass} />
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={again}
+            onChange={(e) => setAgain(e.target.value)}
+            className={inputClass}
+          />
         </Field>
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         disabled={busy}
@@ -554,7 +802,11 @@ function NotificationSettings() {
             <p className="text-[14px] font-extrabold text-title">{t('تنبيهات انتهاء المستندات والعقود')}</p>
             <p className="mt-0.5 text-[12px] text-sub">{t('تنبيهات انتهاء الإقامات والرخص والعقود والتأمين')}</p>
           </div>
-          <Switch on={settings.expiry} label={t('تنبيهات انتهاء المستندات والعقود')} onChange={(v) => run(() => setExpiryNotices(v))} />
+          <Switch
+            on={settings.expiry}
+            label={t('تنبيهات انتهاء المستندات والعقود')}
+            onChange={(v) => run(() => setExpiryNotices(v))}
+          />
         </div>
         <Field label="وقت التذكير الافتراضي">
           {/* الخيارات الجاهزة و«مخصص» بعدد أيام يكتبه المستخدم (كالتطبيق). */}
@@ -581,7 +833,9 @@ function NotificationSettings() {
             )}
             <option value={-1}>{t('مخصص')}</option>
           </select>
-          <span className="ps-1 text-[11.5px] text-muted">{t('يُستخدم للعناصر التي لم تُحدَّد لها مدة تذكير خاصة بها')}</span>
+          <span className="ps-1 text-[11.5px] text-muted">
+            {t('يُستخدم للعناصر التي لم تُحدَّد لها مدة تذكير خاصة بها')}
+          </span>
         </Field>
         <AlarmSettingsBox />
       </div>
@@ -622,10 +876,16 @@ function LanguageSettings() {
               </option>
             ))}
           </select>
-          <span className="ps-1 text-[11.5px] text-muted">{t('لغة الموقع في هذا المتصفح، وللتطبيق لغته في كل جوال.')}</span>
+          <span className="ps-1 text-[11.5px] text-muted">
+            {t('لغة الموقع في هذا المتصفح، وللتطبيق لغته في كل جوال.')}
+          </span>
         </Field>
         <Field label="العملة الافتراضية">
-          <select value={currency} onChange={(e) => e.target.value && run(() => setCurrency(e.target.value))} className={inputClass}>
+          <select
+            value={currency}
+            onChange={(e) => e.target.value && run(() => setCurrency(e.target.value))}
+            className={inputClass}
+          >
             {!currency && <option value="">—</option>}
             {CURRENCIES.map(([label]) => (
               <option key={label} value={label}>
@@ -649,7 +909,9 @@ function LanguageSettings() {
           </select>
         </Field>
         {calendar === 'هجري' && (
-          <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-sub">{t('التواريخ المدخلة والمخزّنة تبقى ميلادية؛ التقويم الهجري خيار عرض سيُطبَّق تدريجيًا على الشاشات.')}</p>
+          <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-sub">
+            {t('التواريخ المدخلة والمخزّنة تبقى ميلادية؛ التقويم الهجري خيار عرض سيُطبَّق تدريجيًا على الشاشات.')}
+          </p>
         )}
       </div>
     </div>
@@ -672,9 +934,16 @@ function PagesSettings() {
   return (
     <div>
       <PageHeader icon={SlidersHorizontal} color="#0A5A50" title="تخصيص الصفحات" />
-      <p className="mb-3 text-[12px] text-muted">{t('اختر الصفحة التي تريد تخصيصها: أخفِ ما لا تستخدمه من فئات، ويعود كل شيء متى أظهرته.')}</p>
+      <p className="mb-3 text-[12px] text-muted">
+        {t('اختر الصفحة التي تريد تخصيصها: أخفِ ما لا تستخدمه من فئات، ويعود كل شيء متى أظهرته.')}
+      </p>
       <div className="flex flex-col gap-2">
-        <LinkRow to="/settings/pages/home" icon={HomeIcon} title="تخصيص الصفحة الرئيسية" subtitle="إخفاء الأقسام التي لا تستخدمها وترتيبها" />
+        <LinkRow
+          to="/settings/pages/home"
+          icon={HomeIcon}
+          title="تخصيص الصفحة الرئيسية"
+          subtitle="إخفاء الأقسام التي لا تستخدمها وترتيبها"
+        />
         {/* «أنا» داخل «الأشخاص»: بعدها مباشرة بإزاحة (كالتطبيق). */}
         {['people', 'personal', 'shared', 'assets']
           .filter((page) => page in PAGE_CATALOG && !moduleHidden(adminHidden, page))
@@ -686,7 +955,11 @@ function PagesSettings() {
                   to={`/settings/pages/${page}`}
                   icon={PAGE_LOOK[page][0]}
                   color={PAGE_LOOK[page][1]}
-                  title={page === 'personal' ? `${t('تخصيص «أنا» (داخل الأشخاص)')}` : `${t('تخصيص صفحة')} ${t(PAGE_TITLES[page])}`}
+                  title={
+                    page === 'personal'
+                      ? `${t('تخصيص «أنا» (داخل الأشخاص)')}`
+                      : `${t('تخصيص صفحة')} ${t(PAGE_TITLES[page])}`
+                  }
                   subtitle={count === 0 ? 'كل الفئات والعناصر ظاهرة' : `${t('المخفي:')} ${count}`}
                 />
               </div>
@@ -706,7 +979,11 @@ function HomeLayoutSettings() {
   const [busy, setBusy] = useState(false)
   const [reset, setReset] = useState(false)
   const order = normalizeOrder(store.data?.['home_layout_order_v2'])
-  const off = new Set(Array.isArray(store.data?.['home_layout_hidden_v1']) ? (store.data!['home_layout_hidden_v1'] as unknown[]).map(String) : [])
+  const off = new Set(
+    Array.isArray(store.data?.['home_layout_hidden_v1'])
+      ? (store.data!['home_layout_hidden_v1'] as unknown[]).map(String)
+      : [],
+  )
   async function save(nextOrder: string[], nextOff: Set<string>) {
     setBusy(true)
     setError('')
@@ -723,7 +1000,9 @@ function HomeLayoutSettings() {
   return (
     <div>
       <PageHeader icon={HomeIcon} color="#0A5A50" title="تخصيص الصفحة الرئيسية" />
-      <p className="mb-3 text-[12px] text-muted">{t('أخفِ الأقسام التي لا تستخدمها، ورتّبها بالأسهم؛ يظهر الترتيب نفسه في الصفحة الرئيسية.')}</p>
+      <p className="mb-3 text-[12px] text-muted">
+        {t('أخفِ الأقسام التي لا تستخدمها، ورتّبها بالأسهم؛ يظهر الترتيب نفسه في الصفحة الرئيسية.')}
+      </p>
       <Notice text={error} tone="error" />
       <div className="flex flex-col gap-2">
         {order.map((id, i) => {
@@ -745,12 +1024,36 @@ function HomeLayoutSettings() {
               />
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-extrabold text-title">{t(HOME_TITLES[id])}</p>
-                <p className="text-[11.5px] text-sub">{t(admin ? 'غير متاح حاليًا' : shown ? 'ظاهر في الرئيسية' : 'مخفي من الرئيسية')}</p>
+                <p className="text-[11.5px] text-sub">
+                  {t(admin ? 'غير متاح حاليًا' : shown ? 'ظاهر في الرئيسية' : 'مخفي من الرئيسية')}
+                </p>
               </div>
-              <button type="button" aria-label={t('أعلى')} disabled={busy || i === 0} onClick={() => save(order.map((x, j) => (j === i - 1 ? id : j === i ? order[i - 1] : x)), off)} className="grid size-9 place-items-center rounded-inner text-sub hover:bg-line disabled:opacity-30">
+              <button
+                type="button"
+                aria-label={t('أعلى')}
+                disabled={busy || i === 0}
+                onClick={() =>
+                  save(
+                    order.map((x, j) => (j === i - 1 ? id : j === i ? order[i - 1] : x)),
+                    off,
+                  )
+                }
+                className="grid size-9 place-items-center rounded-inner text-sub hover:bg-line disabled:opacity-30"
+              >
                 <ArrowUp className="size-4" />
               </button>
-              <button type="button" aria-label={t('أسفل')} disabled={busy || i === order.length - 1} onClick={() => save(order.map((x, j) => (j === i + 1 ? id : j === i ? order[i + 1] : x)), off)} className="grid size-9 place-items-center rounded-inner text-sub hover:bg-line disabled:opacity-30">
+              <button
+                type="button"
+                aria-label={t('أسفل')}
+                disabled={busy || i === order.length - 1}
+                onClick={() =>
+                  save(
+                    order.map((x, j) => (j === i + 1 ? id : j === i ? order[i + 1] : x)),
+                    off,
+                  )
+                }
+                className="grid size-9 place-items-center rounded-inner text-sub hover:bg-line disabled:opacity-30"
+              >
                 <ArrowDown className="size-4" />
               </button>
             </div>
@@ -806,7 +1109,11 @@ function PageCategoriesSettings({ page }: { page: string }) {
   const visibleCount = categories.filter((c) => !hidden.has(c.title)).length
   return (
     <div>
-      <PageHeader icon={PAGE_LOOK[page][0]} color={PAGE_LOOK[page][1]} title={`${t('تخصيص صفحة')} ${t(PAGE_TITLES[page])}`} />
+      <PageHeader
+        icon={PAGE_LOOK[page][0]}
+        color={PAGE_LOOK[page][1]}
+        title={`${t('تخصيص صفحة')} ${t(PAGE_TITLES[page])}`}
+      />
       <Notice text={error} tone="error" />
       <div className="flex flex-col gap-2">
         {categories.map((c) => {
@@ -822,12 +1129,21 @@ function PageCategoriesSettings({ page }: { page: string }) {
                   label={t(c.title)}
                   onChange={(v) => {
                     if (!v && visibleCount <= 1) return setError('يجب أن تبقى فئة واحدة على الأقل ظاهرة')
-                    void change((list) => (v ? list.filter((k) => k !== c.title) : [...list.filter((k) => k !== c.title), c.title]))
+                    void change((list) =>
+                      v ? list.filter((k) => k !== c.title) : [...list.filter((k) => k !== c.title), c.title],
+                    )
                   }}
                 />
-                <button type="button" disabled={!visible || !c.items.length} onClick={() => setOpen(expanded ? null : c.title)} className="flex min-w-0 flex-1 items-center gap-2 text-start">
+                <button
+                  type="button"
+                  disabled={!visible || !c.items.length}
+                  onClick={() => setOpen(expanded ? null : c.title)}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-start"
+                >
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block text-[13.5px] font-extrabold', visible ? 'text-title' : 'text-muted')}>{t(c.title)}</span>
+                    <span className={cn('block text-[13.5px] font-extrabold', visible ? 'text-title' : 'text-muted')}>
+                      {t(c.title)}
+                    </span>
                     <span className="block text-[11px] text-muted">
                       {!visible
                         ? t('الفئة كلها مخفية')
@@ -838,7 +1154,13 @@ function PageCategoriesSettings({ page }: { page: string }) {
                             : `${t('مخفي')} ${hiddenItems} ${t('من')} ${c.items.length}`}
                     </span>
                   </span>
-                  {visible && c.items.length > 0 && (expanded ? <ChevronUp className="size-4 text-muted" /> : <ChevronDown className="size-4 text-muted" />)}
+                  {visible &&
+                    c.items.length > 0 &&
+                    (expanded ? (
+                      <ChevronUp className="size-4 text-muted" />
+                    ) : (
+                      <ChevronDown className="size-4 text-muted" />
+                    ))}
                 </button>
               </div>
               {expanded && (
@@ -848,7 +1170,16 @@ function PageCategoriesSettings({ page }: { page: string }) {
                     const on = !hidden.has(key)
                     return (
                       <div key={item} className="flex items-center gap-3 px-6 py-2.5">
-                        <Switch on={on} disabled={busy} label={t(item)} onChange={(v) => change((list) => (v ? list.filter((k) => k !== key) : [...list.filter((k) => k !== key), key]))} />
+                        <Switch
+                          on={on}
+                          disabled={busy}
+                          label={t(item)}
+                          onChange={(v) =>
+                            change((list) =>
+                              v ? list.filter((k) => k !== key) : [...list.filter((k) => k !== key), key],
+                            )
+                          }
+                        />
                         <span className="text-[12.5px] font-bold text-title">{t(item)}</span>
                       </div>
                     )
@@ -906,7 +1237,10 @@ function SignatureSettings() {
   const point = (e: React.PointerEvent): Point => {
     const rect = pad.current!.getBoundingClientRect()
     const k = PAD_WIDTH / rect.width
-    return [Math.max(0, Math.min(PAD_WIDTH, (e.clientX - rect.left) * k)), Math.max(0, Math.min(PAD_HEIGHT, (e.clientY - rect.top) * k))]
+    return [
+      Math.max(0, Math.min(PAD_WIDTH, (e.clientX - rect.left) * k)),
+      Math.max(0, Math.min(PAD_HEIGHT, (e.clientY - rect.top) * k)),
+    ]
   }
   async function run(fn: () => Promise<unknown>, message: string) {
     setBusy(true)
@@ -982,12 +1316,25 @@ function SignatureSettings() {
                 st.length === 1 ? (
                   <circle key={i} cx={st[0][0]} cy={st[0][1]} r={1.6} fill="#0F2420" />
                 ) : (
-                  <polyline key={i} points={st.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#0F2420" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+                  <polyline
+                    key={i}
+                    points={st.map(([x, y]) => `${x},${y}`).join(' ')}
+                    fill="none"
+                    stroke="#0F2420"
+                    strokeWidth={2.6}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 ),
               )}
             </svg>
           </div>
-          <button type="button" disabled={!lines.length} onClick={() => setStrokes([])} className="mt-2 flex items-center gap-1.5 text-[12.5px] font-bold text-danger disabled:opacity-40">
+          <button
+            type="button"
+            disabled={!lines.length}
+            onClick={() => setStrokes([])}
+            className="mt-2 flex items-center gap-1.5 text-[12.5px] font-bold text-danger disabled:opacity-40"
+          >
             <Eraser className="size-4" />
             {t('مسح التوقيع')}
           </button>
@@ -998,14 +1345,35 @@ function SignatureSettings() {
         'الختم الإلكتروني',
         'أضف صورة ختمك أو ارفعها من المعرض، ثم احفظها لتظهر مع التوقيع في المستندات.',
         <>
-          <button type="button" onClick={() => stampRef.current?.click()} className="grid h-36 w-full max-w-[520px] place-items-center rounded-inner border-2 border-dashed border-line bg-white hover:border-brand">
-            {stampNow ? <img src={imageSrc(stampNow)} alt="" className="max-h-32 object-contain" /> : <span className="flex items-center gap-2 text-[13px] font-bold text-muted"><Stamp className="size-5" />{t('اضغط لإضافة أو رفع صورة الختم')}</span>}
+          <button
+            type="button"
+            onClick={() => stampRef.current?.click()}
+            className="grid h-36 w-full max-w-[520px] place-items-center rounded-inner border-2 border-dashed border-line bg-white hover:border-brand"
+          >
+            {stampNow ? (
+              <img src={imageSrc(stampNow)} alt="" className="max-h-32 object-contain" />
+            ) : (
+              <span className="flex items-center gap-2 text-[13px] font-bold text-muted">
+                <Stamp className="size-5" />
+                {t('اضغط لإضافة أو رفع صورة الختم')}
+              </span>
+            )}
           </button>
-          <input ref={stampRef} type="file" accept="image/*" className="hidden" onChange={(e) => (pick(e.target.files?.[0], setStamp, 0.88), (e.target.value = ''))} />
+          <input
+            ref={stampRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => (pick(e.target.files?.[0], setStamp, 0.88), (e.target.value = ''))}
+          />
           {stampNow && (
             <div className="mt-2 flex gap-4 text-[12.5px] font-bold">
-              <button type="button" onClick={() => stampRef.current?.click()} className="text-brand">{t('استبدال صورة الختم')}</button>
-              <button type="button" onClick={() => setStamp('')} className="text-danger">{t('حذف الختم')}</button>
+              <button type="button" onClick={() => stampRef.current?.click()} className="text-brand">
+                {t('استبدال صورة الختم')}
+              </button>
+              <button type="button" onClick={() => setStamp('')} className="text-danger">
+                {t('حذف الختم')}
+              </button>
             </div>
           )}
         </>,
@@ -1015,10 +1383,27 @@ function SignatureSettings() {
         'الشعار (لوجو)',
         'يظهر في منتصف أعلى الصفحة الأولى من المستندات والتقارير.',
         <>
-          <button type="button" onClick={() => logoRef.current?.click()} className="grid h-36 w-full max-w-[520px] place-items-center rounded-inner border-2 border-dashed border-line bg-white hover:border-brand">
-            {logoNow ? <img src={imageSrc(logoNow)} alt="" className="max-h-32 object-contain" /> : <span className="flex items-center gap-2 text-[13px] font-bold text-muted"><ImageIcon className="size-5" />{t('اضغط لإضافة الشعار')}</span>}
+          <button
+            type="button"
+            onClick={() => logoRef.current?.click()}
+            className="grid h-36 w-full max-w-[520px] place-items-center rounded-inner border-2 border-dashed border-line bg-white hover:border-brand"
+          >
+            {logoNow ? (
+              <img src={imageSrc(logoNow)} alt="" className="max-h-32 object-contain" />
+            ) : (
+              <span className="flex items-center gap-2 text-[13px] font-bold text-muted">
+                <ImageIcon className="size-5" />
+                {t('اضغط لإضافة الشعار')}
+              </span>
+            )}
           </button>
-          <input ref={logoRef} type="file" accept="image/*" className="hidden" onChange={(e) => (pick(e.target.files?.[0], setLogo, 0.92), (e.target.value = ''))} />
+          <input
+            ref={logoRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => (pick(e.target.files?.[0], setLogo, 0.92), (e.target.value = ''))}
+          />
           {logoNow && (
             <button type="button" onClick={() => setLogo('')} className="mt-2 text-[12.5px] font-bold text-danger">
               {t('حذف الشعار')}
@@ -1027,7 +1412,12 @@ function SignatureSettings() {
         </>,
         ImageIcon,
       )}
-      <button type="button" disabled={!changed || busy} onClick={() => setConfirm(true)} className="flex h-13 w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50">
+      <button
+        type="button"
+        disabled={!changed || busy}
+        onClick={() => setConfirm(true)}
+        className="flex h-13 w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
+      >
         {busy && <Loader2 className="size-4 animate-spin" />}
         {t('حفظ التوقيع والختم')}
       </button>
@@ -1067,7 +1457,9 @@ function AboutSettings() {
         <p className="text-[13px] font-bold text-sub">
           {t('الموقع')} {WEB_VERSION}
         </p>
-        <p className="mt-2 rounded-inner bg-surface px-4 py-3 text-[13px] text-sub">{t('تطبيق عربي لإدارة الأموال والأصول والالتزامات والعلاقات في مكان واحد.')}</p>
+        <p className="mt-2 rounded-inner bg-surface px-4 py-3 text-[13px] text-sub">
+          {t('تطبيق عربي لإدارة الأموال والأصول والالتزامات والعلاقات في مكان واحد.')}
+        </p>
         <p className="mt-2 text-[12px] text-muted" dir="ltr">
           FUNDLY E TRANSACTION COMPLEX · support@fundlyglobal.com
         </p>
@@ -1093,12 +1485,25 @@ function FaqSettings() {
         <div className="flex flex-col gap-2">
           {faq.data.map((f, i) => (
             <div key={i} className="card overflow-hidden">
-              <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex w-full items-center gap-3 px-4 py-3.5 text-start">
-                <span dir="auto" className="min-w-0 flex-1 text-[14px] font-extrabold text-title">{f.question}</span>
-                {open === i ? <ChevronUp className="size-4 text-muted" /> : <ChevronDown className="size-4 text-muted" />}
+              <button
+                type="button"
+                onClick={() => setOpen(open === i ? null : i)}
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-start"
+              >
+                <span dir="auto" className="min-w-0 flex-1 text-[14px] font-extrabold text-title">
+                  {f.question}
+                </span>
+                {open === i ? (
+                  <ChevronUp className="size-4 text-muted" />
+                ) : (
+                  <ChevronDown className="size-4 text-muted" />
+                )}
               </button>
               {open === i && (
-                <p dir="auto" className="whitespace-pre-line border-t border-line px-4 py-3 text-[13px] leading-relaxed text-sub">
+                <p
+                  dir="auto"
+                  className="whitespace-pre-line border-t border-line px-4 py-3 text-[13px] leading-relaxed text-sub"
+                >
                   {f.answer}
                 </p>
               )}
@@ -1106,7 +1511,12 @@ function FaqSettings() {
           ))}
         </div>
       )}
-      <p className="mt-3 text-[12px] text-muted">{t('لم تجد إجابتك؟')} <Link to="/support" className="font-bold text-brand">{t('تواصل معنا')}</Link></p>
+      <p className="mt-3 text-[12px] text-muted">
+        {t('لم تجد إجابتك؟')}{' '}
+        <Link to="/support" className="font-bold text-brand">
+          {t('تواصل معنا')}
+        </Link>
+      </p>
     </div>
   )
 }
@@ -1124,7 +1534,9 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
       <Confirm
         open
         title="حذف الحساب نهائيًا"
-        message={t('سيُحذف حسابك وكل بياناته نهائيًا من خوادمنا: التزاماتك، والأفراد والجهات، والعقارات والمركبات والأنشطة، والمستندات والملفات، والتفويضات، والالتزامات المشتركة التي أنشأتها (تُحذف عند كل أعضائها). لا يمكن التراجع عن الحذف ولا استرجاع البيانات.')}
+        message={t(
+          'سيُحذف حسابك وكل بياناته نهائيًا من خوادمنا: التزاماتك، والأفراد والجهات، والعقارات والمركبات والأنشطة، والمستندات والملفات، والتفويضات، والالتزامات المشتركة التي أنشأتها (تُحذف عند كل أعضائها). لا يمكن التراجع عن الحذف ولا استرجاع البيانات.',
+        )}
         confirmLabel="حذف الحساب"
         danger
         onConfirm={() => setStep(2)}
@@ -1140,13 +1552,28 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
         <p className="mt-3 text-[18px] font-extrabold text-title">{t('حذف الحساب نهائيًا')}</p>
       </div>
       <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-inner bg-surface p-3 text-[13px] font-extrabold text-title">
-        <input type="checkbox" checked={understood} disabled={busy} onChange={(e) => (setUnderstood(e.target.checked), setError(''))} className="mt-0.5 size-4 accent-[#C4392E]" />
+        <input
+          type="checkbox"
+          checked={understood}
+          disabled={busy}
+          onChange={(e) => (setUnderstood(e.target.checked), setError(''))}
+          className="mt-0.5 size-4 accent-[#C4392E]"
+        />
         {t('أفهم أن الحذف نهائي ولا يمكن التراجع عنه')}
       </label>
       {busy && <p className="mt-3 text-center text-[12.5px] font-bold text-muted">{t('جارٍ حذف الحساب...')}</p>}
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-center text-[12.5px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-center text-[12.5px] font-bold text-danger">
+          {t(error)}
+        </p>
+      )}
       <div className="mt-4 flex gap-2">
-        <button type="button" disabled={busy} onClick={onClose} className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-body disabled:opacity-60">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onClose}
+          className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-body disabled:opacity-60"
+        >
           {t('إلغاء')}
         </button>
         <button

@@ -21,7 +21,12 @@ export function cancelBlockedMessage(asset: Asset, contracts: UnitContract[]): s
   const live = contracts.filter((c) => c.asset_id === asset.id && !closed(c) && c.status !== 'pending')
   if (!live.length) return null
   const tenants = [...new Set(live.map((c) => (c.tenant_name ?? '').trim()).filter(Boolean))]
-  const where = asset.category === 'equipment' ? '«إدارة التأجير»' : asset.category === 'business' ? '«إدارة النشاط»' : '«إدارة الإيجار» في الوحدة'
+  const where =
+    asset.category === 'equipment'
+      ? '«إدارة التأجير»'
+      : asset.category === 'business'
+        ? '«إدارة النشاط»'
+        : '«إدارة الإيجار» في الوحدة'
   return (
     `لا يمكن إلغاء «${asset.title}» الآن: عليه عقد إيجار ساري${tenants.length ? ` (المستأجر: ${tenants.join('، ')})` : ''}.\n` +
     `قم بتسوية عقد الإيجار الساري وإلغائه أولًا من ${where}، ثم ألغِ.`
@@ -33,9 +38,16 @@ const isoToday = () => {
   return `${String(d.getFullYear()).padStart(4, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-async function patchAsset(assetId: string, build: (meta: Record<string, string>) => { meta: Record<string, string>; columns: Record<string, unknown> }) {
+async function patchAsset(
+  assetId: string,
+  build: (meta: Record<string, string>) => { meta: Record<string, string>; columns: Record<string, unknown> },
+) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('project_assets').select('id, logs_json, updated_at').eq('id', assetId).maybeSingle()
+    const { data, error } = await supabase
+      .from('project_assets')
+      .select('id, logs_json, updated_at')
+      .eq('id', assetId)
+      .maybeSingle()
     if (error) throw error
     const fresh = data as { id: string; logs_json: string | null; updated_at: string } | null
     if (!fresh) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')

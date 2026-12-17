@@ -31,7 +31,19 @@ import {
 } from '@/lib/propertyWrite'
 import { Confirm } from './Confirm'
 import { Sheet } from './ui'
-import { AreaField, FacilityForm, Field, MeterFields, Panel, SelectField, SideEntry, SideHeader, UnitForm, UnitReviewSheet, unitIcon } from './PropertyParts'
+import {
+  AreaField,
+  FacilityForm,
+  Field,
+  MeterFields,
+  Panel,
+  SelectField,
+  SideEntry,
+  SideHeader,
+  UnitForm,
+  UnitReviewSheet,
+  unitIcon,
+} from './PropertyParts'
 
 /*
   «إضافة عقار» كما في التطبيق (_openAddPropertyWizard):
@@ -89,7 +101,11 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
   const unitTypes = unitTypesFor(propertyType)
   const single = singleUnitProperty(propertyType)
   const areaFeet = (meta[AREA_UNIT_KEY] ?? '') === 'قدم²'
-  const officialMeta: Record<string, string> = Object.fromEntries(Object.entries(meta).map(([k, v]) => [k, v.trim()] as [string, string]).filter(([, v]) => v))
+  const officialMeta: Record<string, string> = Object.fromEntries(
+    Object.entries(meta)
+      .map(([k, v]) => [k, v.trim()] as [string, string])
+      .filter(([, v]) => v),
+  )
   const formOf = (type: string) => forms[type] ?? emptyUnitForm(nextUnitNumber(units, type))
   const say = (m: string) => {
     setNotice(m)
@@ -188,7 +204,11 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
     setDataDone(true)
     if (!units.length) {
       if (unitTypes.length) setEntry(unitTypes[0])
-      setError(unitTypes.length ? `${t('أضف وحدة واحدة على الأقل — فُتح نموذج')} «${t(unitTypes[0])}» ${t('لك')}` : 'لا توجد أنواع وحدات لهذا النوع من العقارات')
+      setError(
+        unitTypes.length
+          ? `${t('أضف وحدة واحدة على الأقل — فُتح نموذج')} «${t(unitTypes[0])}» ${t('لك')}`
+          : 'لا توجد أنواع وحدات لهذا النوع من العقارات',
+      )
       return
     }
     setStep('review')
@@ -231,7 +251,11 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
           </div>
           <CheckCircle2 className="size-5 text-brand" />
         </div>
-        <button type="button" onClick={() => setStep('type')} className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+        <button
+          type="button"
+          onClick={() => setStep('type')}
+          className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+        >
           {t('التالي')}
         </button>
       </Sheet>
@@ -293,7 +317,12 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
           {address && row('الموقع', address)}
           {Object.entries(officialMeta)
             .filter(([k]) => k !== AREA_UNIT_KEY)
-            .map(([k, v]) => row(k === 'رقم العقار' ? 'رقم الوحدة الرسمية' : metaLabel(k), k === 'مساحة العين' ? `${v} ${officialMeta[AREA_UNIT_KEY] ?? 'م²'}` : t(v)))}
+            .map(([k, v]) =>
+              row(
+                k === 'رقم العقار' ? 'رقم الوحدة الرسمية' : metaLabel(k),
+                k === 'مساحة العين' ? `${v} ${officialMeta[AREA_UNIT_KEY] ?? 'م²'}` : t(v),
+              ),
+            )}
           {d.description && row('الملاحظات', d.description)}
           {[...new Set(units.map((u) => u.type))].map((type) => (
             <div key={type} className="mt-2">
@@ -317,13 +346,27 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
                 .join('، '),
             )}
         </div>
-        <p className="mt-3 rounded-inner bg-gold/10 px-3 py-2 text-[12px] font-bold text-sub">{t('تأكد من جميع البيانات قبل الإرسال، يمكنك العودة للتعديل من (⋮) إذا لزم الأمر')}</p>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        <p className="mt-3 rounded-inner bg-gold/10 px-3 py-2 text-[12px] font-bold text-sub">
+          {t('تأكد من جميع البيانات قبل الإرسال، يمكنك العودة للتعديل من (⋮) إذا لزم الأمر')}
+        </p>
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <div className="mt-4 flex gap-2">
-          <button type="button" disabled={busy} onClick={() => setStep('main')} className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-ink">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => setStep('main')}
+            className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-ink"
+          >
             {t('رجوع')}
           </button>
-          <button type="button" disabled={busy} onClick={save} className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={save}
+            className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+          >
             {busy && <Loader2 className="size-4 animate-spin" />}
             {t('حفظ')}
           </button>
@@ -340,11 +383,27 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
       <div className={dataDone ? '' : 'opacity-60'}>
         <SideHeader>{t('الوحدات')}</SideHeader>
         {unitTypes.map((type) => (
-          <SideEntry key={type} label={t(type)} icon={unitIcon(type)} active={entry === type} locked={!dataDone} badge={units.filter((u) => u.type === type).length} onClick={() => select(type)} />
+          <SideEntry
+            key={type}
+            label={t(type)}
+            icon={unitIcon(type)}
+            active={entry === type}
+            locked={!dataDone}
+            badge={units.filter((u) => u.type === type).length}
+            onClick={() => select(type)}
+          />
         ))}
         <SideHeader>{t('المرافق العامة')}</SideHeader>
         {COMMON_FACILITIES.map((f) => (
-          <SideEntry key={f} label={t(f)} icon={Circle} active={entry === FAC + f} locked={!dataDone} badge={facilityCounts[f] ?? 0} onClick={() => select(FAC + f)} />
+          <SideEntry
+            key={f}
+            label={t(f)}
+            icon={Circle}
+            active={entry === FAC + f}
+            locked={!dataDone}
+            badge={facilityCounts[f] ?? 0}
+            onClick={() => select(FAC + f)}
+          />
         ))}
       </div>
     </>
@@ -365,46 +424,103 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         footer={
           // زر الإكمال («التالي»، بلا «اضغط هنا لإكمال…») في الآخر فقط: بعد «التالي» وإضافة وحدة.
           dataDone && units.length > 0 ? (
-          <div>
-            {units.length > 0 && (
-              <p className="mb-1.5 text-[12px] font-bold text-sub">
-                {t('المضاف:')} {units.length} {t('وحدة')} · {Object.keys(facilityCounts).length} {t('مرفق')}
-              </p>
-            )}
-            <button type="button" onClick={goNext} className={`h-12 w-full rounded-field text-[14px] font-extrabold text-white ${units.length ? 'bg-brand hover:bg-brand-dark' : 'bg-[#9BA8A5]'}`}>
-              {t('التالي')}
-            </button>
-          </div>
+            <div>
+              {units.length > 0 && (
+                <p className="mb-1.5 text-[12px] font-bold text-sub">
+                  {t('المضاف:')} {units.length} {t('وحدة')} · {Object.keys(facilityCounts).length} {t('مرفق')}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={goNext}
+                className={`h-12 w-full rounded-field text-[14px] font-extrabold text-white ${units.length ? 'bg-brand hover:bg-brand-dark' : 'bg-[#9BA8A5]'}`}
+              >
+                {t('التالي')}
+              </button>
+            </div>
           ) : undefined
         }
       >
-        {notice && <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{notice}</p>}
+        {notice && (
+          <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{notice}</p>
+        )}
         {entry === DATA ? (
           <div>
-            <Field label={t('اسم العقار')} required value={name} onChange={setName} hint={`${t('مثال:')} ${t(propertyType)} ${t('الياسمين')}`} />
-            {subOptions.length > 0 && <SelectField label={t('النوع')} value={meta[PROPERTY_SUBTYPE_KEY] ?? ''} options={subOptions} onChange={(v) => setM({ [PROPERTY_SUBTYPE_KEY]: v })} />}
+            <Field
+              label={t('اسم العقار')}
+              required
+              value={name}
+              onChange={setName}
+              hint={`${t('مثال:')} ${t(propertyType)} ${t('الياسمين')}`}
+            />
+            {subOptions.length > 0 && (
+              <SelectField
+                label={t('النوع')}
+                value={meta[PROPERTY_SUBTYPE_KEY] ?? ''}
+                options={subOptions}
+                onChange={(v) => setM({ [PROPERTY_SUBTYPE_KEY]: v })}
+              />
+            )}
             <p className="mt-1 mb-2 text-[13px] font-extrabold text-title">{t('بيانات العقار')}</p>
             {OFFICIAL_FIELDS.map((f) => (
               <div key={f.key}>
                 {f.options ? (
-                  <SelectField label={t(f.label)} value={meta[f.key] ?? ''} options={f.options} required={REQUIRED_META.includes(f.key)} onChange={(v) => setM({ [f.key]: v })} />
+                  <SelectField
+                    label={t(f.label)}
+                    value={meta[f.key] ?? ''}
+                    options={f.options}
+                    required={REQUIRED_META.includes(f.key)}
+                    onChange={(v) => setM({ [f.key]: v })}
+                  />
                 ) : f.key === 'مساحة العين' ? (
-                  <AreaField label={t(f.label)} value={meta[f.key] ?? ''} unit={meta[AREA_UNIT_KEY] ?? ''} onChange={(v) => setM({ [f.key]: v })} onUnit={(u) => setM({ [AREA_UNIT_KEY]: u })} />
+                  <AreaField
+                    label={t(f.label)}
+                    value={meta[f.key] ?? ''}
+                    unit={meta[AREA_UNIT_KEY] ?? ''}
+                    onChange={(v) => setM({ [f.key]: v })}
+                    onUnit={(u) => setM({ [AREA_UNIT_KEY]: u })}
+                  />
                 ) : (
-                  <Field label={t(f.label)} value={meta[f.key] ?? ''} required={REQUIRED_META.includes(f.key)} numeric={f.numeric} onChange={(v) => setM({ [f.key]: v })} />
+                  <Field
+                    label={t(f.label)}
+                    value={meta[f.key] ?? ''}
+                    required={REQUIRED_META.includes(f.key)}
+                    numeric={f.numeric}
+                    onChange={(v) => setM({ [f.key]: v })}
+                  />
                 )}
                 {f.key === 'المنطقة' && (
                   <>
-                    <Field label={t(PLACE_DESC_KEY)} value={meta[PLACE_DESC_KEY] ?? ''} onChange={(v) => setM({ [PLACE_DESC_KEY]: v })} multiline />
-                    {single && <Field label={t(INNER_FACILITIES_KEY)} value={meta[INNER_FACILITIES_KEY] ?? ''} onChange={(v) => setM({ [INNER_FACILITIES_KEY]: v })} multiline />}
+                    <Field
+                      label={t(PLACE_DESC_KEY)}
+                      value={meta[PLACE_DESC_KEY] ?? ''}
+                      onChange={(v) => setM({ [PLACE_DESC_KEY]: v })}
+                      multiline
+                    />
+                    {single && (
+                      <Field
+                        label={t(INNER_FACILITIES_KEY)}
+                        value={meta[INNER_FACILITIES_KEY] ?? ''}
+                        onChange={(v) => setM({ [INNER_FACILITIES_KEY]: v })}
+                        multiline
+                      />
+                    )}
                   </>
                 )}
               </div>
             ))}
             <MeterFields values={meta} onChange={setM} />
             <Field label={t('الملاحظات')} value={description} onChange={setDescription} multiline />
-            {error && <p className="mb-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-            <button type="button" onClick={dataNext} className="h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+            {error && (
+              <p className="mb-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+                {t(error)}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={dataNext}
+              className="h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+            >
               {t('التالي')}
             </button>
           </div>
@@ -413,7 +529,11 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
             facility={facilityKey}
             count={facForms[facilityKey]?.count ?? ''}
             notes={facForms[facilityKey]?.notes ?? ''}
-            added={(facilityCounts[facilityKey] ?? 0) > 0 ? `${t('مضاف حاليًا:')} ${facilityCounts[facilityKey]}${facilityNotes[facilityKey] ? ` — ${facilityNotes[facilityKey]}` : ''}` : undefined}
+            added={
+              (facilityCounts[facilityKey] ?? 0) > 0
+                ? `${t('مضاف حاليًا:')} ${facilityCounts[facilityKey]}${facilityNotes[facilityKey] ? ` — ${facilityNotes[facilityKey]}` : ''}`
+                : undefined
+            }
             error={error ? t(error) : undefined}
             onChange={(count, notes) => setFacForms((x) => ({ ...x, [facilityKey]: { count, notes } }))}
             onCommit={() => commitFacility(facilityKey)}
@@ -432,7 +552,14 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
           />
         )}
       </Panel>
-      {pending && <UnitReviewSheet type={pending.type} rows={pending.rows} onBack={() => setPending(null)} onConfirm={confirmUnits} />}
+      {pending && (
+        <UnitReviewSheet
+          type={pending.type}
+          rows={pending.rows}
+          onBack={() => setPending(null)}
+          onConfirm={confirmUnits}
+        />
+      )}
       <Confirm
         open={!!unfinished}
         title={`${t('لم تُضف')} ${t(unfinished ?? '')} ${t('بعد')}`}

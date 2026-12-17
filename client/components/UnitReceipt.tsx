@@ -19,7 +19,8 @@ import { Sheet } from './ui'
 const inputClass =
   'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
 
-const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const isoOf = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const slashDate = (iso: string) => (iso ? `${iso.slice(0, 4)}/${iso.slice(5, 7)}/${iso.slice(8, 10)}` : 'غير محدد')
 
 /** rentPaymentStatusLabel */
@@ -29,7 +30,8 @@ export function payStatusLabel(p: UnitPayment): string {
   const today = isoOf(new Date())
   const due = p.due_date ? p.due_date.slice(0, 10) : null
   const past = !!due && due < today
-  if (p.status === 'partial') return past && Number(p.amount_due) - Number(p.amount_paid) > 0.009 ? 'متأخرة' : 'مدفوعة جزئيًا'
+  if (p.status === 'partial')
+    return past && Number(p.amount_due) - Number(p.amount_paid) > 0.009 ? 'متأخرة' : 'مدفوعة جزئيًا'
   if (due) {
     if (past) return 'متأخرة'
     const week = new Date()
@@ -40,10 +42,21 @@ export function payStatusLabel(p: UnitPayment): string {
 }
 
 /** rentPaymentStatusColor */
-const STATUS_COLOR: Record<string, string> = { مدفوعة: '#0E7161', 'مدفوعة جزئيًا': '#178F7B', متأخرة: '#C4392E', قادمة: '#5C6B68' }
+const STATUS_COLOR: Record<string, string> = {
+  مدفوعة: '#0E7161',
+  'مدفوعة جزئيًا': '#178F7B',
+  متأخرة: '#C4392E',
+  قادمة: '#5C6B68',
+}
 
 /** _shareFinancialClaim */
-export function financialClaimText(assetTitle: string, unitName: string, contract: UnitContract, payments: UnitPayment[], t: (s: string) => string) {
+export function financialClaimText(
+  assetTitle: string,
+  unitName: string,
+  contract: UnitContract,
+  payments: UnitPayment[],
+  t: (s: string) => string,
+) {
   const due = payments.reduce((s, p) => s + (Number(p.amount_due) || 0), 0)
   const paid = payments.reduce((s, p) => s + (Number(p.amount_paid) || 0), 0)
   return [
@@ -59,13 +72,25 @@ export function financialClaimText(assetTitle: string, unitName: string, contrac
 }
 
 /** قائمة الدفعات لاختيار المسدد منها. */
-export function ReceiptPicker({ payments, currency, onClose, onPick }: { payments: UnitPayment[]; currency: string; onClose: () => void; onPick: (p: UnitPayment) => void }) {
+export function ReceiptPicker({
+  payments,
+  currency,
+  onClose,
+  onPick,
+}: {
+  payments: UnitPayment[]
+  currency: string
+  onClose: () => void
+  onPick: (p: UnitPayment) => void
+}) {
   const { t } = useI18n()
   const anyPaid = payments.some((p) => Number(p.amount_paid) > 0)
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('سند قبض')}</p>
-      <p className={cn('mt-1 text-[12px] font-bold', anyPaid ? 'text-sub' : 'text-danger')}>{t(anyPaid ? 'اختر دفعة مسددة لإصدار سند القبض' : 'لا توجد دفعات مسددة بعد — يصدر سند القبض للدفعة بعد سدادها')}</p>
+      <p className={cn('mt-1 text-[12px] font-bold', anyPaid ? 'text-sub' : 'text-danger')}>
+        {t(anyPaid ? 'اختر دفعة مسددة لإصدار سند القبض' : 'لا توجد دفعات مسددة بعد — يصدر سند القبض للدفعة بعد سدادها')}
+      </p>
       <div className="mt-3 flex flex-col gap-2">
         {payments.map((p) => {
           const paid = Number(p.amount_paid) > 0
@@ -77,14 +102,24 @@ export function ReceiptPicker({ payments, currency, onClose, onPick }: { payment
               type="button"
               disabled={!paid}
               onClick={() => onPick(p)}
-              className={cn('flex items-center gap-2 rounded-inner border border-line bg-white p-3 text-start', paid ? 'hover:border-brand' : 'cursor-not-allowed opacity-55')}
+              className={cn(
+                'flex items-center gap-2 rounded-inner border border-line bg-white p-3 text-start',
+                paid ? 'hover:border-brand' : 'cursor-not-allowed opacity-55',
+              )}
             >
               <div className="min-w-0 flex-1">
                 <p dir="auto" className="text-[13px] font-extrabold text-title">
                   {t(payNameOf(p))}
                 </p>
                 <p className="mt-0.5 text-[11px] font-bold text-sub">
-                  {[kind && t(kind), `${t('المستحق')}: ${money(p.amount_due, currency)}`, `${t('المسدد')}: ${money(p.amount_paid, currency)}`, p.due_date ? slashDate(p.due_date.slice(0, 10)) : ''].filter(Boolean).join(' · ')}
+                  {[
+                    kind && t(kind),
+                    `${t('المستحق')}: ${money(p.amount_due, currency)}`,
+                    `${t('المسدد')}: ${money(p.amount_paid, currency)}`,
+                    p.due_date ? slashDate(p.due_date.slice(0, 10)) : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               </div>
               <span className="text-[11px] font-extrabold" style={{ color: STATUS_COLOR[label] ?? '#A6691A' }}>
@@ -100,7 +135,21 @@ export function ReceiptPicker({ payments, currency, onClose, onPick }: { payment
 }
 
 /** openRentReceiptForm: بيانات السند جاهزة للتعديل ثم المعاينة والمشاركة. */
-export function ReceiptForm({ payment, contract, assetTitle, unitName, currency, onClose }: { payment: UnitPayment; contract: UnitContract; assetTitle: string; unitName: string; currency: string; onClose: () => void }) {
+export function ReceiptForm({
+  payment,
+  contract,
+  assetTitle,
+  unitName,
+  currency,
+  onClose,
+}: {
+  payment: UnitPayment
+  contract: UnitContract
+  assetTitle: string
+  unitName: string
+  currency: string
+  onClose: () => void
+}) {
   const { t } = useI18n()
   const extra = payExtra(payment.notes)
   const received = Number(payment.amount_paid) > 0 ? Number(payment.amount_paid) : Number(payment.amount_due) || 0
@@ -110,7 +159,9 @@ export function ReceiptForm({ payment, contract, assetTitle, unitName, currency,
   const [amount, setAmount] = useState(received.toFixed(2))
   const [about, setAbout] = useState(`${t(payNameOf(payment))} — ${unitName}`)
   const methods = ['كاش', 'شيك', 'تحويل بنكي', 'بطاقة']
-  const [method, setMethod] = useState(extra[PAY.method] && methods.includes(extra[PAY.method]) ? extra[PAY.method] : 'كاش')
+  const [method, setMethod] = useState(
+    extra[PAY.method] && methods.includes(extra[PAY.method]) ? extra[PAY.method] : 'كاش',
+  )
   const [cheque, setCheque] = useState(extra[PAY.cheque] ?? payment.reference_no ?? '')
   const [beneficiary, setBeneficiary] = useState(extra['المستفيد'] ?? '')
   const [note, setNote] = useState('')
@@ -131,17 +182,42 @@ export function ReceiptForm({ payment, contract, assetTitle, unitName, currency,
   ]
     .filter((l, i, all) => l !== '' || i === all.length - 2)
     .join('\n')
-  const field = (label: string, value: string, set: (v: string) => void, opts: { numeric?: boolean; area?: boolean } = {}) => (
+  const field = (
+    label: string,
+    value: string,
+    set: (v: string) => void,
+    opts: { numeric?: boolean; area?: boolean } = {},
+  ) => (
     <label className="flex flex-col gap-1">
       <span className="text-[12px] font-bold text-sub">{t(label)}</span>
       {opts.area ? (
-        <textarea rows={2} dir="auto" value={value} onChange={(e) => set(e.target.value)} className={`${inputClass} h-auto py-3`} />
+        <textarea
+          rows={2}
+          dir="auto"
+          value={value}
+          onChange={(e) => set(e.target.value)}
+          className={`${inputClass} h-auto py-3`}
+        />
       ) : (
-        <input dir="auto" inputMode={opts.numeric ? 'decimal' : undefined} value={value} onChange={(e) => set(e.target.value)} className={inputClass} />
+        <input
+          dir="auto"
+          inputMode={opts.numeric ? 'decimal' : undefined}
+          value={value}
+          onChange={(e) => set(e.target.value)}
+          className={inputClass}
+        />
       )}
     </label>
   )
-  if (sharing) return <TextShareSheet title="سند قبض" text={text} phone={contract.tenant_phone ?? ''} onClose={() => setSharing(false)} />
+  if (sharing)
+    return (
+      <TextShareSheet
+        title="سند قبض"
+        text={text}
+        phone={contract.tenant_phone ?? ''}
+        onClose={() => setSharing(false)}
+      />
+    )
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('سند قبض')}</p>
@@ -174,7 +250,11 @@ export function ReceiptForm({ payment, contract, assetTitle, unitName, currency,
           {text}
         </pre>
       </div>
-      <button type="button" onClick={() => setSharing(true)} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        onClick={() => setSharing(true)}
+        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+      >
         {t('إرسال / مشاركة')}
       </button>
     </Sheet>

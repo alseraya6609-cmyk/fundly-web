@@ -1,0 +1,9 @@
+dist
+node_modules
+package-lock.json
+public
+client/lib/personalForms.gen.ts
+scripts
+README.md
+index.html
+*.json

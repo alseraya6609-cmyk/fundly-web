@@ -58,12 +58,21 @@ function useMe() {
   return { fnd, myNames: [full, shown].filter(Boolean), shown }
 }
 
-const fail = (e: unknown, fallback = 'تعذّر الحفظ. حاول مرة أخرى.') => (e instanceof SharedError ? e.message : errorText(e) || fallback)
+const fail = (e: unknown, fallback = 'تعذّر الحفظ. حاول مرة أخرى.') =>
+  e instanceof SharedError ? e.message : errorText(e) || fallback
 
 type Step = 'history' | 'reason' | 'leave' | 'roscaLeave' | 'roscaBlocked' | 'approve' | 'block' | 'archive' | null
 
 /** أزرار «أرشفة» و«حذف / مغادرة المشاركة» مع نوافذها. */
-export function SharedActions({ entry, currency, onChanged }: { entry: Entry; currency: string; onChanged: (message: string) => void }) {
+export function SharedActions({
+  entry,
+  currency,
+  onChanged,
+}: {
+  entry: Entry
+  currency: string
+  onChanged: (message: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const me = useMe()
@@ -149,14 +158,22 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
           {t('لم تتم تسوية الحساب')}
         </p>
         <p dir="auto" className="mt-3 text-[13px] leading-relaxed text-sub">
-          ⚠️ {t('ما لم تتم تسويته لا يُمسح')}. {t('سينتقل')} «{title}» {t('إلى «السجل التاريخي» للمتابعة لاحقًا، حفظًا لحقوق الأعضاء')}.
+          ⚠️ {t('ما لم تتم تسويته لا يُمسح')}. {t('سينتقل')} «{title}»{' '}
+          {t('إلى «السجل التاريخي» للمتابعة لاحقًا، حفظًا لحقوق الأعضاء')}.
         </p>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <div className="mt-5 flex flex-col gap-2">
           <button
             type="button"
             disabled={busy}
-            onClick={() => run(async () => void (await markMine(entry, HISTORY_KEY, me.fnd, true)), 'نُقل الالتزام إلى «السجل التاريخي» — تجده أسفل قائمة الالتزامات المشتركة')}
+            onClick={() =>
+              run(
+                async () => void (await markMine(entry, HISTORY_KEY, me.fnd, true)),
+                'نُقل الالتزام إلى «السجل التاريخي» — تجده أسفل قائمة الالتزامات المشتركة',
+              )
+            }
             className="flex h-12 items-center justify-center gap-2 rounded-field bg-gold-dark text-[14px] font-extrabold text-white disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
@@ -203,7 +220,9 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
             className="w-full rounded-field border border-line bg-field px-3 py-2.5 text-[13.5px] font-bold text-title outline-none focus:border-gold"
           />
         </label>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <div className="mt-5 grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -220,7 +239,14 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
             onClick={() =>
               run(
                 async () => {
-                  if (shared) await cancelSharedForAll(entry, me.fnd, myMemberName(details, me.fnd, me.myNames) ?? me.shown, reason, t)
+                  if (shared)
+                    await cancelSharedForAll(
+                      entry,
+                      me.fnd,
+                      myMemberName(details, me.fnd, me.myNames) ?? me.shown,
+                      reason,
+                      t,
+                    )
                   else await markMine(entry, REMOVED_KEY, me.fnd, true)
                 },
                 shared ? 'أُلغي الالتزام عند الأعضاء، ويُحذف نهائيًا بعد موافقتهم' : 'نُقل الالتزام إلى «المحذوفة عندي»',
@@ -280,7 +306,9 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
         danger
         busy={busy}
         error={error}
-        onConfirm={() => run(async () => void (await markMine(entry, REMOVED_KEY, me.fnd, true)), 'تم حذف الالتزام من عندك')}
+        onConfirm={() =>
+          run(async () => void (await markMine(entry, REMOVED_KEY, me.fnd, true)), 'تم حذف الالتزام من عندك')
+        }
         onCancel={() => setStep(null)}
       />
       <Confirm
@@ -290,7 +318,12 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
         confirmLabel="تأكيد"
         busy={busy}
         error={error}
-        onConfirm={() => run(() => setSharedArchived(entry, me.fnd, !mineArchived), mineArchived ? 'تم إخراج الالتزام من الأرشيف' : 'تمت أرشفة الالتزام بنجاح')}
+        onConfirm={() =>
+          run(
+            () => setSharedArchived(entry, me.fnd, !mineArchived),
+            mineArchived ? 'تم إخراج الالتزام من الأرشيف' : 'تمت أرشفة الالتزام بنجاح',
+          )
+        }
         onCancel={() => setStep(null)}
       />
 
@@ -300,7 +333,13 @@ export function SharedActions({ entry, currency, onChanged }: { entry: Entry; cu
           {t('لا يمكن')} {t('الأرشفة')} {t('قبل تسوية الحساب')}
         </p>
         <p className="mt-3 text-[13px] leading-relaxed text-sub">
-          {t(circle ? 'دورات تحديد الأدوار بدأت ولم تكتمل وتُسلَّم كلها بعد.' : manager ? 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. سوِّ الحساب أولًا ثم احذف أو أرشف.' : 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. يسوّي المسؤول الحساب أولًا ثم احذف أو أرشف.')}
+          {t(
+            circle
+              ? 'دورات تحديد الأدوار بدأت ولم تكتمل وتُسلَّم كلها بعد.'
+              : manager
+                ? 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. سوِّ الحساب أولًا ثم احذف أو أرشف.'
+                : 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. يسوّي المسؤول الحساب أولًا ثم احذف أو أرشف.',
+          )}
         </p>
         {!circle && manager && (
           <button
@@ -432,7 +471,12 @@ export function SharedBanners({ entry, onChanged }: { entry: Entry; onChanged: (
         confirmLabel="نقله للسجل التاريخي"
         busy={busy}
         error={error}
-        onConfirm={() => run(() => markMine(entry, HISTORY_KEY, me.fnd, true), 'نُقل الالتزام إلى «السجل التاريخي» — تجده أسفل قائمة الالتزامات المشتركة')}
+        onConfirm={() =>
+          run(
+            () => markMine(entry, HISTORY_KEY, me.fnd, true),
+            'نُقل الالتزام إلى «السجل التاريخي» — تجده أسفل قائمة الالتزامات المشتركة',
+          )
+        }
         onCancel={() => setStep(null)}
       />
     </>
@@ -448,7 +492,10 @@ export function useRemovedByMe() {
     enabled: !!user && !!fnd,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('shared_entries').select(ENTRY_COLUMNS).order('created_at', { ascending: false })
+      const { data, error } = await supabase
+        .from('shared_entries')
+        .select(ENTRY_COLUMNS)
+        .order('created_at', { ascending: false })
       if (error) throw error
       const mine = ((data ?? []) as Entry[]).filter((e) => e.status !== 'محذوف' && removedForMe(e, fnd))
       const kept: Entry[] = []
@@ -459,7 +506,15 @@ export function useRemovedByMe() {
 }
 
 /** «سجل تاريخي» و«المحذوفة عندي» أسفل قائمة المشتركة. */
-export function SharedListFooter({ history, onOpen, onChanged }: { history: Entry[]; onOpen: (id: string) => void; onChanged: (message: string) => void }) {
+export function SharedListFooter({
+  history,
+  onOpen,
+  onChanged,
+}: {
+  history: Entry[]
+  onOpen: (id: string) => void
+  onChanged: (message: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const me = useMe()
@@ -487,21 +542,33 @@ export function SharedListFooter({ history, onOpen, onChanged }: { history: Entr
   return (
     <div className="mt-4 flex flex-wrap justify-center gap-2">
       {history.length > 0 && (
-        <button type="button" onClick={() => setSheet('history')} className="flex h-9 items-center gap-1.5 rounded-full bg-gold-soft px-3 text-[12.5px] font-extrabold text-gold-dark">
+        <button
+          type="button"
+          onClick={() => setSheet('history')}
+          className="flex h-9 items-center gap-1.5 rounded-full bg-gold-soft px-3 text-[12.5px] font-extrabold text-gold-dark"
+        >
           <History className="size-4" />
           {t('سجل تاريخي')} ({history.length})
         </button>
       )}
       {removedList.length > 0 && (
-        <button type="button" onClick={() => setSheet('removed')} className="flex h-9 items-center gap-1.5 rounded-full bg-surface px-3 text-[12.5px] font-extrabold text-sub">
+        <button
+          type="button"
+          onClick={() => setSheet('removed')}
+          className="flex h-9 items-center gap-1.5 rounded-full bg-surface px-3 text-[12.5px] font-extrabold text-sub"
+        >
           <Trash2 className="size-4" />
           {t('المحذوفة عندي')} ({removedList.length})
         </button>
       )}
       <Sheet open={sheet === 'history'} onClose={() => setSheet(null)}>
         <p className="text-[18px] font-extrabold text-title">{t('سجل تاريخي')}</p>
-        <p className="mt-0.5 text-[12px] text-muted">{t('ما حُذف ولم تتم تسويته — يُفتح لمتابعته وتسويته، أو يُعاد إلى القائمة.')}</p>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        <p className="mt-0.5 text-[12px] text-muted">
+          {t('ما حُذف ولم تتم تسويته — يُفتح لمتابعته وتسويته، أو يُعاد إلى القائمة.')}
+        </p>
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <div className="mt-4 flex flex-col gap-2">
           {history.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('لا توجد عناصر')}</p>}
           {history.map((e) => (
@@ -521,7 +588,12 @@ export function SharedListFooter({ history, onOpen, onChanged }: { history: Entr
                 >
                   {t('فتح')}
                 </button>
-                <button type="button" disabled={busyId === e.id} onClick={() => setHistory(e)} className="flex h-10 items-center justify-center gap-1 rounded-inner border border-line bg-white text-[12.5px] font-extrabold text-ink">
+                <button
+                  type="button"
+                  disabled={busyId === e.id}
+                  onClick={() => setHistory(e)}
+                  className="flex h-10 items-center justify-center gap-1 rounded-inner border border-line bg-white text-[12.5px] font-extrabold text-ink"
+                >
                   {busyId === e.id ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />}
                   {t('إعادة للقائمة')}
                 </button>
@@ -584,7 +656,15 @@ export function SharedListFooter({ history, onOpen, onChanged }: { history: Entr
 }
 
 /** + في الأعضاء (الرحلة والمشاركة، للمسؤول): انضمام عضو جديد أو مغادرة عضو بتاريخ. */
-export function MemberDatesActions({ entry, currency, onChanged }: { entry: Entry; currency: string; onChanged: (message: string) => void }) {
+export function MemberDatesActions({
+  entry,
+  currency,
+  onChanged,
+}: {
+  entry: Entry
+  currency: string
+  onChanged: (message: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const me = useMe()
@@ -633,7 +713,9 @@ export function MemberDatesActions({ entry, currency, onChanged }: { entry: Entr
       else await recordMemberLeave(entry, name, pickedDay(), due && settle, t)
       await qc.invalidateQueries({ queryKey: ['shared'] })
       setMode(null)
-      onChanged(mode === 'join' ? 'سُجّل انضمام العضو' : due && settle ? 'سُجّلت مغادرة العضو وتسويته' : 'سُجّلت مغادرة العضو')
+      onChanged(
+        mode === 'join' ? 'سُجّل انضمام العضو' : due && settle ? 'سُجّلت مغادرة العضو وتسويته' : 'سُجّلت مغادرة العضو',
+      )
     } catch (e) {
       setError(fail(e))
     } finally {
@@ -643,14 +725,22 @@ export function MemberDatesActions({ entry, currency, onChanged }: { entry: Entr
 
   return (
     <>
-      <button type="button" onClick={() => setMenu(true)} className="flex h-8 items-center gap-1 rounded-inner bg-brand px-2.5 text-[12px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        onClick={() => setMenu(true)}
+        className="flex h-8 items-center gap-1 rounded-inner bg-brand px-2.5 text-[12px] font-extrabold text-white hover:bg-brand-dark"
+      >
         <UserPlus className="size-4" />
         {t('الأعضاء')}
       </button>
       <Sheet open={menu} onClose={() => setMenu(false)}>
         <p className="text-[17px] font-extrabold text-title">{t('الأعضاء')}</p>
         <div className="mt-3 flex flex-col gap-2">
-          <button type="button" onClick={() => open('join')} className="rounded-inner border border-line bg-white px-3 py-2.5 text-start hover:border-brand">
+          <button
+            type="button"
+            onClick={() => open('join')}
+            className="rounded-inner border border-line bg-white px-3 py-2.5 text-start hover:border-brand"
+          >
             <p className="flex items-center gap-2 text-[13.5px] font-extrabold text-title">
               <UserPlus className="size-4 text-brand" />
               {t('انضمام عضو جديد')}
@@ -667,7 +757,13 @@ export function MemberDatesActions({ entry, currency, onChanged }: { entry: Entr
               <PlaneTakeoff className="size-4 text-brand" />
               {t('مغادرة عضو')}
             </p>
-            <p className="text-[11px] text-sub">{t(candidates.length ? 'تختار من الأعضاء الحاليين من سيغادر وتاريخ مغادرته' : 'لا يوجد عضو يمكن تسجيل مغادرته')}</p>
+            <p className="text-[11px] text-sub">
+              {t(
+                candidates.length
+                  ? 'تختار من الأعضاء الحاليين من سيغادر وتاريخ مغادرته'
+                  : 'لا يوجد عضو يمكن تسجيل مغادرته',
+              )}
+            </p>
           </button>
         </div>
       </Sheet>
@@ -707,8 +803,15 @@ export function MemberDatesActions({ entry, currency, onChanged }: { entry: Entr
           </p>
         )}
         <label className="mt-3 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t(mode === 'join' ? 'تاريخ الانضمام' : 'تاريخ المغادرة')}</span>
-          <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className="h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold" />
+          <span className="text-[12px] font-bold text-sub">
+            {t(mode === 'join' ? 'تاريخ الانضمام' : 'تاريخ المغادرة')}
+          </span>
+          <input
+            type="date"
+            value={day}
+            onChange={(e) => setDay(e.target.value)}
+            className="h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold"
+          />
         </label>
         {mode === 'leave' && name && blocking > 0 && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
@@ -725,16 +828,26 @@ export function MemberDatesActions({ entry, currency, onChanged }: { entry: Entr
               {t('وتُغلق حسابه في الرحلة')}.
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setSettle(false)} className={`h-10 rounded-inner border text-[12.5px] font-extrabold ${!settle ? 'border-brand bg-white text-brand' : 'border-line bg-white text-sub'}`}>
+              <button
+                type="button"
+                onClick={() => setSettle(false)}
+                className={`h-10 rounded-inner border text-[12.5px] font-extrabold ${!settle ? 'border-brand bg-white text-brand' : 'border-line bg-white text-sub'}`}
+              >
                 {t('المغادرة فقط')}
               </button>
-              <button type="button" onClick={() => setSettle(true)} className={`h-10 rounded-inner border text-[12.5px] font-extrabold ${settle ? 'border-brand bg-white text-brand' : 'border-line bg-white text-sub'}`}>
+              <button
+                type="button"
+                onClick={() => setSettle(true)}
+                className={`h-10 rounded-inner border text-[12.5px] font-extrabold ${settle ? 'border-brand bg-white text-brand' : 'border-line bg-white text-sub'}`}
+              >
                 {t('المغادرة مع التسوية')}
               </button>
             </div>
           </div>
         )}
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <button
           type="button"
           disabled={busy || !name || !day || blocking > 0}

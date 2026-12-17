@@ -24,9 +24,22 @@ const INVITE_HOURS = 24
 const ID_IN_NAME = /\((FND-[A-Z2-9]{4}-[A-Z2-9]{4})\)/g
 
 /** ردود تعني أن الطلب لم يعد ينتظر ردًا (RequestsData.closedMessages). */
-export const CLOSED = new Set(['سبق أن رددت على هذه الدعوة', 'لم يعد هذا الطلب قائمًا', 'انتهت صلاحية الدعوة (24 ساعة) — اطلب من المنشئ إعادتها'])
+export const CLOSED = new Set([
+  'سبق أن رددت على هذه الدعوة',
+  'لم يعد هذا الطلب قائمًا',
+  'انتهت صلاحية الدعوة (24 ساعة) — اطلب من المنشئ إعادتها',
+])
 
-export const INFO_ACTIONS = new Set(['accepted', 'rejected', 'activity', 'announcement', 'admin_message', 'support', 'archived', 'removed'])
+export const INFO_ACTIONS = new Set([
+  'accepted',
+  'rejected',
+  'activity',
+  'announcement',
+  'admin_message',
+  'support',
+  'archived',
+  'removed',
+])
 
 /** يُرد عليه من الموقع؟ */
 export function canRespond(item: InboxItem): boolean {
@@ -63,7 +76,12 @@ export function publicName(store: Store | undefined, fallback = ''): string {
 // ---------------- أدوات ----------------
 
 const asStrings = (d: Record<string, unknown> | null | undefined): Record<string, string> =>
-  Object.fromEntries(Object.entries(d ?? {}).map(([k, v]) => [k, v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v)]))
+  Object.fromEntries(
+    Object.entries(d ?? {}).map(([k, v]) => [
+      k,
+      v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v),
+    ]),
+  )
 
 function jsonMap(raw: string | undefined): Record<string, unknown> {
   try {
@@ -77,7 +95,11 @@ function jsonMap(raw: string | undefined): Record<string, unknown> {
 type Row = { id: string; details: Record<string, unknown>; created_at: string; updated_at: string }
 
 async function fresh(table: string, id: string): Promise<Row | null> {
-  const { data, error } = await supabase.from(table).select('id, details, created_at, updated_at').eq('id', id).maybeSingle()
+  const { data, error } = await supabase
+    .from(table)
+    .select('id, details, created_at, updated_at')
+    .eq('id', id)
+    .maybeSingle()
   if (error) throw error
   return (data as Row | null) ?? null
 }
@@ -86,7 +108,12 @@ class Conflict extends Error {}
 
 /** يكتب التفاصيل بشرط ألا يكون السجل تغيّر منذ قراءته. */
 async function writeDetails(table: string, row: Row, details: Record<string, unknown>) {
-  const { data, error } = await supabase.from(table).update({ details }).eq('id', row.id).eq('updated_at', row.updated_at).select('id')
+  const { data, error } = await supabase
+    .from(table)
+    .update({ details })
+    .eq('id', row.id)
+    .eq('updated_at', row.updated_at)
+    .select('id')
   if (error) throw error
   if (!data || data.length === 0) throw new Conflict()
 }
@@ -145,10 +172,17 @@ async function respondCustody(item: InboxItem, accept: boolean, me: string, name
 }
 
 async function respondDelegation(item: InboxItem, accept: boolean): Promise<string | null> {
-  const { data, error } = await supabase.from('delegations').select('id, permissions').eq('id', item.record_id).maybeSingle()
+  const { data, error } = await supabase
+    .from('delegations')
+    .select('id, permissions')
+    .eq('id', item.record_id)
+    .maybeSingle()
   if (error) throw error
   if (!data) return 'لم يعد هذا الطلب قائمًا'
-  const permissions = [...((data.permissions as string[] | null) ?? []).filter((p) => !String(p).startsWith('@accept:')), `@accept:${accept ? 'accepted' : 'rejected'}`]
+  const permissions = [
+    ...((data.permissions as string[] | null) ?? []).filter((p) => !String(p).startsWith('@accept:')),
+    `@accept:${accept ? 'accepted' : 'rejected'}`,
+  ]
   const { error: saveError } = await supabase.from('delegations').update({ permissions }).eq('id', item.record_id)
   if (saveError) throw saveError
   return null
@@ -188,7 +222,11 @@ export async function requestDetails(item: InboxItem): Promise<[string, string][
   const rows: [string, string][] = []
   if (!['shared_entries', 'personal_entries'].includes(item.source)) return rows
   try {
-    const { data } = await supabase.from(item.source).select('amount, due_date, details').eq('id', item.record_id).maybeSingle()
+    const { data } = await supabase
+      .from(item.source)
+      .select('amount, due_date, details')
+      .eq('id', item.record_id)
+      .maybeSingle()
     if (!data) return rows
     if (Number(data.amount)) rows.push(['المبلغ', String(Math.round(Number(data.amount)))])
     if (data.due_date) rows.push(['التاريخ', date(data.due_date)])

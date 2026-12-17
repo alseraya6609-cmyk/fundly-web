@@ -41,7 +41,13 @@ const inputClass =
   'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
 
 /** منتقي التصنيف ثم النوع — بلا ما أخفته الإدارة. */
-export function VehicleTypePicker({ onClose, onPick }: { onClose: () => void; onPick: (vehicleClass: string, type: string) => void }) {
+export function VehicleTypePicker({
+  onClose,
+  onPick,
+}: {
+  onClose: () => void
+  onPick: (vehicleClass: string, type: string) => void
+}) {
   const { t } = useI18n()
   const { hidden } = useSession()
   const [group, setGroup] = useState<string | null>(null)
@@ -53,54 +59,62 @@ export function VehicleTypePicker({ onClose, onPick }: { onClose: () => void; on
       <p className="text-[19px] font-extrabold text-title">{t(group ?? 'المركبات ووسائل النقل')}</p>
       <p className="mt-1 text-[12.5px] font-semibold text-sub">{t(group ? 'اختر نوع المركبة' : 'اختر التصنيف')}</p>
       <div className="mt-4 flex flex-col gap-2">
-        {group === null
-          ? [VEHICLE_LAND, VEHICLE_MARINE].filter(shown).map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setGroup(g)}
-                className="flex h-13 items-center justify-between rounded-inner border border-line bg-white px-4 py-3.5 text-[14px] font-extrabold text-title hover:border-brand"
-              >
-                {t(g)}
-                <ChevronLeft className="size-4 text-muted rtl:rotate-0 ltr:rotate-180" />
-              </button>
-            ))
-          : (
-              <>
-                <div className="grid grid-cols-2 gap-2">
-                  {VEHICLE_TYPES[group].filter(shown).map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => (type === 'أخرى' ? setOther('') : onPick(group, type))}
-                      className="flex h-12 items-center justify-center rounded-inner border border-line bg-white px-2 text-[13px] font-bold text-ink hover:border-brand hover:text-brand"
-                    >
-                      {t(type)}
-                    </button>
-                  ))}
-                </div>
-                {other !== null && (
-                  <div className="flex gap-2">
-                    <input
-                      dir="auto"
-                      autoFocus
-                      data-testid="vehicle-other-type"
-                      value={other}
-                      placeholder={`${t('اكتب')} ${t('نوع المركبة')}`}
-                      onChange={(e) => setOther(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && onPick(group, other.trim() || 'أخرى')}
-                      className={inputClass}
-                    />
-                    <button type="button" onClick={() => onPick(group, other.trim() || 'أخرى')} className="h-12 shrink-0 rounded-field bg-brand px-4 text-[13px] font-extrabold text-white">
-                      {t('تم')}
-                    </button>
-                  </div>
-                )}
-                <button type="button" onClick={() => (setOther(null), setGroup(null))} className="mt-1 text-[12.5px] font-bold text-brand">
-                  {t('رجوع')}
+        {group === null ? (
+          [VEHICLE_LAND, VEHICLE_MARINE].filter(shown).map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => setGroup(g)}
+              className="flex h-13 items-center justify-between rounded-inner border border-line bg-white px-4 py-3.5 text-[14px] font-extrabold text-title hover:border-brand"
+            >
+              {t(g)}
+              <ChevronLeft className="size-4 text-muted rtl:rotate-0 ltr:rotate-180" />
+            </button>
+          ))
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              {VEHICLE_TYPES[group].filter(shown).map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => (type === 'أخرى' ? setOther('') : onPick(group, type))}
+                  className="flex h-12 items-center justify-center rounded-inner border border-line bg-white px-2 text-[13px] font-bold text-ink hover:border-brand hover:text-brand"
+                >
+                  {t(type)}
                 </button>
-              </>
+              ))}
+            </div>
+            {other !== null && (
+              <div className="flex gap-2">
+                <input
+                  dir="auto"
+                  autoFocus
+                  data-testid="vehicle-other-type"
+                  value={other}
+                  placeholder={`${t('اكتب')} ${t('نوع المركبة')}`}
+                  onChange={(e) => setOther(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && onPick(group, other.trim() || 'أخرى')}
+                  className={inputClass}
+                />
+                <button
+                  type="button"
+                  onClick={() => onPick(group, other.trim() || 'أخرى')}
+                  className="h-12 shrink-0 rounded-field bg-brand px-4 text-[13px] font-extrabold text-white"
+                >
+                  {t('تم')}
+                </button>
+              </div>
             )}
+            <button
+              type="button"
+              onClick={() => (setOther(null), setGroup(null))}
+              className="mt-1 text-[12.5px] font-bold text-brand"
+            >
+              {t('رجوع')}
+            </button>
+          </>
+        )}
       </div>
     </Sheet>
   )
@@ -129,28 +143,56 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
   const [name, setName] = useState(initial?.name ?? '')
   const [model, setModel] = useState(initial?.model ?? '')
   const [serial, setSerial] = useState(initial?.serial ?? '')
-  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(formKeys(vehicleClass, vehicleType).map((k) => [k, initialMeta[k] ?? ''])))
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(formKeys(vehicleClass, vehicleType).map((k) => [k, initialMeta[k] ?? ''])),
+  )
   const [choices, setChoices] = useState<Record<string, string>>({})
   const [accessories, setAccessories] = useState<{ name: string; count: string }[]>(() => {
     const rows = Object.entries(initial?.annexes ?? {}).map(([n, c]) => ({ name: n, count: String(c) }))
     return rows.length ? rows : [{ name: '', count: '' }]
   })
-  const [otherDocs, setOtherDocs] = useState<string[]>(() => (initialMeta[EQ.otherDocs] ?? '').split('\n').map((x) => x.trim()).filter(Boolean))
+  const [otherDocs, setOtherDocs] = useState<string[]>(() =>
+    (initialMeta[EQ.otherDocs] ?? '')
+      .split('\n')
+      .map((x) => x.trim())
+      .filter(Boolean),
+  )
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
   const [review, setReview] = useState<VehicleDraft | null>(null)
   const [busy, setBusy] = useState(false)
   const set = (k: string, v: string) => setValues((x) => ({ ...x, [k]: v }))
   // «أكمل: رقم التواصل، البريد الإلكتروني» تُترجم أجزاؤها.
-  const tr = (m: string) => (m.startsWith('أكمل: ') ? `${t('أكمل:')} ${m.slice(6).split('، ').map((x) => t(x)).join('، ')}` : t(m))
+  const tr = (m: string) =>
+    m.startsWith('أكمل: ')
+      ? `${t('أكمل:')} ${m
+          .slice(6)
+          .split('، ')
+          .map((x) => t(x))
+          .join('، ')}`
+      : t(m)
   const pick = (key: string) => choices[key] ?? ((initialMeta[key] ?? '') === '' ? 'قبل شهر' : initialMeta[key])
 
   function submit() {
     setError('')
     const problem = validateVehicle(name, values)
     if (problem) return setError(problem)
-    const meta = buildVehicleMeta({ initial: initialMeta, vehicleClass, vehicleType, model, values, choices, otherDocs })
-    setReview({ name: name.trim(), model: model.trim(), serial: serial.trim(), meta, annexes: buildAnnexes(accessories) })
+    const meta = buildVehicleMeta({
+      initial: initialMeta,
+      vehicleClass,
+      vehicleType,
+      model,
+      values,
+      choices,
+      otherDocs,
+    })
+    setReview({
+      name: name.trim(),
+      model: model.trim(),
+      serial: serial.trim(),
+      meta,
+      annexes: buildAnnexes(accessories),
+    })
   }
 
   async function save() {
@@ -177,19 +219,41 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
       {required && <span className="text-danger"> *</span>}
     </span>
   )
-  const text = (title: string, value: string, onChange: (v: string) => void, opts: { required?: boolean; numeric?: boolean; hint?: string; wide?: boolean } = {}) => (
+  const text = (
+    title: string,
+    value: string,
+    onChange: (v: string) => void,
+    opts: { required?: boolean; numeric?: boolean; hint?: string; wide?: boolean } = {},
+  ) => (
     <label className={`flex flex-col gap-1 ${opts.wide === false ? '' : 'col-span-2'}`}>
       {label(title, opts.required)}
-      <input dir="auto" inputMode={opts.numeric ? 'decimal' : undefined} value={value} placeholder={opts.hint ? t(opts.hint) : undefined} onChange={(e) => onChange(e.target.value)} className={inputClass} />
+      <input
+        dir="auto"
+        inputMode={opts.numeric ? 'decimal' : undefined}
+        value={value}
+        placeholder={opts.hint ? t(opts.hint) : undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className={inputClass}
+      />
     </label>
   )
   const dateField = (title: string, key: string) => (
     <label className="flex flex-col gap-1">
       {label(title)}
       <span className="relative">
-        <input type="date" value={inputDate(values[key] ?? '')} onChange={(e) => set(key, displayDate(e.target.value))} className={inputClass} />
+        <input
+          type="date"
+          value={inputDate(values[key] ?? '')}
+          onChange={(e) => set(key, displayDate(e.target.value))}
+          className={inputClass}
+        />
         {values[key] && (
-          <button type="button" aria-label={t('مسح')} onClick={() => set(key, '')} className="absolute top-1/2 left-9 -translate-y-1/2 text-muted hover:text-danger">
+          <button
+            type="button"
+            aria-label={t('مسح')}
+            onClick={() => set(key, '')}
+            className="absolute top-1/2 left-9 -translate-y-1/2 text-muted hover:text-danger"
+          >
             <X className="size-4" />
           </button>
         )}
@@ -201,7 +265,11 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
     return (
       <label className="flex flex-col gap-1">
         {label('تذكير قبل الانتهاء')}
-        <select value={current} onChange={(e) => setChoices((x) => ({ ...x, [key]: e.target.value }))} className={inputClass}>
+        <select
+          value={current}
+          onChange={(e) => setChoices((x) => ({ ...x, [key]: e.target.value }))}
+          className={inputClass}
+        >
           {EQUIP_LEADS.map((o) => (
             <option key={o} value={o}>
               {o === 'مخصص' && values[customKey] ? `${t('مخصص')} (${values[customKey]} ${t('يوم')})` : t(o)}
@@ -238,7 +306,13 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
     return rows
   }
 
-  const title = editing ? (marine ? 'تعديل المركبة البحرية' : 'تعديل المركبة البرية') : marine ? 'إضافة مركبة بحرية' : 'إضافة مركبة برية'
+  const title = editing
+    ? marine
+      ? 'تعديل المركبة البحرية'
+      : 'تعديل المركبة البرية'
+    : marine
+      ? 'إضافة مركبة بحرية'
+      : 'إضافة مركبة برية'
 
   return (
     <Sheet open onClose={onClose}>
@@ -250,7 +324,9 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
 
       {review ? (
         <div className="mt-4">
-          <p className="text-[14px] font-extrabold text-title">{t(editing ? 'مراجعة تعديل المركبة' : 'مراجعة المركبة قبل الإضافة')}</p>
+          <p className="text-[14px] font-extrabold text-title">
+            {t(editing ? 'مراجعة تعديل المركبة' : 'مراجعة المركبة قبل الإضافة')}
+          </p>
           <div className="mt-2 flex flex-col gap-1 rounded-inner bg-surface p-3">
             {reviewRows(review).map(([k, v], i) => (
               <div key={`${k}-${i}`} className="flex justify-between gap-3 text-[12.5px]">
@@ -261,13 +337,27 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[13px] font-bold text-title">{t(editing ? 'هل أنت متأكد من حفظ التعديل بهذه البيانات؟' : 'هل أنت متأكد من إضافة المركبة بهذه البيانات؟')}</p>
-          {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>}
+          <p className="mt-3 text-[13px] font-bold text-title">
+            {t(editing ? 'هل أنت متأكد من حفظ التعديل بهذه البيانات؟' : 'هل أنت متأكد من إضافة المركبة بهذه البيانات؟')}
+          </p>
+          {error && (
+            <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>
+          )}
           <div className="mt-4 flex gap-2">
-            <button type="button" disabled={busy} onClick={() => setReview(null)} className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-ink">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setReview(null)}
+              className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-ink"
+            >
               {t('رجوع')}
             </button>
-            <button type="button" disabled={busy} onClick={save} className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={save}
+              className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+            >
               {busy && <Loader2 className="size-4 animate-spin" />}
               {t(editing ? 'نعم، احفظ التعديل' : 'نعم، أضف المركبة')}
             </button>
@@ -278,18 +368,39 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
           <div className="mt-4 grid grid-cols-2 gap-3">
             {text(marine ? 'اسم المركبة البحرية' : road ? 'اسم المركبة' : 'اسم المعدة / الآلية', name, setName, {
               required: true,
-              hint: marine ? 'اسم القارب / اليخت – رقمه' : road ? 'مثال: تويوتا لاندكروزر – رقم المركبة' : 'اسم المعدة – رقم المعدة – نوع المعدة',
+              hint: marine
+                ? 'اسم القارب / اليخت – رقمه'
+                : road
+                  ? 'مثال: تويوتا لاندكروزر – رقم المركبة'
+                  : 'اسم المعدة – رقم المعدة – نوع المعدة',
             })}
-            {text(marine ? 'الموديل / الطول / الشركة المصنّعة' : road ? 'الماركة / الموديل / سنة الصنع' : 'موديل المعدة / نوعها / حجمها', model, setModel)}
+            {text(
+              marine
+                ? 'الموديل / الطول / الشركة المصنّعة'
+                : road
+                  ? 'الماركة / الموديل / سنة الصنع'
+                  : 'موديل المعدة / نوعها / حجمها',
+              model,
+              setModel,
+            )}
             {road && text('رقم اللوحة', values[EQ.plate] ?? '', (v) => set(EQ.plate, v))}
             {marine && (
               <>
-                {text('رقم التسجيل البحري', values[EQ.registration] ?? '', (v) => set(EQ.registration, v), { wide: false })}
-                {text('السعة (عدد الركاب)', values[EQ.capacity] ?? '', (v) => set(EQ.capacity, v), { wide: false, numeric: true })}
+                {text('رقم التسجيل البحري', values[EQ.registration] ?? '', (v) => set(EQ.registration, v), {
+                  wide: false,
+                })}
+                {text('السعة (عدد الركاب)', values[EQ.capacity] ?? '', (v) => set(EQ.capacity, v), {
+                  wide: false,
+                  numeric: true,
+                })}
                 {text('المرسى / الميناء', values[EQ.marina] ?? '', (v) => set(EQ.marina, v))}
               </>
             )}
-            {text(marine ? 'رقم الهيكل (HIN)' : road ? 'رقم الشاصي (الهيكل)' : 'رقم الشاصي / الرقم التسلسلي', serial, setSerial)}
+            {text(
+              marine ? 'رقم الهيكل (HIN)' : road ? 'رقم الشاصي (الهيكل)' : 'رقم الشاصي / الرقم التسلسلي',
+              serial,
+              setSerial,
+            )}
           </div>
 
           <p className="mt-5 mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
@@ -301,29 +412,63 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
               <div key={i} className="flex items-end gap-2">
                 <label className="flex flex-[3] flex-col gap-1">
                   {label('نوع الإكسسوار')}
-                  <input dir="auto" value={row.name} onChange={(e) => setAccessories((x) => x.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)))} className={inputClass} />
+                  <input
+                    dir="auto"
+                    value={row.name}
+                    onChange={(e) =>
+                      setAccessories((x) => x.map((r, j) => (j === i ? { ...r, name: e.target.value } : r)))
+                    }
+                    className={inputClass}
+                  />
                 </label>
                 <label className="flex flex-[2] flex-col gap-1">
                   {label('العدد')}
-                  <input inputMode="numeric" dir="ltr" value={row.count} onChange={(e) => setAccessories((x) => x.map((r, j) => (j === i ? { ...r, count: e.target.value } : r)))} className={inputClass} />
+                  <input
+                    inputMode="numeric"
+                    dir="ltr"
+                    value={row.count}
+                    onChange={(e) =>
+                      setAccessories((x) => x.map((r, j) => (j === i ? { ...r, count: e.target.value } : r)))
+                    }
+                    className={inputClass}
+                  />
                 </label>
                 {accessories.length > 1 && (
-                  <button type="button" aria-label={t('حذف')} onClick={() => setAccessories((x) => x.filter((_, j) => j !== i))} className="mb-3 text-danger">
+                  <button
+                    type="button"
+                    aria-label={t('حذف')}
+                    onClick={() => setAccessories((x) => x.filter((_, j) => j !== i))}
+                    className="mb-3 text-danger"
+                  >
                     <MinusCircle className="size-5" />
                   </button>
                 )}
               </div>
             ))}
-            <button type="button" onClick={() => setAccessories((x) => [...x, { name: '', count: '' }])} className="flex items-center gap-1 self-start text-[12.5px] font-extrabold text-brand">
+            <button
+              type="button"
+              onClick={() => setAccessories((x) => [...x, { name: '', count: '' }])}
+              className="flex items-center gap-1 self-start text-[12.5px] font-extrabold text-brand"
+            >
               <Plus className="size-4" />
               {t('إضافة إكسسوار آخر')}
             </button>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            {text('رقم التواصل', values[EQ.contactPhone] ?? '', (v) => set(EQ.contactPhone, v), { required: true, numeric: true, wide: false })}
-            {text('البريد الإلكتروني', values[EQ.contactEmail] ?? '', (v) => set(EQ.contactEmail, v), { required: true, wide: false })}
-            {dateField(marine ? 'انتهاء رخصة الملاحة / الملكية' : road ? 'انتهاء الاستمارة / الملكية' : 'تاريخ انتهاء الملكية', EQ.ownershipEnd)}
+            {text('رقم التواصل', values[EQ.contactPhone] ?? '', (v) => set(EQ.contactPhone, v), {
+              required: true,
+              numeric: true,
+              wide: false,
+            })}
+            {text('البريد الإلكتروني', values[EQ.contactEmail] ?? '', (v) => set(EQ.contactEmail, v), {
+              required: true,
+              wide: false,
+            })}
+            {dateField(
+              marine ? 'انتهاء رخصة الملاحة / الملكية' : road ? 'انتهاء الاستمارة / الملكية' : 'تاريخ انتهاء الملكية',
+              EQ.ownershipEnd,
+            )}
             {lead(EQ.ownershipReminder, EQ.ownershipCustom)}
             {!equipment && (
               <>
@@ -337,14 +482,22 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
 
           <div className="mt-5 flex flex-col gap-2">
             {otherDocs.map((doc, i) => (
-              <span key={`${doc}-${i}`} className="flex h-11 items-center justify-between gap-2 rounded-field bg-field px-3 text-[12.5px] font-bold text-ink">
+              <span
+                key={`${doc}-${i}`}
+                className="flex h-11 items-center justify-between gap-2 rounded-field bg-field px-3 text-[12.5px] font-bold text-ink"
+              >
                 <span className="flex min-w-0 items-center gap-1.5">
                   <Paperclip className="size-4 shrink-0 text-brand" />
                   <span className="truncate" dir="auto">
                     {doc.split(/[\\/]/).pop()}
                   </span>
                 </span>
-                <button type="button" aria-label={t('إزالة')} onClick={() => setOtherDocs((x) => x.filter((_, j) => j !== i))} className="text-danger">
+                <button
+                  type="button"
+                  aria-label={t('إزالة')}
+                  onClick={() => setOtherDocs((x) => x.filter((_, j) => j !== i))}
+                  className="text-danger"
+                >
                   <X className="size-4" />
                 </button>
               </span>
@@ -376,8 +529,17 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
             </label>
           </div>
 
-          {error && <p className="mt-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>}
-          <button type="button" disabled={uploading} onClick={submit} className="mt-5 flex w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50">
+          {error && (
+            <p className="mt-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+              {tr(error)}
+            </p>
+          )}
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={submit}
+            className="mt-5 flex w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
+          >
             {t(editing ? 'حفظ التعديل' : 'إضافة المركبة')}
           </button>
         </>

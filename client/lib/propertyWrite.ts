@@ -56,10 +56,38 @@ export const OFFICIAL_FIELDS: { key: string; label: string; numeric?: boolean; o
 ]
 
 /** _kAddPropertyMetaKeys — ما يكتبه نموذج الإضافة والتعديل في البيانات. */
-export const EDIT_META_KEYS = [PROPERTY_SUBTYPE_KEY, 'المدينة', 'المنطقة', 'مساحة العين', 'نوع العين', 'رقم العقار', ELECTRIC_COUNT, ELECTRIC_METERS, WATER_COUNT, WATER_METERS]
+export const EDIT_META_KEYS = [
+  PROPERTY_SUBTYPE_KEY,
+  'المدينة',
+  'المنطقة',
+  'مساحة العين',
+  'نوع العين',
+  'رقم العقار',
+  ELECTRIC_COUNT,
+  ELECTRIC_METERS,
+  WATER_COUNT,
+  WATER_METERS,
+]
 
 /** _propertyTypeOptions */
-export const PROPERTY_TYPES = ['عمارة', 'فيلا', 'شقة', 'استديو', 'غرفة', 'دور', 'محل', 'مكتب', 'ميزانين', 'مستودع', 'أرض', 'موقف', 'مجمع', 'شاليه', 'محطة بترول', 'مساحة خاصة للتأجير']
+export const PROPERTY_TYPES = [
+  'عمارة',
+  'فيلا',
+  'شقة',
+  'استديو',
+  'غرفة',
+  'دور',
+  'محل',
+  'مكتب',
+  'ميزانين',
+  'مستودع',
+  'أرض',
+  'موقف',
+  'مجمع',
+  'شاليه',
+  'محطة بترول',
+  'مساحة خاصة للتأجير',
+]
 
 export const UNIT = {
   apartment: 'شقة',
@@ -80,7 +108,16 @@ export const UNIT = {
   telecom: 'موقع أجهزة اتصال',
 } as const
 
-const MULTI = [UNIT.apartment, UNIT.studio, UNIT.room, UNIT.mezzanine, UNIT.fullFloor, UNIT.shop, UNIT.warehouse, UNIT.office]
+const MULTI = [
+  UNIT.apartment,
+  UNIT.studio,
+  UNIT.room,
+  UNIT.mezzanine,
+  UNIT.fullFloor,
+  UNIT.shop,
+  UNIT.warehouse,
+  UNIT.office,
+]
 
 /** _kPropertyTypeUnits */
 export const PROPERTY_TYPE_UNITS: Record<string, string[]> = {
@@ -106,7 +143,18 @@ export const PROPERTY_TYPE_UNITS: Record<string, string[]> = {
 export function unitTypesFor(propertyType: string): string[] {
   const approved = PROPERTY_TYPE_UNITS[propertyType]
   if (approved) return approved
-  return [UNIT.apartment, UNIT.studio, UNIT.fullFloor, UNIT.room, UNIT.office, UNIT.shop, UNIT.showroom, UNIT.mezzanine, UNIT.warehouse, UNIT.parking]
+  return [
+    UNIT.apartment,
+    UNIT.studio,
+    UNIT.fullFloor,
+    UNIT.room,
+    UNIT.office,
+    UNIT.shop,
+    UNIT.showroom,
+    UNIT.mezzanine,
+    UNIT.warehouse,
+    UNIT.parking,
+  ]
 }
 
 /** العقار الذي هو وحدة واحدة (شقة، محل...). */
@@ -144,10 +192,12 @@ export const COMMON_FACILITIES = [
   'أخرى',
 ]
 
-export const hasRooms = (type: string) => type === UNIT.apartment || type === UNIT.office || type === UNIT.fullFloor || type === UNIT.chalet
+export const hasRooms = (type: string) =>
+  type === UNIT.apartment || type === UNIT.office || type === UNIT.fullFloor || type === UNIT.chalet
 export const isResidential = (type: string) => hasRooms(type) || type === UNIT.studio || type === UNIT.room
 /** _unitTypeRoomsFor */
-export const roomsFor = (type: string, entered: number) => (type === UNIT.studio || type === UNIT.room ? 1 : hasRooms(type) ? entered : 0)
+export const roomsFor = (type: string, entered: number) =>
+  type === UNIT.studio || type === UNIT.room ? 1 : hasRooms(type) ? entered : 0
 
 export type PropertyUnit = {
   type: string
@@ -172,7 +222,12 @@ const int = (v: unknown) => {
 
 /** _PropertyUnit.fromMap */
 export function unitFromMap(map: Record<string, unknown>): PropertyUnit {
-  const extras = map['extras'] && typeof map['extras'] === 'object' && !Array.isArray(map['extras']) ? Object.fromEntries(Object.entries(map['extras'] as Record<string, unknown>).map(([k, v]) => [k, String(v ?? '')])) : {}
+  const extras =
+    map['extras'] && typeof map['extras'] === 'object' && !Array.isArray(map['extras'])
+      ? Object.fromEntries(
+          Object.entries(map['extras'] as Record<string, unknown>).map(([k, v]) => [k, String(v ?? '')]),
+        )
+      : {}
   return {
     type: String(map['type'] ?? UNIT.apartment),
     name: String(map['name'] ?? ''),
@@ -218,7 +273,11 @@ export function decodeUnits(raw: string | null | undefined): PropertyUnit[] {
   if (!raw || !String(raw).trim()) return []
   try {
     const list = JSON.parse(String(raw))
-    return Array.isArray(list) ? list.filter((m) => m && typeof m === 'object' && !Array.isArray(m)).map((m) => unitFromMap(m as Record<string, unknown>)) : []
+    return Array.isArray(list)
+      ? list
+          .filter((m) => m && typeof m === 'object' && !Array.isArray(m))
+          .map((m) => unitFromMap(m as Record<string, unknown>))
+      : []
   } catch {
     return []
   }
@@ -238,7 +297,13 @@ export function nextUnitNumber(units: PropertyUnit[], type: string) {
 }
 
 /** _duplicateUnitNames */
-export function duplicateUnitNames(existing: PropertyUnit[], type: string, baseName: string, first: number, count: number) {
+export function duplicateUnitNames(
+  existing: PropertyUnit[],
+  type: string,
+  baseName: string,
+  first: number,
+  count: number,
+) {
   const keys = new Set(existing.map(unitKey))
   const out: string[] = []
   for (let i = 0; i < count; i++) {
@@ -265,7 +330,11 @@ export function meterExtras(meters: Record<string, string>, withNumbers: boolean
 export function parseLatLng(input: string): [number, number] | null {
   const text = input.trim()
   if (!text) return null
-  const patterns = [/@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/, /[?&](?:q|ll|query)=(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/, /^\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/]
+  const patterns = [
+    /@(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/,
+    /[?&](?:q|ll|query)=(-?\d{1,3}\.\d+),(-?\d{1,3}\.\d+)/,
+    /^\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/,
+  ]
   for (const p of patterns) {
     const m = p.exec(text)
     if (m) {
@@ -357,9 +426,12 @@ export function rangeCount(f: UnitFormValues) {
 }
 
 export const formInProgress = (f: UnitFormValues | undefined) =>
-  !!f && [f.count, f.name, f.area, f.rooms, f.halls, f.balconies, f.bathrooms, f.parking, f.notes].some((v) => v.trim() !== '')
+  !!f &&
+  [f.count, f.name, f.area, f.rooms, f.halls, f.balconies, f.bathrooms, f.parking, f.notes].some((v) => v.trim() !== '')
 
-export type UnitBuild = { units: PropertyUnit[]; review: [string, string][]; error?: undefined } | { error: string; units?: undefined; review?: undefined }
+export type UnitBuild =
+  | { units: PropertyUnit[]; review: [string, string][]; error?: undefined }
+  | { error: string; units?: undefined; review?: undefined }
 
 /**
   وحدات النوع المفتوح من نموذجه:
@@ -367,7 +439,14 @@ export type UnitBuild = { units: PropertyUnit[]; review: [string, string][]; err
     المستقل في العقار متعدد الوحدات، وقدم المساحة.
   - غير ذلك (_UnitsEntryScreen): الصالات للشقة والدور الكامل.
 */
-export function buildUnits(args: { type: string; form: UnitFormValues; existing: PropertyUnit[]; wizard: boolean; singleUnit: boolean; areaFeet: boolean }): UnitBuild {
+export function buildUnits(args: {
+  type: string
+  form: UnitFormValues
+  existing: PropertyUnit[]
+  wizard: boolean
+  singleUnit: boolean
+  areaFeet: boolean
+}): UnitBuild {
   const { type, form, existing, wizard, singleUnit, areaFeet } = args
   const count = rangeCount(form)
   if (count <= 0) return { error: 'أدخل العدد أولًا' }
@@ -376,7 +455,10 @@ export function buildUnits(args: { type: string; form: UnitFormValues; existing:
   const first = parseInt(form.firstNumber.trim(), 10) || 1
   const baseName = form.name.trim() || type
   const dup = duplicateUnitNames(existing, type, baseName, first, count)
-  if (dup.length) return { error: `موجودة مسبقًا: ${dup.slice(0, 5).join('، ')} — غيّر رقم البداية (المتاح ${nextUnitNumber(existing, type)})` }
+  if (dup.length)
+    return {
+      error: `موجودة مسبقًا: ${dup.slice(0, 5).join('، ')} — غيّر رقم البداية (المتاح ${nextUnitNumber(existing, type)})`,
+    }
   const showFull = wizard ? type === UNIT.fullFloor : type === UNIT.apartment || type === UNIT.fullFloor
   const residential = isResidential(type)
   const rooms = hasRooms(type)
@@ -388,11 +470,15 @@ export function buildUnits(args: { type: string; form: UnitFormValues; existing:
     }
   }
   const feet = wizard && (singleUnit ? areaFeet : (form.unitMeta[AREA_UNIT_KEY] ?? '').trim() === 'قدم²')
-  const review: [string, string][] = [['النوع', type], ['العدد', String(count)]]
+  const review: [string, string][] = [
+    ['النوع', type],
+    ['العدد', String(count)],
+  ]
   if (!countOnly) review.push(['الاسم', baseName])
   if (!countOnly && count > 1) review.push(['الترقيم', `من ${first} إلى ${first + count - 1}`])
   else if (!countOnly) review.push(['الرقم', String(first)])
-  if (!countOnly && form.area.trim()) review.push(['مساحة كل وحدة', `${form.area.trim()} ${feet ? 'قدم مربع' : 'متر مربع'}`])
+  if (!countOnly && form.area.trim())
+    review.push(['مساحة كل وحدة', `${form.area.trim()} ${feet ? 'قدم مربع' : 'متر مربع'}`])
   for (const [k, v] of Object.entries(unitMeta)) review.push([k === 'رقم العقار' ? 'رقم الوحدة الرسمية' : k, v])
   if (!countOnly && rooms) review.push(['عدد الغرف', String(n(form.rooms))])
   if (!countOnly && (rooms || showFull)) review.push(['عدد البلكونات', String(n(form.balconies))])
@@ -441,11 +527,15 @@ export type PropertyDraft = {
 }
 
 /** الموقع = «المنطقة، المدينة» (بلا خانة بحث عن الموقع). */
-export const draftAddress = (meta: Record<string, string>) => [meta['المنطقة'] ?? '', meta['المدينة'] ?? ''].map((x) => x.trim()).filter(Boolean).join('، ')
+export const draftAddress = (meta: Record<string, string>) =>
+  [meta['المنطقة'] ?? '', meta['المدينة'] ?? '']
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .join('، ')
 
 export function draftSubType(d: PropertyDraft) {
   if (d.propertyType.trim()) return d.propertyType
-  return d.units.length > 1 ? 'عمارة' : d.units[0]?.type ?? ''
+  return d.units.length > 1 ? 'عمارة' : (d.units[0]?.type ?? '')
 }
 
 /** _openAddPropertyWizard ← _createAssetRemote */
@@ -494,7 +584,9 @@ export async function createProperty(d: PropertyDraft, currencySuffix: string): 
     longitude: null,
     logs_json: joinLogs(meta, logs),
   }
-  const created = await withColumnFallback<{ id: string }>(row, (body) => supabase.from('project_assets').insert(body).select('id').single())
+  const created = await withColumnFallback<{ id: string }>(row, (body) =>
+    supabase.from('project_assets').insert(body).select('id').single(),
+  )
   return created?.id ?? ''
 }
 
@@ -516,7 +608,8 @@ type Fresh = {
   updated_at: string
 }
 
-const FRESH_COLUMNS = 'id, title, sub_type, description, location_or_type, owner, map_link, latitude, longitude, annexes, units_json, logs_json, updated_at'
+const FRESH_COLUMNS =
+  'id, title, sub_type, description, location_or_type, owner, map_link, latitude, longitude, annexes, units_json, logs_json, updated_at'
 
 async function readFresh(assetId: string): Promise<Fresh> {
   // المفوَّض على وحدات بعينها: العقار بوحداته وحدها من الخادم.
@@ -532,18 +625,30 @@ async function readFresh(assetId: string): Promise<Fresh> {
 }
 
 const annexMap = (raw: unknown): Record<string, number> =>
-  raw && typeof raw === 'object' ? Object.fromEntries(Object.entries(raw as Record<string, unknown>).map(([k, v]) => [k, Math.trunc(Number(v) || 0)])) : {}
+  raw && typeof raw === 'object'
+    ? Object.fromEntries(
+        Object.entries(raw as Record<string, unknown>).map(([k, v]) => [k, Math.trunc(Number(v) || 0)]),
+      )
+    : {}
 
-const sortedJson = (m: Record<string, number>) => JSON.stringify(Object.keys(m).sort().map((k) => [k, m[k]]))
+const sortedJson = (m: Record<string, number>) =>
+  JSON.stringify(
+    Object.keys(m)
+      .sort()
+      .map((k) => [k, m[k]]),
+  )
 
 async function writeGuarded(assetId: string, updatedAt: string, patch: Record<string, unknown>) {
   // updateAsset للمفوَّض على وحدات: تُحفظ بيانات وحداته فقط (fundly_save_delegated_units).
   if (isUnitScoped(assetId)) {
-    if (Object.keys(patch).some((k) => k !== 'units_json')) throw new AssetError('أنت مفوَّض على وحدات بعينها — بيانات العقار يعدّلها صاحبه')
+    if (Object.keys(patch).some((k) => k !== 'units_json'))
+      throw new AssetError('أنت مفوَّض على وحدات بعينها — بيانات العقار يعدّلها صاحبه')
     await saveDelegatedUnits(assetId, String(patch.units_json ?? '[]'))
     return true
   }
-  const saved = await withColumnFallback<{ id: string }[]>(patch, (body) => supabase.from('project_assets').update(body).eq('id', assetId).eq('updated_at', updatedAt).select('id'))
+  const saved = await withColumnFallback<{ id: string }[]>(patch, (body) =>
+    supabase.from('project_assets').update(body).eq('id', assetId).eq('updated_at', updatedAt).select('id'),
+  )
   return !!saved && saved.length > 0
 }
 
@@ -570,12 +675,15 @@ export function editStateOf(asset: Asset): PropertyEditState {
   const { meta } = splitLogs(a.logs_json)
   const live = decodeUnits(a.units_json).filter(unitIsLive)
   const annexes = annexMap(a.annexes)
-  const facilityNames = [...COMMON_FACILITIES, ...Object.keys(annexes).filter((k) => !COMMON_FACILITIES.includes(k) && !k.startsWith('أخرى: '))]
+  const facilityNames = [
+    ...COMMON_FACILITIES,
+    ...Object.keys(annexes).filter((k) => !COMMON_FACILITIES.includes(k) && !k.startsWith('أخرى: ')),
+  ]
   return {
     name: a.title,
     description: a.description ?? '',
-    address: (a.location_or_type ?? '') === UNSET ? '' : a.location_or_type ?? '',
-    owner: (a.owner ?? '') === UNSET ? '' : a.owner ?? '',
+    address: (a.location_or_type ?? '') === UNSET ? '' : (a.location_or_type ?? ''),
+    owner: (a.owner ?? '') === UNSET ? '' : (a.owner ?? ''),
     mapLink: a.map_link ?? '',
     meta: Object.fromEntries(EDIT_META_KEYS.map((k) => [k, meta[k] ?? ''])),
     units: live,
@@ -608,12 +716,18 @@ export function validateEdit(s: PropertyEditState, unitsOnly: boolean): { error:
   originals: الوحدات كما كانت عند الفتح (لمقارنة الاسم والرقم).
   focusKey: الوحدة التي فُتح التعديل من صفحتها — تغيير اسمها يُسجَّل في سجلها.
 */
-export async function saveFullEdit(assetId: string, s: PropertyEditState, originals: PropertyUnit[], focusKey?: string): Promise<{ contractsError?: string }> {
+export async function saveFullEdit(
+  assetId: string,
+  s: PropertyEditState,
+  originals: PropertyUnit[],
+  focusKey?: string,
+): Promise<{ contractsError?: string }> {
   for (let attempt = 0; attempt < 4; attempt++) {
     const fresh = await readFresh(assetId)
     const all = decodeUnits(fresh.units_json)
     const freshLive = all.filter(unitIsLive)
-    if (encodeUnits(freshLive) !== s.baseUnitsJson) throw new AssetError('تغيّرت وحدات العقار أثناء التعديل — أغلق الشاشة وافتحها من جديد')
+    if (encodeUnits(freshLive) !== s.baseUnitsJson)
+      throw new AssetError('تغيّرت وحدات العقار أثناء التعديل — أغلق الشاشة وافتحها من جديد')
     const shelved = all.filter((u) => !unitIsLive(u))
     const renamed: Record<string, string> = {}
     const units: PropertyUnit[] = s.units.map((edited, i) => {
@@ -659,7 +773,9 @@ export async function saveFullEdit(assetId: string, s: PropertyEditState, origin
       }
     })
     const freshAnnexes = annexMap(fresh.annexes)
-    const annexes: Record<string, number> = Object.fromEntries(Object.entries(freshAnnexes).filter(([k]) => k.startsWith('أخرى: ')))
+    const annexes: Record<string, number> = Object.fromEntries(
+      Object.entries(freshAnnexes).filter(([k]) => k.startsWith('أخرى: ')),
+    )
     for (const [name, value] of Object.entries(s.facilities)) {
       const count = n(value)
       if (count > 0) annexes[name] = count
@@ -689,7 +805,11 @@ export async function saveFullEdit(assetId: string, s: PropertyEditState, origin
       (fresh.description ?? '') !== next.description && 'الملاحظات',
       (fresh.owner ?? UNSET) !== next.owner && 'المالك',
       (fresh.map_link ?? '') !== next.map_link && 'رابط الخريطة',
-      ...[...new Set([...Object.keys(freshMeta), ...Object.keys(meta)])].filter((k) => !k.startsWith('__') && !k.startsWith('#') && (freshMeta[k] ?? '').trim() !== (meta[k] ?? '').trim()).map(label),
+      ...[...new Set([...Object.keys(freshMeta), ...Object.keys(meta)])]
+        .filter(
+          (k) => !k.startsWith('__') && !k.startsWith('#') && (freshMeta[k] ?? '').trim() !== (meta[k] ?? '').trim(),
+        )
+        .map(label),
       encodeUnits(freshLive) !== encodeUnits(units) && 'الوحدات',
       sortedJson(freshAnnexes) !== sortedJson(annexes) && 'المرافق العامة',
     ].filter((x): x is string => !!x)
@@ -707,7 +827,11 @@ export async function saveFullEdit(assetId: string, s: PropertyEditState, origin
     if (keys.length) {
       try {
         for (const key of keys) {
-          const { error } = await supabase.from('property_unit_contracts').update({ unit_name: renamed[key] }).eq('asset_id', assetId).eq('unit_key', key)
+          const { error } = await supabase
+            .from('property_unit_contracts')
+            .update({ unit_name: renamed[key] })
+            .eq('asset_id', assetId)
+            .eq('unit_key', key)
           if (error) throw error
         }
       } catch (e) {
@@ -720,13 +844,24 @@ export async function saveFullEdit(assetId: string, s: PropertyEditState, origin
 }
 
 /** «إضافة وحدة» من صفحة العقار: تُضاف الوحدات وتُجمع أعداد المرافق، وسطر بتاريخه. */
-export async function addUnitsNow(assetId: string, newUnits: PropertyUnit[], annexes: Record<string, number>, logLine: string) {
+export async function addUnitsNow(
+  assetId: string,
+  newUnits: PropertyUnit[],
+  annexes: Record<string, number>,
+  logLine: string,
+) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const fresh = await readFresh(assetId)
     const all = decodeUnits(fresh.units_json)
     const live = all.filter(unitIsLive)
     const dup = newUnits.filter((u) => live.some((x) => unitKey(x) === unitKey(u)))
-    if (dup.length) throw new AssetError(`موجودة مسبقًا: ${dup.slice(0, 5).map((u) => u.name).join('، ')}`)
+    if (dup.length)
+      throw new AssetError(
+        `موجودة مسبقًا: ${dup
+          .slice(0, 5)
+          .map((u) => u.name)
+          .join('، ')}`,
+      )
     const merged = annexMap(fresh.annexes)
     for (const [k, v] of Object.entries(annexes)) merged[k] = (merged[k] ?? 0) + v
     const { meta, logs } = splitLogs(fresh.logs_json)
@@ -745,7 +880,8 @@ export async function addUnitsNow(assetId: string, newUnits: PropertyUnit[], ann
 const contractClosed = (c: UnitContract) => c.status === 'expired' || c.status === 'ended' || c.status === 'cancelled'
 
 /** عقد قائم لم يُغلق بعد على الوحدة (_hasOpenContract). */
-export const unitHasOpenContract = (assetId: string, key: string, contracts: UnitContract[]) => contracts.some((c) => c.asset_id === assetId && c.unit_key === key && !contractClosed(c))
+export const unitHasOpenContract = (assetId: string, key: string, contracts: UnitContract[]) =>
+  contracts.some((c) => c.asset_id === assetId && c.unit_key === key && !contractClosed(c))
 
 async function mutateUnit(assetId: string, key: string, change: (u: PropertyUnit) => PropertyUnit) {
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -836,12 +972,18 @@ export async function setUnitsStatus(assetId: string, keys: string[], status: st
 }
 
 /** تجميد الوحدة أو إلغاء تجميدها (شاغرة). */
-export const toggleUnitFreeze = (assetId: string, key: string) => mutateUnit(assetId, key, (u) => ({ ...u, status: u.status === 'مجمّدة' ? 'شاغرة' : 'مجمّدة' }))
+export const toggleUnitFreeze = (assetId: string, key: string) =>
+  mutateUnit(assetId, key, (u) => ({ ...u, status: u.status === 'مجمّدة' ? 'شاغرة' : 'مجمّدة' }))
 
 /** أرشفة الوحدة: لا أرشفة وعليها عقد قائم. */
 export async function archiveUnit(assetId: string, key: string, contracts: UnitContract[]) {
-  if (unitHasOpenContract(assetId, key, contracts)) throw new AssetError('على الوحدة عقد إيجار قائم — قم بتسويته وإلغائه أولًا ثم أرشف الوحدة.')
-  await mutateUnit(assetId, key, (u) => ({ ...u, status: 'مؤرشفة', extras: { ...u.extras, [ARCHIVED_AT_KEY]: isoToday() } }))
+  if (unitHasOpenContract(assetId, key, contracts))
+    throw new AssetError('على الوحدة عقد إيجار قائم — قم بتسويته وإلغائه أولًا ثم أرشف الوحدة.')
+  await mutateUnit(assetId, key, (u) => ({
+    ...u,
+    status: 'مؤرشفة',
+    extras: { ...u.extras, [ARCHIVED_AT_KEY]: isoToday() },
+  }))
 }
 
 /** بيانات الوحدة للعرض (_archiveUnitDetails): الحقول ثم extras النصية. */

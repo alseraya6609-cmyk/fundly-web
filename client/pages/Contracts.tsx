@@ -9,7 +9,14 @@ import { Empty, ErrorBox, Loading, PageHeader, SearchField } from '@/components/
 
 type Row = { c: UnitContract; number: string; state: string; asset: string; units: string }
 
-const tone = (s: string) => (s === 'ساري' ? 'text-brand-mid' : s === 'قارب على الانتهاء' ? 'text-gold-dark' : s === 'منتهي' || s === 'ملغي' ? 'text-danger' : 'text-muted')
+const tone = (s: string) =>
+  s === 'ساري'
+    ? 'text-brand-mid'
+    : s === 'قارب على الانتهاء'
+      ? 'text-gold-dark'
+      : s === 'منتهي' || s === 'ملغي'
+        ? 'text-danger'
+        : 'text-muted'
 
 /** البحث في العقود (ContractsSearchScreen): برقم العقد الفريد، وبالفترة، وبالحالة. */
 export default function Contracts() {
@@ -29,7 +36,14 @@ export default function Contracts() {
       if (!titles.has(c.asset_id)) continue
       const g = (c.group_key ?? '').trim()
       if (g) groups.set(g, [...(groups.get(g) ?? []), c])
-      else out.push({ c, number: contractNumberOf(c), state: contractSearchState(c), asset: titles.get(c.asset_id) ?? '', units: (c.unit_name ?? '').trim() })
+      else
+        out.push({
+          c,
+          number: contractNumberOf(c),
+          state: contractSearchState(c),
+          asset: titles.get(c.asset_id) ?? '',
+          units: (c.unit_name ?? '').trim(),
+        })
     }
     for (const list of groups.values()) {
       const main = list.find((c) => contractNumberOf(c)) ?? list[0]
@@ -38,7 +52,10 @@ export default function Contracts() {
         number: contractNumberOf(main),
         state: contractSearchState(main),
         asset: titles.get(main.asset_id) ?? '',
-        units: list.map((c) => (c.unit_name ?? '').trim()).filter(Boolean).join('، '),
+        units: list
+          .map((c) => (c.unit_name ?? '').trim())
+          .filter(Boolean)
+          .join('، '),
       })
     }
     return out.sort((a, b) => (b.c.start_date ?? '').localeCompare(a.c.start_date ?? ''))
@@ -61,11 +78,23 @@ export default function Contracts() {
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1 text-[11.5px] font-bold text-sub">
           {t('من')}
-          <input type="date" data-testid="contracts-from" value={from} onChange={(e) => setFrom(e.target.value)} className="h-11 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title" />
+          <input
+            type="date"
+            data-testid="contracts-from"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            className="h-11 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title"
+          />
         </label>
         <label className="flex flex-col gap-1 text-[11.5px] font-bold text-sub">
           {t('إلى')}
-          <input type="date" data-testid="contracts-to" value={to} onChange={(e) => setTo(e.target.value)} className="h-11 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title" />
+          <input
+            type="date"
+            data-testid="contracts-to"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            className="h-11 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title"
+          />
         </label>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -75,7 +104,10 @@ export default function Contracts() {
             type="button"
             data-testid={`contracts-state-${s}`}
             onClick={() => setState(s)}
-            className={cn('h-9 rounded-full px-4 text-[12.5px] font-extrabold', state === s ? 'bg-brand text-white' : 'bg-surface text-body hover:bg-line')}
+            className={cn(
+              'h-9 rounded-full px-4 text-[12.5px] font-extrabold',
+              state === s ? 'bg-brand text-white' : 'bg-surface text-body hover:bg-line',
+            )}
           >
             {t(s)}
           </button>
@@ -91,9 +123,16 @@ export default function Contracts() {
         ) : (
           <div className="grid gap-2 lg:grid-cols-2">
             {shown.map((r) => (
-              <Link key={r.c.id} to={`/assets?open=${r.c.asset_id}`} data-testid="contract-row" className="card block p-3 hover:bg-line/60">
+              <Link
+                key={r.c.id}
+                to={`/assets?open=${r.c.asset_id}`}
+                data-testid="contract-row"
+                className="card block p-3 hover:bg-line/60"
+              >
                 <span className="flex items-center gap-2">
-                  <b className="flex-1 text-[14px] font-black text-title">{r.number ? `${t('رقم العقد')}: ${r.number}` : t('عقد بلا رقم')}</b>
+                  <b className="flex-1 text-[14px] font-black text-title">
+                    {r.number ? `${t('رقم العقد')}: ${r.number}` : t('عقد بلا رقم')}
+                  </b>
                   <span className={cn('text-[11.5px] font-black', tone(r.state))}>{t(r.state)}</span>
                 </span>
                 <span dir="auto" className="mt-1 block text-[12px] font-extrabold text-body">

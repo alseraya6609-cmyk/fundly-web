@@ -26,7 +26,20 @@ export const PARTIES_HANDOVER = 'handover'
 export const PENDING = 'بانتظار الاعتماد'
 export const APPROVED = 'معتمد'
 export const REJECTED = 'مرفوض'
-export const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+export const MONTHS = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+]
 const TABLE = 'fundly_salary_receipts'
 const RECEIPT_KEY = 'سند القبض'
 
@@ -97,7 +110,8 @@ export const isSalary = (r: Pick<Receipt, 'kind'>) => r.kind === KIND_SALARY
 export const isHandover = (r: Pick<Receipt, 'parties'>) => r.parties === PARTIES_HANDOVER
 export const payerLabel = (r: Receipt) => (isHandover(r) ? 'المسلّم' : 'صاحب العمل')
 export const payeeLabel = (r: Receipt) => (isSalary(r) && !isHandover(r) ? 'الموظف المستلم' : 'المستلم')
-export const signHereLabel = (r: Pick<Receipt, 'parties'>) => (isHandover(r) ? 'وقّع على جوال المسلّم' : 'وقّع على جوال صاحب العمل')
+export const signHereLabel = (r: Pick<Receipt, 'parties'>) =>
+  isHandover(r) ? 'وقّع على جوال المسلّم' : 'وقّع على جوال صاحب العمل'
 export const yearOf = (r: Receipt) => parseInt(r.period.split('-')[0], 10) || null
 export const monthOf = (r: Receipt) => parseInt(r.period.split('-')[1] ?? '', 10) || null
 export const periodOf = (year: number, month: number) => `${year}-${String(month).padStart(2, '0')}`
@@ -112,7 +126,8 @@ export function periodLabel(r: Receipt, tr: (x: string) => string = (x) => x): s
 /** «راتب مارس 2026» أو بيان السند العام. */
 /** الحالة كما تُعرض (ملف المالك): «بانتظار توقيع الطرف الآخر» / «بانتظار توقيعك»، و«تم التوقيع على راتب شهر …». */
 export function shownStatusOf(r: Receipt, asOwner = true, tr: (x: string) => string = (x) => x): string {
-  if (r.status === PENDING && r.sign_mode === SIGN_REMOTE) return tr(asOwner ? 'بانتظار توقيع الطرف الآخر' : 'بانتظار توقيعك')
+  if (r.status === PENDING && r.sign_mode === SIGN_REMOTE)
+    return tr(asOwner ? 'بانتظار توقيع الطرف الآخر' : 'بانتظار توقيعك')
   if (r.status === APPROVED && r.sign_mode !== SIGN_NONE && String(r.signature ?? '').trim())
     return isSalary(r) ? `${tr('تم التوقيع على راتب شهر')} ${periodLabel(r, tr)}` : tr('تم التوقيع على السند')
   return tr(r.status)
@@ -139,13 +154,18 @@ export function decodeStrokes(raw: string): Stroke[] {
     if (!Array.isArray(decoded)) return []
     return decoded
       .filter((st: unknown) => Array.isArray(st))
-      .map((st: unknown[]) => st.filter((p) => Array.isArray(p) && p.length >= 2).map((p) => [Number((p as number[])[0]), Number((p as number[])[1])] as [number, number]))
+      .map((st: unknown[]) =>
+        st
+          .filter((p) => Array.isArray(p) && p.length >= 2)
+          .map((p) => [Number((p as number[])[0]), Number((p as number[])[1])] as [number, number]),
+      )
       .filter((st: Stroke) => st.length > 0)
   } catch {
     return []
   }
 }
-export const encodeStrokes = (strokes: Stroke[]) => JSON.stringify(strokes.map((st) => st.map(([x, y]) => [Number(x.toFixed(3)), Number(y.toFixed(3))])))
+export const encodeStrokes = (strokes: Stroke[]) =>
+  JSON.stringify(strokes.map((st) => st.map(([x, y]) => [Number(x.toFixed(3)), Number(y.toFixed(3))])))
 
 // ---------------- القراءة ----------------
 
@@ -164,11 +184,19 @@ export function useSalaryReceipts() {
     enabled: !!user,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data: mineRows, error } = await supabase.from(TABLE).select('*').eq('user_id', user!.id).order('created_at', { ascending: false })
+      const { data: mineRows, error } = await supabase
+        .from(TABLE)
+        .select('*')
+        .eq('user_id', user!.id)
+        .order('created_at', { ascending: false })
       if (error) throw error
       let toMeRows: Record<string, unknown>[] = []
       if (fnd) {
-        const res = await supabase.from(TABLE).select('*').eq('employee_fnd', fnd).order('created_at', { ascending: false })
+        const res = await supabase
+          .from(TABLE)
+          .select('*')
+          .eq('employee_fnd', fnd)
+          .order('created_at', { ascending: false })
         if (res.error) throw res.error
         toMeRows = (res.data ?? []) as Record<string, unknown>[]
       }
@@ -216,9 +244,18 @@ function rowOf(d: Draft): Record<string, unknown> {
 }
 
 /** _withPartiesFallback: عمود parties غير موجود بعد ← يُحفظ بدونه. */
-async function write(row: Record<string, unknown>, run: (row: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>): Promise<Record<string, unknown>> {
+async function write(
+  row: Record<string, unknown>,
+  run: (row: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>,
+): Promise<Record<string, unknown>> {
   let res = await run(row)
-  if (res.error && 'parties' in row && String((res.error as { message?: string }).message ?? '').toLowerCase().includes('parties')) {
+  if (
+    res.error &&
+    'parties' in row &&
+    String((res.error as { message?: string }).message ?? '')
+      .toLowerCase()
+      .includes('parties')
+  ) {
     const { parties: _drop, ...rest } = row
     void _drop
     res = await run(rest)
@@ -264,7 +301,11 @@ async function syncExpense(r: Receipt, tr: (x: string) => string): Promise<strin
     const { data } = await supabase.from('personal_entries').update(record).eq('id', r.expense_id).select('id')
     if (data && data.length) return r.expense_id
   }
-  const { data, error } = await supabase.from('personal_entries').insert({ user_id: uid, ...record, attachment_url: null }).select('id').single()
+  const { data, error } = await supabase
+    .from('personal_entries')
+    .insert({ user_id: uid, ...record, attachment_url: null })
+    .select('id')
+    .single()
   if (error) throw error
   return String((data as { id: string }).id)
 }
@@ -280,7 +321,12 @@ export async function saveReceipt(d: Draft, tr: (x: string) => string, employeeW
   try {
     const expenseId = await syncExpense(saved, tr)
     if (expenseId && expenseId !== saved.expense_id) {
-      const { data } = await supabase.from(TABLE).update({ expense_id: expenseId }).eq('id', saved.id).select('*').single()
+      const { data } = await supabase
+        .from(TABLE)
+        .update({ expense_id: expenseId })
+        .eq('id', saved.id)
+        .select('*')
+        .single()
       if (data) saved = receiptOf(data as Record<string, unknown>)
     }
   } catch {
@@ -324,8 +370,20 @@ export async function syncOwnerExpenses(mine: Receipt[]) {
 }
 
 /** رد المستلم (fundly_salary_respond). null عند النجاح أو رسالة السبب. */
-export async function respondReceipt(r: Receipt, accept: boolean, signature: string, reason: string, tr: (x: string) => string): Promise<string | null> {
-  const { data, error } = await supabase.rpc('fundly_salary_respond', { p_id: r.id, p_accept: accept, p_signature: signature, p_reason: reason, p_name: '' })
+export async function respondReceipt(
+  r: Receipt,
+  accept: boolean,
+  signature: string,
+  reason: string,
+  tr: (x: string) => string,
+): Promise<string | null> {
+  const { data, error } = await supabase.rpc('fundly_salary_respond', {
+    p_id: r.id,
+    p_accept: accept,
+    p_signature: signature,
+    p_reason: reason,
+    p_name: '',
+  })
   if (error) return 'تعذّر الحفظ. حاول مرة أخرى.'
   const result = String(data ?? '')
   const message =
@@ -350,8 +408,17 @@ async function addIncome(r: Receipt, tr: (x: string) => string) {
   const uid = auth.user?.id
   if (!uid) return
   void tr
-  const { data: existing } = await supabase.from('personal_entries').select('id, details').eq('user_id', uid).eq('entry_type', 'إيراد')
-  if ((existing ?? []).some((x) => String((x as { details?: Record<string, unknown> }).details?.[RECEIPT_KEY] ?? '') === r.id)) return
+  const { data: existing } = await supabase
+    .from('personal_entries')
+    .select('id, details')
+    .eq('user_id', uid)
+    .eq('entry_type', 'إيراد')
+  if (
+    (existing ?? []).some(
+      (x) => String((x as { details?: Record<string, unknown> }).details?.[RECEIPT_KEY] ?? '') === r.id,
+    )
+  )
+    return
   const from = r.owner_name.trim()
   const base = titleOf(r)
   const title = from ? `${base} — ${from}` : base

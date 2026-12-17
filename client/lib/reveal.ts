@@ -17,7 +17,9 @@ export function revealField(message: string | null | undefined) {
     const dialogs = document.querySelectorAll('[role=dialog]')
     const root: ParentNode = dialogs.length ? dialogs[dialogs.length - 1] : document
     const labels = [...root.querySelectorAll('label')]
-    const label = labels.find((l) => (l.textContent ?? '').trim().startsWith(name)) ?? labels.find((l) => (l.textContent ?? '').includes(name))
+    const label =
+      labels.find((l) => (l.textContent ?? '').trim().startsWith(name)) ??
+      labels.find((l) => (l.textContent ?? '').includes(name))
     if (!label) return
     label.scrollIntoView({ behavior: 'smooth', block: 'center' })
     const input = label.querySelector<HTMLElement>('input:not([type=hidden]):not([type=file]), select, textarea')

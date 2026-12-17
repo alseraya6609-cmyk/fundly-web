@@ -16,13 +16,26 @@ import { answerOf, fndOf, isEnded, isIncoming, isReceived, ownerNameOf, useDeleg
 
 /** [label] يُترجم، و[value] كما هو: «بانتظار الموافقة من» + «زين». */
 /** بطاقة الطلب الموحّدة: الفئة، من، إلى، المبلغ — كل واحد في سطر. */
-export type RequestCardItem = { key: string; title: string; label: string; value: string; to: string; at: string; kind?: string; from?: string; toName?: string; amount?: string; paid?: string; remaining?: string }
+export type RequestCardItem = {
+  key: string
+  title: string
+  label: string
+  value: string
+  to: string
+  at: string
+  kind?: string
+  from?: string
+  toName?: string
+  amount?: string
+  paid?: string
+  remaining?: string
+}
 
 const str = (v: unknown) => String(v ?? '').trim()
 
 function rowsOf(raw: unknown): Record<string, unknown>[] {
   try {
-    const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw ?? []
+    const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw ?? [])
     return Array.isArray(list) ? list.filter((x) => x && typeof x === 'object') : []
   } catch {
     return []
@@ -67,34 +80,114 @@ export function useRequestLists() {
       const state = str(d['عهدة_حالة_الإسناد'])
       const at = e.created_at ?? ''
       if (state === 'بانتظار القبول' && owner === me && holder) {
-        sent.push({ key: `p-${e.id}`, title: e.title || e.entry_type, label: 'بانتظار الموافقة من', value: str(d['عهدة_المسند_إليه_الاسم']) || holder, to: `/me?open=${e.id}`, at, kind: e.entry_type, from: 'أنت', toName: str(d['عهدة_المسند_إليه_الاسم']) || holder, amount: moneyOf(e), ...debtMoneyOf(e) })
+        sent.push({
+          key: `p-${e.id}`,
+          title: e.title || e.entry_type,
+          label: 'بانتظار الموافقة من',
+          value: str(d['عهدة_المسند_إليه_الاسم']) || holder,
+          to: `/me?open=${e.id}`,
+          at,
+          kind: e.entry_type,
+          from: 'أنت',
+          toName: str(d['عهدة_المسند_إليه_الاسم']) || holder,
+          amount: moneyOf(e),
+          ...debtMoneyOf(e),
+        })
       }
       if (e.entry_type === 'عهدة مالية' && owner === me) {
         const n = rowsOf(d['سجل صرفيات العهدة']).filter((r) => str(r['حالة الاعتماد']) === 'بانتظار الاعتماد').length
-        if (n) approvals.push({ key: `c-${e.id}`, title: e.title, label: 'مصروفات بانتظار اعتمادك:', value: String(n), to: `/me?open=${e.id}`, at, kind: e.entry_type, from: str(d['عهدة_المسند_إليه_الاسم']) || holder, toName: 'أنت', amount: moneyOf(e) })
+        if (n)
+          approvals.push({
+            key: `c-${e.id}`,
+            title: e.title,
+            label: 'مصروفات بانتظار اعتمادك:',
+            value: String(n),
+            to: `/me?open=${e.id}`,
+            at,
+            kind: e.entry_type,
+            from: str(d['عهدة_المسند_إليه_الاسم']) || holder,
+            toName: 'أنت',
+            amount: moneyOf(e),
+          })
       }
       if (e.entry_type === 'دين / قرض / سلفة' && state === 'مقبولة' && (owner === me || holder === me)) {
         const n = debtRequestsOf(d).filter((r) => r['الحالة'] === DEBT_PENDING).length
         if (n) {
-          if (iAmDebtCreditor(d, me)) approvals.push({ key: `d-${e.id}`, title: e.title, label: 'سداد بانتظار موافقتك:', value: String(n), to: `/me?open=${e.id}`, at, kind: e.entry_type, from: debtOtherParty(d, me), toName: 'أنت', amount: moneyOf(e) })
-          else sent.push({ key: `d-${e.id}`, title: e.title, label: 'سداد بانتظار موافقة', value: `${debtOtherParty(d, me)}: ${n}`, to: `/me?open=${e.id}`, at, kind: e.entry_type, from: 'أنت', toName: debtOtherParty(d, me), amount: moneyOf(e) })
+          if (iAmDebtCreditor(d, me))
+            approvals.push({
+              key: `d-${e.id}`,
+              title: e.title,
+              label: 'سداد بانتظار موافقتك:',
+              value: String(n),
+              to: `/me?open=${e.id}`,
+              at,
+              kind: e.entry_type,
+              from: debtOtherParty(d, me),
+              toName: 'أنت',
+              amount: moneyOf(e),
+            })
+          else
+            sent.push({
+              key: `d-${e.id}`,
+              title: e.title,
+              label: 'سداد بانتظار موافقة',
+              value: `${debtOtherParty(d, me)}: ${n}`,
+              to: `/me?open=${e.id}`,
+              at,
+              kind: e.entry_type,
+              from: 'أنت',
+              toName: debtOtherParty(d, me),
+              amount: moneyOf(e),
+            })
         }
       }
     }
     for (const e of shared.data ?? []) {
       const d = e.details ?? {}
       if (str(d['معرف المنشئ']) !== me) continue
-      const n = expenses(d).filter((x) => x.status === PENDING).length + contributions(d).filter((x) => x.status === PENDING).length
-      if (n) approvals.push({ key: `s-${e.id}`, title: e.title, label: 'طلبات بانتظار موافقتك:', value: String(n), to: `/shared?open=${e.id}`, at: e.created_at ?? '', kind: e.entry_type, toName: 'أنت' })
+      const n =
+        expenses(d).filter((x) => x.status === PENDING).length +
+        contributions(d).filter((x) => x.status === PENDING).length
+      if (n)
+        approvals.push({
+          key: `s-${e.id}`,
+          title: e.title,
+          label: 'طلبات بانتظار موافقتك:',
+          value: String(n),
+          to: `/shared?open=${e.id}`,
+          at: e.created_at ?? '',
+          kind: e.entry_type,
+          toName: 'أنت',
+        })
       // دعوات أرسلتها ولم يُرد عليها: طلب لكل عضو باسمه ورقمه.
       const manager = managerEntry(d)
       for (const name of pendingInvitees(d, e.created_at, me)) {
-        sent.push({ key: `si-${e.id}-${name}`, title: e.title, label: 'بانتظار موافقة', value: entryShown(name), to: `/shared?open=${e.id}`, at: e.created_at ?? '', kind: e.entry_type, from: manager ? entryShown(manager) : 'أنت', toName: entryShown(name) })
+        sent.push({
+          key: `si-${e.id}-${name}`,
+          title: e.title,
+          label: 'بانتظار موافقة',
+          value: entryShown(name),
+          to: `/shared?open=${e.id}`,
+          at: e.created_at ?? '',
+          kind: e.entry_type,
+          from: manager ? entryShown(manager) : 'أنت',
+          toName: entryShown(name),
+        })
       }
     }
     for (const r of salary.data?.mine ?? []) {
       if (r.status !== SALARY_PENDING) continue
-      sent.push({ key: `r-${r.id}`, title: titleOf(r), label: r.sign_mode === 'remote' ? 'بانتظار توقيع الطرف الآخر' : 'بانتظار اعتماد', value: r.employee_name, to: `/salary?open=${r.id}`, at: r.created_at ?? '', kind: 'سند قبض', from: 'أنت', toName: r.employee_name })
+      sent.push({
+        key: `r-${r.id}`,
+        title: titleOf(r),
+        label: r.sign_mode === 'remote' ? 'بانتظار توقيع الطرف الآخر' : 'بانتظار اعتماد',
+        value: r.employee_name,
+        to: `/salary?open=${r.id}`,
+        at: r.created_at ?? '',
+        kind: 'سند قبض',
+        from: 'أنت',
+        toName: r.employee_name,
+      })
     }
     // تفويض أرسلتُه بالرقم التعريفي ولم يرد عليه المفوَّض بعد.
     for (const d of delegations.data ?? []) {
@@ -105,7 +198,17 @@ export function useRequestLists() {
         const answer = answerOf(d.permissions)
         if (answer === 'accepted' || answer === 'rejected' || answer === 'withdrawn') continue
         const owner = ownerNameOf(d.permissions)
-        approvals.push({ key: `gi-${d.id}`, title: d.scope, label: owner ? 'فوّضك' : 'تفويض وصلك', value: owner, to: `/delegations?incoming=${d.id}`, at: d.start_date ?? '', kind: 'تفويض', from: owner, toName: 'أنت' })
+        approvals.push({
+          key: `gi-${d.id}`,
+          title: d.scope,
+          label: owner ? 'فوّضك' : 'تفويض وصلك',
+          value: owner,
+          to: `/delegations?incoming=${d.id}`,
+          at: d.start_date ?? '',
+          kind: 'تفويض',
+          from: owner,
+          toName: 'أنت',
+        })
         continue
       }
       if (!uid || isReceived(d, uid) || isEnded(d)) continue
@@ -113,7 +216,17 @@ export function useRequestLists() {
       const answer = answerOf(d.permissions)
       if (!fnd || (answer && answer !== 'pending')) continue
       const name = d.delegate_name.trim() || fnd
-      sent.push({ key: `g-${d.id}`, title: d.scope, label: 'بانتظار قبول', value: name, to: '/delegations', at: d.start_date ?? '', kind: 'تفويض', from: 'أنت', toName: name })
+      sent.push({
+        key: `g-${d.id}`,
+        title: d.scope,
+        label: 'بانتظار قبول',
+        value: name,
+        to: '/delegations',
+        at: d.start_date ?? '',
+        kind: 'تفويض',
+        from: 'أنت',
+        toName: name,
+      })
     }
     const newest = (a: RequestCardItem, b: RequestCardItem) => (b.at || '').localeCompare(a.at || '')
     return { approvals: approvals.sort(newest), sent: sent.sort(newest) }

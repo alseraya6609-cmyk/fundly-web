@@ -1,9 +1,34 @@
 import { useMemo, useState } from 'react'
-import { Archive as ArchiveIcon, ArchiveRestore, Building2, CheckCircle2, FileDown, LayoutGrid, Trash2, UserRound, Users, UsersRound, type LucideIcon } from 'lucide-react'
+import {
+  Archive as ArchiveIcon,
+  ArchiveRestore,
+  Building2,
+  CheckCircle2,
+  FileDown,
+  LayoutGrid,
+  Trash2,
+  UserRound,
+  Users,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
-import { ARCHIVED, assetUnits, hasMine, personArchived, useAssets, usePeopleAll, usePersonalAll, useSharedAll, useStore, type Asset, type Entry, type Person } from '@/lib/data'
+import {
+  ARCHIVED,
+  assetUnits,
+  hasMine,
+  personArchived,
+  useAssets,
+  usePeopleAll,
+  usePersonalAll,
+  useSharedAll,
+  useStore,
+  type Asset,
+  type Entry,
+  type Person,
+} from '@/lib/data'
 import { archivedUnitToTrash, rawUnitKey, showCompletedShared, unarchiveAsset, unarchiveUnit } from '@/lib/archiveWrite'
 import { AssetError } from '@/lib/assetWrite'
 import { canEdit, unarchiveEntry } from '@/lib/personalWrite'
@@ -23,7 +48,18 @@ import { useReportSettings, type ReportDocument, type SummaryItem } from '@/lib/
   الوحدة المؤرشفة إلى سلة المهملات.
 */
 
-type Row = { key: string; source: string; title: string; subtitle: string; entry?: Entry; person?: Person; shared?: Entry; completed?: Entry; asset?: Asset; unit?: { asset: Asset; key: string; name: string } }
+type Row = {
+  key: string
+  source: string
+  title: string
+  subtitle: string
+  entry?: Entry
+  person?: Person
+  shared?: Entry
+  completed?: Entry
+  asset?: Asset
+  unit?: { asset: Asset; key: string; name: string }
+}
 
 type AssetAction = { kind: 'asset' | 'unit' | 'unit-trash' | 'completed'; row: Row }
 
@@ -60,33 +96,71 @@ export default function Archive() {
 
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = []
-    const join = (...parts: unknown[]) => parts.map((p) => String(p ?? '').trim()).filter(Boolean).join(' · ')
+    const join = (...parts: unknown[]) =>
+      parts
+        .map((p) => String(p ?? '').trim())
+        .filter(Boolean)
+        .join(' · ')
     for (const e of personal.data ?? []) {
       if (e.status !== ARCHIVED) continue
-      out.push({ key: `p${e.id}`, source: 'الالتزامات الشخصية', title: e.title, subtitle: join(t(e.entry_type), Number(e.amount) > 0 ? e.amount : '', date(e.due_date)), entry: e })
+      out.push({
+        key: `p${e.id}`,
+        source: 'الالتزامات الشخصية',
+        title: e.title,
+        subtitle: join(t(e.entry_type), Number(e.amount) > 0 ? e.amount : '', date(e.due_date)),
+        entry: e,
+      })
     }
     // المكتمل يبقى في الأرشيف حتى يُعرض في التطبيق ويُعاد (shared_completed_shown_v1).
     const shownRaw = store.data?.['shared_completed_shown_v1']
     const shown = new Set(Array.isArray(shownRaw) ? shownRaw.map(String) : [])
     for (const e of shared.data ?? []) {
-      const archived = (e.status ?? '').includes(ARCHIVED) || hasMine(e.details, 'مؤرشف عند', fnd) || (e.status === 'مكتملة' && !shown.has(e.id))
+      const archived =
+        (e.status ?? '').includes(ARCHIVED) ||
+        hasMine(e.details, 'مؤرشف عند', fnd) ||
+        (e.status === 'مكتملة' && !shown.has(e.id))
       if (!archived) continue
       // المكتمل وحده يُعاد من التطبيق؛ المؤرشف (عندي أو حالته) يُخرج هنا.
       const restorable = (e.status ?? '').includes(ARCHIVED) || hasMine(e.details, 'مؤرشف عند', fnd)
-      out.push({ key: `s${e.id}`, source: 'الالتزامات المشتركة', title: e.title, subtitle: join(t(e.entry_type), Number(e.amount) > 0 ? e.amount : '', date(e.due_date)), shared: restorable ? e : undefined, completed: restorable ? undefined : e })
+      out.push({
+        key: `s${e.id}`,
+        source: 'الالتزامات المشتركة',
+        title: e.title,
+        subtitle: join(t(e.entry_type), Number(e.amount) > 0 ? e.amount : '', date(e.due_date)),
+        shared: restorable ? e : undefined,
+        completed: restorable ? undefined : e,
+      })
     }
     ;(people.data ?? []).forEach((p, i) => {
       if (!personArchived(p)) return
-      out.push({ key: `h${i}`, source: 'الأفراد والجهات', title: p.fullName, subtitle: join(t(p.roleTitle ?? ''), t(p.categoryName ?? '')), person: p })
+      out.push({
+        key: `h${i}`,
+        source: 'الأفراد والجهات',
+        title: p.fullName,
+        subtitle: join(t(p.roleTitle ?? ''), t(p.categoryName ?? '')),
+        person: p,
+      })
     })
     for (const a of assets.data ?? []) {
       if (a.status === ARCHIVED) {
-        out.push({ key: `a${a.id}`, source: 'العقارات والأنشطة', title: a.title, subtitle: join(t(a.sub_type), a.location_or_type), asset: a })
+        out.push({
+          key: `a${a.id}`,
+          source: 'العقارات والأنشطة',
+          title: a.title,
+          subtitle: join(t(a.sub_type), a.location_or_type),
+          asset: a,
+        })
       }
       assetUnits(a).forEach((u, i) => {
         if (u['status'] !== 'مؤرشفة') return
         const name = String(u['name'] ?? '') || t('وحدة')
-        out.push({ key: `u${a.id}-${i}`, source: 'العقارات والأنشطة', title: name, subtitle: `${t('وحدة في')} «${a.title}»`, unit: a.status === 'محذوف' ? undefined : { asset: a, key: rawUnitKey(u), name } })
+        out.push({
+          key: `u${a.id}-${i}`,
+          source: 'العقارات والأنشطة',
+          title: name,
+          subtitle: `${t('وحدة في')} «${a.title}»`,
+          unit: a.status === 'محذوف' ? undefined : { asset: a, key: rawUnitKey(u), name },
+        })
       })
     }
     return out
@@ -140,7 +214,16 @@ export default function Archive() {
         {SOURCES.map((s) => {
           const n = rows.filter((r) => r.source === s.key).length
           if (!n) return null
-          return <Chip key={s.key} active={source === s.key} label={s.key} icon={s.icon} count={n} onClick={() => setSource(s.key)} />
+          return (
+            <Chip
+              key={s.key}
+              active={source === s.key}
+              label={s.key}
+              icon={s.icon}
+              count={n}
+              onClick={() => setSource(s.key)}
+            />
+          )
         })}
       </div>
       {notice && (
@@ -257,7 +340,9 @@ export default function Archive() {
               )
             })}
           </div>
-          <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">{t('الإخراج من الأرشيف يعيد العنصر إلى قسمه، والوحدة المحذوفة تنتقل إلى سلة المهملات.')}</p>
+          <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
+            {t('الإخراج من الأرشيف يعيد العنصر إلى قسمه، والوحدة المحذوفة تنتقل إلى سلة المهملات.')}
+          </p>
         </>
       )}
       <ReportPreview doc={preview} onClose={() => setPreview(null)} />
@@ -289,7 +374,8 @@ export default function Archive() {
           try {
             if (kind === 'asset') await unarchiveAsset(row.asset!.id)
             else if (kind === 'unit') await unarchiveUnit(row.unit!.asset.id, row.unit!.key)
-            else if (kind === 'unit-trash') await archivedUnitToTrash(row.unit!.asset.id, row.unit!.key, row.unit!.asset.title)
+            else if (kind === 'unit-trash')
+              await archivedUnitToTrash(row.unit!.asset.id, row.unit!.key, row.unit!.asset.title)
             else await showCompletedShared(row.completed!.id)
             await Promise.all(['assets', 'store', 'shared'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
             setAssetAction(null)

@@ -1,6 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArchiveRestore, Building2, CheckCircle2, DoorOpen, Trash2, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
+import {
+  ArchiveRestore,
+  Building2,
+  CheckCircle2,
+  DoorOpen,
+  Trash2,
+  UserRound,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { supabase, errorText } from '@/lib/supabase'
@@ -45,9 +54,13 @@ const ICONS: Record<Item['kind'], [LucideIcon, string]> = {
   shared: [UsersRound, '#2B8CB0'],
 }
 
-
 const sourceOfAsset = (a: Asset, meta: Record<string, string>) =>
-  (meta[SOURCE_KEY] ?? '').trim() || (a.category === 'real_estate' ? 'العقارات' : a.category === 'equipment' ? 'المركبات ووسائل النقل' : 'الأنشطة التجارية')
+  (meta[SOURCE_KEY] ?? '').trim() ||
+  (a.category === 'real_estate'
+    ? 'العقارات'
+    : a.category === 'equipment'
+      ? 'المركبات ووسائل النقل'
+      : 'الأنشطة التجارية')
 
 function useTrashed() {
   const { user } = useSession()
@@ -56,7 +69,12 @@ function useTrashed() {
     enabled: !!user,
     queryFn: async () => {
       const [personal, assets] = await Promise.all([
-        supabase.from('personal_entries').select(ENTRY_COLUMNS).eq('user_id', user!.id).eq('status', TRASH_STATUS).order('updated_at', { ascending: false }),
+        supabase
+          .from('personal_entries')
+          .select(ENTRY_COLUMNS)
+          .eq('user_id', user!.id)
+          .eq('status', TRASH_STATUS)
+          .order('updated_at', { ascending: false }),
         supabase.from('project_assets').select('*').eq('user_id', user!.id).eq('status', TRASH_STATUS),
       ])
       if (personal.error) throw personal.error
@@ -88,28 +106,65 @@ export default function Trash() {
     const out: Item[] = []
     for (const e of trashed.data?.personal ?? []) {
       const d = (e.details ?? {}) as Record<string, unknown>
-      out.push({ kind: 'personal', key: `p${e.id}`, title: e.title, sub: [t('الالتزامات الشخصية'), t(PERSONAL_GROUPS.find((g) => g.key === personalGroup(e.entry_type, e.category))?.label ?? ''), t(e.entry_type)].filter(Boolean).join(' - '), at: String(d[DELETED_AT_KEY] ?? ''), entry: e })
+      out.push({
+        kind: 'personal',
+        key: `p${e.id}`,
+        title: e.title,
+        sub: [
+          t('الالتزامات الشخصية'),
+          t(PERSONAL_GROUPS.find((g) => g.key === personalGroup(e.entry_type, e.category))?.label ?? ''),
+          t(e.entry_type),
+        ]
+          .filter(Boolean)
+          .join(' - '),
+        at: String(d[DELETED_AT_KEY] ?? ''),
+        entry: e,
+      })
     }
     for (const a of trashed.data?.assets ?? []) {
       const meta = splitLogs(a.logs_json).meta
-      out.push({ kind: 'asset', key: `a${a.id}`, title: a.title, sub: t(sourceOfAsset(a, meta)), at: meta[DELETED_AT_KEY] ?? '', asset: a })
+      out.push({
+        kind: 'asset',
+        key: `a${a.id}`,
+        title: a.title,
+        sub: t(sourceOfAsset(a, meta)),
+        at: meta[DELETED_AT_KEY] ?? '',
+        asset: a,
+      })
     }
     // وحدات محذوفة داخل عقارات قائمة (العقار المحذوف يأخذ وحداته معه).
     for (const a of assets.data ?? []) {
       assetUnits(a).forEach((u, i) => {
         if (u['status'] !== UNIT_TRASHED) return
         const extras = (u['extras'] && typeof u['extras'] === 'object' ? u['extras'] : {}) as Record<string, unknown>
-        out.push({ kind: 'unit', key: `u${a.id}-${i}`, title: String(u['name'] ?? '') || t('وحدة'), sub: `${t('وحدة في')} «${a.title}»`, at: String(extras[DELETED_AT_KEY] ?? ''), asset: a, unitKey: rawUnitKey(u) })
+        out.push({
+          kind: 'unit',
+          key: `u${a.id}-${i}`,
+          title: String(u['name'] ?? '') || t('وحدة'),
+          sub: `${t('وحدة في')} «${a.title}»`,
+          at: String(extras[DELETED_AT_KEY] ?? ''),
+          asset: a,
+          unitKey: rawUnitKey(u),
+        })
       })
     }
     for (const e of removed.data ?? []) {
-      out.push({ kind: 'shared', key: `s${e.id}`, title: e.title, sub: [t('الالتزامات المشتركة'), t(e.entry_type)].join(' - '), at: '', entry: e, purgeable: !sharedWithOthers(e.details ?? {}, fnd) })
+      out.push({
+        kind: 'shared',
+        key: `s${e.id}`,
+        title: e.title,
+        sub: [t('الالتزامات المشتركة'), t(e.entry_type)].join(' - '),
+        at: '',
+        entry: e,
+        purgeable: !sharedWithOthers(e.details ?? {}, fnd),
+      })
     }
     return out
   }, [trashed.data, assets.data, removed.data, fnd, t])
 
   const loading = trashed.isLoading || assets.isLoading
-  const refresh = () => Promise.all(['personal', 'assets', 'shared'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+  const refresh = () =>
+    Promise.all(['personal', 'assets', 'shared'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
 
   async function apply(item: Item, restore: boolean) {
     if (item.kind === 'personal') return restore ? restorePersonal(item.entry) : deletePersonalForever(item.entry.id)
@@ -141,7 +196,11 @@ export default function Trash() {
       )
       setAsk(null)
     } catch (e) {
-      setError(e instanceof AssetError || e instanceof SharedError ? e.message : `${t(ask.restore ? 'تعذّرت الاستعادة:' : 'تعذّر الحذف:')} ${errorText(e)}`)
+      setError(
+        e instanceof AssetError || e instanceof SharedError
+          ? e.message
+          : `${t(ask.restore ? 'تعذّرت الاستعادة:' : 'تعذّر الحذف:')} ${errorText(e)}`,
+      )
     } finally {
       setBusy(false)
     }
@@ -169,13 +228,18 @@ export default function Trash() {
 
   const message = (item: Item, restore: boolean) => {
     if (restore) {
-      if (item.kind === 'personal') return `${t('سيعود')} «${item.title}» ${t('إلى')} ${item.sub}. ${t('هل تريد المتابعة؟')}`
-      if (item.kind === 'asset') return `${t('سيعود')} «${item.title}» ${t('إلى')} ${item.sub} ${t('بحالة «ملغي». هل تريد المتابعة؟')}`
-      if (item.kind === 'unit') return `${t('ستعود')} «${item.title}» ${t('إلى أرشيف وحدات')} «${item.asset.title}». ${t('هل تريد المتابعة؟')}`
+      if (item.kind === 'personal')
+        return `${t('سيعود')} «${item.title}» ${t('إلى')} ${item.sub}. ${t('هل تريد المتابعة؟')}`
+      if (item.kind === 'asset')
+        return `${t('سيعود')} «${item.title}» ${t('إلى')} ${item.sub} ${t('بحالة «ملغي». هل تريد المتابعة؟')}`
+      if (item.kind === 'unit')
+        return `${t('ستعود')} «${item.title}» ${t('إلى أرشيف وحدات')} «${item.asset.title}». ${t('هل تريد المتابعة؟')}`
       return `${t('سيعود')} «${item.title}» ${t('إلى قائمة الالتزامات المشتركة. هل تريد المتابعة؟')}`
     }
-    if (item.kind === 'asset') return `${t('سيُحذف')} «${item.title}» ${t('نهائيًا مع بياناته ولا يمكن استرجاعه بعدها. هل تريد الحذف؟')}`
-    if (item.kind === 'unit') return `${t('ستُحذف')} «${item.title}» ${t('نهائيًا من')} «${item.asset.title}» ${t('ولا يمكن استرجاعها بعدها. هل تريد الحذف؟')}`
+    if (item.kind === 'asset')
+      return `${t('سيُحذف')} «${item.title}» ${t('نهائيًا مع بياناته ولا يمكن استرجاعه بعدها. هل تريد الحذف؟')}`
+    if (item.kind === 'unit')
+      return `${t('ستُحذف')} «${item.title}» ${t('نهائيًا من')} «${item.asset.title}» ${t('ولا يمكن استرجاعها بعدها. هل تريد الحذف؟')}`
     return `${t('سيُحذف')} «${item.title}» ${t('نهائيًا ولا يمكن استرجاعه بعدها. هل تريد الحذف؟')}`
   }
 
@@ -191,7 +255,11 @@ export default function Trash() {
       <div className="flex items-end justify-between gap-2">
         <SectionTitle count={items.length}>{t('المحذوفات')}</SectionTitle>
         {items.length > 0 && (
-          <button type="button" onClick={() => (setError(''), setEmptying(true))} className="mb-3 flex h-10 items-center gap-2 rounded-inner border border-danger bg-white px-3 text-[12px] font-extrabold text-danger hover:bg-danger-soft">
+          <button
+            type="button"
+            onClick={() => (setError(''), setEmptying(true))}
+            className="mb-3 flex h-10 items-center gap-2 rounded-inner border border-danger bg-white px-3 text-[12px] font-extrabold text-danger hover:bg-danger-soft"
+          >
             <Trash2 className="size-4" />
             {t('إفراغ السلة')}
           </button>
@@ -224,12 +292,22 @@ export default function Trash() {
                     </p>
                   )}
                 </div>
-                <button type="button" onClick={() => (setError(''), setAsk({ item, restore: true }))} className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft">
+                <button
+                  type="button"
+                  onClick={() => (setError(''), setAsk({ item, restore: true }))}
+                  className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
+                >
                   <ArchiveRestore className="size-4" />
                   <span className="hidden sm:inline">{t('استعادة')}</span>
                 </button>
                 {canPurge && (
-                  <button type="button" aria-label={t('حذف نهائي')} title={t('حذف نهائي')} onClick={() => (setError(''), setAsk({ item, restore: false }))} className="grid size-10 shrink-0 place-items-center rounded-inner border border-line bg-white text-danger hover:bg-danger-soft">
+                  <button
+                    type="button"
+                    aria-label={t('حذف نهائي')}
+                    title={t('حذف نهائي')}
+                    onClick={() => (setError(''), setAsk({ item, restore: false }))}
+                    className="grid size-10 shrink-0 place-items-center rounded-inner border border-line bg-white text-danger hover:bg-danger-soft"
+                  >
                     <Trash2 className="size-4" />
                   </button>
                 )}
@@ -238,7 +316,9 @@ export default function Trash() {
           })}
         </div>
       )}
-      <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">{t('الالتزام المشترك مع أعضاء آخرين يُحذف من الخادم حين يحذفه كل الأعضاء.')}</p>
+      <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
+        {t('الالتزام المشترك مع أعضاء آخرين يُحذف من الخادم حين يحذفه كل الأعضاء.')}
+      </p>
       <Confirm
         open={!!ask}
         title={ask?.restore ? 'استعادة' : 'حذف نهائي'}

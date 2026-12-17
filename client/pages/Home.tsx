@@ -1,10 +1,36 @@
 import { useMemo, useRef, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AlarmClock, LayoutGrid, Rows3, Building2, CalendarDays, ClipboardList, FileText, FilterX, Inbox, LayoutDashboard, ListFilter, Plus, UsersRound, UserRound, Wallet, X, type LucideIcon } from 'lucide-react'
+import {
+  AlarmClock,
+  LayoutGrid,
+  Rows3,
+  Building2,
+  CalendarDays,
+  ClipboardList,
+  FileText,
+  FilterX,
+  Inbox,
+  LayoutDashboard,
+  ListFilter,
+  Plus,
+  UsersRound,
+  UserRound,
+  Wallet,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { moduleHidden, useSession } from '@/lib/session'
 import { useAssets, useInbox, usePeople, usePersonal, useShared, useStore } from '@/lib/data'
-import { ASSET_GROUPS, MODULE_COLORS, assetGroup, personalGroup, PERSONAL_GROUPS, sharedLabel, SHARED_GROUPS } from '@/lib/catalog'
+import {
+  ASSET_GROUPS,
+  MODULE_COLORS,
+  assetGroup,
+  personalGroup,
+  PERSONAL_GROUPS,
+  sharedLabel,
+  SHARED_GROUPS,
+} from '@/lib/catalog'
 import { cn, matches } from '@/lib/format'
 import { useMetrics } from '@/lib/metrics'
 import { useRequestLists } from '@/lib/requestsList'
@@ -80,8 +106,7 @@ export default function Home() {
     return () => window.removeEventListener('mousedown', close)
   }, [filterOpen])
 
-  const name =
-    String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name?.trim() || ''
+  const name = String(store.data?.['settings_profile_name'] ?? '').trim() || profile?.display_name?.trim() || ''
   const photo = String(store.data?.['settings_profile_photo'] ?? '')
 
   // ترتيب الأقسام وإخفاؤها كما اختارها المستخدم في التطبيق، ثم ما أخفته الإدارة.
@@ -92,12 +117,16 @@ export default function Home() {
     const off = new Set(Array.isArray(savedHidden) ? (savedHidden as string[]) : [])
     const result: ModuleId[] = []
     for (const id of [...list, ...DEFAULT_ORDER]) {
-      if ((DEFAULT_ORDER as readonly string[]).includes(id) && !result.includes(id as ModuleId)) result.push(id as ModuleId)
+      if ((DEFAULT_ORDER as readonly string[]).includes(id) && !result.includes(id as ModuleId))
+        result.push(id as ModuleId)
     }
     return result.filter((id) => !off.has(id) && !moduleHidden(hidden, id))
   }, [store.data, hidden])
 
-  const modules: Record<ModuleId, { title: string; subtitle: string; icon: LucideIcon; color: string; to: string; count?: number }> = {
+  const modules: Record<
+    ModuleId,
+    { title: string; subtitle: string; icon: LucideIcon; color: string; to: string; count?: number }
+  > = {
     people: {
       title: 'الأشخاص',
       subtitle: 'تسجيل ومتابعة',
@@ -126,7 +155,9 @@ export default function Home() {
   }
   const shownOrder = moduleFilter === 'all' ? order : order.filter((id) => id === moduleFilter)
   // ثلاثة أعمدة في الشاشة الكبيرة (lg): لا يبقى قسم وحده فلا تُعرَّض البطاقة الأخيرة.
-  const [largeScreen, setLargeScreen] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
+  const [largeScreen, setLargeScreen] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
+  )
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
     const on = () => setLargeScreen(mq.matches)
@@ -161,13 +192,21 @@ export default function Home() {
           <div className="min-w-0 flex-1">
             <p className="text-[16px] font-extrabold leading-relaxed text-white/90">{t('الحياة أسهل بكثير')}</p>
             {/* سطر تعريفي تحتها (ملف المالك). */}
-            <p data-testid="home-tagline-sub" className="text-[12px] font-semibold leading-snug text-white/75">{t('تسجيل وإدارة أموالك ومستنداتك في مكان واحد')}</p>
+            <p data-testid="home-tagline-sub" className="text-[12px] font-semibold leading-snug text-white/75">
+              {t('تسجيل وإدارة أموالك ومستنداتك في مكان واحد')}
+            </p>
           </div>
           <Link to="/calendar" aria-label={t('التقويم الذكي')} title={t('التقويم')} className={headerIcon}>
             <CalendarDays className="size-5" />
           </Link>
           {/* المنبّه صفحة مستقلة (تنبيهاتها لا تظهر في «أنا» ولا في أي قسم). */}
-          <Link to="/alarms" aria-label={t('المنبّه')} title={t('المنبّه')} data-testid="home-alarm" className={headerIcon}>
+          <Link
+            to="/alarms"
+            aria-label={t('المنبّه')}
+            title={t('المنبّه')}
+            data-testid="home-alarm"
+            className={headerIcon}
+          >
             <AlarmClock className="size-5" />
           </Link>
         </div>
@@ -204,7 +243,14 @@ export default function Home() {
               </button>
             )}
             {moduleFilter !== 'all' && (
-              <button type="button" data-testid="home-filter-clear" onClick={() => setModuleFilter('all')} aria-label={t('مسح الفلتر')} title={t('مسح الفلتر')} className="text-muted hover:text-danger">
+              <button
+                type="button"
+                data-testid="home-filter-clear"
+                onClick={() => setModuleFilter('all')}
+                aria-label={t('مسح الفلتر')}
+                title={t('مسح الفلتر')}
+                className="text-muted hover:text-danger"
+              >
                 <FilterX className="size-5" />
               </button>
             )}
@@ -217,7 +263,9 @@ export default function Home() {
               className="relative grid h-14 w-13 place-items-center text-brand-mid"
             >
               <ListFilter className="size-6" />
-              {moduleFilter !== 'all' && <span className="absolute end-3 top-3.5 size-2.5 rounded-full border-2 border-white bg-gold" />}
+              {moduleFilter !== 'all' && (
+                <span className="absolute end-3 top-3.5 size-2.5 rounded-full border-2 border-white bg-gold" />
+              )}
             </button>
           </label>
           {filterOpen && (
@@ -283,15 +331,28 @@ export default function Home() {
             <SectionTitle bar={false}>{t('نظرة سريعة')}</SectionTitle>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            <Link to="/summary" data-testid="home-summary" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface">
+            <Link
+              to="/summary"
+              data-testid="home-summary"
+              className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface"
+            >
               <GrayIcon icon={LayoutDashboard} />
               <span className="text-[14px] font-bold leading-tight text-body">{t('ملخص شامل')}</span>
             </Link>
-            <button type="button" data-testid="home-quick" onClick={() => setQuickOpen(true)} className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface">
+            <button
+              type="button"
+              data-testid="home-quick"
+              onClick={() => setQuickOpen(true)}
+              className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface"
+            >
               <GrayIcon icon={Plus} small />
               <span className="text-[14px] font-bold leading-tight text-body">{t('الوصول السريع')}</span>
             </button>
-            <Link to="/requests" data-testid="home-requests" className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface">
+            <Link
+              to="/requests"
+              data-testid="home-requests"
+              className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface"
+            >
               <GrayIcon icon={Inbox} />
               <span className="text-[14px] font-bold leading-tight text-body">
                 {t('الطلبات')} ({incoming + outgoing})
@@ -304,7 +365,9 @@ export default function Home() {
             <div>
               {/* بلا الخط البرتقالي بجانب «أدواتي». */}
               <SectionTitle bar={false}>{t('أدواتي')}</SectionTitle>
-              <p data-testid="home-tools-subtitle" className="-mt-2 mb-3 text-[12px] font-bold text-muted">{t('إدارة شؤونك المالية والإدارية')}</p>
+              <p data-testid="home-tools-subtitle" className="-mt-2 mb-3 text-[12px] font-bold text-muted">
+                {t('إدارة شؤونك المالية والإدارية')}
+              </p>
             </div>
             <div className="mt-3 flex items-center gap-1 rounded-full bg-surface p-1 ring-1 ring-line">
               {(
@@ -321,7 +384,10 @@ export default function Home() {
                   aria-label={t(label)}
                   title={t(label)}
                   onClick={() => chooseLayout(value)}
-                  className={cn('grid size-8 place-items-center rounded-full', grid === value ? 'bg-brand text-white' : 'text-muted hover:text-brand')}
+                  className={cn(
+                    'grid size-8 place-items-center rounded-full',
+                    grid === value ? 'bg-brand text-white' : 'text-muted hover:text-brand',
+                  )}
                 >
                   <Icon className="size-4" />
                 </button>
@@ -331,52 +397,86 @@ export default function Home() {
           <div className={cn('grid gap-3', grid ? 'grid-cols-2 lg:grid-cols-3' : 'grid-cols-1')}>
             {/* قبل وصول إعدادات الحساب لا تُرسم الأقسام الافتراضية، وإلا ظهر المخفي منها ثم اختفى. */}
             {store.isPending &&
-              DEFAULT_ORDER.map((id) => <div key={id} aria-hidden className="card h-[178px] animate-pulse bg-line/60" />)}
-            {!store.isPending && shownOrder.map((id, idx) => {
-              const m = modules[id]
-              // القسم الأخير إن بقي وحده في المربعات: 80% من عرض السطر في المنتصف بشكل بطاقة القائمة (ملف المالك).
-              const wide = grid && !largeScreen && shownOrder.length % 2 === 1 && idx === shownOrder.length - 1
-              const g = grid && !wide
-              return (
-                <Link
-                  key={id}
-                  to={m.to}
-                  data-testid={`home-module-${id}`}
-                  // صورة المالك: البطاقة كلها بلون القسم الفاتح وحدّ رفيع منه.
-                  style={{ background: `linear-gradient(180deg, ${tint(m.color, 0.05)}, ${tint(m.color, 0.11)})`, borderColor: tint(m.color, 0.24) }}
-                  className={cn('flex gap-3 rounded-card border p-4 transition-[filter] hover:brightness-[0.97]', wide && 'col-span-2 w-[80%] justify-self-center', g ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center')}
-                >
-                  {/* الأيقونة والعنوان (بسطرين إن لزم) وسطره الرمادي؛ السهم صار بجانب «مالية تحتاج متابعة». */}
-                  <div className={cn('flex gap-3', g ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
-                    <span className="grid size-[46px] shrink-0 place-items-center rounded-icon text-white" style={{ background: `linear-gradient(135deg, ${lerp(m.color, '#ffffff', 0.14)}, ${lerp(m.color, '#000000', 0.08)})` }}>
-                      <m.icon className="size-[23px]" strokeWidth={2} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className={cn('line-clamp-3 font-extrabold leading-snug text-title', g ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]')}>{t(m.title)}</p>
-                      <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
-                    </div>
-                  </div>
-                  <div className={cn('mt-auto flex flex-col gap-1', !g && 'sm:mt-0 sm:w-[300px] sm:shrink-0')}>
-                    {(
-                      [
-                        ['مالية تحتاج متابعة', Wallet, '#A6691A', follow[id][0]],
-                        ['مستندات تحتاج متابعة', FileText, '#0A5A50', follow[id][1]],
-                      ] as const
-                    ).map(([label, Icon, color, n], i) => (
-                      <div key={label} data-testid={`home-follow-${id}-${i}`} className="flex items-center gap-1.5">
-                        <Icon className="size-4 shrink-0" style={{ color }} />
-                        {/* بسطر واحد: يصغر الخط في المربعات الضيقة بدل القطع. */}
-                        <span className={cn('min-w-0 flex-1 whitespace-nowrap font-extrabold text-body', g ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]')}>
-                          {t(label)}: <span className={g ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>{metricsLoading ? '…' : n}</span>
-                        </span>
-                        {/* السهم في مكانه، أكبر ومرفوع قليلًا. */}
-                        {i === 0 ? <Chevron className="-mt-1.5 size-6 shrink-0" /> : <span className="w-6 shrink-0" />}
+              DEFAULT_ORDER.map((id) => (
+                <div key={id} aria-hidden className="card h-[178px] animate-pulse bg-line/60" />
+              ))}
+            {!store.isPending &&
+              shownOrder.map((id, idx) => {
+                const m = modules[id]
+                // القسم الأخير إن بقي وحده في المربعات: 80% من عرض السطر في المنتصف بشكل بطاقة القائمة (ملف المالك).
+                const wide = grid && !largeScreen && shownOrder.length % 2 === 1 && idx === shownOrder.length - 1
+                const g = grid && !wide
+                return (
+                  <Link
+                    key={id}
+                    to={m.to}
+                    data-testid={`home-module-${id}`}
+                    // صورة المالك: البطاقة كلها بلون القسم الفاتح وحدّ رفيع منه.
+                    style={{
+                      background: `linear-gradient(180deg, ${tint(m.color, 0.05)}, ${tint(m.color, 0.11)})`,
+                      borderColor: tint(m.color, 0.24),
+                    }}
+                    className={cn(
+                      'flex gap-3 rounded-card border p-4 transition-[filter] hover:brightness-[0.97]',
+                      wide && 'col-span-2 w-[80%] justify-self-center',
+                      g ? 'min-h-[206px] flex-col' : 'min-h-[150px] flex-col sm:flex-row sm:items-center',
+                    )}
+                  >
+                    {/* الأيقونة والعنوان (بسطرين إن لزم) وسطره الرمادي؛ السهم صار بجانب «مالية تحتاج متابعة». */}
+                    <div className={cn('flex gap-3', g ? 'flex-col' : 'min-w-0 items-start sm:flex-1 sm:items-center')}>
+                      <span
+                        className="grid size-[46px] shrink-0 place-items-center rounded-icon text-white"
+                        style={{
+                          background: `linear-gradient(135deg, ${lerp(m.color, '#ffffff', 0.14)}, ${lerp(m.color, '#000000', 0.08)})`,
+                        }}
+                      >
+                        <m.icon className="size-[23px]" strokeWidth={2} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className={cn(
+                            'line-clamp-3 font-extrabold leading-snug text-title',
+                            g ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]',
+                          )}
+                        >
+                          {t(m.title)}
+                        </p>
+                        <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
                       </div>
-                    ))}
-                  </div>
-                </Link>
-              )
-            })}
+                    </div>
+                    <div className={cn('mt-auto flex flex-col gap-1', !g && 'sm:mt-0 sm:w-[300px] sm:shrink-0')}>
+                      {(
+                        [
+                          ['مالية تحتاج متابعة', Wallet, '#A6691A', follow[id][0]],
+                          ['مستندات تحتاج متابعة', FileText, '#0A5A50', follow[id][1]],
+                        ] as const
+                      ).map(([label, Icon, color, n], i) => (
+                        <div key={label} data-testid={`home-follow-${id}-${i}`} className="flex items-center gap-1.5">
+                          <Icon className="size-4 shrink-0" style={{ color }} />
+                          {/* بسطر واحد: يصغر الخط في المربعات الضيقة بدل القطع. */}
+                          <span
+                            className={cn(
+                              'min-w-0 flex-1 whitespace-nowrap font-extrabold text-body',
+                              g ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]',
+                            )}
+                          >
+                            {t(label)}:{' '}
+                            <span className={g ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>
+                              {metricsLoading ? '…' : n}
+                            </span>
+                          </span>
+                          {/* السهم في مكانه، أكبر ومرفوع قليلًا. */}
+                          {i === 0 ? (
+                            <Chevron className="-mt-1.5 size-6 shrink-0" />
+                          ) : (
+                            <span className="w-6 shrink-0" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </Link>
+                )
+              })}
           </div>
         </>
       )}
@@ -398,21 +498,49 @@ function SearchResults({ query }: { query: string }) {
     for (const e of personal.data ?? []) {
       if (!matches(query, e.title, e.entry_type)) continue
       const group = PERSONAL_GROUPS.find((g) => g.key === personalGroup(e.entry_type, e.category))
-      out.push({ key: `p${e.id}`, icon: group?.icon ?? ClipboardList, color: MODULE_COLORS.personal, title: e.title, sub: `${t('أنا')} · ${t(e.entry_type)}`, to: `/me?open=${e.id}` })
+      out.push({
+        key: `p${e.id}`,
+        icon: group?.icon ?? ClipboardList,
+        color: MODULE_COLORS.personal,
+        title: e.title,
+        sub: `${t('أنا')} · ${t(e.entry_type)}`,
+        to: `/me?open=${e.id}`,
+      })
     }
     for (const e of shared.data ?? []) {
       if (!matches(query, e.title, e.entry_type)) continue
       const group = SHARED_GROUPS.find((g) => g.key === e.entry_type)
-      out.push({ key: `s${e.id}`, icon: group?.icon ?? UsersRound, color: MODULE_COLORS.shared, title: e.title, sub: `${t('الالتزامات المشتركة')} · ${t(sharedLabel(e.entry_type))}`, to: `/shared?open=${e.id}` })
+      out.push({
+        key: `s${e.id}`,
+        icon: group?.icon ?? UsersRound,
+        color: MODULE_COLORS.shared,
+        title: e.title,
+        sub: `${t('الالتزامات المشتركة')} · ${t(sharedLabel(e.entry_type))}`,
+        to: `/shared?open=${e.id}`,
+      })
     }
     for (const a of assets.data ?? []) {
       if (!matches(query, a.title, a.sub_type, a.location_or_type, a.tenant, a.owner)) continue
       const group = ASSET_GROUPS.find((g) => g.key === assetGroup(a.category))
-      out.push({ key: `a${a.id}`, icon: group?.icon ?? Building2, color: MODULE_COLORS.assets, title: a.title, sub: `${t(group?.label ?? '')} · ${t(a.sub_type)}`, to: `/assets?open=${a.id}` })
+      out.push({
+        key: `a${a.id}`,
+        icon: group?.icon ?? Building2,
+        color: MODULE_COLORS.assets,
+        title: a.title,
+        sub: `${t(group?.label ?? '')} · ${t(a.sub_type)}`,
+        to: `/assets?open=${a.id}`,
+      })
     }
     ;(people.data ?? []).forEach((p, i) => {
       if (!matches(query, p.fullName, p.nickName, p.roleTitle, p.categoryName)) return
-      out.push({ key: `h${i}`, icon: UserRound, color: MODULE_COLORS.people, title: p.fullName, sub: `${t('الأشخاص')} · ${t(p.categoryName || p.roleTitle || '')}`, to: `/people?open=${i}` })
+      out.push({
+        key: `h${i}`,
+        icon: UserRound,
+        color: MODULE_COLORS.people,
+        title: p.fullName,
+        sub: `${t('الأشخاص')} · ${t(p.categoryName || p.roleTitle || '')}`,
+        to: `/people?open=${i}`,
+      })
     })
     return out
   }, [query, personal.data, shared.data, assets.data, people.data, t])
@@ -421,11 +549,18 @@ function SearchResults({ query }: { query: string }) {
     <div className="mt-5">
       <SectionTitle count={results.length}>{t('نتائج البحث')}</SectionTitle>
       {results.length === 0 ? (
-        <p className="rounded-card bg-surface px-5 py-10 text-center text-[14px] text-sub">{t('لا توجد نتائج مطابقة')}</p>
+        <p className="rounded-card bg-surface px-5 py-10 text-center text-[14px] text-sub">
+          {t('لا توجد نتائج مطابقة')}
+        </p>
       ) : (
         <div className="flex flex-col gap-2">
           {results.slice(0, 80).map((r) => (
-            <button key={r.key} type="button" onClick={() => navigate(r.to)} className="card flex items-center gap-3 p-3 text-start hover:bg-line/70">
+            <button
+              key={r.key}
+              type="button"
+              onClick={() => navigate(r.to)}
+              className="card flex items-center gap-3 p-3 text-start hover:bg-line/70"
+            >
               <IconBadge icon={r.icon} color={r.color} size={40} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px] font-extrabold text-title">{r.title}</p>

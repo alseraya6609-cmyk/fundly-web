@@ -8,7 +8,17 @@ import { AssetError, isCheque, settlePayment } from '@/lib/assetWrite'
 import { Sheet } from './ui'
 
 /** سداد دفعة عقد: كامل أو جزئي (الشيك كامل فقط) — rent_payments_view.dart ← _settle. */
-export function SettleRent({ payment, currency, onClose, onDone }: { payment: UnitPayment; currency: string; onClose: () => void; onDone: (m: string) => void }) {
+export function SettleRent({
+  payment,
+  currency,
+  onClose,
+  onDone,
+}: {
+  payment: UnitPayment
+  currency: string
+  onClose: () => void
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const remaining = Number(payment.amount_due) - Number(payment.amount_paid)
@@ -30,7 +40,8 @@ export function SettleRent({ payment, currency, onClose, onDone }: { payment: Un
       setBusy(false)
     }
   }
-  const option = (on: boolean) => `rounded-inner border px-3 py-2.5 text-start ${on ? 'border-brand bg-brand-soft' : 'border-line bg-white'}`
+  const option = (on: boolean) =>
+    `rounded-inner border px-3 py-2.5 text-start ${on ? 'border-brand bg-brand-soft' : 'border-line bg-white'}`
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">{t('نوع السداد')}</p>
@@ -53,11 +64,19 @@ export function SettleRent({ payment, currency, onClose, onDone }: { payment: Un
         {mode === 'partial' && (
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('المبلغ المستلم')}</span>
-            <input dir="ltr" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold" />
+            <input
+              dir="ltr"
+              inputMode="decimal"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold"
+            />
           </label>
         )}
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         disabled={!mode || busy || (mode === 'partial' && !(parseFloat(amount) > 0))}

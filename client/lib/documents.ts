@@ -96,7 +96,10 @@ function jsonRows(v: unknown): Record<string, string>[] {
     .filter((r) => r && typeof r === 'object')
     .map((r) =>
       Object.fromEntries(
-        Object.entries(r as object).map(([k, val]) => [k, val && typeof val === 'object' ? JSON.stringify(val) : str(val)]),
+        Object.entries(r as object).map(([k, val]) => [
+          k,
+          val && typeof val === 'object' ? JSON.stringify(val) : str(val),
+        ]),
       ),
     )
 }
@@ -144,7 +147,10 @@ export const needsFollowup = (doc: AppDocument) => isExpired(doc) || isExpiringS
 export const hasFile = (doc: AppDocument) => !!(doc.localPath || doc.path)
 
 let seq = 0
-function doc(partial: Omit<AppDocument, 'key' | 'owner' | 'number' | 'expiry' | 'localPath' | 'bucket' | 'path'> & Partial<AppDocument>): AppDocument {
+function doc(
+  partial: Omit<AppDocument, 'key' | 'owner' | 'number' | 'expiry' | 'localPath' | 'bucket' | 'path'> &
+    Partial<AppDocument>,
+): AppDocument {
   return { key: `d${seq++}`, owner: '', number: '', expiry: null, localPath: '', bucket: '', path: '', ...partial }
 }
 
@@ -297,17 +303,40 @@ function peopleDocs(people: Person[]): AppDocument[] {
       const expiry = details[`انتهاء ${d}`] ?? ''
       const file = details[`مرفق ${d}`] ?? ''
       if (!number && !expiry && !file) continue
-      out.push(doc({ module: 'الأفراد والجهات', section, group: d, title: d, owner: name, number, expiry: parseDate(expiry), localPath: file }))
+      out.push(
+        doc({
+          module: 'الأفراد والجهات',
+          section,
+          group: d,
+          title: d,
+          owner: name,
+          number,
+          expiry: parseDate(expiry),
+          localPath: file,
+        }),
+      )
     }
     for (const path of (details['مرفقات أخرى'] ?? '').split('|')) {
       if (!path.trim()) continue
-      out.push(doc({ module: 'الأفراد والجهات', section, group: 'مرفقات أخرى', title: docDisplayName(path), owner: name, localPath: path.trim() }))
+      out.push(
+        doc({
+          module: 'الأفراد والجهات',
+          section,
+          group: 'مرفقات أخرى',
+          title: docDisplayName(path),
+          owner: name,
+          localPath: path.trim(),
+        }),
+      )
     }
   })
   return out
 }
 
-function assetDocs(assets: Asset[], entries: { asset_id: string; kind: string; data: Record<string, unknown> }[]): AppDocument[] {
+function assetDocs(
+  assets: Asset[],
+  entries: { asset_id: string; kind: string; data: Record<string, unknown> }[],
+): AppDocument[] {
   const out: AppDocument[] = []
   const byId = new Map(assets.map((a) => [a.id, a]))
   for (const entry of entries) {
@@ -352,7 +381,7 @@ function assetDocs(assets: Asset[], entries: { asset_id: string; kind: string; d
           group: label,
           title: label,
           owner: asset.title,
-          number: label === 'الملكية' ? meta['رقم اللوحة'] ?? meta['رقم التسجيل البحري'] ?? '' : '',
+          number: label === 'الملكية' ? (meta['رقم اللوحة'] ?? meta['رقم التسجيل البحري'] ?? '') : '',
           expiry: parseDate(expiry),
           localPath: isFile ? value : '',
         }),
@@ -419,8 +448,19 @@ export function useDocuments() {
     const items = Array.isArray(list) ? (list.filter((x) => x && typeof x === 'object') as GeneralDoc[]) : []
     // مجلد «ملاحظات» الثابت يظهر دائمًا كما في التطبيق (GeneralDocsStore.loadAll).
     if (!items.some((i) => String(i.id) === 'general-notes-folder'))
-      items.unshift({ id: 'general-notes-folder', type: 'folder', name: 'ملاحظات', path: '', parentId: null, createdAt: '2000-01-01T00:00:00.000' })
-    return items.map((i) => ({ ...i, id: String(i.id), parentId: i.parentId == null || i.parentId === '' ? null : String(i.parentId) }))
+      items.unshift({
+        id: 'general-notes-folder',
+        type: 'folder',
+        name: 'ملاحظات',
+        path: '',
+        parentId: null,
+        createdAt: '2000-01-01T00:00:00.000',
+      })
+    return items.map((i) => ({
+      ...i,
+      id: String(i.id),
+      parentId: i.parentId == null || i.parentId === '' ? null : String(i.parentId),
+    }))
   }, [store.data])
 
   return { loading, docs, general, error: personal.error || shared.error || assets.error }

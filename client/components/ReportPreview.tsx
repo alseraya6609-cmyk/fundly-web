@@ -20,7 +20,10 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
   const [showBrand, setShowBrand] = useState(true)
   const [signed, setSigned] = useState(false)
   const [notice, setNotice] = useState('')
-  const mySignature = useMemo(() => signatureSvg(signatureStrokes(store.data?.['user_signature_strokes_v1'])), [store.data])
+  const mySignature = useMemo(
+    () => signatureSvg(signatureStrokes(store.data?.['user_signature_strokes_v1'])),
+    [store.data],
+  )
 
   const html = useMemo(
     () =>
@@ -98,7 +101,8 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
               PenLine,
               signed,
               () => {
-                if (!signed && !mySignature) return setNotice(t('لا يوجد توقيع محفوظ. أضفه من الإعدادات ← التوقيع والختم.'))
+                if (!signed && !mySignature)
+                  return setNotice(t('لا يوجد توقيع محفوظ. أضفه من الإعدادات ← التوقيع والختم.'))
                 setNotice('')
                 setSigned((v) => !v)
               },
@@ -111,7 +115,10 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
             data-testid={id}
             aria-pressed={on}
             onClick={toggle}
-            className={cn('flex h-9 items-center gap-1.5 rounded-full border border-brand px-3 text-[12.5px] font-extrabold', on ? 'bg-brand text-white' : 'bg-white text-brand')}
+            className={cn(
+              'flex h-9 items-center gap-1.5 rounded-full border border-brand px-3 text-[12.5px] font-extrabold',
+              on ? 'bg-brand text-white' : 'bg-white text-brand',
+            )}
           >
             <Icon className="size-4" />
             {t(label)}

@@ -10,7 +10,13 @@ import { REPORT_CSS } from './reports'
 
 export type PrintSection = { title: string; pairs?: [string, string][]; heads?: string[]; rows?: string[][] }
 
-export type RecordDoc = { title: string; subtitle: string; letterhead: boolean; sections: PrintSection[]; meta?: [string, string][] }
+export type RecordDoc = {
+  title: string
+  subtitle: string
+  letterhead: boolean
+  sections: PrintSection[]
+  meta?: [string, string][]
+}
 
 export type RecordOptions = { t: (s: string) => string; lang: string; dir: 'rtl' | 'ltr'; origin: string }
 
@@ -23,7 +29,10 @@ const esc = (input: string) =>
     .replace(/'/g, '&#39;')
 
 /** pdfSafeText: التشكيل يُحذف من النصوص قبل الطباعة. */
-export const pdfSafeText = (value: string) => String(value ?? '').replace(/[ً-ْٰ]/g, '').trim()
+export const pdfSafeText = (value: string) =>
+  String(value ?? '')
+    .replace(/[ً-ْٰ]/g, '')
+    .trim()
 
 const two = (n: number) => String(n).padStart(2, '0')
 export const dmy = (d: Date) => `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`
@@ -31,7 +40,11 @@ export const dmy = (d: Date) => `${two(d.getDate())}/${two(d.getMonth() + 1)}/${
 /** printHijri: التاريخ الهجري (أم القرى) بأرقام لاتينية. */
 export function hijri(d: Date): string {
   try {
-    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(d)
+    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).formatToParts(d)
     const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
     const year = get('year').replace(/\D/g, '')
     return year ? `${get('day')}/${get('month')}/${year}` : ''
@@ -86,7 +99,9 @@ export function buildRecordHtml(doc: RecordDoc, o: RecordOptions): string {
   }
 
   const kv = (pairs: [string, string][]) =>
-    pairs.length ? `<table class="kv"><tbody>${pairs.map(([k, v]) => `<tr><td class="k">${T(k)}</td><td class="v"><bdi>${esc(v || '—')}</bdi></td></tr>`).join('')}</tbody></table>` : ''
+    pairs.length
+      ? `<table class="kv"><tbody>${pairs.map(([k, v]) => `<tr><td class="k">${T(k)}</td><td class="v"><bdi>${esc(v || '—')}</bdi></td></tr>`).join('')}</tbody></table>`
+      : ''
 
   for (const s of doc.sections) {
     const parts: string[] = [kv(s.pairs ?? [])]
@@ -94,7 +109,11 @@ export function buildRecordHtml(doc: RecordDoc, o: RecordOptions): string {
     const rows = s.rows ?? []
     if (rows.length && heads.length) {
       if (heads.length > 6) {
-        for (const row of rows) parts.push('<div class="row-gap"></div>', kv(heads.slice(0, row.length).map((head, i) => [head, row[i]] as [string, string])))
+        for (const row of rows)
+          parts.push(
+            '<div class="row-gap"></div>',
+            kv(heads.slice(0, row.length).map((head, i) => [head, row[i]] as [string, string])),
+          )
       } else {
         parts.push(
           `<table class="details"><thead><tr>${heads.map((x) => `<th>${T(x)}</th>`).join('')}</tr></thead><tbody>`,
@@ -103,10 +122,12 @@ export function buildRecordHtml(doc: RecordDoc, o: RecordOptions): string {
         )
       }
     }
-    if (parts.join('').trim()) h.push(`<section class="block"><div class="sec-title">${T(s.title)}</div>${parts.join('')}</section>`)
+    if (parts.join('').trim())
+      h.push(`<section class="block"><div class="sec-title">${T(s.title)}</div>${parts.join('')}</section>`)
   }
 
-  if (doc.letterhead) h.push(`<footer class="foot"><span>${T('صدر من تطبيق')} Fundly</span><span>${dmy(now)}</span></footer>`)
+  if (doc.letterhead)
+    h.push(`<footer class="foot"><span>${T('صدر من تطبيق')} Fundly</span><span>${dmy(now)}</span></footer>`)
   h.push('</body></html>')
   return h.join('')
 }

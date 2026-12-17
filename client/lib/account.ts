@@ -16,12 +16,14 @@ const OFFLINE = 'تعذّر الاتصال بالخادم — تحقق من ال
 export function authMessage(error: unknown): string {
   const raw = String((error as { message?: string })?.message ?? error ?? '')
   const text = raw.toLowerCase()
-  if (text.includes('invalid login') || text.includes('invalid credentials')) return 'بيانات الدخول أو كلمة المرور غير صحيحة'
+  if (text.includes('invalid login') || text.includes('invalid credentials'))
+    return 'بيانات الدخول أو كلمة المرور غير صحيحة'
   if (text.includes('banned')) return 'هذا الحساب موقوف من إدارة فَندلي — تواصل مع الدعم'
   if (text.includes('email not confirmed')) return 'البريد غير مفعّل بعد'
   if (text.includes('different from the old')) return 'كلمة المرور الجديدة يجب أن تختلف عن الحالية'
   if (text.includes('at least')) return 'كلمة المرور قصيرة — 6 أحرف على الأقل'
-  if (text.includes('already registered') || text.includes('already exists')) return 'هذا البريد مسجّل مسبقًا — سجّل الدخول به'
+  if (text.includes('already registered') || text.includes('already exists'))
+    return 'هذا البريد مسجّل مسبقًا — سجّل الدخول به'
   if (text.includes('security purposes')) return 'انتظر دقيقة ثم أعد إرسال الرمز'
   if (text.includes('rate limit') || text.includes('too many')) return 'محاولات كثيرة — انتظر قليلًا ثم أعد المحاولة'
   if (text.includes('failed to fetch') || text.includes('network')) return OFFLINE
@@ -69,7 +71,11 @@ export async function signUpAccount(input: SignUpInput): Promise<boolean> {
     if (error) throw new AccountError(authMessage(error))
     if (String(taken ?? '').trim()) throw new AccountError('رقم الهاتف مستخدم في حساب آخر')
   }
-  const { data, error } = await supabase.auth.signUp({ email: mail, password: input.password, options: { data: { name: name.trim() } } })
+  const { data, error } = await supabase.auth.signUp({
+    email: mail,
+    password: input.password,
+    options: { data: { name: name.trim() } },
+  })
   if (error) throw new AccountError(authMessage(error))
   if (!data.session) {
     // بريد مفعّل مسبقًا: لا يُرسل رمز ويعود مستخدم بلا هويات.

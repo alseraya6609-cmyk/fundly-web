@@ -21,7 +21,17 @@ import { HtmlPreview } from './RecordShare'
   - «سند قبض» و«مطالبة مالية» لعقد تأجير المركبة (_shareEquipDocument).
 */
 
-function Title({ text, count, onAdd, addLabel }: { text: string; count?: number; onAdd?: () => void; addLabel?: string }) {
+function Title({
+  text,
+  count,
+  onAdd,
+  addLabel,
+}: {
+  text: string
+  count?: number
+  onAdd?: () => void
+  addLabel?: string
+}) {
   const { t } = useI18n()
   return (
     <div className="mb-2 flex items-center justify-between gap-2">
@@ -31,7 +41,11 @@ function Title({ text, count, onAdd, addLabel }: { text: string; count?: number;
         {count !== undefined && <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{count}</span>}
       </p>
       {onAdd && (
-        <button type="button" onClick={onAdd} className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand">
+        <button
+          type="button"
+          onClick={onAdd}
+          className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
+        >
           <Plus className="size-4" />
           {t(addLabel ?? 'إضافة')}
         </button>
@@ -44,7 +58,17 @@ const input =
   'h-11 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
 
 /** الأصول والمعدات (النشاط) أو الإكسسوارات (المركبة) في annexes. */
-export function AnnexesBox({ asset, vehicle, editable, onDone }: { asset: Asset; vehicle: boolean; editable: boolean; onDone: (m: string) => void }) {
+export function AnnexesBox({
+  asset,
+  vehicle,
+  editable,
+  onDone,
+}: {
+  asset: Asset
+  vehicle: boolean
+  editable: boolean
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const list = Object.entries((asset.annexes ?? {}) as Record<string, unknown>).filter(([, v]) => Number(v) > 0)
@@ -73,13 +97,25 @@ export function AnnexesBox({ asset, vehicle, editable, onDone }: { asset: Asset;
   }
   return (
     <div className="mt-5">
-      <Title text={vehicle ? 'إكسسوارات المركبات' : 'الأصول والمرافق'} count={list.length} onAdd={editable ? () => (setError(''), setAdding(true)) : undefined} addLabel={addTitle} />
+      <Title
+        text={vehicle ? 'إكسسوارات المركبات' : 'الأصول والمرافق'}
+        count={list.length}
+        onAdd={editable ? () => (setError(''), setAdding(true)) : undefined}
+        addLabel={addTitle}
+      />
       {list.length === 0 ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t(vehicle ? 'لا توجد إكسسوارات بعد — اضغط + لإضافة إكسسوار.' : 'لا توجد أصول أو معدات مسجّلة لهذا النشاط بعد.')}</p>
+        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">
+          {t(
+            vehicle ? 'لا توجد إكسسوارات بعد — اضغط + لإضافة إكسسوار.' : 'لا توجد أصول أو معدات مسجّلة لهذا النشاط بعد.',
+          )}
+        </p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           {list.map(([k, v]) => (
-            <span key={k} className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-bold text-ink">
+            <span
+              key={k}
+              className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-bold text-ink"
+            >
               <CheckCircle2 className="size-3.5 text-brand" />
               <span dir="auto">{t(k)}</span>
               <span className="text-muted">
@@ -98,11 +134,24 @@ export function AnnexesBox({ asset, vehicle, editable, onDone }: { asset: Asset;
           </label>
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">{t('العدد')}</span>
-            <input dir="ltr" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, ''))} className={input} />
+            <input
+              dir="ltr"
+              inputMode="numeric"
+              value={count}
+              onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, ''))}
+              className={input}
+            />
           </label>
         </div>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-        <button type="button" disabled={busy} onClick={save} className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={save}
+          className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        >
           {t(busy ? 'جارٍ الحفظ…' : 'حفظ')}
         </button>
       </Sheet>
@@ -128,13 +177,26 @@ const PERSON_TYPES: [string, string][] = [
 ]
 
 /** «الأفراد والجهات» المضافون من الأصل نفسه («الأصل المرتبط»). */
-export function AssetPeopleBox({ asset, editable, onDone }: { asset: Asset; editable: boolean; onDone: (m: string) => void }) {
+export function AssetPeopleBox({
+  asset,
+  editable,
+  onDone,
+}: {
+  asset: Asset
+  editable: boolean
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const people = usePeopleAll()
   const [type, setType] = useState('الكل')
   const [adding, setAdding] = useState(false)
   const linked = useMemo(
-    () => (people.data ?? []).filter((p) => String((p.details as Record<string, unknown> | undefined)?.[LINKED_ASSET_KEY] ?? '').trim() === asset.title.trim()),
+    () =>
+      (people.data ?? []).filter(
+        (p) =>
+          String((p.details as Record<string, unknown> | undefined)?.[LINKED_ASSET_KEY] ?? '').trim() ===
+          asset.title.trim(),
+      ),
     [people.data, asset.title],
   )
   const shown = linked.filter((p) => {
@@ -150,9 +212,19 @@ export function AssetPeopleBox({ asset, editable, onDone }: { asset: Asset; edit
   }
   return (
     <div className="mt-5">
-      <Title text="الأفراد والجهات" count={linked.length} onAdd={editable ? () => setAdding(true) : undefined} addLabel="إضافة فرد أو جهة" />
+      <Title
+        text="الأفراد والجهات"
+        count={linked.length}
+        onAdd={editable ? () => setAdding(true) : undefined}
+        addLabel="إضافة فرد أو جهة"
+      />
       {linked.length > 0 && (
-        <select value={type} onChange={(e) => setType(e.target.value)} aria-label={t('النوع')} className="mb-2 h-9 rounded-full border border-line bg-white px-3 text-[12px] font-bold text-ink outline-none">
+        <select
+          value={type}
+          onChange={(e) => setType(e.target.value)}
+          aria-label={t('النوع')}
+          className="mb-2 h-9 rounded-full border border-line bg-white px-3 text-[12px] font-bold text-ink outline-none"
+        >
           {['الكل', ...PERSON_TYPES.map((x) => x[0])].map((o) => (
             <option key={o} value={o}>
               {t(o)}
@@ -161,13 +233,24 @@ export function AssetPeopleBox({ asset, editable, onDone }: { asset: Asset; edit
         </select>
       )}
       {linked.length === 0 ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t('لا يوجد أفراد مرتبطون بعد — كل من يُضاف هنا يُحفظ في «الأفراد والجهات» تلقائيًا.')}</p>
+        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">
+          {t('لا يوجد أفراد مرتبطون بعد — كل من يُضاف هنا يُحفظ في «الأفراد والجهات» تلقائيًا.')}
+        </p>
       ) : (
         <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
           {shown.map((p) => (
             // الضغط يفتح صفحة الشخص: ملخصه ومرفقاته.
-            <Link key={p.fullName} to={`/people?name=${encodeURIComponent(String(p.fullName ?? '').trim())}`} data-testid="asset-person" className="card-inner flex items-center gap-2 px-3 py-2.5 hover:ring-1 hover:ring-brand">
-              {String(p.typeKey ?? '').startsWith('entity') ? <Building className="size-4 shrink-0 text-brand" /> : <UserRound className="size-4 shrink-0 text-brand" />}
+            <Link
+              key={p.fullName}
+              to={`/people?name=${encodeURIComponent(String(p.fullName ?? '').trim())}`}
+              data-testid="asset-person"
+              className="card-inner flex items-center gap-2 px-3 py-2.5 hover:ring-1 hover:ring-brand"
+            >
+              {String(p.typeKey ?? '').startsWith('entity') ? (
+                <Building className="size-4 shrink-0 text-brand" />
+              ) : (
+                <UserRound className="size-4 shrink-0 text-brand" />
+              )}
               <span dir="auto" className="min-w-0 flex-1 truncate text-[13px] font-extrabold text-title">
                 {t(String(p.categoryName ?? ''))} — {p.fullName}
               </span>
@@ -192,10 +275,23 @@ export function AssetPeopleBox({ asset, editable, onDone }: { asset: Asset; edit
 }
 
 /** _shareEquipDocument: سند قبض (المسدد) أو مطالبة مالية (المتبقي) نصًّا. */
-export function vehicleDocumentText(asset: Asset, contract: UnitContract, payments: UnitPayment[], receipt: boolean, currency: string, t: (s: string) => string): string | null {
+export function vehicleDocumentText(
+  asset: Asset,
+  contract: UnitContract,
+  payments: UnitPayment[],
+  receipt: boolean,
+  currency: string,
+  t: (s: string) => string,
+): string | null {
   const now = new Date()
   const d = (date: Date) => `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`
-  const lines = [t(receipt ? 'سند قبض' : 'مطالبة مالية'), `${t('المركبة')}: ${asset.title}`, `${t('المستأجر')}: ${contract.tenant_name || '—'}`, `${t('التاريخ')}: ${d(now)}`, '']
+  const lines = [
+    t(receipt ? 'سند قبض' : 'مطالبة مالية'),
+    `${t('المركبة')}: ${asset.title}`,
+    `${t('المستأجر')}: ${contract.tenant_name || '—'}`,
+    `${t('التاريخ')}: ${d(now)}`,
+    '',
+  ]
   let total = 0
   for (const p of payments) {
     const due = Number(p.amount_due) || 0
@@ -203,10 +299,12 @@ export function vehicleDocumentText(asset: Asset, contract: UnitContract, paymen
     const amount = receipt ? paid : Math.max(0, due - paid)
     if (amount <= 0) continue
     total += amount
-    const dueDate = p.due_date ? (() => {
-      const [y, m, dd] = p.due_date.slice(0, 10).split('-').map(Number)
-      return ` — ${t('استحقاق')} ${dd}/${m}/${y}`
-    })() : ''
+    const dueDate = p.due_date
+      ? (() => {
+          const [y, m, dd] = p.due_date.slice(0, 10).split('-').map(Number)
+          return ` — ${t('استحقاق')} ${dd}/${m}/${y}`
+        })()
+      : ''
     lines.push(`- ${t(payNameOf(p))}: ${money(amount, currency)}${dueDate}`)
   }
   if (total <= 0) return null
@@ -223,7 +321,9 @@ export function textDocumentHtml(title: string, text: string, dir: 'rtl' | 'ltr'
       const line = raw.trim()
       if (!line) return '<div class="gap"></div>'
       const i = line.indexOf(': ')
-      return i > 0 && i < 40 ? `<p><b>${esc(line.slice(0, i))}:</b> ${esc(line.slice(i + 2))}</p>` : `<p>${esc(line)}</p>`
+      return i > 0 && i < 40
+        ? `<p><b>${esc(line.slice(0, i))}:</b> ${esc(line.slice(i + 2))}</p>`
+        : `<p>${esc(line)}</p>`
     })
     .join('')
   const d = new Date()
@@ -234,27 +334,50 @@ export function textDocumentHtml(title: string, text: string, dir: 'rtl' | 'ltr'
 
 /** عرض نص المستند مع «PDF» و«مشاركة» و«نسخ» و«واتساب» (بدل Share.share في الجوال). */
 /** [phone]: رقم الطرف الآخر لزر «واتساب» (بدونه يختار المستخدم المحادثة). */
-export function TextShareSheet({ title, text, phone, onClose }: { title: string; text: string; phone?: string; onClose: () => void }) {
+export function TextShareSheet({
+  title,
+  text,
+  phone,
+  onClose,
+}: {
+  title: string
+  text: string
+  phone?: string
+  onClose: () => void
+}) {
   const { t, dir } = useI18n()
   const [copied, setCopied] = useState(false)
   const [pdf, setPdf] = useState(false)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   // كل ما يُشارك يصدر PDF أيضًا (طلب المالك): معاينة ثم «طباعة / حفظ PDF».
-  if (pdf) return <HtmlPreview title={t(title)} html={textDocumentHtml(t(title), text, dir)} onClose={() => setPdf(false)} />
+  if (pdf)
+    return <HtmlPreview title={t(title)} html={textDocumentHtml(t(title), text, dir)} onClose={() => setPdf(false)} />
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
-      <pre dir="auto" className="mt-3 max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-inner bg-surface p-3 font-[inherit] text-[13px] leading-[1.9] text-ink">
+      <pre
+        dir="auto"
+        className="mt-3 max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-inner bg-surface p-3 font-[inherit] text-[13px] leading-[1.9] text-ink"
+      >
         {text}
       </pre>
       {copied && <p className="mt-2 text-[12px] font-bold text-brand">{t('تم النسخ')}</p>}
-      <button type="button" data-testid="share-pdf" onClick={() => setPdf(true)} className="mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white">
+      <button
+        type="button"
+        data-testid="share-pdf"
+        onClick={() => setPdf(true)}
+        className="mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white"
+      >
         <FileDown className="size-4" />
         {t('PDF')}
       </button>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {canShare && (
-          <button type="button" onClick={() => void navigator.share({ title: t(title), text }).catch(() => {})} className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand">
+          <button
+            type="button"
+            onClick={() => void navigator.share({ title: t(title), text }).catch(() => {})}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand"
+          >
             <Share2 className="size-4" />
             {t('مشاركة')}
           </button>

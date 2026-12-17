@@ -29,7 +29,9 @@ export function trashStamp() {
 }
 
 const extrasOf = (u: Raw): Record<string, string> =>
-  u['extras'] && typeof u['extras'] === 'object' ? Object.fromEntries(Object.entries(u['extras'] as Raw).map(([k, v]) => [k, String(v ?? '')])) : {}
+  u['extras'] && typeof u['extras'] === 'object'
+    ? Object.fromEntries(Object.entries(u['extras'] as Raw).map(([k, v]) => [k, String(v ?? '')]))
+    : {}
 
 /** مفتاح الوحدة: المثبَّت (__key) أو «النوع|الاسم|الرقم». */
 export function rawUnitKey(u: Raw) {
@@ -49,13 +51,22 @@ function decode(raw: string | null | undefined): Raw[] {
 /** يعيد كتابة وحدات العقار من أحدث نسخة وبشرط عدم تغيّرها. */
 async function rewriteUnits(assetId: string, change: (units: Raw[]) => Raw[] | null) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('project_assets').select('id, units_json, updated_at').eq('id', assetId).maybeSingle()
+    const { data, error } = await supabase
+      .from('project_assets')
+      .select('id, units_json, updated_at')
+      .eq('id', assetId)
+      .maybeSingle()
     if (error) throw error
     const fresh = data as { id: string; units_json: string | null; updated_at: string } | null
     if (!fresh) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
     const next = change(decode(fresh.units_json))
     if (!next) throw new AssetError('الوحدة غير موجودة — ربما عُدّلت من التطبيق')
-    const { data: saved, error: saveError } = await supabase.from('project_assets').update({ units_json: JSON.stringify(next) }).eq('id', assetId).eq('updated_at', fresh.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from('project_assets')
+      .update({ units_json: JSON.stringify(next) })
+      .eq('id', assetId)
+      .eq('updated_at', fresh.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return
   }
@@ -75,7 +86,8 @@ function changeFirst(units: Raw[], status: string, key: string, change: (u: Raw)
 }
 
 /** إخراج وحدة مؤرشفة: تعود «شاغرة». */
-export const unarchiveUnit = (assetId: string, key: string) => rewriteUnits(assetId, (units) => changeFirst(units, UNIT_ARCHIVED, key, (u) => ({ ...u, status: 'شاغرة' })))
+export const unarchiveUnit = (assetId: string, key: string) =>
+  rewriteUnits(assetId, (units) => changeFirst(units, UNIT_ARCHIVED, key, (u) => ({ ...u, status: 'شاغرة' })))
 
 /** وحدة مؤرشفة ← سلة المهملات. */
 export const archivedUnitToTrash = (assetId: string, key: string, assetTitle: string) =>
@@ -83,7 +95,12 @@ export const archivedUnitToTrash = (assetId: string, key: string, assetTitle: st
     changeFirst(units, UNIT_ARCHIVED, key, (u) => ({
       ...u,
       status: UNIT_TRASHED,
-      extras: { ...extrasOf(u), [PREV_STATUS_KEY]: UNIT_ARCHIVED, [DELETED_AT_KEY]: trashStamp(), [SOURCE_KEY]: `العقارات — ${assetTitle}` },
+      extras: {
+        ...extrasOf(u),
+        [PREV_STATUS_KEY]: UNIT_ARCHIVED,
+        [DELETED_AT_KEY]: trashStamp(),
+        [SOURCE_KEY]: `العقارات — ${assetTitle}`,
+      },
     })),
   )
 
@@ -106,13 +123,25 @@ export const applyTrashedUnits = (assetId: string, keys: string[], restore: bool
     return out
   })
 
-async function setAssetStatus(assetId: string, patch: (fresh: { logs_json: string | null }) => Record<string, unknown>) {
+async function setAssetStatus(
+  assetId: string,
+  patch: (fresh: { logs_json: string | null }) => Record<string, unknown>,
+) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('project_assets').select('id, logs_json, updated_at').eq('id', assetId).maybeSingle()
+    const { data, error } = await supabase
+      .from('project_assets')
+      .select('id, logs_json, updated_at')
+      .eq('id', assetId)
+      .maybeSingle()
     if (error) throw error
     const fresh = data as { id: string; logs_json: string | null; updated_at: string } | null
     if (!fresh) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
-    const { data: saved, error: saveError } = await supabase.from('project_assets').update(patch(fresh)).eq('id', assetId).eq('updated_at', fresh.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from('project_assets')
+      .update(patch(fresh))
+      .eq('id', assetId)
+      .eq('updated_at', fresh.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return
   }
@@ -141,7 +170,11 @@ export async function restorePersonal(e: Entry) {
   const details = { ...((e.details ?? {}) as Record<string, unknown>) }
   const previous = String(details[PREV_STATUS_KEY] ?? '').trim()
   for (const k of [PREV_STATUS_KEY, DELETED_AT_KEY, SOURCE_KEY]) delete details[k]
-  const { data, error } = await supabase.from('personal_entries').update({ status: previous || 'نشطة', details }).eq('id', e.id).select('id')
+  const { data, error } = await supabase
+    .from('personal_entries')
+    .update({ status: previous || 'نشطة', details })
+    .eq('id', e.id)
+    .select('id')
   if (error) throw error
   if (!data || !data.length) throw new AssetError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
 }
@@ -158,7 +191,12 @@ export async function showCompletedShared(id: string) {
   if (!uid) return
   const KEY = 'shared_completed_shown_v1'
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('fundly_user_store').select('value, updated_at').eq('user_id', uid).eq('key', KEY).maybeSingle()
+    const { data, error } = await supabase
+      .from('fundly_user_store')
+      .select('value, updated_at')
+      .eq('user_id', uid)
+      .eq('key', KEY)
+      .maybeSingle()
     if (error) throw error
     const row = data as { value: string; updated_at: string } | null
     let list: string[] = []
@@ -175,11 +213,19 @@ export async function showCompletedShared(id: string) {
     const value = JSON.stringify({ t: 'l', v: [...list, id] })
     const now = new Date().toISOString()
     if (row) {
-      const { data: saved, error: saveError } = await supabase.from('fundly_user_store').update({ value, updated_at: now }).eq('user_id', uid).eq('key', KEY).eq('updated_at', row.updated_at).select('key')
+      const { data: saved, error: saveError } = await supabase
+        .from('fundly_user_store')
+        .update({ value, updated_at: now })
+        .eq('user_id', uid)
+        .eq('key', KEY)
+        .eq('updated_at', row.updated_at)
+        .select('key')
       if (saveError) throw saveError
       if (saved && saved.length) return
     } else {
-      const { error: insertError } = await supabase.from('fundly_user_store').insert({ user_id: uid, key: KEY, value, updated_at: now })
+      const { error: insertError } = await supabase
+        .from('fundly_user_store')
+        .insert({ user_id: uid, key: KEY, value, updated_at: now })
       if (!insertError) return
       if (String((insertError as { code?: string }).code) !== '23505') throw insertError
     }

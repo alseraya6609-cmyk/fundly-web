@@ -1,7 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { BadgeCheck, CheckCircle2, Loader2, PenLine, Plus, Printer, ReceiptText, Search, Trash2, Pencil, X } from 'lucide-react'
+import {
+  BadgeCheck,
+  CheckCircle2,
+  Loader2,
+  PenLine,
+  Plus,
+  Printer,
+  ReceiptText,
+  Search,
+  Trash2,
+  Pencil,
+  X,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { useCurrency, usePeople, useStore } from '@/lib/data'
@@ -51,8 +63,13 @@ import { Confirm } from '@/components/Confirm'
 import { FndOrNicknameField } from '@/components/FndPick'
 import { SignaturePad, SignatureView } from '@/components/SignaturePad'
 
-const input = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
-const STATUS_TONE: Record<string, string> = { [APPROVED]: 'bg-brand-soft text-brand', [REJECTED]: 'bg-danger-soft text-danger', [PENDING]: 'bg-gold-soft text-gold-dark' }
+const input =
+  'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
+const STATUS_TONE: Record<string, string> = {
+  [APPROVED]: 'bg-brand-soft text-brand',
+  [REJECTED]: 'bg-danger-soft text-danger',
+  [PENDING]: 'bg-gold-soft text-gold-dark',
+}
 const moneyOf = (v: number, currency: string, t: (s: string) => string) => `${plainNum(v)} ${t(currency)}`.trim()
 const stampOf = (iso: string | null) => {
   if (!iso) return ''
@@ -102,14 +119,27 @@ export default function Salary() {
   const source = useMemo(() => {
     const list = (tab === 0 ? q.data?.mine : q.data?.toMe) ?? []
     if (!forEmployee) return list
-    return list.filter((r) => (employeeFnd ? r.employee_fnd === employeeFnd : r.employee_name.trim() === employeeName.trim()))
+    return list.filter((r) =>
+      employeeFnd ? r.employee_fnd === employeeFnd : r.employee_name.trim() === employeeName.trim(),
+    )
   }, [q.data, tab, forEmployee, employeeFnd, employeeName])
-  const years = useMemo(() => [...new Set([new Date().getFullYear(), ...source.map(yearOf).filter((y): y is number => !!y)])].sort((a, b) => b - a), [source])
+  const years = useMemo(
+    () =>
+      [...new Set([new Date().getFullYear(), ...source.map(yearOf).filter((y): y is number => !!y)])].sort(
+        (a, b) => b - a,
+      ),
+    [source],
+  )
   const shown = source.filter((r) => yearOf(r) === year)
 
   return (
     <div>
-      <PageHeader icon={ReceiptText} color="#0A5A50" title="سندات القبض والرواتب" subtitle={forEmployee ? employeeName || employeeFnd : 'ما أصدرته، وما وصلك للاعتماد والتوقيع'} />
+      <PageHeader
+        icon={ReceiptText}
+        color="#0A5A50"
+        title="سندات القبض والرواتب"
+        subtitle={forEmployee ? employeeName || employeeFnd : 'ما أصدرته، وما وصلك للاعتماد والتوقيع'}
+      />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
@@ -118,15 +148,29 @@ export default function Salary() {
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Chip active={tab === 0} label="سنداتي" count={q.data?.mine.length} onClick={() => setTab(0)} />
-        {!forEmployee && <Chip active={tab === 1} label="وصلتني" count={q.data?.toMe.length} onClick={() => setTab(1)} />}
-        <button type="button" onClick={() => setForm({})} className="ms-auto flex h-11 items-center gap-1.5 rounded-inner bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark">
+        {!forEmployee && (
+          <Chip active={tab === 1} label="وصلتني" count={q.data?.toMe.length} onClick={() => setTab(1)} />
+        )}
+        <button
+          type="button"
+          onClick={() => setForm({})}
+          className="ms-auto flex h-11 items-center gap-1.5 rounded-inner bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark"
+        >
           <Plus className="size-4" />
           {t(forEmployee ? 'إضافة راتب' : 'سند جديد')}
         </button>
       </div>
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
         {years.map((y) => (
-          <button key={y} type="button" onClick={() => setYear(y)} className={cn('h-9 shrink-0 rounded-full px-4 text-[13px] font-extrabold', y === year ? 'bg-gold text-white' : 'bg-surface text-sub')}>
+          <button
+            key={y}
+            type="button"
+            onClick={() => setYear(y)}
+            className={cn(
+              'h-9 shrink-0 rounded-full px-4 text-[13px] font-extrabold',
+              y === year ? 'bg-gold text-white' : 'bg-surface text-sub',
+            )}
+          >
             {y}
           </button>
         ))}
@@ -142,7 +186,12 @@ export default function Salary() {
         ) : (
           <div className="grid gap-2 lg:grid-cols-2">
             {shown.map((r) => (
-              <button key={r.id} type="button" onClick={() => setParams({ ...Object.fromEntries(params), open: r.id })} className="card flex items-center gap-3 p-4 text-start hover:bg-line/60">
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setParams({ ...Object.fromEntries(params), open: r.id })}
+                className="card flex items-center gap-3 p-4 text-start hover:bg-line/60"
+              >
                 <span className="grid size-11 shrink-0 place-items-center rounded-inner bg-brand-soft text-brand">
                   <ReceiptText className="size-5" />
                 </span>
@@ -154,7 +203,14 @@ export default function Salary() {
                 </span>
                 <span className="flex flex-col items-end gap-1">
                   <span className="text-[13px] font-extrabold text-ink">{moneyOf(r.paid, r.currency, t)}</span>
-                  <span className={cn('rounded-full px-2 py-0.5 text-[10.5px] font-extrabold', STATUS_TONE[r.status] ?? 'bg-surface text-sub')}>{shownStatusOf(r, tab === 0, t)}</span>
+                  <span
+                    className={cn(
+                      'rounded-full px-2 py-0.5 text-[10.5px] font-extrabold',
+                      STATUS_TONE[r.status] ?? 'bg-surface text-sub',
+                    )}
+                  >
+                    {shownStatusOf(r, tab === 0, t)}
+                  </span>
                 </span>
               </button>
             ))}
@@ -198,7 +254,19 @@ export default function Salary() {
 
 // ---------------- تفاصيل السند ----------------
 
-function ReceiptDetails({ r, asOwner, onEdit, onPrint, onDone }: { r: Receipt; asOwner: boolean; onEdit: () => void; onPrint: () => void; onDone: (m: string) => void }) {
+function ReceiptDetails({
+  r,
+  asOwner,
+  onEdit,
+  onPrint,
+  onDone,
+}: {
+  r: Receipt
+  asOwner: boolean
+  onEdit: () => void
+  onPrint: () => void
+  onDone: (m: string) => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [step, setStep] = useState<'sign' | 'reject' | 'delete' | null>(null)
@@ -219,8 +287,19 @@ function ReceiptDetails({ r, asOwner, onEdit, onPrint, onDone }: { r: Receipt; a
   const info: [string, string][] = [
     ['رقم السند', receiptNo(r)],
     ['التاريخ', r.receipt_date],
-    ['طريقة التوقيع', t(r.sign_mode === SIGN_HERE ? signHereLabel(r) : r.sign_mode === SIGN_NONE ? 'بدون توقيع' : 'أُرسل للاعتماد والتوقيع')],
-    ...(r.signed_at ? [[r.status === REJECTED ? 'وقت الرفض' : 'وقت التوقيع', stampOf(r.signed_at)] as [string, string]] : []),
+    [
+      'طريقة التوقيع',
+      t(
+        r.sign_mode === SIGN_HERE
+          ? signHereLabel(r)
+          : r.sign_mode === SIGN_NONE
+            ? 'بدون توقيع'
+            : 'أُرسل للاعتماد والتوقيع',
+      ),
+    ],
+    ...(r.signed_at
+      ? [[r.status === REJECTED ? 'وقت الرفض' : 'وقت التوقيع', stampOf(r.signed_at)] as [string, string]]
+      : []),
     ...(r.notes ? [['ملاحظات', r.notes] as [string, string]] : []),
     ...(r.status === REJECTED && r.reject_reason ? [['سبب الرفض', r.reject_reason] as [string, string]] : []),
   ]
@@ -250,7 +329,9 @@ function ReceiptDetails({ r, asOwner, onEdit, onPrint, onDone }: { r: Receipt; a
         <div className="flex items-center gap-2">
           <ReceiptText className="size-5" />
           <p className="flex-1 text-[13px] font-extrabold">{t(isSalary(r) ? 'سند قبض راتب' : 'سند قبض')}</p>
-          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold">{shownStatusOf(r, asOwner, t)}</span>
+          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-extrabold">
+            {shownStatusOf(r, asOwner, t)}
+          </span>
         </div>
         <p className="mt-2 text-[18px] font-extrabold">{titleOf(r, t)}</p>
         <p className="mt-2 text-[11.5px] opacity-80">{t('المبلغ المدفوع')}</p>
@@ -273,7 +354,9 @@ function ReceiptDetails({ r, asOwner, onEdit, onPrint, onDone }: { r: Receipt; a
         ))}
       </div>
       <div className="card-inner mt-3 px-3 py-2">
-        <p className="mb-1 text-[13px] font-extrabold text-title">{t(isSalary(r) ? 'تفاصيل الراتب' : 'تفاصيل السند')}</p>
+        <p className="mb-1 text-[13px] font-extrabold text-title">
+          {t(isSalary(r) ? 'تفاصيل الراتب' : 'تفاصيل السند')}
+        </p>
         {breakdown.map(([k, v, bold]) => (
           <div key={k} className="flex justify-between gap-3 border-t border-line py-2 text-[12.5px] first:border-t-0">
             <span className={bold ? 'font-extrabold text-title' : 'text-muted'}>{t(k)}</span>
@@ -305,11 +388,17 @@ function ReceiptDetails({ r, asOwner, onEdit, onPrint, onDone }: { r: Receipt; a
           </div>
         </div>
       )}
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
 
       {!asOwner && r.status === PENDING && (
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => (setError(''), setStep('sign'))} className="flex h-12 items-center justify-center gap-1.5 rounded-field bg-brand text-[13.5px] font-extrabold text-white">
+          <button
+            type="button"
+            onClick={() => (setError(''), setStep('sign'))}
+            className="flex h-12 items-center justify-center gap-1.5 rounded-field bg-brand text-[13.5px] font-extrabold text-white"
+          >
             <PenLine className="size-4" />
             {t('موافقة وتوقيع')}
           </button>
@@ -327,21 +416,33 @@ function ReceiptDetails({ r, asOwner, onEdit, onPrint, onDone }: { r: Receipt; a
           </button>
         </div>
       )}
-      <button type="button" onClick={onPrint} className="mt-2 flex h-12 w-full items-center justify-center gap-1.5 rounded-field bg-brand-deep text-[13.5px] font-extrabold text-white">
+      <button
+        type="button"
+        onClick={onPrint}
+        className="mt-2 flex h-12 w-full items-center justify-center gap-1.5 rounded-field bg-brand-deep text-[13.5px] font-extrabold text-white"
+      >
         <Printer className="size-4" />
         {t('طباعة / حفظ PDF')}
       </button>
       {asOwner && (
         <div className="mt-2 grid grid-cols-2 gap-2">
           {r.status !== APPROVED ? (
-            <button type="button" onClick={onEdit} className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-brand text-[13.5px] font-extrabold text-brand">
+            <button
+              type="button"
+              onClick={onEdit}
+              className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-brand text-[13.5px] font-extrabold text-brand"
+            >
               <Pencil className="size-4" />
               {t(r.status === REJECTED ? 'تعديل وإعادة الإرسال' : 'تعديل')}
             </button>
           ) : (
             <span />
           )}
-          <button type="button" onClick={() => (setError(''), setStep('delete'))} className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-danger text-[13.5px] font-extrabold text-danger">
+          <button
+            type="button"
+            onClick={() => (setError(''), setStep('delete'))}
+            className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-danger text-[13.5px] font-extrabold text-danger"
+          >
             <Trash2 className="size-4" />
             {t('حذف')}
           </button>
@@ -359,10 +460,23 @@ function ReceiptDetails({ r, asOwner, onEdit, onPrint, onDone }: { r: Receipt; a
         <p className="text-[18px] font-extrabold text-title">{t('رفض السند')}</p>
         <label className="mt-3 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('سبب الرفض (اختياري)')}</span>
-          <textarea dir="auto" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className={`${input} h-auto py-2.5`} />
+          <textarea
+            dir="auto"
+            rows={3}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            className={`${input} h-auto py-2.5`}
+          />
         </label>
-        {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-        <button type="button" disabled={busy} onClick={() => answer(false)} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-danger text-[14px] font-extrabold text-white disabled:opacity-60">
+        {error && (
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => answer(false)}
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-danger text-[14px] font-extrabold text-white disabled:opacity-60"
+        >
           {busy && <Loader2 className="size-4 animate-spin" />}
           {t('رفض')}
         </button>
@@ -430,7 +544,14 @@ function ReceiptForm({
   const [fnd, setFnd] = useState(existing?.employee_fnd ?? presetFnd)
   const [name, setName] = useState(existing?.employee_name ?? presetName)
   const [v, setV] = useState(() => {
-    const base = { basic: nOf(existing?.basic ?? 0), allowances: nOf(existing?.allowances ?? 0), overtime: nOf(existing?.overtime ?? 0), loan: nOf(existing?.loan ?? 0), deductions: nOf(existing?.deductions ?? 0), paid: nOf(existing?.paid ?? 0) }
+    const base = {
+      basic: nOf(existing?.basic ?? 0),
+      allowances: nOf(existing?.allowances ?? 0),
+      overtime: nOf(existing?.overtime ?? 0),
+      loan: nOf(existing?.loan ?? 0),
+      deductions: nOf(existing?.deductions ?? 0),
+      paid: nOf(existing?.paid ?? 0),
+    }
     // راتب الموظف السابق يُقترح للسند الجديد.
     if (!existing && presetFnd) {
       const prev = others.find((r) => isSalary(r) && r.employee_fnd === presetFnd)
@@ -476,7 +597,10 @@ function ReceiptForm({
     setV((x) => {
       const next = { ...x, [k]: value }
       if (k !== 'paid' && !paidTouched) {
-        const tot = Math.max(0, num(next.basic) + num(next.allowances) + num(next.overtime) - num(next.loan) - num(next.deductions))
+        const tot = Math.max(
+          0,
+          num(next.basic) + num(next.allowances) + num(next.overtime) - num(next.loan) - num(next.deductions),
+        )
         next.paid = tot === 0 ? '' : plainNum(tot)
       }
       return next
@@ -519,9 +643,11 @@ function ReceiptForm({
     if (remote && !hasFnd) return 'الإرسال للاعتماد والتوقيع يحتاج الرقم التعريفي للمستلم'
     if (hasFnd && !isValidFnd(id)) return 'الرقم التعريفي بصيغة FND-XXXX-XXXX'
     if (hasFnd && id === me) return 'لا يمكن إصدار سند لنفسك'
-    if (remote && (checked !== id || owner === null)) return looking ? 'انتظر حتى يظهر صاحب الرقم التعريفي' : 'لم يُعثر على صاحب هذا الرقم — تأكد منه'
+    if (remote && (checked !== id || owner === null))
+      return looking ? 'انتظر حتى يظهر صاحب الرقم التعريفي' : 'لم يُعثر على صاحب هذا الرقم — تأكد منه'
     if (!finalName) return employeeWords ? 'اكتب اسم الموظف الحقيقي' : 'اكتب اسم المستلم'
-    if (salary && parts < 2) return employeeWords ? 'اكتب اسم الموظف الحقيقي من اسمين على الأقل' : 'اكتب اسم المستلم من اسمين على الأقل'
+    if (salary && parts < 2)
+      return employeeWords ? 'اكتب اسم الموظف الحقيقي من اسمين على الأقل' : 'اكتب اسم المستلم من اسمين على الأقل'
     if (!salary && !description.trim()) return 'اكتب بيان السند'
     if (num(v.paid) <= 0) return 'أدخل المبلغ المدفوع'
     return null
@@ -536,7 +662,14 @@ function ReceiptForm({
     const period = salary ? periodOf(year, month) : periodOf(dmy().y, dmy().m)
     const dup =
       salary &&
-      others.some((r) => isSalary(r) && r.id !== existing?.id && (id ? r.employee_fnd === id : r.employee_name === finalName) && r.period === period && r.status !== REJECTED)
+      others.some(
+        (r) =>
+          isSalary(r) &&
+          r.id !== existing?.id &&
+          (id ? r.employee_fnd === id : r.employee_name === finalName) &&
+          r.period === period &&
+          r.status !== REJECTED,
+      )
     if (dup) return setDupAsk(true)
     proceed()
   }
@@ -585,7 +718,13 @@ function ReceiptForm({
       await qc.invalidateQueries({ queryKey: ['personal'] })
       await qc.invalidateQueries({ queryKey: ['store'] })
       setSigning(false)
-      onDone(signMode === SIGN_REMOTE ? `${t('أُرسل السند إلى')} ${finalName} ${t('للاعتماد والتوقيع')}` : signMode === SIGN_NONE ? 'تم حفظ السند بدون توقيع' : 'تم حفظ السند الموقّع')
+      onDone(
+        signMode === SIGN_REMOTE
+          ? `${t('أُرسل السند إلى')} ${finalName} ${t('للاعتماد والتوقيع')}`
+          : signMode === SIGN_NONE
+            ? 'تم حفظ السند بدون توقيع'
+            : 'تم حفظ السند الموقّع',
+      )
     } catch (e) {
       setSigning(false)
       setError(e instanceof SalaryError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
@@ -594,29 +733,51 @@ function ReceiptForm({
     }
   }
 
-  const choice = (active: boolean) => cn('h-11 rounded-inner border text-[13px] font-extrabold', active ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub')
-  const field = (label: string, value: string, onChange: (x: string) => void, opts: { numeric?: boolean; wide?: boolean; required?: boolean } = {}) => (
+  const choice = (active: boolean) =>
+    cn(
+      'h-11 rounded-inner border text-[13px] font-extrabold',
+      active ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
+    )
+  const field = (
+    label: string,
+    value: string,
+    onChange: (x: string) => void,
+    opts: { numeric?: boolean; wide?: boolean; required?: boolean } = {},
+  ) => (
     <label className={cn('flex flex-col gap-1', opts.wide && 'col-span-2')}>
       <span className="text-[12px] font-bold text-sub">
         {t(label)}
         {opts.required && <span className="text-danger"> *</span>}
       </span>
-      <input dir={opts.numeric ? 'ltr' : 'auto'} inputMode={opts.numeric ? 'decimal' : undefined} value={value} onChange={(e) => onChange(e.target.value)} className={input} />
+      <input
+        dir={opts.numeric ? 'ltr' : 'auto'}
+        inputMode={opts.numeric ? 'decimal' : undefined}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={input}
+      />
     </label>
   )
   const currencies = [...new Set([currency, ...Object.values(CURRENCIES)].filter(Boolean))]
   const peopleList = (people.data ?? [])
     .filter((p) => p.fullName?.trim() && p.fullName.trim() !== 'أنا')
     .sort((a, b) => (a.typeKey === 'person_employee' ? -1 : 0) - (b.typeKey === 'person_employee' ? -1 : 0))
-    .filter((p) => !search.trim() || p.fullName.includes(search.trim()) || String(p.categoryName ?? '').includes(search.trim()))
+    .filter(
+      (p) =>
+        !search.trim() || p.fullName.includes(search.trim()) || String(p.categoryName ?? '').includes(search.trim()),
+    )
   const finalPreviewName = salary ? name.trim() : name.trim() || (owner ?? '').trim()
 
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t(existing ? 'تعديل السند' : salaryOnly ? 'سند قبض راتب' : 'سند جديد')}</p>
+      <p className="text-[18px] font-extrabold text-title">
+        {t(existing ? 'تعديل السند' : salaryOnly ? 'سند قبض راتب' : 'سند جديد')}
+      </p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         {salaryOnly ? (
-          <p className="col-span-2 flex h-11 items-center justify-center rounded-inner border border-brand bg-brand-soft text-[13px] font-extrabold text-brand">{t('راتب')}</p>
+          <p className="col-span-2 flex h-11 items-center justify-center rounded-inner border border-brand bg-brand-soft text-[13px] font-extrabold text-brand">
+            {t('راتب')}
+          </p>
         ) : (
           <>
             <button type="button" onClick={() => setKind(KIND_SALARY)} className={choice(salary)}>
@@ -627,10 +788,18 @@ function ReceiptForm({
             </button>
           </>
         )}
-        <button type="button" onClick={() => setParties(PARTIES_EMPLOYER)} className={choice(parties === PARTIES_EMPLOYER)}>
+        <button
+          type="button"
+          onClick={() => setParties(PARTIES_EMPLOYER)}
+          className={choice(parties === PARTIES_EMPLOYER)}
+        >
           {t('صاحب العمل والموظف')}
         </button>
-        <button type="button" onClick={() => setParties(PARTIES_HANDOVER)} className={choice(parties === PARTIES_HANDOVER)}>
+        <button
+          type="button"
+          onClick={() => setParties(PARTIES_HANDOVER)}
+          className={choice(parties === PARTIES_HANDOVER)}
+        >
           {t('المسلّم والمستلم')}
         </button>
       </div>
@@ -638,8 +807,18 @@ function ReceiptForm({
       <div className="mt-4 grid grid-cols-2 gap-3">
         {/* الرقم التعريفي أو اسم المستخدم — واحد منهما (كالتطبيق). */}
         <div className="col-span-2 flex flex-col gap-2">
-          <FndOrNicknameField testId="salary-fnd" value={fnd} onChange={setFnd} fndLabel={signMode === SIGN_REMOTE ? "الرقم التعريفي (إلزامي للإرسال)" : "الرقم التعريفي (غير إلزامي)"} nickLabel="اسم المستخدم" />
-          <button type="button" onClick={() => setPicking(true)} className="h-10 self-start rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand">
+          <FndOrNicknameField
+            testId="salary-fnd"
+            value={fnd}
+            onChange={setFnd}
+            fndLabel={signMode === SIGN_REMOTE ? 'الرقم التعريفي (إلزامي للإرسال)' : 'الرقم التعريفي (غير إلزامي)'}
+            nickLabel="اسم المستخدم"
+          />
+          <button
+            type="button"
+            onClick={() => setPicking(true)}
+            className="h-10 self-start rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand"
+          >
             {t('من الأفراد')}
           </button>
         </div>
@@ -682,10 +861,15 @@ function ReceiptForm({
         ) : (
           field('البيان', description, setDescription, { wide: true, required: true })
         )}
-        {field('المبلغ المدفوع', v.paid, (x) => {
-          setPaidTouched(true)
-          setNum('paid', x)
-        }, { numeric: true, required: true })}
+        {field(
+          'المبلغ المدفوع',
+          v.paid,
+          (x) => {
+            setPaidTouched(true)
+            setNum('paid', x)
+          },
+          { numeric: true, required: true },
+        )}
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('العملة')}</span>
           <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={input}>
@@ -702,7 +886,13 @@ function ReceiptForm({
         </label>
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">{t('ملاحظات')}</span>
-          <textarea dir="auto" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${input} h-auto py-2.5`} />
+          <textarea
+            dir="auto"
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className={`${input} h-auto py-2.5`}
+          />
         </label>
         <p className="col-span-2 text-[12px] font-bold text-sub">{t('طريقة التوقيع')}</p>
         <button type="button" onClick={() => setSignMode(SIGN_HERE)} className={choice(signMode === SIGN_HERE)}>
@@ -711,14 +901,31 @@ function ReceiptForm({
         <button type="button" onClick={() => setSignMode(SIGN_REMOTE)} className={choice(signMode === SIGN_REMOTE)}>
           {t('إرسال للاعتماد والتوقيع')}
         </button>
-        <button type="button" onClick={() => setSignMode(SIGN_NONE)} className={cn(choice(signMode === SIGN_NONE), 'col-span-2')}>
+        <button
+          type="button"
+          onClick={() => setSignMode(SIGN_NONE)}
+          className={cn(choice(signMode === SIGN_NONE), 'col-span-2')}
+        >
           {t('بدون توقيع')}
         </button>
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-      <button type="button" disabled={busy} onClick={submit} className="mt-5 flex w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={submit}
+        className="mt-5 flex w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+      >
         {busy && <Loader2 className="size-4 animate-spin" />}
-        {t(signMode === SIGN_HERE ? 'توقيع المستلم وحفظ' : signMode === SIGN_NONE ? 'حفظ بدون توقيع' : 'إرسال للاعتماد والتوقيع')}
+        {t(
+          signMode === SIGN_HERE
+            ? 'توقيع المستلم وحفظ'
+            : signMode === SIGN_NONE
+              ? 'حفظ بدون توقيع'
+              : 'إرسال للاعتماد والتوقيع',
+        )}
       </button>
 
       <Confirm
@@ -742,7 +949,9 @@ function ReceiptForm({
           <SearchField value={search} onChange={setSearch} placeholder="ابحث بالاسم أو التصنيف" />
         </div>
         <div className="mt-2 flex max-h-80 flex-col gap-1 overflow-y-auto">
-          {peopleList.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>}
+          {peopleList.length === 0 && (
+            <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>
+          )}
           {peopleList.map((p) => {
             const id = String(p.details?.['الرقم التعريفي'] ?? '').trim()
             return (
@@ -790,7 +999,11 @@ function ReceiptPrint({ r, onClose }: { r: Receipt; onClose: () => void }) {
     : [['البيان', esc(r.description || '—')]]
   const strokes = decodeStrokes(r.signature)
   const sig = strokes
-    .map((st) => (st.length === 1 ? `<circle cx="${st[0][0]}" cy="${st[0][1]}" r="0.006" fill="#0F1F1C"/>` : `<polyline points="${st.map(([x, y]) => `${x},${y}`).join(' ')}" fill="none" stroke="#0F1F1C" stroke-width="0.012" stroke-linecap="round" stroke-linejoin="round"/>`))
+    .map((st) =>
+      st.length === 1
+        ? `<circle cx="${st[0][0]}" cy="${st[0][1]}" r="0.006" fill="#0F1F1C"/>`
+        : `<polyline points="${st.map(([x, y]) => `${x},${y}`).join(' ')}" fill="none" stroke="#0F1F1C" stroke-width="0.012" stroke-linecap="round" stroke-linejoin="round"/>`,
+    )
     .join('')
   const color = r.status === APPROVED ? '#178F7B' : r.status === REJECTED ? '#C4392E' : '#A6691A'
   const html = `<!DOCTYPE html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><title>${esc(t('سند قبض'))} ${receiptNo(r)}</title>
@@ -807,7 +1020,9 @@ td:last-child{text-align:end;font-weight:700}.box{margin-top:14px;font-size:12px
 .sign svg{width:120px;height:120px;border:1px solid #E4EAE8;border-radius:8px}.foot{margin-top:24px;font-size:9px;color:#8C9A97;display:flex;justify-content:space-between}</style></head>
 <body><div class="top"><div><h1>${esc(t(isSalary(r) ? 'سند قبض راتب' : 'سند قبض'))}</h1><div class="sub">${isSalary(r) ? 'SALARY RECEIPT' : 'PAYMENT RECEIPT'}</div></div><span class="pill">${esc(t(r.status))}</span></div>
 <div class="meta"><div class="cell"><span>${esc(t('رقم السند'))}</span><b>${receiptNo(r)}</b></div><div class="cell"><span>${esc(t('التاريخ'))}</span><b>${esc(r.receipt_date)}</b></div>${
-    isSalary(r) ? `<div class="cell"><span>${esc(t('الشهر'))}</span><b>${esc(periodLabel(r, t))}</b></div>` : '<div></div>'
+    isSalary(r)
+      ? `<div class="cell"><span>${esc(t('الشهر'))}</span><b>${esc(periodLabel(r, t))}</b></div>`
+      : '<div></div>'
   }
 <div class="cell"><span>${esc(t(payerLabel(r)))}</span><b>${esc(r.owner_name || '—')}</b></div><div class="cell"><span>${esc(t(payeeLabel(r)))}</span><b>${esc(r.employee_name || '—')}</b>${r.employee_fnd ? `<span dir="ltr">${esc(r.employee_fnd)}</span>` : ''}</div></div>
 <div class="paid"><span>${esc(t('المبلغ المدفوع'))}</span><b>${money(r.paid)}</b></div>
@@ -822,7 +1037,12 @@ ${r.status === REJECTED && r.reject_reason.trim() ? `<div class="box"><span styl
   return (
     <div className="fixed inset-0 z-[70] flex flex-col bg-page" role="dialog" aria-modal="true">
       <div className="flex items-center gap-3 border-b border-line bg-white px-4 py-3">
-        <button type="button" onClick={onClose} className="grid size-10 place-items-center rounded-full bg-surface" aria-label={t('إغلاق')}>
+        <button
+          type="button"
+          onClick={onClose}
+          className="grid size-10 place-items-center rounded-full bg-surface"
+          aria-label={t('إغلاق')}
+        >
           <X className="size-5" />
         </button>
         <p className="flex-1 text-[15px] font-extrabold text-title">{titleOf(r, t)}</p>
@@ -845,4 +1065,5 @@ ${r.status === REJECTED && r.reject_reason.trim() ? `<div class="box"><span styl
 }
 
 // للاستعمال في صفحات أخرى (رابط سجل الرواتب لموظف).
-export const salaryLink = (fnd: string, name: string) => `/salary?${new URLSearchParams({ ...(fnd ? { fnd } : {}), ...(name ? { name } : {}) }).toString()}`
+export const salaryLink = (fnd: string, name: string) =>
+  `/salary?${new URLSearchParams({ ...(fnd ? { fnd } : {}), ...(name ? { name } : {}) }).toString()}`

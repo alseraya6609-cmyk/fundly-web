@@ -5,9 +5,28 @@ import { useI18n } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { useInbox, useStore } from '@/lib/data'
 import { useCalendar } from '@/lib/calendar'
-import { askPermission, dueReminders, freshInbox, inboxNotice, notifyPermission, planReminders, reminderSettings, showNotice } from '@/lib/notify'
+import {
+  askPermission,
+  dueReminders,
+  freshInbox,
+  inboxNotice,
+  notifyPermission,
+  planReminders,
+  reminderSettings,
+  showNotice,
+} from '@/lib/notify'
 import { registerWebPush, setPushLanguage, webPushConfigured, type PushState } from '@/lib/webPush'
-import { ALARM_EVENT, DEFAULT_TONE, TONES, alarmSettings, playAlarm, ringing, saveAlarmSettings, stopAlarm, type AlarmSettings } from '@/lib/alarm'
+import {
+  ALARM_EVENT,
+  DEFAULT_TONE,
+  TONES,
+  alarmSettings,
+  playAlarm,
+  ringing,
+  saveAlarmSettings,
+  stopAlarm,
+  type AlarmSettings,
+} from '@/lib/alarm'
 import { planAlarms, useAlarms } from '@/lib/alarms'
 
 /*
@@ -98,7 +117,10 @@ function AlarmBar() {
   }, [])
   if (!title) return null
   return (
-    <div role="alert" className="fixed inset-x-3 bottom-20 z-[65] mx-auto flex max-w-md items-center gap-3 rounded-card bg-brand-deep px-4 py-3 text-white shadow-2xl md:bottom-6">
+    <div
+      role="alert"
+      className="fixed inset-x-3 bottom-20 z-[65] mx-auto flex max-w-md items-center gap-3 rounded-card bg-brand-deep px-4 py-3 text-white shadow-2xl md:bottom-6"
+    >
       <AlarmClock className="size-6 shrink-0 animate-pulse text-gold-light" />
       <div className="min-w-0 flex-1">
         <p className="text-[11.5px] font-bold text-white/70">{t('منبّه المتابعة والتخطيط')}</p>
@@ -106,7 +128,11 @@ function AlarmBar() {
           {title}
         </p>
       </div>
-      <button type="button" onClick={stopAlarm} className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner bg-white px-3 text-[13px] font-extrabold text-brand-deep hover:bg-brand-soft">
+      <button
+        type="button"
+        onClick={stopAlarm}
+        className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner bg-white px-3 text-[13px] font-extrabold text-brand-deep hover:bg-brand-soft"
+      >
         <Square className="size-3.5 fill-current" />
         {t('إيقاف')}
       </button>
@@ -207,8 +233,14 @@ export function AlarmSettingsBox() {
         <Play className="size-4" />
         {t('تجربة الرنة')}
       </button>
-      {blocked && <p className="mt-1 text-[11.5px] font-bold text-danger">{t('المتصفح منع تشغيل الصوت — اضغط في الصفحة ثم جرّب مرة أخرى.')}</p>}
-      <p className="mt-2 text-[11px] text-muted">{t('الرنة تعمل والموقع مفتوح في هذا المتصفح، والتطبيق يرنّ وهو مغلق.')}</p>
+      {blocked && (
+        <p className="mt-1 text-[11.5px] font-bold text-danger">
+          {t('المتصفح منع تشغيل الصوت — اضغط في الصفحة ثم جرّب مرة أخرى.')}
+        </p>
+      )}
+      <p className="mt-2 text-[11px] text-muted">
+        {t('الرنة تعمل والموقع مفتوح في هذا المتصفح، والتطبيق يرنّ وهو مغلق.')}
+      </p>
     </div>
   )
 }
@@ -257,8 +289,12 @@ export function NotificationsCard() {
               : 'تصلك الطلبات الجديدة والتذكيرات والموقع مفتوح، والتطبيق ينبّهك وهو مغلق.',
           )}
         </p>
-        {!settings.enabled && <p className="mt-1 font-bold text-gold-dark">{t('تذكيرات المواعيد موقوفة من إعدادات التطبيق.')}</p>}
-        {push === 'error' && <p className="mt-1 font-bold text-danger">{t('تعذّر تفعيل الإشعارات والموقع مغلق — حاول لاحقًا.')}</p>}
+        {!settings.enabled && (
+          <p className="mt-1 font-bold text-gold-dark">{t('تذكيرات المواعيد موقوفة من إعدادات التطبيق.')}</p>
+        )}
+        {push === 'error' && (
+          <p className="mt-1 font-bold text-danger">{t('تعذّر تفعيل الإشعارات والموقع مغلق — حاول لاحقًا.')}</p>
+        )}
         <AlarmSettingsBox />
         {permission === 'default' && (
           <button

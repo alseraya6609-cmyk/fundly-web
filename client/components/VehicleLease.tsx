@@ -6,8 +6,28 @@ import { useI18n } from '@/lib/i18n'
 import { useCurrency, type Asset, type UnitContract, type UnitPayment } from '@/lib/data'
 import { usePageContracts, usePageEntries, usePagePayments } from '@/lib/delegatedAssets'
 import { contractClosed, contractEnded, isLeaseContract } from '@/lib/leaseActions'
-import { END_TIME_KEY, K, START_TIME_KEY, decodeLease, emptyLease, encodeLease, parseDay, pretty, type Row } from '@/lib/lease'
-import { EQ, EQUIP_RENT_BASES, VEHICLE_LAND, VEHICLE_MARINE, VEHICLE_UNIT_KEY, equipContractExtra, equipRatePer, saveLegacyVehicleContract, splitLogs } from '@/lib/vehicleWrite'
+import {
+  END_TIME_KEY,
+  K,
+  START_TIME_KEY,
+  decodeLease,
+  emptyLease,
+  encodeLease,
+  parseDay,
+  pretty,
+  type Row,
+} from '@/lib/lease'
+import {
+  EQ,
+  EQUIP_RENT_BASES,
+  VEHICLE_LAND,
+  VEHICLE_MARINE,
+  VEHICLE_UNIT_KEY,
+  equipContractExtra,
+  equipRatePer,
+  saveLegacyVehicleContract,
+  splitLogs,
+} from '@/lib/vehicleWrite'
 import { errorText } from '@/lib/supabase'
 import { usePeopleAll } from '@/lib/data'
 import { Sheet } from './ui'
@@ -40,7 +60,8 @@ export function vehicleContracts(all: UnitContract[], assetId: string) {
 }
 
 /** _equipContract: العقد الجاري (غير المنتهي). */
-export const currentVehicleContract = (all: UnitContract[], assetId: string) => vehicleContracts(all, assetId).find((c) => c.status !== 'expired') ?? null
+export const currentVehicleContract = (all: UnitContract[], assetId: string) =>
+  vehicleContracts(all, assetId).find((c) => c.status !== 'expired') ?? null
 
 /** _vehicleLeaseFields: بيانات المركبة في العقد. */
 export function vehicleLeaseMode(asset: Asset, template?: string): VehicleMode {
@@ -56,7 +77,12 @@ export function vehicleLeaseMode(asset: Asset, template?: string): VehicleMode {
     ['الموديل', m(EQ.model)],
     marine ? ['رقم التسجيل البحري', m(EQ.registration)] : ['رقم اللوحة', m(EQ.plate)],
     [marine ? 'رقم الهيكل (HIN)' : 'رقم الشاصي', String(asset.serial_number ?? '')],
-    ...(marine ? ([['المرسى / الميناء', m(EQ.marina)], ['السعة', m(EQ.capacity)]] as [string, string][]) : []),
+    ...(marine
+      ? ([
+          ['المرسى / الميناء', m(EQ.marina)],
+          ['السعة', m(EQ.capacity)],
+        ] as [string, string][])
+      : []),
     ['تاريخ انتهاء الملكية', m(EQ.ownershipEnd)],
     ['تاريخ انتهاء التأمين', m(EQ.insuranceEnd)],
   ]
@@ -87,7 +113,9 @@ export function vehicleRenewal(c: UnitContract): Renewal {
   const oldStart = parseDay(c.start_date)
   const oldEnd = parseDay(c.end_date)
   const now = new Date()
-  const from = oldEnd ? new Date(oldEnd.getFullYear(), oldEnd.getMonth(), oldEnd.getDate() + 1) : new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const from = oldEnd
+    ? new Date(oldEnd.getFullYear(), oldEnd.getMonth(), oldEnd.getDate() + 1)
+    : new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const span = oldStart && oldEnd ? Math.round((oldEnd.getTime() - oldStart.getTime()) / 86400000) : 0
   const end = new Date(from.getFullYear(), from.getMonth(), from.getDate() + span)
   // العقد القديم: يُبدأ العقد الجديد باسم المستأجر وجواله فقط.
@@ -97,10 +125,17 @@ export function vehicleRenewal(c: UnitContract): Renewal {
     seed.tenant['رقم الجوال'] = c.tenant_phone ?? ''
     return { notes: encodeLease(seed), start: from, end, oldNo: '', expireId: c.id }
   }
-  return { notes: c.notes, start: from, end, oldNo: (decodeLease(c.notes).contract['رقم العقد الجديد'] ?? '').trim(), expireId: c.id }
+  return {
+    notes: c.notes,
+    start: from,
+    end,
+    oldNo: (decodeLease(c.notes).contract['رقم العقد الجديد'] ?? '').trim(),
+    expireId: c.id,
+  }
 }
 
-const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const isoOf = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export function VehicleLeaseBox({
   asset,
@@ -140,11 +175,20 @@ export function VehicleLeaseBox({
     window.setTimeout(() => setNotice(''), 4000)
   }
   // _hasBlockingMaintenance
-  const blocked = (entries.data ?? []).some((e) => e.asset_id === asset.id && e.kind === 'maintenance' && String(e.data['حالة الصيانة'] ?? '') === 'تحت الصيانة' && String(e.data['أثر الصيانة على الإيجار'] ?? '') === 'تمنع التأجير')
+  const blocked = (entries.data ?? []).some(
+    (e) =>
+      e.asset_id === asset.id &&
+      e.kind === 'maintenance' &&
+      String(e.data['حالة الصيانة'] ?? '') === 'تحت الصيانة' &&
+      String(e.data['أثر الصيانة على الإيجار'] ?? '') === 'تمنع التأجير',
+  )
   const blockedMessage = 'المركبة تحت صيانة تمنع التأجير — سجّل «انتهاء الصيانة» من قسم الصيانة أولًا.'
-  const refresh = () => Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+  const refresh = () =>
+    Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
   const meta = splitLogs(asset.logs_json).meta
-  const operator = [meta[OPERATOR_KEYS.name] ?? '', meta[OPERATOR_KEYS.nationality] ?? ''].filter((v) => v.trim()).join(' · ')
+  const operator = [meta[OPERATOR_KEYS.name] ?? '', meta[OPERATOR_KEYS.nationality] ?? '']
+    .filter((v) => v.trim())
+    .join(' · ')
 
   const heading = (
     <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
@@ -157,13 +201,25 @@ export function VehicleLeaseBox({
     return (
       <div className="mt-5">
         {heading}
-        {error && <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+        {error && (
+          <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        )}
         <div className="flex items-center gap-2 rounded-inner bg-surface px-3 py-3">
           <p className="flex-1 text-[12.5px] text-sub">
-            {t(all.length ? 'المركبة شاغرة — آخر عقد منتهٍ. اضغط + لبدء عملية التأجير وإنشاء عقد.' : 'المركبة غير مؤجرة — اضغط + لبدء عملية التأجير وإنشاء عقد.')}
+            {t(
+              all.length
+                ? 'المركبة شاغرة — آخر عقد منتهٍ. اضغط + لبدء عملية التأجير وإنشاء عقد.'
+                : 'المركبة غير مؤجرة — اضغط + لبدء عملية التأجير وإنشاء عقد.',
+            )}
           </p>
           {editable && canAdd && (
-            <button type="button" aria-label={t('عقد تأجير المركبة')} title={t('عقد تأجير المركبة')} onClick={() => (blocked ? setError(blockedMessage) : (setError(''), onLease()))} className="grid size-9 place-items-center rounded-full bg-brand text-white">
+            <button
+              type="button"
+              aria-label={t('عقد تأجير المركبة')}
+              title={t('عقد تأجير المركبة')}
+              onClick={() => (blocked ? setError(blockedMessage) : (setError(''), onLease()))}
+              className="grid size-9 place-items-center rounded-full bg-brand text-white"
+            >
               <Plus className="size-5" />
             </button>
           )}
@@ -176,32 +232,71 @@ export function VehicleLeaseBox({
   const closed = contractClosed(contract)
   const ended = contractEnded(contract)
   const endedByDate = ended && !closed
-  const statusLabel = contract.status === 'cancelled' ? 'ملغي' : closed ? 'منتهي' : contract.status === 'pending' ? 'مسودة' : endedByDate ? 'منتهي' : 'نشط'
-  const statusClass = contract.status === 'pending' ? 'bg-gold/15 text-gold-dark' : endedByDate ? 'bg-danger-soft text-danger' : closed ? 'bg-surface text-sub' : 'bg-brand-soft text-brand'
+  const statusLabel =
+    contract.status === 'cancelled'
+      ? 'ملغي'
+      : closed
+        ? 'منتهي'
+        : contract.status === 'pending'
+          ? 'مسودة'
+          : endedByDate
+            ? 'منتهي'
+            : 'نشط'
+  const statusClass =
+    contract.status === 'pending'
+      ? 'bg-gold/15 text-gold-dark'
+      : endedByDate
+        ? 'bg-danger-soft text-danger'
+        : closed
+          ? 'bg-surface text-sub'
+          : 'bg-brand-soft text-brand'
   // بعد انتهاء المدة «تجديد العقد» مكان التمديد (ممنوع مع صيانة تمنع التأجير).
   const pastEnd = !!contract.end_date && contract.end_date.slice(0, 10) < isoOf(new Date())
 
   return (
     <div className="mt-5">
       {heading}
-      {notice && <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{t(notice)}</p>}
-      {error && <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {notice && (
+        <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{t(notice)}</p>
+      )}
+      {error && (
+        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <div className="flex items-center gap-2">
         <span className={cn('rounded-full px-3 py-1 text-[12px] font-extrabold', statusClass)}>{t(statusLabel)}</span>
         <span className="flex-1" />
         {lease ? (
           <>
-            <button type="button" onClick={() => leasePrint.open({ lease: decodeLease(contract.notes), title: `${t('عقد تأجير')} ${t(meta[EQ.vehicleClass] || VEHICLE_LAND)}`, assetMeta: meta, assetId: contract.asset_id })} className="rounded-inner border border-brand px-3 py-2 text-[12px] font-extrabold text-brand">
+            <button
+              type="button"
+              onClick={() =>
+                leasePrint.open({
+                  lease: decodeLease(contract.notes),
+                  title: `${t('عقد تأجير')} ${t(meta[EQ.vehicleClass] || VEHICLE_LAND)}`,
+                  assetMeta: meta,
+                  assetId: contract.asset_id,
+                })
+              }
+              className="rounded-inner border border-brand px-3 py-2 text-[12px] font-extrabold text-brand"
+            >
               {t('طباعة العقد')}
             </button>
-            <button type="button" onClick={() => onLease(contract)} className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white">
+            <button
+              type="button"
+              onClick={() => onLease(contract)}
+              className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
+            >
               <Maximize2 className="size-4" />
               {t('العقد كامل')}
             </button>
           </>
         ) : (
           editable && (
-            <button type="button" onClick={() => setLegacy(true)} className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white">
+            <button
+              type="button"
+              onClick={() => setLegacy(true)}
+              className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
+            >
               <Maximize2 className="size-4" />
               {t('تعديل عقد التأجير')}
             </button>
@@ -212,7 +307,11 @@ export function VehicleLeaseBox({
 
       <div className="mt-3 rounded-inner border border-line p-3">
         <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
-        {endedByDate && <p className="mb-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">{t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح المركبة شاغرة، أو تجديده.')}</p>}
+        {endedByDate && (
+          <p className="mb-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
+            {t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح المركبة شاغرة، أو تجديده.')}
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-2">
           {[
             ['بداية العقد', contract.start_date ? pretty(contract.start_date) : '—'],
@@ -225,7 +324,10 @@ export function VehicleLeaseBox({
                   const extra = equipContractExtra(contract.notes)
                   const rate = parseFloat(extra.rate ?? '') || 0
                   const basis = extra.basis ?? contract.payment_cycle
-                  return ['المبلغ المتفق عليه', rate > 0 ? `${money(rate, t(currency))} / ${t(equipRatePer(basis))}` : t(basis)]
+                  return [
+                    'المبلغ المتفق عليه',
+                    rate > 0 ? `${money(rate, t(currency))} / ${t(equipRatePer(basis))}` : t(basis),
+                  ]
                 })(),
             // عقد بالساعات أو يومي: إيجار الساعة / اليوم من قيمة العقد ومدته.
             ...(() => {
@@ -244,7 +346,13 @@ export function VehicleLeaseBox({
         {editable && (
           <div className="mt-3 grid grid-cols-2 gap-2">
             {pastEnd ? (
-              <ActionTile icon={RefreshCw} label="تجديد العقد" onClick={() => (blocked ? setError(blockedMessage) : (setError(''), onRenew(contract, vehicleRenewal(contract))))} />
+              <ActionTile
+                icon={RefreshCw}
+                label="تجديد العقد"
+                onClick={() =>
+                  blocked ? setError(blockedMessage) : (setError(''), onRenew(contract, vehicleRenewal(contract)))
+                }
+              />
             ) : (
               <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
             )}
@@ -253,12 +361,21 @@ export function VehicleLeaseBox({
         )}
       </div>
 
-      <DuesBox payments={payments} editable={editable} open={contract.status !== 'cancelled'} canAdd={canAdd} onPay={setPaying} onEdit={(p) => setEditingPay({ existing: p })} />
+      <DuesBox
+        payments={payments}
+        editable={editable}
+        open={contract.status !== 'cancelled'}
+        canAdd={canAdd}
+        onPay={setPaying}
+        onEdit={(p) => setEditingPay({ existing: p })}
+      />
       <div className="mt-2 grid grid-cols-2 gap-2">
-        {([
-          [true, 'سند قبض', ReceiptText],
-          [false, 'مطالبة مالية', FileSpreadsheet],
-        ] as const).map(([receipt, label, Icon]) => (
+        {(
+          [
+            [true, 'سند قبض', ReceiptText],
+            [false, 'مطالبة مالية', FileSpreadsheet],
+          ] as const
+        ).map(([receipt, label, Icon]) => (
           <ActionTile
             key={label}
             icon={Icon}
@@ -276,7 +393,9 @@ export function VehicleLeaseBox({
 
       {operator && (
         <div className="mt-3 rounded-inner bg-surface px-3 py-2">
-          <p className="text-[11px] font-bold text-muted">{t(meta[EQ.vehicleClass] === VEHICLE_MARINE ? 'القبطان والرخصة البحرية' : 'السائق / المشغّل')}</p>
+          <p className="text-[11px] font-bold text-muted">
+            {t(meta[EQ.vehicleClass] === VEHICLE_MARINE ? 'القبطان والرخصة البحرية' : 'السائق / المشغّل')}
+          </p>
           <p dir="auto" className="text-[13px] font-extrabold text-title">
             {operator}
           </p>
@@ -351,7 +470,19 @@ const legacyInput =
   'h-11 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
 
 /** _openLegacyEquipContractForm: تعديل عقد المركبة القديم بنموذجه المختصر. */
-function LegacyVehicleForm({ asset, contract, hasPayments, onClose, onDone }: { asset: Asset; contract: UnitContract; hasPayments: boolean; onClose: () => void; onDone: () => void }) {
+function LegacyVehicleForm({
+  asset,
+  contract,
+  hasPayments,
+  onClose,
+  onDone,
+}: {
+  asset: Asset
+  contract: UnitContract
+  hasPayments: boolean
+  onClose: () => void
+  onDone: () => void
+}) {
   const { t } = useI18n()
   const currency = useCurrency()
   const people = usePeopleAll()
@@ -428,7 +559,13 @@ function LegacyVehicleForm({ asset, contract, hasPayments, onClose, onDone }: { 
         </select>
         <label className="flex flex-col gap-1">
           {label('رقم الهاتف (اختياري)')}
-          <input dir="ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={legacyInput} />
+          <input
+            dir="ltr"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className={legacyInput}
+          />
         </label>
         <div className="grid grid-cols-2 gap-2.5">
           <label className="flex flex-col gap-1">
@@ -454,11 +591,23 @@ function LegacyVehicleForm({ asset, contract, hasPayments, onClose, onDone }: { 
           <span className="text-[12px] font-bold text-sub">
             {t('المبلغ المتفق عليه لكل')} {t(per)}
           </span>
-          <input dir="ltr" inputMode="decimal" value={rate} placeholder={t(currency)} onChange={(e) => setRate(e.target.value)} className={legacyInput} />
+          <input
+            dir="ltr"
+            inputMode="decimal"
+            value={rate}
+            placeholder={t(currency)}
+            onChange={(e) => setRate(e.target.value)}
+            className={legacyInput}
+          />
         </label>
         {basis === 'شهري' && !hasPayments && (
           <label className="flex items-center gap-2 text-[12.5px] font-bold text-ink">
-            <input type="checkbox" checked={autoPay} onChange={(e) => setAutoPay(e.target.checked)} className="size-4 accent-brand" />
+            <input
+              type="checkbox"
+              checked={autoPay}
+              onChange={(e) => setAutoPay(e.target.checked)}
+              className="size-4 accent-brand"
+            />
             {t('توليد الدفعات الشهرية تلقائيًا من بداية العقد إلى نهايته')}
           </label>
         )}
@@ -467,8 +616,15 @@ function LegacyVehicleForm({ asset, contract, hasPayments, onClose, onDone }: { 
           <input dir="auto" value={note} onChange={(e) => setNote(e.target.value)} className={legacyInput} />
         </label>
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
-      <button type="button" disabled={busy || !start} onClick={save} className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50">
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
+      <button
+        type="button"
+        disabled={busy || !start}
+        onClick={save}
+        className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
+      >
         {t(busy ? 'جارٍ الحفظ…' : 'حفظ العقد')}
       </button>
     </Sheet>
@@ -498,6 +654,7 @@ function unitRent(contract: UnitContract): [string, number] | null {
   }
   const a = clock(String(data.contract[START_TIME_KEY] ?? ''))
   const b = clock(String(data.contract[END_TIME_KEY] ?? ''))
-  const hours = (end.getTime() + (b[0] * 60 + b[1]) * 60_000 - (start.getTime() + (a[0] * 60 + a[1]) * 60_000)) / 3_600_000
+  const hours =
+    (end.getTime() + (b[0] * 60 + b[1]) * 60_000 - (start.getTime() + (a[0] * 60 + a[1]) * 60_000)) / 3_600_000
   return hours > 0 ? ['إيجار الساعة', value / hours] : null
 }

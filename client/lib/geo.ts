@@ -31,7 +31,9 @@ export function currentLocation(): Promise<GeoResult> {
 
 /** «استخدام موقعي الحالي» في نموذج الفرد: رابط بحث خرائط جوجل بالإحداثيات. */
 export const mapsSearchUrl = (query: string) =>
-  query.trim() ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query.trim())}` : 'https://www.google.com/maps'
+  query.trim()
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query.trim())}`
+    : 'https://www.google.com/maps'
 
 export const coordsMapsUrl = (coords: string) => `https://www.google.com/maps/search/?api=1&query=${coords}`
 

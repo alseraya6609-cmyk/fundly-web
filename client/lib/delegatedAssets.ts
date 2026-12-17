@@ -1,7 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useSession } from './session'
-import { TRASH, useAssetEntries, useAssets, useUnitContracts, useUnitPayments, type Asset, type AssetEntry, type UnitContract, type UnitPayment } from './data'
+import {
+  TRASH,
+  useAssetEntries,
+  useAssets,
+  useUnitContracts,
+  useUnitPayments,
+  type Asset,
+  type AssetEntry,
+  type UnitContract,
+  type UnitPayment,
+} from './data'
 
 /*
   ما فوّضني أصحابه بإدارته (delegated_assets.dart + fetchDelegatedAssets):
@@ -27,12 +37,23 @@ export type DelegatedAsset = {
 }
 
 /** أقسام صفحة العقار التي يُفوَّض عليها وحدها (DelegationTargets.propertySections). */
-export const PROPERTY_SECTIONS = ['الوحدات', 'الحركات المالية', 'المتابعة والتخطيط', 'الصيانة', 'المستندات', 'الأفراد والجهات', 'المرافق العامة', 'إدارة الشيكات']
+export const PROPERTY_SECTIONS = [
+  'الوحدات',
+  'الحركات المالية',
+  'المتابعة والتخطيط',
+  'الصيانة',
+  'المستندات',
+  'الأفراد والجهات',
+  'المرافق العامة',
+  'إدارة الشيكات',
+]
 
 /** مفوَّض على أقسام فقط (لا العقار كاملًا ولا وحدات بعينها). */
-export const sectionsOnly = (d: DelegatedAsset | null) => !!d && !d.wholeAsset && !d.unitRefs.length && !!d.sections?.length
+export const sectionsOnly = (d: DelegatedAsset | null) =>
+  !!d && !d.wholeAsset && !d.unitRefs.length && !!d.sections?.length
 /** هل القسم ضمن التفويض؟ (بلا تفويض أو على العقار كاملًا: نعم). */
-export const allowsSection = (d: DelegatedAsset | null, label: string) => !sectionsOnly(d) || !!d!.sections!.includes(label)
+export const allowsSection = (d: DelegatedAsset | null, label: string) =>
+  !sectionsOnly(d) || !!d!.sections!.includes(label)
 /** fundly_entry_sections: أقسام كل نوع من سجلات العقار. */
 export const ENTRY_SECTIONS: Record<string, string[]> = {
   maintenance: ['الصيانة'],
@@ -42,13 +63,15 @@ export const ENTRY_SECTIONS: Record<string, string[]> = {
   revenue: ['الحركات المالية'],
   contract: ['الحركات المالية', 'الوحدات'],
 }
-export const allowsEntryKind = (d: DelegatedAsset | null, kind: string) => !sectionsOnly(d) || (ENTRY_SECTIONS[kind] ?? []).some((s) => d!.sections!.includes(s))
+export const allowsEntryKind = (d: DelegatedAsset | null, kind: string) =>
+  !sectionsOnly(d) || (ENTRY_SECTIONS[kind] ?? []).some((s) => d!.sections!.includes(s))
 
 export const DELEGATED_LABEL = 'مفوَّض أنا بإدارته'
 
 let registry: Record<string, DelegatedAsset> = {}
 
-export const delegatedOf = (assetId: string | null | undefined): DelegatedAsset | null => (assetId ? (registry[assetId] ?? null) : null)
+export const delegatedOf = (assetId: string | null | undefined): DelegatedAsset | null =>
+  assetId ? (registry[assetId] ?? null) : null
 export const isDelegated = (assetId: string | null | undefined) => !!delegatedOf(assetId)
 /** مفوَّض على وحدات بعينها: لا يقرأ العقار ولا يعدّله إلا عبر دوال الخادم. */
 export const isUnitScoped = (assetId: string | null | undefined) => {
@@ -60,9 +83,11 @@ export const ownerOf = (d: DelegatedAsset) => d.ownerName.trim() || d.ownerFnd
 export const canAdd = (d: DelegatedAsset | null) => !d || d.permissions.includes('إضافة السجلات')
 export const canEdit = (d: DelegatedAsset | null) => !d || d.permissions.includes('تعديل السجلات')
 export const canDelete = (d: DelegatedAsset | null) => !d || d.permissions.includes('حذف السجلات')
-export const canPay = (d: DelegatedAsset | null) => !d || d.permissions.some((p) => ['إضافة السجلات', 'تعديل السجلات', 'تنفيذ المدفوعات والتحويلات'].includes(p))
+export const canPay = (d: DelegatedAsset | null) =>
+  !d || d.permissions.some((p) => ['إضافة السجلات', 'تعديل السجلات', 'تنفيذ المدفوعات والتحويلات'].includes(p))
 /** الكتابة في الأصل نفسه (الوحدات وبياناتها): إضافة أو تعديل. */
-export const canWrite = (d: DelegatedAsset | null) => !d || d.permissions.some((p) => ['إضافة السجلات', 'تعديل السجلات'].includes(p))
+export const canWrite = (d: DelegatedAsset | null) =>
+  !d || d.permissions.some((p) => ['إضافة السجلات', 'تعديل السجلات'].includes(p))
 export const plainPermissions = (d: DelegatedAsset) => d.permissions.filter((p) => !p.startsWith('@'))
 
 /** allowsUnit */
@@ -72,7 +97,11 @@ export function allowsUnit(d: DelegatedAsset | null, unit: { number: string; nam
   if (d.sections?.some((s) => ['الوحدات', 'الحركات المالية', 'إدارة الشيكات'].includes(s))) return true
   const n = unit.number.trim()
   const m = unit.name.trim()
-  return (!!n && d.unitRefs.includes(n)) || (!!m && d.unitRefs.includes(m)) || (unit.index !== undefined && unit.index >= 0 && d.unitRefs.includes(String(unit.index)))
+  return (
+    (!!n && d.unitRefs.includes(n)) ||
+    (!!m && d.unitRefs.includes(m)) ||
+    (unit.index !== undefined && unit.index >= 0 && d.unitRefs.includes(String(unit.index)))
+  )
 }
 
 /** DelegatedAssets.replaceFromRows */
@@ -99,7 +128,8 @@ export function replaceFromRows(rows: unknown[]): Record<string, DelegatedAsset>
     cur.ownerFnd = String(r['owner_fnd'] ?? '')
     const did = String(r['delegation_id'] ?? '').trim()
     if (did && !cur.delegationIds.includes(did)) cur.delegationIds.push(did)
-    if (Array.isArray(r['permissions'])) for (const p of r['permissions']) if (!cur.permissions.includes(String(p))) cur.permissions.push(String(p))
+    if (Array.isArray(r['permissions']))
+      for (const p of r['permissions']) if (!cur.permissions.includes(String(p))) cur.permissions.push(String(p))
     const ref = r['unit_ref'] === null || r['unit_ref'] === undefined ? '' : String(r['unit_ref']).trim()
     if (!ref) cur.wholeAsset = true
     // قسم داخل العقار: «§الصيانة».
@@ -118,7 +148,9 @@ async function delegatedRows(): Promise<Asset[]> {
   return (Array.isArray(data) ? (data as Asset[]) : []).filter((a) => a.status !== TRASH)
 }
 
-export async function fetchDelegatedAssets(myId: string): Promise<{ byId: Record<string, DelegatedAsset>; assets: Asset[] }> {
+export async function fetchDelegatedAssets(
+  myId: string,
+): Promise<{ byId: Record<string, DelegatedAsset>; assets: Asset[] }> {
   const { data, error } = await supabase.rpc('fundly_my_delegated_assets')
   // قبل تشغيل ترحيل التفويض في الخادم: لا عناصر مفوَّضة.
   if (error) {
@@ -176,7 +208,11 @@ function useDelegatedContracts() {
     enabled: ids.length > 0,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('property_unit_contracts').select('*').in('asset_id', ids).order('created_at', { ascending: false })
+      const { data, error } = await supabase
+        .from('property_unit_contracts')
+        .select('*')
+        .in('asset_id', ids)
+        .order('created_at', { ascending: false })
       if (error) throw error
       return (data ?? []) as UnitContract[]
     },
@@ -191,7 +227,11 @@ function useDelegatedPayments() {
     enabled: ids.length > 0,
     staleTime: 60_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('property_unit_payments').select('*').in('contract_id', ids).order('due_date', { ascending: true })
+      const { data, error } = await supabase
+        .from('property_unit_payments')
+        .select('*')
+        .in('contract_id', ids)
+        .order('due_date', { ascending: true })
       if (error) throw error
       return (data ?? []) as UnitPayment[]
     },

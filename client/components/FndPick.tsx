@@ -122,9 +122,15 @@ export function FndPickSheet({
           nickLabel="اسم المستخدم"
         />
       </div>
-      {error && <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <div className="mt-4 flex gap-2">
-        <button type="button" onClick={onClose} className="h-11 flex-1 rounded-field border border-line text-[13px] font-extrabold text-sub">
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-11 flex-1 rounded-field border border-line text-[13px] font-extrabold text-sub"
+        >
           {t('إلغاء')}
         </button>
         <button
@@ -142,7 +148,13 @@ export function FndPickSheet({
 }
 
 /** زر «@» بجانب خانة الرقم التعريفي: البحث بالاسم المختصر، ثم يُكتب رقم صاحبه. */
-export function NicknameButton({ onPick, className }: { onPick: (fnd: string, name: string) => void; className?: string }) {
+export function NicknameButton({
+  onPick,
+  className,
+}: {
+  onPick: (fnd: string, name: string) => void
+  className?: string
+}) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
   return (
@@ -153,7 +165,10 @@ export function NicknameButton({ onPick, className }: { onPick: (fnd: string, na
         aria-label={t('البحث بالاسم المختصر')}
         data-testid="nickname-button"
         onClick={() => setOpen(true)}
-        className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-field border border-brand text-brand hover:bg-brand-soft', className)}
+        className={cn(
+          'flex h-12 w-12 shrink-0 items-center justify-center rounded-field border border-brand text-brand hover:bg-brand-soft',
+          className,
+        )}
       >
         <AtSign className="size-5" />
       </button>
@@ -253,23 +268,44 @@ export function FndOrNicknameField({
         </label>
       </div>
       {r.looking && <p className="text-[11.5px] text-muted">{t('جارٍ البحث...')}</p>}
-      {!r.looking && isSelf && <p className="text-[11.5px] font-bold text-gold-dark">{t(usingNick ? 'هذا اسمك أنت — اكتب اسم الطرف الآخر' : 'هذا رقمك التعريفي — اكتب رقم الشخص الآخر')}</p>}
+      {!r.looking && isSelf && (
+        <p className="text-[11.5px] font-bold text-gold-dark">
+          {t(usingNick ? 'هذا اسمك أنت — اكتب اسم الطرف الآخر' : 'هذا رقمك التعريفي — اكتب رقم الشخص الآخر')}
+        </p>
+      )}
       {!r.looking && valid && !isSelf && r.found && (
-        <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-brand-mid" data-testid={`${testId}-found`}>
+        <p
+          className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-brand-mid"
+          data-testid={`${testId}-found`}
+        >
           <BadgeCheck className="size-4" />
           {r.found}
           {usingNick && <span className="ltr text-[11px] font-bold text-muted">· {r.id}</span>}
         </p>
       )}
-      {!r.looking && (r.nickMissing || badNick) && <p className="text-[11.5px] font-bold text-gold-dark">{t('لا يوجد مستخدم بهذا الاسم')}</p>}
-      {!r.looking && usingFnd && valid && !isSelf && r.checked && !r.found && <p className="text-[11.5px] font-bold text-gold-dark">{t('لم يُعثر على اسم لهذا الرقم — تأكد منه')}</p>}
-      {!usingNick && !usingFnd && <p className="text-[11px] text-muted">{t('اكتب الرقم التعريفي أو اسم المستخدم — واحدًا منهما — ويظهر صاحبه')}</p>}
+      {!r.looking && (r.nickMissing || badNick) && (
+        <p className="text-[11.5px] font-bold text-gold-dark">{t('لا يوجد مستخدم بهذا الاسم')}</p>
+      )}
+      {!r.looking && usingFnd && valid && !isSelf && r.checked && !r.found && (
+        <p className="text-[11.5px] font-bold text-gold-dark">{t('لم يُعثر على اسم لهذا الرقم — تأكد منه')}</p>
+      )}
+      {!usingNick && !usingFnd && (
+        <p className="text-[11px] text-muted">{t('اكتب الرقم التعريفي أو اسم المستخدم — واحدًا منهما — ويظهر صاحبه')}</p>
+      )}
     </div>
   )
 }
 
 /** «جلب من الأفراد»: اسم الفرد ورقمه التعريفي (إن حُفظ في تفاصيله). */
-export function PeoplePickSheet({ open, onPick, onClose }: { open: boolean; onPick: (name: string, fnd: string) => void; onClose: () => void }) {
+export function PeoplePickSheet({
+  open,
+  onPick,
+  onClose,
+}: {
+  open: boolean
+  onPick: (name: string, fnd: string) => void
+  onClose: () => void
+}) {
   const { t } = useI18n()
   const people = usePeople()
   const list = people.data ?? []
@@ -277,7 +313,9 @@ export function PeoplePickSheet({ open, onPick, onClose }: { open: boolean; onPi
     <Sheet open={open} onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('جلب من الأفراد')}</p>
       <div className="mt-3 flex max-h-96 flex-col gap-1 overflow-y-auto" data-testid="people-pick-list">
-        {list.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>}
+        {list.length === 0 && (
+          <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>
+        )}
         {list.map((p) => {
           const id = String(p.details?.['الرقم التعريفي'] ?? '').trim()
           return (

@@ -3,7 +3,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AlarmClock, AlarmClockOff, CheckCircle2, Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/format'
-import { WEEKDAYS, alarmClock, nextAfter, removeAlarm, saveAlarm, useAlarms, weekdayName, type AlarmItem } from '@/lib/alarms'
+import {
+  WEEKDAYS,
+  alarmClock,
+  nextAfter,
+  removeAlarm,
+  saveAlarm,
+  useAlarms,
+  weekdayName,
+  type AlarmItem,
+} from '@/lib/alarms'
 import { Loading, PageHeader, Sheet } from '@/components/ui'
 import { Confirm } from '@/components/Confirm'
 
@@ -24,12 +33,28 @@ function leadText(m: number, t: (s: string) => string) {
   return `${t('قبل')} ${m} ${t('دقيقة')}`
 }
 
-type Draft = { title: string; repeat: string; date: string; time: string; leadUnit: string; leadValue: string; snooze: boolean; snoozeValue: string }
+type Draft = {
+  title: string
+  repeat: string
+  date: string
+  time: string
+  leadUnit: string
+  leadValue: string
+  snooze: boolean
+  snoozeValue: string
+}
 
 function draftOf(a?: AlarmItem): Draft {
   const base = a?.at ?? new Date(Date.now() + 5 * 60_000)
   const lead = a?.leadMinutes ?? 0
-  const [leadUnit, leadValue] = lead <= 0 ? ['', ''] : lead % 1440 === 0 ? ['d', String(lead / 1440)] : lead % 60 === 0 ? ['h', String(lead / 60)] : ['m', String(lead)]
+  const [leadUnit, leadValue] =
+    lead <= 0
+      ? ['', '']
+      : lead % 1440 === 0
+        ? ['d', String(lead / 1440)]
+        : lead % 60 === 0
+          ? ['h', String(lead / 60)]
+          : ['m', String(lead)]
   return {
     title: a?.title ?? '',
     repeat: a?.repeat === 'daily' ? 'daily' : a?.repeat === 'weekly' ? String(a.weekday) : '',
@@ -42,9 +67,18 @@ function draftOf(a?: AlarmItem): Draft {
   }
 }
 
-const field = 'h-12 w-full rounded-field border border-line bg-field px-3 text-[14px] text-title outline-none focus:border-brand'
+const field =
+  'h-12 w-full rounded-field border border-line bg-field px-3 text-[14px] text-title outline-none focus:border-brand'
 
-function AlarmForm({ existing, onDone, onClose }: { existing?: AlarmItem; onDone: (m: string) => void; onClose: () => void }) {
+function AlarmForm({
+  existing,
+  onDone,
+  onClose,
+}: {
+  existing?: AlarmItem
+  onDone: (m: string) => void
+  onClose: () => void
+}) {
   const { t } = useI18n()
   const qc = useQueryClient()
   const [d, setD] = useState<Draft>(() => draftOf(existing))
@@ -99,11 +133,22 @@ function AlarmForm({ existing, onDone, onClose }: { existing?: AlarmItem; onDone
       <p className="text-[17px] font-extrabold text-title">{t(existing ? 'تعديل التنبيه' : 'إضافة تنبيه')}</p>
       <label>
         {label('الموضوع *')}
-        <input data-testid="alarm-title" value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder={t('مثال: موعد الطبيب')} className={field} />
+        <input
+          data-testid="alarm-title"
+          value={d.title}
+          onChange={(e) => set({ title: e.target.value })}
+          placeholder={t('مثال: موعد الطبيب')}
+          className={field}
+        />
       </label>
       <label>
         {label('التكرار')}
-        <select data-testid="alarm-repeat" value={d.repeat} onChange={(e) => set({ repeat: e.target.value })} className={field}>
+        <select
+          data-testid="alarm-repeat"
+          value={d.repeat}
+          onChange={(e) => set({ repeat: e.target.value })}
+          className={field}
+        >
           <option value="">{t('بدون تكرار')}</option>
           <option value="daily">{t('كل يوم')}</option>
           {WEEKDAYS.map(([n, name]) => (
@@ -116,17 +161,34 @@ function AlarmForm({ existing, onDone, onClose }: { existing?: AlarmItem; onDone
       {!d.repeat && (
         <label>
           {label('التاريخ')}
-          <input data-testid="alarm-date" type="date" value={d.date} onChange={(e) => set({ date: e.target.value })} className={field} />
+          <input
+            data-testid="alarm-date"
+            type="date"
+            value={d.date}
+            onChange={(e) => set({ date: e.target.value })}
+            className={field}
+          />
         </label>
       )}
       <label>
         {label('وقت التنبيه')}
-        <input data-testid="alarm-time" type="time" value={d.time} onChange={(e) => set({ time: e.target.value })} className={field} />
+        <input
+          data-testid="alarm-time"
+          type="time"
+          value={d.time}
+          onChange={(e) => set({ time: e.target.value })}
+          className={field}
+        />
       </label>
       <div className="flex gap-2">
         <label className="flex-[3]">
           {label('التذكير')}
-          <select data-testid="alarm-lead-unit" value={d.leadUnit} onChange={(e) => set({ leadUnit: e.target.value })} className={field}>
+          <select
+            data-testid="alarm-lead-unit"
+            value={d.leadUnit}
+            onChange={(e) => set({ leadUnit: e.target.value })}
+            className={field}
+          >
             <option value="">{t('بدون')}</option>
             <option value="m">{t('مخصص بالدقائق')}</option>
             <option value="h">{t('مخصص بالساعات')}</option>
@@ -136,7 +198,13 @@ function AlarmForm({ existing, onDone, onClose }: { existing?: AlarmItem; onDone
         {d.leadUnit && (
           <label className="flex-[2]">
             {label(d.leadUnit === 'd' ? 'كم يومًا قبله' : d.leadUnit === 'h' ? 'كم ساعة قبله' : 'كم دقيقة قبله')}
-            <input data-testid="alarm-lead-value" inputMode="numeric" value={d.leadValue} onChange={(e) => set({ leadValue: e.target.value.replace(/[^0-9٠-٩]/g, '') })} className={field} />
+            <input
+              data-testid="alarm-lead-value"
+              inputMode="numeric"
+              value={d.leadValue}
+              onChange={(e) => set({ leadValue: e.target.value.replace(/[^0-9٠-٩]/g, '') })}
+              className={field}
+            />
           </label>
         )}
       </div>
@@ -145,21 +213,46 @@ function AlarmForm({ existing, onDone, onClose }: { existing?: AlarmItem; onDone
           <span className="block text-[14px] font-extrabold text-title">{t('غفوة')}</span>
           <span className="block text-[12px] text-sub">{t('يعود التنبيه بعد وقته عدة مرات')}</span>
         </span>
-        <input data-testid="alarm-snooze" type="checkbox" checked={d.snooze} onChange={(e) => set({ snooze: e.target.checked })} className="size-5 accent-[#0A5A50]" />
+        <input
+          data-testid="alarm-snooze"
+          type="checkbox"
+          checked={d.snooze}
+          onChange={(e) => set({ snooze: e.target.checked })}
+          className="size-5 accent-[#0A5A50]"
+        />
       </label>
       {d.snooze && (
         <label>
           {label('كل كم دقيقة')}
-          <input data-testid="alarm-snooze-value" inputMode="numeric" value={d.snoozeValue} onChange={(e) => set({ snoozeValue: e.target.value.replace(/[^0-9٠-٩]/g, '') })} className={field} />
+          <input
+            data-testid="alarm-snooze-value"
+            inputMode="numeric"
+            value={d.snoozeValue}
+            onChange={(e) => set({ snoozeValue: e.target.value.replace(/[^0-9٠-٩]/g, '') })}
+            className={field}
+          />
         </label>
       )}
-      {error && <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>
+      )}
       <div className="mt-1 flex gap-2">
-        <button type="button" data-testid="alarm-save" disabled={busy} onClick={save} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60">
+        <button
+          type="button"
+          data-testid="alarm-save"
+          disabled={busy}
+          onClick={save}
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
+        >
           {busy && <Loader2 className="size-4 animate-spin" />}
           {t('حفظ')}
         </button>
-        <button type="button" disabled={busy} onClick={onClose} className="h-12 flex-1 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onClose}
+          className="h-12 flex-1 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line"
+        >
           {t('إلغاء')}
         </button>
       </div>
@@ -205,7 +298,12 @@ export default function Alarms() {
           {t(notice)}
         </p>
       )}
-      <button type="button" data-testid="alarm-add" onClick={() => setEditing('new')} className="mb-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        data-testid="alarm-add"
+        onClick={() => setEditing('new')}
+        className="mb-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+      >
         <Plus className="size-5" />
         {t('إضافة تنبيه')}
       </button>
@@ -225,21 +323,41 @@ export default function Alarms() {
               a.snoozeMinutes > 0 ? `${t('غفوة')}: ${t('كل')} ${a.snoozeMinutes} ${t('دقيقة')}` : '',
             ].filter(Boolean)
             return (
-              <div key={a.id} data-testid={`alarm-card-${a.id}`} className={cn('flex items-center gap-3 rounded-inner p-3', past ? 'bg-field' : 'bg-surface')}>
-                <span className={cn('grid size-11 shrink-0 place-items-center rounded-[14px]', past ? 'bg-line text-muted' : 'bg-brand-soft text-brand')}>
+              <div
+                key={a.id}
+                data-testid={`alarm-card-${a.id}`}
+                className={cn('flex items-center gap-3 rounded-inner p-3', past ? 'bg-field' : 'bg-surface')}
+              >
+                <span
+                  className={cn(
+                    'grid size-11 shrink-0 place-items-center rounded-[14px]',
+                    past ? 'bg-line text-muted' : 'bg-brand-soft text-brand',
+                  )}
+                >
                   <AlarmClock className="size-5" />
                 </span>
                 <button type="button" onClick={() => setEditing(a)} className="min-w-0 flex-1 text-start">
-                  <p dir="auto" className={cn('truncate text-[15px] font-extrabold', past ? 'text-muted' : 'text-title')}>
+                  <p
+                    dir="auto"
+                    className={cn('truncate text-[15px] font-extrabold', past ? 'text-muted' : 'text-title')}
+                  >
                     {a.title}
                   </p>
                   <p className={cn('text-[13px] font-extrabold', past ? 'text-muted' : 'text-brand')}>
                     {when(a)}
                     {past && ` · ${t('مضى')}`}
                   </p>
-                  {chips.length > 0 && <p className="mt-0.5 text-[11.5px] font-bold text-body">{chips.join('  ·  ')}</p>}
+                  {chips.length > 0 && (
+                    <p className="mt-0.5 text-[11.5px] font-bold text-body">{chips.join('  ·  ')}</p>
+                  )}
                 </button>
-                <button type="button" data-testid={`alarm-more-${a.id}`} onClick={() => setMenu(a)} aria-label={t('خيارات')} className="grid size-10 place-items-center rounded-full text-body hover:bg-line">
+                <button
+                  type="button"
+                  data-testid={`alarm-more-${a.id}`}
+                  onClick={() => setMenu(a)}
+                  aria-label={t('خيارات')}
+                  className="grid size-10 place-items-center rounded-full text-body hover:bg-line"
+                >
                   <MoreHorizontal className="size-5" />
                 </button>
               </div>
@@ -253,11 +371,27 @@ export default function Alarms() {
 
       <Sheet open={!!menu} onClose={() => setMenu(null)}>
         <div className="flex flex-col gap-2">
-          <button type="button" data-testid="alarm-menu-edit" onClick={() => { setEditing(menu); setMenu(null) }} className="flex h-12 items-center gap-3 rounded-inner px-3 text-[14px] font-bold text-title hover:bg-surface">
+          <button
+            type="button"
+            data-testid="alarm-menu-edit"
+            onClick={() => {
+              setEditing(menu)
+              setMenu(null)
+            }}
+            className="flex h-12 items-center gap-3 rounded-inner px-3 text-[14px] font-bold text-title hover:bg-surface"
+          >
             <Pencil className="size-5" />
             {t('تعديل')}
           </button>
-          <button type="button" data-testid="alarm-menu-delete" onClick={() => { setDeleting(menu); setMenu(null) }} className="flex h-12 items-center gap-3 rounded-inner px-3 text-[14px] font-bold text-danger hover:bg-danger-soft">
+          <button
+            type="button"
+            data-testid="alarm-menu-delete"
+            onClick={() => {
+              setDeleting(menu)
+              setMenu(null)
+            }}
+            className="flex h-12 items-center gap-3 rounded-inner px-3 text-[14px] font-bold text-danger hover:bg-danger-soft"
+          >
             <Trash2 className="size-5" />
             {t('حذف')}
           </button>

@@ -29,19 +29,39 @@ export const SCOPES = [
 ]
 
 export const SUB_SCOPES: Record<string, string[]> = {
-  'الالتزامات الشخصية': ['مالية', 'مستند', 'المتابعة والتخطيط', 'أدوية وبيانات وكلمات سر', 'نمط الحياة', 'مواقع وأماكن', 'عهدة مالية'],
+  'الالتزامات الشخصية': [
+    'مالية',
+    'مستند',
+    'المتابعة والتخطيط',
+    'أدوية وبيانات وكلمات سر',
+    'نمط الحياة',
+    'مواقع وأماكن',
+    'عهدة مالية',
+  ],
   'الالتزامات المشتركة': ['مشاركات مشتركة', 'الرحلة / السفر', 'جمعية مالية'],
   // «الأشخاص» بدل «الأفراد» و«الجهات والشركات» (ملف المالك): كل الأشخاص.
   'الأفراد والجهات': ['الأشخاص', 'المستحقات والمدفوعات', 'مستندات الأفراد والجهات'],
   'العقارات والأنشطة والمركبات': ['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل', 'العقود والإيجارات'],
-  المستندات: ['مستندات الالتزامات الشخصية', 'مستندات الالتزامات المشتركة', 'مستندات الأفراد والجهات', 'مستندات العقارات والأنشطة والمركبات'],
+  المستندات: [
+    'مستندات الالتزامات الشخصية',
+    'مستندات الالتزامات المشتركة',
+    'مستندات الأفراد والجهات',
+    'مستندات العقارات والأنشطة والمركبات',
+  ],
   'التقارير والأرشيف': ['التقارير', 'الأرشيف', 'قوالب المستندات والإيصالات'],
   'التنبيهات والكلندر ومراكز المتابعة': ['مركز التنبيهات', 'الكلندر الذكي', 'مراكز المتابعة'],
   'الإعدادات والتفويضات': ['الإعدادات العامة', 'التوقيع الإلكتروني والختم', 'منح تفويضات فرعية'],
 }
 
 export const ORDERED = ['عرض البيانات', 'إضافة السجلات', 'تعديل السجلات', 'حذف السجلات']
-export const EXTRAS = ['الموافقة على الطلبات', 'تنفيذ المدفوعات والتحويلات', 'تصدير ومشاركة التقارير', 'إدارة المستندات والمرفقات', 'إدارة التنبيهات والمتابعة', 'منح تفويض فرعي']
+export const EXTRAS = [
+  'الموافقة على الطلبات',
+  'تنفيذ المدفوعات والتحويلات',
+  'تصدير ومشاركة التقارير',
+  'إدارة المستندات والمرفقات',
+  'إدارة التنبيهات والمتابعة',
+  'منح تفويض فرعي',
+]
 export const ALL = [...ORDERED, ...EXTRAS]
 export const LEVELS: Record<string, string[]> = {
   'اطّلاع فقط': ['عرض البيانات'],
@@ -88,7 +108,8 @@ export function levelOf(permissions: string[]): string {
 }
 
 export const isMeta = (p: string) => p.startsWith('@')
-const meta = (permissions: string[], prefix: string) => (permissions.find((p) => p.startsWith(prefix)) ?? '').slice(prefix.length).trim()
+const meta = (permissions: string[], prefix: string) =>
+  (permissions.find((p) => p.startsWith(prefix)) ?? '').slice(prefix.length).trim()
 export const fndOf = (permissions: string[]) => meta(permissions, '@fnd:')
 export const answerOf = (permissions: string[]) => meta(permissions, '@accept:')
 export const ownerNameOf = (permissions: string[]) => meta(permissions, '@ownername:')
@@ -147,7 +168,10 @@ export const targetsOf = (permissions: string[]) => permissions.map(decodeTarget
 
 /** بند من «أنا» بعينه — «تفويض آخرين» من داخله (DelegationTargets.personal). */
 export function personalTarget(e: { id: string; category: string; entry_type: string; title: string }): Target | null {
-  const sub = e.entry_type === 'عهدة مالية' ? 'عهدة مالية' : Object.entries(PERSONAL_SLUGS).find(([, slug]) => slug === e.category)?.[0]
+  const sub =
+    e.entry_type === 'عهدة مالية'
+      ? 'عهدة مالية'
+      : Object.entries(PERSONAL_SLUGS).find(([, slug]) => slug === e.category)?.[0]
   if (!e.id || !sub) return null
   return { sub, kind: 'personal', id: e.id, label: e.title.trim() || e.entry_type }
 }
@@ -162,7 +186,11 @@ const PERSONAL_SLUGS: Record<string, string> = {
   'عهدة مالية': 'custody',
 }
 const SHARED_TYPES = ['مشاركات مشتركة', 'الرحلة / السفر', 'جمعية مالية']
-const ASSET_CATEGORIES: Record<string, string> = { العقارات: 'real_estate', 'الأنشطة التجارية': 'business', 'المركبات ووسائل النقل': 'equipment' }
+const ASSET_CATEGORIES: Record<string, string> = {
+  العقارات: 'real_estate',
+  'الأنشطة التجارية': 'business',
+  'المركبات ووسائل النقل': 'equipment',
+}
 
 export function supportsTargets(main: string, sub: string): boolean {
   if (main === 'الالتزامات الشخصية') return sub in PERSONAL_SLUGS
@@ -179,27 +207,70 @@ export async function loadTargets(main: string, sub: string, uid: string): Promi
   if (main === 'الالتزامات الشخصية') {
     const slug = PERSONAL_SLUGS[sub]
     if (!slug) return []
-    const { data } = await supabase.from('personal_entries').select('id, category, entry_type, title, amount, status, details').eq('user_id', uid)
-    return ((data ?? []) as { id: string; category: string; entry_type: string; title: string; amount: number; status: string; details: Record<string, unknown> }[])
-      .filter((r) => r.status !== 'محذوف' && (r.category === slug || (slug === 'custody' && r.entry_type === 'عهدة مالية')))
+    const { data } = await supabase
+      .from('personal_entries')
+      .select('id, category, entry_type, title, amount, status, details')
+      .eq('user_id', uid)
+    return (
+      (data ?? []) as {
+        id: string
+        category: string
+        entry_type: string
+        title: string
+        amount: number
+        status: string
+        details: Record<string, unknown>
+      }[]
+    )
+      .filter(
+        (r) => r.status !== 'محذوف' && (r.category === slug || (slug === 'custody' && r.entry_type === 'عهدة مالية')),
+      )
       .map((r) => ({
         sub,
         kind: 'personal',
         id: r.id,
         label: r.title?.trim() || r.entry_type,
-        subtitle: joinParts([r.title?.trim() ? r.entry_type : '', String(r.details?.['اسم المستلم'] ?? ''), Number(r.amount) ? String(r.amount) : '', r.status]),
+        subtitle: joinParts([
+          r.title?.trim() ? r.entry_type : '',
+          String(r.details?.['اسم المستلم'] ?? ''),
+          Number(r.amount) ? String(r.amount) : '',
+          r.status,
+        ]),
       }))
   }
   if (main === 'الالتزامات المشتركة') {
-    const { data } = await supabase.from('shared_entries').select('id, entry_type, title, amount, status, due_date').eq('user_id', uid)
-    return ((data ?? []) as { id: string; entry_type: string; title: string; amount: number; status: string; due_date: string | null }[])
+    const { data } = await supabase
+      .from('shared_entries')
+      .select('id, entry_type, title, amount, status, due_date')
+      .eq('user_id', uid)
+    return (
+      (data ?? []) as {
+        id: string
+        entry_type: string
+        title: string
+        amount: number
+        status: string
+        due_date: string | null
+      }[]
+    )
       .filter((r) => r.status !== 'محذوف' && (r.entry_type === 'اللقاءات' ? 'مشاركات مشتركة' : r.entry_type) === sub)
-      .map((r) => ({ sub, kind: 'shared', id: r.id, label: r.title?.trim() || r.entry_type, subtitle: joinParts([Number(r.amount) ? String(r.amount) : '', r.due_date ?? '', r.status]) }))
+      .map((r) => ({
+        sub,
+        kind: 'shared',
+        id: r.id,
+        label: r.title?.trim() || r.entry_type,
+        subtitle: joinParts([Number(r.amount) ? String(r.amount) : '', r.due_date ?? '', r.status]),
+      }))
   }
   if (main === 'الأفراد والجهات') {
     // «الأشخاص»: الأفراد والجهات معًا؛ والقديمان كلٌّ بنوعه.
     const entities: boolean | null = sub === 'الأشخاص' ? null : sub === 'الجهات والشركات'
-    const { data } = await supabase.from('fundly_user_store').select('value').eq('user_id', uid).eq('key', 'people_management_records_v1').maybeSingle()
+    const { data } = await supabase
+      .from('fundly_user_store')
+      .select('value')
+      .eq('user_id', uid)
+      .eq('key', 'people_management_records_v1')
+      .maybeSingle()
     let list: Record<string, unknown>[] = []
     try {
       const wrapper = JSON.parse(String((data as { value?: string } | null)?.value ?? ''))
@@ -209,20 +280,54 @@ export async function loadTargets(main: string, sub: string, uid: string): Promi
       list = []
     }
     return list
-      .filter((p) => String(p.fullName ?? '').trim() && (entities === null || String(p.typeKey ?? '').startsWith('entity_') === entities))
-      .map((p) => ({ sub, kind: 'person', id: String(p.fullName).trim(), label: String(p.fullName).trim(), subtitle: joinParts([String(p.categoryName ?? ''), String(p.roleTitle ?? '')]) }))
+      .filter(
+        (p) =>
+          String(p.fullName ?? '').trim() &&
+          (entities === null || String(p.typeKey ?? '').startsWith('entity_') === entities),
+      )
+      .map((p) => ({
+        sub,
+        kind: 'person',
+        id: String(p.fullName).trim(),
+        label: String(p.fullName).trim(),
+        subtitle: joinParts([String(p.categoryName ?? ''), String(p.roleTitle ?? '')]),
+      }))
   }
   if (main === 'العقارات والأنشطة والمركبات') {
     const category = ASSET_CATEGORIES[sub]
     if (!category) return []
-    const { data } = await supabase.from('project_assets').select('id, category, title, sub_type, location_or_type, status, units_json').eq('user_id', uid)
+    const { data } = await supabase
+      .from('project_assets')
+      .select('id, category, title, sub_type, location_or_type, status, units_json')
+      .eq('user_id', uid)
     const out: Target[] = []
-    for (const a of (data ?? []) as { id: string; category: string; title: string; sub_type: string; location_or_type: string | null; status: string; units_json: string | null }[]) {
+    for (const a of (data ?? []) as {
+      id: string
+      category: string
+      title: string
+      sub_type: string
+      location_or_type: string | null
+      status: string
+      units_json: string | null
+    }[]) {
       if (a.category !== category || a.status === 'محذوف') continue
-      out.push({ sub, kind: 'asset', id: a.id, label: a.title, subtitle: joinParts([a.sub_type, a.location_or_type ?? '', a.status]) })
+      out.push({
+        sub,
+        kind: 'asset',
+        id: a.id,
+        label: a.title,
+        subtitle: joinParts([a.sub_type, a.location_or_type ?? '', a.status]),
+      })
       // أقسام العقار (الفئات الفرعية): تفويض على قسم وحده.
       if (category === 'real_estate')
-        for (const section of PROPERTY_SECTIONS) out.push({ sub, kind: 'section', id: `${a.id}#${section}`, label: `${a.title} — ${section}`, subtitle: 'قسم داخل العقار' })
+        for (const section of PROPERTY_SECTIONS)
+          out.push({
+            sub,
+            kind: 'section',
+            id: `${a.id}#${section}`,
+            label: `${a.title} — ${section}`,
+            subtitle: 'قسم داخل العقار',
+          })
       if (category !== 'real_estate' || !a.units_json) continue
       try {
         const units = JSON.parse(a.units_json)
@@ -266,7 +371,8 @@ export type Delegation = {
 }
 
 export const isIncoming = (d: Delegation, uid: string) => !!d.user_id && d.user_id !== uid
-export const isReceived = (d: Delegation, uid: string) => isIncoming(d, uid) || (d.delegate_ref ?? '').startsWith(RECEIVED_MARKER)
+export const isReceived = (d: Delegation, uid: string) =>
+  isIncoming(d, uid) || (d.delegate_ref ?? '').startsWith(RECEIVED_MARKER)
 
 const dayOnly = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 const parseDay = (v: string | null) => {
@@ -287,7 +393,10 @@ export const isExpiringSoon = (d: Delegation) => {
 }
 
 /** _statusOf (للمالك) و incomingStatusOf (للمفوَّض). */
-export function statusOf(d: Delegation, uid: string): { label: string; tone: 'ok' | 'warn' | 'bad' | 'muted' | 'info' } {
+export function statusOf(
+  d: Delegation,
+  uid: string,
+): { label: string; tone: 'ok' | 'warn' | 'bad' | 'muted' | 'info' } {
   const incoming = isIncoming(d, uid)
   const answer = answerOf(d.permissions)
   if (incoming) {
@@ -339,10 +448,13 @@ export function subScopesOf(scope: string | null): string[] {
     .filter((p) => available.includes(p))
   return [...new Set(out)]
 }
-export const composeScope = (main: string, subs: string[]) => (subs.filter((s) => s.trim()).length ? `${main}${SEP}${subs.filter((s) => s.trim()).join('، ')}` : main)
+export const composeScope = (main: string, subs: string[]) =>
+  subs.filter((s) => s.trim()).length ? `${main}${SEP}${subs.filter((s) => s.trim()).join('، ')}` : main
 
-export const fmtDay = (d: Date) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
-export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const fmtDay = (d: Date) =>
+  `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+export const isoDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 // ---------------- القراءة والكتابة ----------------
 
@@ -401,7 +513,9 @@ export async function saveDelegation(d: DelegationDraft) {
     is_paused: d.is_paused,
     notes: d.notes,
   }
-  const res = d.id ? await supabase.from('delegations').update(row).eq('id', d.id).select('id') : await supabase.from('delegations').insert(row).select('id')
+  const res = d.id
+    ? await supabase.from('delegations').update(row).eq('id', d.id).select('id')
+    : await supabase.from('delegations').insert(row).select('id')
   if (res.error) throw res.error
 }
 
@@ -449,13 +563,23 @@ export async function deleteDelegation(id: string) {
 export async function setAnswer(id: string, answer: 'accepted' | 'rejected' | 'withdrawn') {
   const { data, error } = await supabase.from('delegations').select('permissions').eq('id', id).single()
   if (error) throw error
-  const current = Array.isArray((data as { permissions?: unknown[] }).permissions) ? ((data as { permissions: unknown[] }).permissions.map(String) as string[]) : []
+  const current = Array.isArray((data as { permissions?: unknown[] }).permissions)
+    ? ((data as { permissions: unknown[] }).permissions.map(String) as string[])
+    : []
   const permissions = [...current.filter((p) => !p.startsWith('@accept:')), `@accept:${answer}`]
   const { error: saveError } = await supabase.from('delegations').update({ permissions }).eq('id', id)
   if (saveError) throw saveError
 }
 
-export type DelegatedRow = { source: string; id: string; title: string; kind: string; status: string; due: string; amount: number }
+export type DelegatedRow = {
+  source: string
+  id: string
+  title: string
+  kind: string
+  status: string
+  due: string
+  amount: number
+}
 
 export async function delegatedRecords(id: string): Promise<DelegatedRow[]> {
   const { data, error } = await supabase.rpc('fundly_delegated_records', { p_delegation: id })
@@ -472,7 +596,16 @@ export async function delegatedRecords(id: string): Promise<DelegatedRow[]> {
   }))
 }
 
-export async function editDelegatedEntry(p: { delegationId: string; source: string; id: string; title: string | null; amount: number | null; due: string | null; status: string; note: string }) {
+export async function editDelegatedEntry(p: {
+  delegationId: string
+  source: string
+  id: string
+  title: string | null
+  amount: number | null
+  due: string | null
+  status: string
+  note: string
+}) {
   const { error } = await supabase.rpc('fundly_delegate_edit_entry', {
     p_delegation: p.delegationId,
     p_source: p.source,
@@ -487,7 +620,11 @@ export async function editDelegatedEntry(p: { delegationId: string; source: stri
 }
 
 export async function trashDelegatedEntry(delegationId: string, source: string, id: string) {
-  const { error } = await supabase.rpc('fundly_delegate_trash_entry', { p_delegation: delegationId, p_source: source, p_id: id })
+  const { error } = await supabase.rpc('fundly_delegate_trash_entry', {
+    p_delegation: delegationId,
+    p_source: source,
+    p_id: id,
+  })
   if (error) throw error
 }
 
@@ -497,7 +634,11 @@ export async function trashDelegatedEntry(delegationId: string, source: string, 
 */
 export async function delegatePresence(delegationId: string, visitId?: string | null): Promise<string | null> {
   try {
-    const { data, error } = await supabase.rpc('fundly_delegate_presence', { p_delegation: delegationId, p_visit: visitId ?? null, p_platform: 'web' })
+    const { data, error } = await supabase.rpc('fundly_delegate_presence', {
+      p_delegation: delegationId,
+      p_visit: visitId ?? null,
+      p_platform: 'web',
+    })
     if (error) return null
     const id = String(data ?? '').trim()
     return id && id !== 'null' ? id : null
@@ -517,11 +658,13 @@ export async function delegationVisits(delegationId: string): Promise<Delegation
     .order('entered_at', { ascending: false })
     .limit(100)
   if (error) throw error
-  return ((data ?? []) as { delegate_name?: string | null; entered_at: string; left_at?: string | null }[]).map((r) => ({
-    enteredAt: new Date(r.entered_at),
-    leftAt: r.left_at ? new Date(r.left_at) : null,
-    name: String(r.delegate_name ?? '').trim(),
-  }))
+  return ((data ?? []) as { delegate_name?: string | null; entered_at: string; left_at?: string | null }[]).map(
+    (r) => ({
+      enteredAt: new Date(r.entered_at),
+      leftAt: r.left_at ? new Date(r.left_at) : null,
+      name: String(r.delegate_name ?? '').trim(),
+    }),
+  )
 }
 
 export const RECEIVED = RECEIVED_MARKER

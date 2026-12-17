@@ -1,6 +1,17 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarCheck2, CalendarClock, FileSpreadsheet, Loader2, Pencil, Plus, Printer, ReceiptText, RefreshCw, XCircle } from 'lucide-react'
+import {
+  CalendarCheck2,
+  CalendarClock,
+  FileSpreadsheet,
+  Loader2,
+  Pencil,
+  Plus,
+  Printer,
+  ReceiptText,
+  RefreshCw,
+  XCircle,
+} from 'lucide-react'
 import { cn, money } from '@/lib/format'
 import { useI18n } from '@/lib/i18n'
 import { useCurrency, type Asset, type UnitContract, type UnitPayment } from '@/lib/data'
@@ -45,7 +56,14 @@ import { ReceiptForm, ReceiptPicker, financialClaimText } from './UnitReceipt'
 const inputClass =
   'h-12 w-full rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none placeholder:font-semibold placeholder:text-muted focus:border-gold'
 
-const CONTRACT_STATUS: Record<string, string> = { active: 'نشط', expired: 'منتهي', pending: 'مسودة', late: 'متأخر', ended: 'منتهي', cancelled: 'ملغى' }
+const CONTRACT_STATUS: Record<string, string> = {
+  active: 'نشط',
+  expired: 'منتهي',
+  pending: 'مسودة',
+  late: 'متأخر',
+  ended: 'منتهي',
+  cancelled: 'ملغى',
+}
 
 /** العقد الحالي للوحدة: أحدث عقد غير ملغى (_load). */
 export function currentContract(contracts: UnitContract[], asset: Asset, unit: PropertyUnit) {
@@ -84,7 +102,8 @@ export function UnitLeaseBox({
   const [paying, setPaying] = useState<UnitPayment | null>(null)
   const leasePrint = useLeasePrint()
   // «طباعة عقد الإيجار»: نموذج العقد المعتمد بمرفقاته، مباشرة من هنا.
-  const printLease = contract && Object.keys(decodeLease(contract.notes).contract).length ? decodeLease(contract.notes) : null
+  const printLease =
+    contract && Object.keys(decodeLease(contract.notes).contract).length ? decodeLease(contract.notes) : null
   const [editingPay, setEditingPay] = useState<{ existing: UnitPayment | null } | null>(null)
   const [receipt, setReceipt] = useState<{ pick: true } | { payment: UnitPayment } | null>(null)
   const [claim, setClaim] = useState(false)
@@ -96,7 +115,8 @@ export function UnitLeaseBox({
   }
   const blocked = () => maintBlocksLease(unit.extras)
   const blockedMessage = 'الوحدة تحت صيانة تمنع التأجير — سجّل «انتهاء الصيانة» من قسم الصيانة أولًا.'
-  const refresh = () => Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+  const refresh = () =>
+    Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
   const tile = (label: string, value: number, sub: string) => (
     <div className="rounded-inner bg-surface px-3 py-2">
       <p className="text-[11px] font-bold text-muted">{t(label)}</p>
@@ -118,25 +138,43 @@ export function UnitLeaseBox({
             {t('إدارة الإيجار')}
           </p>
           {/* العقد محفوظ مسودة: «مسودة» تحت «إدارة الإيجار». */}
-          {contract?.status === 'pending' && <p className="ms-3 text-[11.5px] font-extrabold text-gold-dark">{t('مسودة')}</p>}
+          {contract?.status === 'pending' && (
+            <p className="ms-3 text-[11.5px] font-extrabold text-gold-dark">{t('مسودة')}</p>
+          )}
         </div>
         {editable && !contract && (
-          <button type="button" onClick={() => (setError(''), blocked() ? setError(blockedMessage) : onMulti ? setChoosing(true) : onLease())} className="flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[12px] font-extrabold text-white">
+          <button
+            type="button"
+            onClick={() => (
+              setError(''),
+              blocked() ? setError(blockedMessage) : onMulti ? setChoosing(true) : onLease()
+            )}
+            className="flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[12px] font-extrabold text-white"
+          >
             <Plus className="size-4" />
             {t('تأجير الوحدة')}
           </button>
         )}
       </div>
-      {notice && <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{t(notice)}</p>}
-      {error && <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {notice && (
+        <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{t(notice)}</p>
+      )}
+      {error && (
+        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       {!contract ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12.5px] text-sub">{t(editable ? 'اضغط + لبدء عملية التأجير وإنشاء عقد.' : 'لا توجد بيانات حالياً')}</p>
+        <p className="rounded-inner bg-surface px-3 py-3 text-[12.5px] text-sub">
+          {t(editable ? 'اضغط + لبدء عملية التأجير وإنشاء عقد.' : 'لا توجد بيانات حالياً')}
+        </p>
       ) : (
         <>
           <div className="rounded-inner border border-line p-3">
             <InfoRow label="رقم العقد" value={contractNumber(contract)} />
             <InfoRow label="المستأجر" value={contract.tenant_name} />
-            <InfoRow label="قيمة العقد" value={Number(contract.annual_rent) > 0 ? money(contract.annual_rent, t(currency)) : ''} />
+            <InfoRow
+              label="قيمة العقد"
+              value={Number(contract.annual_rent) > 0 ? money(contract.annual_rent, t(currency)) : ''}
+            />
             <InfoRow label="الحالة" value={t(CONTRACT_STATUS[contract.status] ?? contract.status)} />
             {draft && editable && (
               <>
@@ -144,7 +182,12 @@ export function UnitLeaseBox({
                   {t('هذا العقد محفوظ كمسودة لنقص بعض بياناته — أكمل المعلومات لتفعيل باقي الأقسام.')}
                 </p>
                 {/* زر واضح لإكمال المسودة — باقي الأقسام تحته رمادية معطّلة. */}
-                <button type="button" data-testid="unit-draft-complete" onClick={() => onLease(contract)} className="mt-2 h-11 w-full rounded-field bg-gold-dark text-[13px] font-extrabold text-white">
+                <button
+                  type="button"
+                  data-testid="unit-draft-complete"
+                  onClick={() => onLease(contract)}
+                  className="mt-2 h-11 w-full rounded-field bg-gold-dark text-[13px] font-extrabold text-white"
+                >
                   {t('إكمال المعلومات')}
                 </button>
               </>
@@ -152,7 +195,9 @@ export function UnitLeaseBox({
             {printLease && (
               <button
                 type="button"
-                onClick={() => leasePrint.open({ lease: printLease, title: leasePrintTitle(printLease), assetId: asset.id })}
+                onClick={() =>
+                  leasePrint.open({ lease: printLease, title: leasePrintTitle(printLease), assetId: asset.id })
+                }
                 className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
               >
                 <Printer className="size-4" />
@@ -160,48 +205,93 @@ export function UnitLeaseBox({
               </button>
             )}
             {editable && (
-              <button type="button" onClick={() => onLease(contract)} className="mt-2 h-11 w-full rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark">
+              <button
+                type="button"
+                onClick={() => onLease(contract)}
+                className="mt-2 h-11 w-full rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+              >
                 {t(draft ? 'العقد كامل / مسودة' : 'العقد كامل')}
               </button>
             )}
           </div>
 
           {/* المسودة: مدة العقد والدفعات رمادية ولا تعمل حتى يكتمل العقد. */}
-          <div className={draft ? 'pointer-events-none select-none opacity-50 grayscale' : undefined} aria-disabled={draft || undefined} data-testid={draft ? 'unit-draft-locked' : undefined}>
-
-          <div className="mt-3 rounded-inner border border-line p-3">
-            <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
-            <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-inner bg-surface px-3 py-2">
-                <p className="text-[11px] font-bold text-muted">{t('بداية العقد')}</p>
-                <p className="text-[13.5px] font-extrabold text-title">{contract.start_date ? pretty(contract.start_date) : '—'}</p>
+          <div
+            className={draft ? 'pointer-events-none select-none opacity-50 grayscale' : undefined}
+            aria-disabled={draft || undefined}
+            data-testid={draft ? 'unit-draft-locked' : undefined}
+          >
+            <div className="mt-3 rounded-inner border border-line p-3">
+              <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-inner bg-surface px-3 py-2">
+                  <p className="text-[11px] font-bold text-muted">{t('بداية العقد')}</p>
+                  <p className="text-[13.5px] font-extrabold text-title">
+                    {contract.start_date ? pretty(contract.start_date) : '—'}
+                  </p>
+                </div>
+                <div className="rounded-inner bg-surface px-3 py-2">
+                  <p className="text-[11px] font-bold text-muted">{t('نهاية العقد')}</p>
+                  <p className="text-[13.5px] font-extrabold text-title">
+                    {contract.end_date ? pretty(contract.end_date) : '—'}
+                  </p>
+                </div>
               </div>
-              <div className="rounded-inner bg-surface px-3 py-2">
-                <p className="text-[11px] font-bold text-muted">{t('نهاية العقد')}</p>
-                <p className="text-[13.5px] font-extrabold text-title">{contract.end_date ? pretty(contract.end_date) : '—'}</p>
-              </div>
+              {ended && contract.status !== 'cancelled' && (
+                <p className="mt-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
+                  {t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح الوحدة شاغرة، أو تجديده.')}
+                </p>
+              )}
+              {editable && (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {ended ? (
+                    <ActionTile
+                      icon={RefreshCw}
+                      label="تجديد العقد"
+                      onClick={() => (setError(''), blocked() ? setError(blockedMessage) : setRenewing(true))}
+                    />
+                  ) : (
+                    <ActionTile
+                      icon={CalendarClock}
+                      label="تمديد العقد"
+                      onClick={() => (setError(''), setExtending(true))}
+                    />
+                  )}
+                  <ActionTile
+                    icon={XCircle}
+                    label="إلغاء العقد"
+                    danger
+                    onClick={() => (setError(''), setCancelling(true))}
+                  />
+                </div>
+              )}
             </div>
-            {ended && contract.status !== 'cancelled' && <p className="mt-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">{t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح الوحدة شاغرة، أو تجديده.')}</p>}
-            {editable && (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {ended ? (
-                  <ActionTile icon={RefreshCw} label="تجديد العقد" onClick={() => (setError(''), blocked() ? setError(blockedMessage) : setRenewing(true))} />
-                ) : (
-                  <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
-                )}
-                <ActionTile icon={XCircle} label="إلغاء العقد" danger onClick={() => (setError(''), setCancelling(true))} />
+
+            <DuesBox
+              payments={payments}
+              editable={editable}
+              open={contract.status !== 'cancelled'}
+              canAdd
+              onPay={setPaying}
+              onEdit={(p) => setEditingPay({ existing: p })}
+            />
+            {/* نفس أزرار التطبيق: «سند قبض» يعرض الدفعات ويُختار منها المسدد، و«مطالبة مالية». */}
+            {contract.status !== 'cancelled' && (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <ActionTile
+                  icon={ReceiptText}
+                  label="سند قبض"
+                  onClick={() =>
+                    payments.length ? (setError(''), setReceipt({ pick: true })) : setError('لا توجد دفعات بعد.')
+                  }
+                />
+                <ActionTile
+                  icon={FileSpreadsheet}
+                  label="مطالبة مالية"
+                  onClick={() => (setError(''), setClaim(true))}
+                />
               </div>
             )}
-          </div>
-
-          <DuesBox payments={payments} editable={editable} open={contract.status !== 'cancelled'} canAdd onPay={setPaying} onEdit={(p) => setEditingPay({ existing: p })} />
-          {/* نفس أزرار التطبيق: «سند قبض» يعرض الدفعات ويُختار منها المسدد، و«مطالبة مالية». */}
-          {contract.status !== 'cancelled' && (
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <ActionTile icon={ReceiptText} label="سند قبض" onClick={() => (payments.length ? (setError(''), setReceipt({ pick: true })) : setError('لا توجد دفعات بعد.'))} />
-              <ActionTile icon={FileSpreadsheet} label="مطالبة مالية" onClick={() => (setError(''), setClaim(true))} />
-            </div>
-          )}
           </div>
         </>
       )}
@@ -210,11 +300,19 @@ export function UnitLeaseBox({
         <Sheet open onClose={() => setChoosing(false)}>
           <p className="text-[17px] font-extrabold text-title">{t('نوع العقد')}</p>
           <div className="mt-3 flex flex-col gap-2">
-            <button type="button" onClick={() => (setChoosing(false), onLease())} className="rounded-inner border border-line px-4 py-3 text-start hover:border-brand">
+            <button
+              type="button"
+              onClick={() => (setChoosing(false), onLease())}
+              className="rounded-inner border border-line px-4 py-3 text-start hover:border-brand"
+            >
               <p className="text-[14px] font-extrabold text-title">{t('عقد إيجار لهذه الوحدة')}</p>
               <p className="text-[11.5px] text-sub">{t('بيانات العقد والعقار والمؤجر والمستأجر والدفعات')}</p>
             </button>
-            <button type="button" onClick={() => (setChoosing(false), onMulti?.())} className="rounded-inner border border-line px-4 py-3 text-start hover:border-brand">
+            <button
+              type="button"
+              onClick={() => (setChoosing(false), onMulti?.())}
+              className="rounded-inner border border-line px-4 py-3 text-start hover:border-brand"
+            >
               <p className="text-[14px] font-extrabold text-title">{t('عقد متعدد الوحدات')}</p>
               <p className="text-[11.5px] text-sub">{t('عقد واحد يشمل هذه الوحدة ووحدات أخرى من العقار')}</p>
             </button>
@@ -222,12 +320,32 @@ export function UnitLeaseBox({
         </Sheet>
       )}
       {leasePrint.ui}
-      {receipt && contract && ('pick' in receipt ? (
-        <ReceiptPicker payments={payments} currency={t(currency)} onClose={() => setReceipt(null)} onPick={(p) => setReceipt({ payment: p })} />
-      ) : (
-        <ReceiptForm payment={receipt.payment} contract={contract} assetTitle={asset.title} unitName={unit.name} currency={currency} onClose={() => setReceipt(null)} />
-      ))}
-      {claim && contract && <TextShareSheet title="مطالبة مالية" text={financialClaimText(asset.title, unit.name, contract, payments, t)} onClose={() => setClaim(false)} />}
+      {receipt &&
+        contract &&
+        ('pick' in receipt ? (
+          <ReceiptPicker
+            payments={payments}
+            currency={t(currency)}
+            onClose={() => setReceipt(null)}
+            onPick={(p) => setReceipt({ payment: p })}
+          />
+        ) : (
+          <ReceiptForm
+            payment={receipt.payment}
+            contract={contract}
+            assetTitle={asset.title}
+            unitName={unit.name}
+            currency={currency}
+            onClose={() => setReceipt(null)}
+          />
+        ))}
+      {claim && contract && (
+        <TextShareSheet
+          title="مطالبة مالية"
+          text={financialClaimText(asset.title, unit.name, contract, payments, t)}
+          onClose={() => setClaim(false)}
+        />
+      )}
       {extending && contract && (
         <ExtendFlow
           contract={contract}
@@ -238,7 +356,9 @@ export function UnitLeaseBox({
             setExtending(false)
             await setUnitStatus(asset.id, unitKey(unit), 'مؤجرة').catch(() => {})
             await refresh()
-            flash(`${t('مُدِّد العقد حتى')} ${pretty(`${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`)}`)
+            flash(
+              `${t('مُدِّد العقد حتى')} ${pretty(`${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`)}`,
+            )
           }}
         />
       )}
@@ -306,12 +426,30 @@ export function UnitLeaseBox({
   )
 }
 
-const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const isoOf = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-export function ActionTile({ icon: Icon, label, danger = false, onClick }: { icon: typeof Plus; label: string; danger?: boolean; onClick: () => void }) {
+export function ActionTile({
+  icon: Icon,
+  label,
+  danger = false,
+  onClick,
+}: {
+  icon: typeof Plus
+  label: string
+  danger?: boolean
+  onClick: () => void
+}) {
   const { t } = useI18n()
   return (
-    <button type="button" onClick={onClick} className={cn('flex flex-col items-center justify-center gap-1 rounded-inner border border-line bg-white px-2 py-3 text-[12.5px] font-extrabold hover:border-brand', danger ? 'text-danger' : 'text-brand')}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        'flex flex-col items-center justify-center gap-1 rounded-inner border border-line bg-white px-2 py-3 text-[12.5px] font-extrabold hover:border-brand',
+        danger ? 'text-danger' : 'text-brand',
+      )}
+    >
       <Icon className="size-5" />
       {t(label)}
     </button>
@@ -325,7 +463,21 @@ const RENEW_MONTHS: [string, number][] = [
   ['سنتان', 24],
 ]
 
-export function MonthsSheet({ title, hint, confirmLabel, options = RENEW_MONTHS, onClose, onPick }: { title: string; hint: string; confirmLabel: string; options?: [string, number][]; onClose: () => void; onPick: (months: number) => void }) {
+export function MonthsSheet({
+  title,
+  hint,
+  confirmLabel,
+  options = RENEW_MONTHS,
+  onClose,
+  onPick,
+}: {
+  title: string
+  hint: string
+  confirmLabel: string
+  options?: [string, number][]
+  onClose: () => void
+  onPick: (months: number) => void
+}) {
   const { t } = useI18n()
   const [months, setMonths] = useState(12)
   return (
@@ -334,12 +486,24 @@ export function MonthsSheet({ title, hint, confirmLabel, options = RENEW_MONTHS,
       <p className="mt-1 text-[12.5px] leading-relaxed text-sub">{hint}</p>
       <div className={cn('mt-4 grid gap-2', options.length > 3 ? 'grid-cols-5' : 'grid-cols-3')}>
         {options.map(([label, n]) => (
-          <button key={n} type="button" onClick={() => setMonths(n)} className={cn('h-11 rounded-field border text-[13px] font-extrabold', months === n ? 'border-brand bg-brand text-white' : 'border-line bg-field text-title')}>
+          <button
+            key={n}
+            type="button"
+            onClick={() => setMonths(n)}
+            className={cn(
+              'h-11 rounded-field border text-[13px] font-extrabold',
+              months === n ? 'border-brand bg-brand text-white' : 'border-line bg-field text-title',
+            )}
+          >
             {t(label)}
           </button>
         ))}
       </div>
-      <button type="button" onClick={() => onPick(months)} className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark">
+      <button
+        type="button"
+        onClick={() => onPick(months)}
+        className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
+      >
         {t(confirmLabel)}
       </button>
     </Sheet>
@@ -384,14 +548,24 @@ export function ExtendFlow({
           {t('مُدِّد العقد حتى')} {extFmt(extended, false)}
         </p>
         <p className="mt-2 text-[13px] leading-relaxed text-body">
-          {t('سُجِّل التمديد في «السجل». إن كان للتمديد مبالغ إضافية (إيجار المدة الجديدة، رسوم…) فأضفها في «الحركات المالية».')}
+          {t(
+            'سُجِّل التمديد في «السجل». إن كان للتمديد مبالغ إضافية (إيجار المدة الجديدة، رسوم…) فأضفها في «الحركات المالية».',
+          )}
         </p>
         <div className={cn('mt-4 grid gap-2', onAddAmount ? 'grid-cols-2' : 'grid-cols-1')}>
-          <button type="button" onClick={() => finish(false)} className="h-11 rounded-field border border-line text-[13.5px] font-extrabold text-sub hover:bg-surface">
+          <button
+            type="button"
+            onClick={() => finish(false)}
+            className="h-11 rounded-field border border-line text-[13.5px] font-extrabold text-sub hover:bg-surface"
+          >
             {t(onAddAmount ? 'لاحقًا' : 'حسنًا')}
           </button>
           {onAddAmount && (
-            <button type="button" onClick={() => finish(true)} className="flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark">
+            <button
+              type="button"
+              onClick={() => finish(true)}
+              className="flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
+            >
               <Plus className="size-4" />
               {t('إضافة مبلغ الآن')}
             </button>
@@ -418,7 +592,12 @@ export function ExtendFlow({
             const end = await extendContract(contract, by)
             // التمديد في «السجل»؛ تعذّر كتابته لا يُسقط التمديد نفسه.
             const no = decodeLease(contract.notes).contract[K.newNo] ?? ''
-            await logExtension(contract.asset_id, unit?.key ?? null, extensionLine(no, extFmt(plan.from, plan.withTime), extFmt(plan.newEnd, plan.withTime), t), unit?.name ?? '').catch(() => {})
+            await logExtension(
+              contract.asset_id,
+              unit?.key ?? null,
+              extensionLine(no, extFmt(plan.from, plan.withTime), extFmt(plan.newEnd, plan.withTime), t),
+              unit?.name ?? '',
+            ).catch(() => {})
             await qc.invalidateQueries({ queryKey: ['assets'] })
             setExtended(end)
           } catch (e) {
@@ -440,13 +619,29 @@ export function ExtendFlow({
             <span className="text-[12px] font-bold text-sub">
               {t('عدد')} {t(unitLabel)}
             </span>
-            <input inputMode="numeric" autoFocus value={count} placeholder={t('مثال: 5')} onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, ''))} className={inputClass} />
+            <input
+              inputMode="numeric"
+              autoFocus
+              value={count}
+              placeholder={t('مثال: 5')}
+              onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, ''))}
+              className={inputClass}
+            />
           </label>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => setCustom(null)} className="h-12 flex-1 rounded-field border border-line text-[13.5px] font-extrabold text-ink">
+            <button
+              type="button"
+              onClick={() => setCustom(null)}
+              className="h-12 flex-1 rounded-field border border-line text-[13.5px] font-extrabold text-ink"
+            >
               {t('رجوع')}
             </button>
-            <button type="button" disabled={!(parseInt(count, 10) > 0)} onClick={() => setBy(customExtend(custom, parseInt(count, 10)))} className="h-12 flex-1 rounded-field bg-brand text-[13.5px] font-extrabold text-white disabled:opacity-50">
+            <button
+              type="button"
+              disabled={!(parseInt(count, 10) > 0)}
+              onClick={() => setBy(customExtend(custom, parseInt(count, 10)))}
+              className="h-12 flex-1 rounded-field bg-brand text-[13.5px] font-extrabold text-white disabled:opacity-50"
+            >
               {t('متابعة')}
             </button>
           </div>
@@ -454,7 +649,12 @@ export function ExtendFlow({
       ) : (
         <div className="mt-3 flex flex-col divide-y divide-line">
           {EXTEND_PRESETS.map((p) => (
-            <button key={p.label} type="button" onClick={() => setBy(p)} className="py-3 text-start text-[13.5px] font-bold text-title hover:text-brand">
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => setBy(p)}
+              className="py-3 text-start text-[13.5px] font-bold text-title hover:text-brand"
+            >
               {t(p.label)}
             </button>
           ))}
@@ -465,7 +665,12 @@ export function ExtendFlow({
               ['m', 'مخصص بالأشهر'],
             ] as ['h' | 'd' | 'm', string][]
           ).map(([k, label]) => (
-            <button key={k} type="button" onClick={() => (setCount(''), setCustom(k))} className="py-3 text-start text-[13.5px] font-bold text-sub hover:text-brand">
+            <button
+              key={k}
+              type="button"
+              onClick={() => (setCount(''), setCustom(k))}
+              className="py-3 text-start text-[13.5px] font-bold text-sub hover:text-brand"
+            >
               {t(label)}
             </button>
           ))}
@@ -522,7 +727,9 @@ export function CancelContractFlow({
         await cancelContract(contract, o, contracts.data ?? [])
         if (unit) await setUnitStatus(asset.id, unitKey(unit), 'شاغرة').catch(() => {})
       }
-      await Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
+      await Promise.all(
+        ['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
+      )
       onDone(
         vehicle
           ? without
@@ -565,33 +772,77 @@ export function CancelContractFlow({
     <Sheet open onClose={() => (busy ? undefined : onClose())}>
       <p className="text-[17px] font-extrabold text-title">{t('إلغاء العقد — التسوية')}</p>
       <p className="mt-3 text-[13px] font-extrabold text-brand">{t('لك')}</p>
-      <p className="text-[12.5px] text-ink">• {sum.owed > 0 ? `${t('على المستأجر مبلغ:')} ${m(sum.owed)}` : t('لا مبالغ مستحقة على المستأجر.')}</p>
+      <p className="text-[12.5px] text-ink">
+        • {sum.owed > 0 ? `${t('على المستأجر مبلغ:')} ${m(sum.owed)}` : t('لا مبالغ مستحقة على المستأجر.')}
+      </p>
       <p className="mt-2 text-[13px] font-extrabold text-danger">{t('عليك')}</p>
       <p className="text-[12.5px] text-ink">
-        • {sum.deposit > 0 ? `${t('ردّ التأمين للمستأجر:')} ${m(sum.deposit)}` : sum.depositRecorded > 0 ? `${t('تأمين مسجّل في العقد:')} ${m(sum.depositRecorded)} — ${t('بلا تاريخ تحصيل، ردّه للمستأجر إن كان دفعه.')}` : t('لا يوجد تأمين مستلم.')}
+        •{' '}
+        {sum.deposit > 0
+          ? `${t('ردّ التأمين للمستأجر:')} ${m(sum.deposit)}`
+          : sum.depositRecorded > 0
+            ? `${t('تأمين مسجّل في العقد:')} ${m(sum.depositRecorded)} — ${t('بلا تاريخ تحصيل، ردّه للمستأجر إن كان دفعه.')}`
+            : t('لا يوجد تأمين مستلم.')}
       </p>
-      <p className="text-[12.5px] text-ink">• {sum.cheques.length ? `${t('إرجاع الشيكات')} (${sum.cheques.length}): ${sum.cheques.join('، ')}` : t('لا توجد شيكات لإرجاعها.')}</p>
+      <p className="text-[12.5px] text-ink">
+        •{' '}
+        {sum.cheques.length
+          ? `${t('إرجاع الشيكات')} (${sum.cheques.length}): ${sum.cheques.join('، ')}`
+          : t('لا توجد شيكات لإرجاعها.')}
+      </p>
       {sum.owed > 0 && (
         <label className="mt-3 flex items-center gap-2 text-[12.5px] font-bold text-ink">
-          <input type="checkbox" checked={settledMoney} onChange={(e) => setSettledMoney(e.target.checked)} className="size-4 accent-[var(--color-brand)]" />
+          <input
+            type="checkbox"
+            checked={settledMoney}
+            onChange={(e) => setSettledMoney(e.target.checked)}
+            className="size-4 accent-[var(--color-brand)]"
+          />
           {t('حُصّلت المبالغ أو تمت تسويتها (بلا متابعة بعدها)')}
         </label>
       )}
       <label className="mt-3 flex flex-col gap-1">
         <span className="text-[12px] font-bold text-sub">{t('ملاحظات التسوية')}</span>
-        <textarea dir="auto" rows={3} value={notes} placeholder={t('اكتب ما تم الاتفاق عليه في التسوية')} onChange={(e) => (setNotes(e.target.value), setNeedNotes(false))} className={cn(inputClass, 'h-auto min-h-20 py-2.5')} />
+        <textarea
+          dir="auto"
+          rows={3}
+          value={notes}
+          placeholder={t('اكتب ما تم الاتفاق عليه في التسوية')}
+          onChange={(e) => (setNotes(e.target.value), setNeedNotes(false))}
+          className={cn(inputClass, 'h-auto min-h-20 py-2.5')}
+        />
       </label>
       <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-        {t(sum.owed > 0 ? 'إن لم تتم التسوية (مثل قضية لدى المحكمة) اختر «إلغاء بدون تسوية»: يُلغى العقد وتبقى المستحقات في «السجل التاريخي» بعلامة حمراء للمتابعة.' : 'يرجى الإلغاء بعد عمل التسوية.')}
+        {t(
+          sum.owed > 0
+            ? 'إن لم تتم التسوية (مثل قضية لدى المحكمة) اختر «إلغاء بدون تسوية»: يُلغى العقد وتبقى المستحقات في «السجل التاريخي» بعلامة حمراء للمتابعة.'
+            : 'يرجى الإلغاء بعد عمل التسوية.',
+        )}
       </p>
-      {needNotes && <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t('اكتب ملاحظات التسوية أولًا — ماذا تم الاتفاق عليه.')}</p>}
-      {error && <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>}
+      {needNotes && (
+        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t('اكتب ملاحظات التسوية أولًا — ماذا تم الاتفاق عليه.')}
+        </p>
+      )}
+      {error && (
+        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" disabled={busy} onClick={onClose} className="h-12 flex-1 rounded-field border border-line text-[13px] font-extrabold text-ink">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onClose}
+          className="h-12 flex-1 rounded-field border border-line text-[13px] font-extrabold text-ink"
+        >
           {t('رجوع')}
         </button>
         {sum.owed > 0 && (
-          <button type="button" disabled={busy} onClick={() => pick(true)} className="h-12 flex-1 rounded-field border border-danger text-[13px] font-extrabold text-danger">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => pick(true)}
+            className="h-12 flex-1 rounded-field border border-danger text-[13px] font-extrabold text-danger"
+          >
             {t('إلغاء بدون تسوية')}
           </button>
         )}
@@ -627,7 +878,17 @@ export const leaseHasData = (contract: UnitContract) => {
  * «إضافة عقار» (دفعة إيجارية / رسوم إدارية / تأمين)، ويُحفظ السطر في العقد
  * ثم يُربط بجدول الدفعات.
  */
-export function LeaseRowAdd({ contract, onClose, onSaved, onDone }: { contract: UnitContract; onClose: () => void; onSaved: () => Promise<unknown>; onDone: () => void }) {
+export function LeaseRowAdd({
+  contract,
+  onClose,
+  onSaved,
+  onDone,
+}: {
+  contract: UnitContract
+  onClose: () => void
+  onSaved: () => Promise<unknown>
+  onDone: () => void
+}) {
   const { t } = useI18n()
   const [current, setCurrent] = useState(contract)
   const [list, setList] = useState<LeaseList | null>(null)
@@ -640,7 +901,12 @@ export function LeaseRowAdd({ contract, onClose, onSaved, onDone }: { contract: 
         <p className="text-[17px] font-extrabold text-title">{t('إضافة دفعة')}</p>
         <div className="mt-3 flex flex-col gap-2">
           {LEASE_KINDS.map(([label, key]) => (
-            <button key={key} type="button" onClick={() => setList(key)} className="flex h-12 items-center justify-between rounded-field border border-line bg-white px-4 text-[14px] font-extrabold text-ink hover:border-brand hover:text-brand">
+            <button
+              key={key}
+              type="button"
+              onClick={() => setList(key)}
+              className="flex h-12 items-center justify-between rounded-field border border-line bg-white px-4 text-[14px] font-extrabold text-ink hover:border-brand hover:text-brand"
+            >
               {t(label)}
               <Plus className="size-4" />
             </button>
@@ -674,7 +940,10 @@ export function LeaseRowAdd({ contract, onClose, onSaved, onDone }: { contract: 
         }}
       />
       {error && (
-        <div className="fixed inset-x-0 bottom-4 z-[80] mx-auto w-fit max-w-[90vw] rounded-inner bg-danger px-4 py-2 text-[12.5px] font-bold text-white shadow-lg" role="alert">
+        <div
+          className="fixed inset-x-0 bottom-4 z-[80] mx-auto w-fit max-w-[90vw] rounded-inner bg-danger px-4 py-2 text-[12.5px] font-bold text-white shadow-lg"
+          role="alert"
+        >
           {error}
         </div>
       )}
@@ -683,21 +952,39 @@ export function LeaseRowAdd({ contract, onClose, onSaved, onDone }: { contract: 
 }
 
 /** _openPaymentForm: نوع البند واسمه وتاريخه والمستحق والمسدد والمرجع. */
-export function PaymentForm({ contractId, existing, onClose, onDone }: { contractId: string; existing: UnitPayment | null; onClose: () => void; onDone: () => void }) {
+export function PaymentForm({
+  contractId,
+  existing,
+  onClose,
+  onDone,
+}: {
+  contractId: string
+  existing: UnitPayment | null
+  onClose: () => void
+  onDone: () => void
+}) {
   const { t } = useI18n()
   const extra = payExtra(existing?.notes ?? null)
   const [kind, setKind] = useState(extra[PAY.kind] || PAY.rent)
   const [name, setName] = useState(extra[PAY.name] ?? '')
   const [dueDate, setDueDate] = useState(existing?.due_date ? existing.due_date.slice(0, 10) : isoOf(new Date()))
   const [due, setDue] = useState(existing && Number(existing.amount_due) ? Number(existing.amount_due).toFixed(2) : '')
-  const [paid, setPaid] = useState(existing && Number(existing.amount_paid) ? Number(existing.amount_paid).toFixed(2) : '')
+  const [paid, setPaid] = useState(
+    existing && Number(existing.amount_paid) ? Number(existing.amount_paid).toFixed(2) : '',
+  )
   const [ref, setRef] = useState(existing?.reference_no ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const field = (label: string, value: string, set: (v: string) => void, numeric = false) => (
     <label className="flex flex-col gap-1">
       <span className="text-[12px] font-bold text-sub">{t(label)}</span>
-      <input dir="auto" inputMode={numeric ? 'decimal' : undefined} value={value} onChange={(e) => set(e.target.value)} className={inputClass} />
+      <input
+        dir="auto"
+        inputMode={numeric ? 'decimal' : undefined}
+        value={value}
+        onChange={(e) => set(e.target.value)}
+        className={inputClass}
+      />
     </label>
   )
   return (
@@ -705,7 +992,15 @@ export function PaymentForm({ contractId, existing, onClose, onDone }: { contrac
       <p className="text-[17px] font-extrabold text-title">{t(existing ? 'تعديل الدفعة' : 'إضافة دفعة')}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {PAY_KINDS.map((k) => (
-          <button key={k} type="button" onClick={() => setKind(k)} className={cn('rounded-full border px-3 py-1.5 text-[12.5px] font-extrabold', kind === k ? 'border-brand bg-brand text-white' : 'border-line text-ink')}>
+          <button
+            key={k}
+            type="button"
+            onClick={() => setKind(k)}
+            className={cn(
+              'rounded-full border px-3 py-1.5 text-[12.5px] font-extrabold',
+              kind === k ? 'border-brand bg-brand text-white' : 'border-line text-ink',
+            )}
+          >
             {t(k)}
           </button>
         ))}
@@ -720,7 +1015,9 @@ export function PaymentForm({ contractId, existing, onClose, onDone }: { contrac
         {field('المبلغ المسدد', paid, setPaid, true)}
         {field('رقم المرجع / السند', ref, setRef)}
       </div>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>}
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+      )}
       <button
         type="button"
         disabled={busy}
@@ -746,7 +1043,21 @@ export function PaymentForm({ contractId, existing, onClose, onDone }: { contrac
 }
 
 /** صندوق الدفعات الإيجارية والإدارية والتأمين (_duesSummaryBody / _sharedDuesBox). */
-export function DuesBox({ payments, editable, open, canAdd, onPay, onEdit }: { payments: UnitPayment[]; editable: boolean; open: boolean; canAdd: boolean; onPay: (p: UnitPayment) => void; onEdit?: (p: UnitPayment | null) => void }) {
+export function DuesBox({
+  payments,
+  editable,
+  open,
+  canAdd,
+  onPay,
+  onEdit,
+}: {
+  payments: UnitPayment[]
+  editable: boolean
+  open: boolean
+  canAdd: boolean
+  onPay: (p: UnitPayment) => void
+  onEdit?: (p: UnitPayment | null) => void
+}) {
   const { t } = useI18n()
   const currency = useCurrency()
   const totals = dueTotals(payments)
@@ -759,9 +1070,17 @@ export function DuesBox({ payments, editable, open, canAdd, onPay, onEdit }: { p
   )
   return (
     <div className="mt-3 rounded-inner border border-line p-3">
-      <p className="mb-2 text-[13px] font-extrabold text-title">{t('الدفعات الإيجارية + الدفعات الإدارية + التأمين')}</p>
+      <p className="mb-2 text-[13px] font-extrabold text-title">
+        {t('الدفعات الإيجارية + الدفعات الإدارية + التأمين')}
+      </p>
       {payments.length === 0 ? (
-        <p className="text-[12px] leading-relaxed text-sub">{t(canAdd ? 'لا توجد دفعات بعد — تُولَّد من دفعات عقد الإيجار ورسومه وتأمينه عند حفظه، أو أضفها يدويًا.' : 'لا توجد دفعات بعد.')}</p>
+        <p className="text-[12px] leading-relaxed text-sub">
+          {t(
+            canAdd
+              ? 'لا توجد دفعات بعد — تُولَّد من دفعات عقد الإيجار ورسومه وتأمينه عند حفظه، أو أضفها يدويًا.'
+              : 'لا توجد دفعات بعد.',
+          )}
+        </p>
       ) : (
         <>
           <p className="mb-2 flex items-center justify-between rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand">
@@ -776,7 +1095,9 @@ export function DuesBox({ payments, editable, open, canAdd, onPay, onEdit }: { p
             {tile('الدفعات القادمة', totals.upcoming, `${totals.upcomingCount} ${t('بند')}`)}
             {tile('الدفعات المستلمة', totals.received, `${totals.receivedCount} ${t('بند')}`)}
           </div>
-          <p className="mt-2 text-[12px] font-bold text-sub">{totals.nextDue ? `${t('أقرب استحقاق:')} ${pretty(totals.nextDue)}` : t('أقرب استحقاق: لا يوجد')}</p>
+          <p className="mt-2 text-[12px] font-bold text-sub">
+            {totals.nextDue ? `${t('أقرب استحقاق:')} ${pretty(totals.nextDue)}` : t('أقرب استحقاق: لا يوجد')}
+          </p>
           <div className="mt-2 flex flex-col divide-y divide-line">
             {payments.map((p) => {
               const left = (Number(p.amount_due) || 0) - (Number(p.amount_paid) || 0)
@@ -790,9 +1111,15 @@ export function DuesBox({ payments, editable, open, canAdd, onPay, onEdit }: { p
                       {p.due_date ? pretty(p.due_date) : t('بلا تاريخ')} · {money(p.amount_due, t(currency))}
                     </p>
                   </div>
-                  <span className={cn('font-bold', left > 0.009 ? 'text-gold-dark' : 'text-brand')}>{left > 0.009 ? `${t('المتبقي')}: ${money(left)}` : t('مسددة')}</span>
+                  <span className={cn('font-bold', left > 0.009 ? 'text-gold-dark' : 'text-brand')}>
+                    {left > 0.009 ? `${t('المتبقي')}: ${money(left)}` : t('مسددة')}
+                  </span>
                   {editable && left > 0.009 && open && (
-                    <button type="button" onClick={() => onPay(p)} className="h-7 rounded-inner bg-brand px-2.5 text-[11.5px] font-extrabold text-white hover:bg-brand-dark">
+                    <button
+                      type="button"
+                      onClick={() => onPay(p)}
+                      className="h-7 rounded-inner bg-brand px-2.5 text-[11.5px] font-extrabold text-white hover:bg-brand-dark"
+                    >
                       {t('تسجيل السداد')}
                     </button>
                   )}
@@ -808,7 +1135,11 @@ export function DuesBox({ payments, editable, open, canAdd, onPay, onEdit }: { p
         </>
       )}
       {editable && canAdd && open && onEdit && (
-        <button type="button" onClick={() => onEdit(null)} className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-dashed border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+        <button
+          type="button"
+          onClick={() => onEdit(null)}
+          className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-dashed border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
+        >
           <Plus className="size-4" />
           {t('إضافة دفعة')}
         </button>

@@ -1,7 +1,14 @@
 import { supabase } from './supabase'
 import { PERSONAL_SLUG } from './catalog'
 import { docDisplayName, type Entry } from './data'
-import { EXPENSE_SUBCATEGORIES, FINE_SUBCATEGORIES, FORMS, INCOME_SUBCATEGORIES, type EntryForm, type FormField } from './personalForms.gen'
+import {
+  EXPENSE_SUBCATEGORIES,
+  FINE_SUBCATEGORIES,
+  FORMS,
+  INCOME_SUBCATEGORIES,
+  type EntryForm,
+  type FormField,
+} from './personalForms.gen'
 
 /*
   الإضافة والتعديل في «أنا» (personal_entries) بنفس طريقة التطبيق حرفيًا:
@@ -51,11 +58,26 @@ const REMINDER_LABELS = new Set(['تذكيرات', 'تذكير', 'التذكير
 
 /** قائمة الإضافة كما في التطبيق (_entryCategories) بالأنواع المتاحة في الموقع. */
 export const ADD_MENU: { group: string; title: string; subtitle: string; types: string[] }[] = [
-  { group: 'financial', title: 'مالية', subtitle: 'مصروفات وإيرادات وديون', types: ['المصروفات الشخصية', 'إيراد', 'دين / قرض / سلفة', 'قسط', 'غرامة'] },
+  {
+    group: 'financial',
+    title: 'مالية',
+    subtitle: 'مصروفات وإيرادات وديون',
+    types: ['المصروفات الشخصية', 'إيراد', 'دين / قرض / سلفة', 'قسط', 'غرامة'],
+  },
   { group: 'document', title: 'مستند', subtitle: 'وثائق وملفات مهمة', types: ['مستند'] },
   { group: 'organization', title: 'المتابعة والتخطيط', subtitle: 'مهام وتذكيرات', types: ['مهمة', 'تذكير'] },
-  { group: 'medical_accounts', title: 'أدوية وبيانات وكلمات سر', subtitle: 'الأدوية والحسابات وكلمات المرور', types: ['أدوية', 'كلمات سر'] },
-  { group: 'lifestyle', title: 'نمط الحياة', subtitle: 'مناسبات واشتراكات وهدايا', types: ['مناسبة', 'اشتراك', 'هدية'] },
+  {
+    group: 'medical_accounts',
+    title: 'أدوية وبيانات وكلمات سر',
+    subtitle: 'الأدوية والحسابات وكلمات المرور',
+    types: ['أدوية', 'كلمات سر'],
+  },
+  {
+    group: 'lifestyle',
+    title: 'نمط الحياة',
+    subtitle: 'مناسبات واشتراكات وهدايا',
+    types: ['مناسبة', 'اشتراك', 'هدية'],
+  },
   { group: 'location', title: 'مواقع وأماكن', subtitle: 'أماكن ومواقع مهمة', types: ['مواقع وأماكن'] },
   { group: 'custody', title: 'عهدة مالية', subtitle: 'مبالغ تحت مسؤولية شخص', types: ['عهدة مالية'] },
 ]
@@ -83,7 +105,16 @@ export const CUSTODY_APPROVAL_LABEL = 'اعتماد المصروفات'
 export const CUSTODY_APPROVAL_REQUIRED = 'بموافقة صاحب العهدة'
 export const CUSTODY_APPROVAL_NONE = 'بدون موافقة'
 const SHARED_TYPES = new Set(['عهدة مالية', 'دين / قرض / سلفة'])
-const ASSIGNMENT_KEYS = ['عهدة_مالك_المعرّف', 'عهدة_مالك_الاسم', 'عهدة_مسندة_إلى', 'عهدة_المسند_إليه_الاسم', 'عهدة_حالة_الإسناد', 'عهدة_تاريخ_الإسناد', 'عهدة_ملاحظة_الإسناد', 'عهدة_تاريخ_الرد']
+const ASSIGNMENT_KEYS = [
+  'عهدة_مالك_المعرّف',
+  'عهدة_مالك_الاسم',
+  'عهدة_مسندة_إلى',
+  'عهدة_المسند_إليه_الاسم',
+  'عهدة_حالة_الإسناد',
+  'عهدة_تاريخ_الإسناد',
+  'عهدة_ملاحظة_الإسناد',
+  'عهدة_تاريخ_الرد',
+]
 
 /** AppIdentity.normalize / isValid */
 export const normalizeFnd = (value: string) => value.trim().toUpperCase().replace(/ /g, '')
@@ -106,7 +137,12 @@ export async function nameForFnd(fnd: string): Promise<string> {
 }
 
 /** _withCustodyAssignment: إسناد «بانتظار القبول» لمن كُتب رقمه. */
-function withAssignment(type: string, details: Record<string, string>, holderName: string, me: Me): Record<string, string> {
+function withAssignment(
+  type: string,
+  details: Record<string, string>,
+  holderName: string,
+  me: Me,
+): Record<string, string> {
   if (!SHARED_TYPES.has(type)) return details
   const idLabel = idLabelOf(type)
   const holderId = normalizeFnd(details[idLabel] ?? '')
@@ -129,7 +165,8 @@ function withAssignment(type: string, details: Record<string, string>, holderNam
   return out
 }
 
-const holderNameOf = (details: Record<string, string>) => (details['اسم المستلم'] ?? '').trim() || (details['اسم الجهة'] ?? '').trim()
+const holderNameOf = (details: Record<string, string>) =>
+  (details['اسم المستلم'] ?? '').trim() || (details['اسم الجهة'] ?? '').trim()
 
 // ---------------- جدول الأقساط ----------------
 
@@ -149,7 +186,8 @@ export function savedInstallments(entry: Entry | undefined, count: number): Inst
   return rows
 }
 
-export const installmentCount = (raw: string) => Math.min(120, Math.max(0, parseInt(latin((raw ?? '').trim()), 10) || 0))
+export const installmentCount = (raw: string) =>
+  Math.min(120, Math.max(0, parseInt(latin((raw ?? '').trim()), 10) || 0))
 
 /** بالتساوي: الإجمالي ÷ العدد، والفرق على آخر قسط (autoSplit). */
 export function splitEqually(totalRaw: string, rows: Installment[]): Installment[] {
@@ -178,7 +216,11 @@ export function parseDmy(value: string): Date | null {
 }
 
 /** التفاصيل الإضافية للقسط والاستحقاق = أقرب قسط قادم. */
-function installmentExtra(rows: Installment[], equalSplit: boolean, unit: string): { extra: Record<string, string>; due?: string } {
+function installmentExtra(
+  rows: Installment[],
+  equalSplit: boolean,
+  unit: string,
+): { extra: Record<string, string>; due?: string } {
   const extra: Record<string, string> = {}
   const dates: Date[] = []
   rows.forEach((r, i) => {
@@ -234,7 +276,8 @@ export function isVisible(field: FormField, values: Values): boolean {
   }
   if (field.label === 'التذكير قبل الموعد' && 'تفعيل التذكيرات' in values) return values['تفعيل التذكيرات'] === 'نعم'
   if (field.label === 'كل كم' && 'الغفوة' in values && values['الغفوة'] !== 'نعم') return false
-  if (['التكرار', 'وقت التذكير', 'نوع التنبيه'].includes(field.label) && 'تفعيل تذكير' in values) return values['تفعيل تذكير'] === 'نعم'
+  if (['التكرار', 'وقت التذكير', 'نوع التنبيه'].includes(field.label) && 'تفعيل تذكير' in values)
+    return values['تفعيل تذكير'] === 'نعم'
   if ((field.label === 'التكرار' || field.label === 'اليوم') && 'تفعيل عملية متكررة' in values)
     return values['تفعيل عملية متكررة'] === 'نعم'
   return true
@@ -242,7 +285,8 @@ export function isVisible(field: FormField, values: Values): boolean {
 
 /** _subcategoriesForEntry بلا «+ إضافة أخرى». */
 export function subcategoriesFor(entryLabel: string, main: string): string[] {
-  const table = entryLabel === 'إيراد' ? INCOME_SUBCATEGORIES : entryLabel === 'غرامة' ? FINE_SUBCATEGORIES : EXPENSE_SUBCATEGORIES
+  const table =
+    entryLabel === 'إيراد' ? INCOME_SUBCATEGORIES : entryLabel === 'غرامة' ? FINE_SUBCATEGORIES : EXPENSE_SUBCATEGORIES
   return table[main] ?? []
 }
 
@@ -253,7 +297,10 @@ export function optionsOf(field: FormField): string[] {
   return options
 }
 
-const latin = (raw: string) => raw.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+const latin = (raw: string) =>
+  raw
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
 
 /** reminderLeadValue */
 function reminderLeadValue(option: string, number: string): string {
@@ -283,7 +330,12 @@ function reminderLabelForDays(days: number) {
 
 /** parseAmountInt */
 export function parseAmountInt(raw: string): number {
-  const text = latin(raw.trim().replace(/[,،٬\s]/g, '').replace('٫', '.'))
+  const text = latin(
+    raw
+      .trim()
+      .replace(/[,،٬\s]/g, '')
+      .replace('٫', '.'),
+  )
   const n = parseFloat(text)
   return Number.isFinite(n) ? Math.round(n) : 0
 }
@@ -316,7 +368,12 @@ export type InitMode = { newCourse?: boolean; sameVisit?: boolean }
 
 /** قيم النموذج: فارغة للإضافة، ومن السجل للتعديل (_openFinancialEntryForm).
     [mode.sameVisit]: [entry] دواء الوصفة الذي يُنسخ منه. */
-export function initialValues(form: EntryForm, entry?: Entry, defaultCurrency = '', mode: InitMode = {}): { values: Values; custom: Values } {
+export function initialValues(
+  form: EntryForm,
+  entry?: Entry,
+  defaultCurrency = '',
+  mode: InitMode = {},
+): { values: Values; custom: Values } {
   const values: Values = {}
   const custom: Values = {}
   for (const field of form.fields) {
@@ -359,7 +416,12 @@ export function initialValues(form: EntryForm, entry?: Entry, defaultCurrency = 
 
 /** أخطاء الإدخال: الحقول الإلزامية الظاهرة، والقيمة المخصصة، والمبلغ.
     «يرجى إدخال|الحقل» يُترجم جزءين عند العرض. */
-export function validate(form: EntryForm, values: Values, custom: Values, extras?: { me?: string; installments?: Installment[] }): string | null {
+export function validate(
+  form: EntryForm,
+  values: Values,
+  custom: Values,
+  extras?: { me?: string; installments?: Installment[] },
+): string | null {
   // العهدة: المستلم برقمه التعريفي إلزامًا، واسمه.
   if (form.label === 'عهدة مالية') {
     const id = normalizeFnd(values[CUSTODY_ID_LABEL] ?? '')
@@ -377,14 +439,20 @@ export function validate(form: EntryForm, values: Values, custom: Values, extras
     const value = (values[field.label] ?? '').trim()
     if (field.label === 'التصنيف الرئيسي') {
       const sub = (values['التصنيف الفرعي'] ?? '').trim()
-      if ((field.required && !value) || value === ADD_OTHER) return value === ADD_OTHER ? 'يرجى إدخال التصنيف' : `يرجى اختيار|${field.label}`
+      if ((field.required && !value) || value === ADD_OTHER)
+        return value === ADD_OTHER ? 'يرجى إدخال التصنيف' : `يرجى اختيار|${field.label}`
       if (sub === ADD_OTHER) return 'يرجى إدخال التصنيف الفرعي'
       if (form.label === 'غرامة' && !sub) return 'يرجى اختيار التصنيف الفرعي'
       continue
     }
     if (!isVisible(field, values)) continue
-    if (field.required && !value) return field.kind === 'select' ? `يرجى اختيار|${field.label}` : `يرجى إدخال|${field.label}`
-    if (field.kind === 'select' && [ADD_OTHER, CUSTOM, LEAD_HOURS, LEAD_DAYS].includes(value) && !(custom[field.label] ?? '').trim())
+    if (field.required && !value)
+      return field.kind === 'select' ? `يرجى اختيار|${field.label}` : `يرجى إدخال|${field.label}`
+    if (
+      field.kind === 'select' &&
+      [ADD_OTHER, CUSTOM, LEAD_HOURS, LEAD_DAYS].includes(value) &&
+      !(custom[field.label] ?? '').trim()
+    )
       return `يرجى إدخال|${field.label}`
     if (field.isAmount && value && !/\d/.test(latin(value))) return `يرجى إدخال|${field.label}`
     // _dateRangeStart: «إلى تاريخ» لا يسبق «من تاريخ»...
@@ -433,7 +501,8 @@ function detailsFrom(form: EntryForm, values: Values, custom: Values, defaultCur
     const typed = (custom[field.label] ?? '').trim()
     if (!typed) continue
     const days = parseInt(latin(typed), 10)
-    details[field.label] = REMINDER_LABELS.has(field.label) && /^\d+$/.test(latin(typed)) && days > 0 ? reminderLabelForDays(days) : typed
+    details[field.label] =
+      REMINDER_LABELS.has(field.label) && /^\d+$/.test(latin(typed)) && days > 0 ? reminderLabelForDays(days) : typed
   }
   if ('العملة' in details) {
     // AppSettings.currencyToStore: العملة الافتراضية لا تُحفظ (يتبعها السجل).
@@ -457,7 +526,8 @@ function coreFrom(form: EntryForm, details: Record<string, string>): Core {
           : form.label === 'عهدة مالية' && 'تاريخ التسليم' in details
             ? 'تاريخ التسليم'
             : labelOf((f) => f.kind === 'date')
-  const fallbackTitle = (details['التصنيف الفرعي'] ?? '').trim() || (details['التصنيف الرئيسي'] ?? '').trim() || form.label
+  const fallbackTitle =
+    (details['التصنيف الفرعي'] ?? '').trim() || (details['التصنيف الرئيسي'] ?? '').trim() || form.label
   return {
     title: titleValue || fallbackTitle,
     amountText: (details[labelOf((f) => !!f.isAmount)] ?? '').trim(),
@@ -476,7 +546,9 @@ export async function uploadAttachment(userId: string, file: File): Promise<stri
   const dot = file.name.lastIndexOf('.')
   const ext = dot < 0 || dot === file.name.length - 1 ? '' : file.name.slice(dot).replace(/[^a-zA-Z0-9.]/g, '')
   const path = `${userId}/${Date.now() * 1000 + Math.floor(Math.random() * 1000)}${ext}`
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { upsert: false, contentType: file.type || undefined })
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, file, { upsert: false, contentType: file.type || undefined })
   if (error) throw error
   return path
 }
@@ -484,12 +556,25 @@ export async function uploadAttachment(userId: string, file: File): Promise<stri
 /** العملة الظاهرة في النموذج (AppSettings.currencyOf). */
 const unitOf = (values: Values, defaultCurrency: string) => (values['العملة'] ?? '').trim() || defaultCurrency
 
-function extrasFor(form: EntryForm, values: Values, defaultCurrency: string, extras?: SaveExtras): { extra: Record<string, string>; due?: string } {
-  if (form.label === 'قسط' && extras?.installments?.length) return installmentExtra(extras.installments, extras.equalSplit !== false, unitOf(values, defaultCurrency))
+function extrasFor(
+  form: EntryForm,
+  values: Values,
+  defaultCurrency: string,
+  extras?: SaveExtras,
+): { extra: Record<string, string>; due?: string } {
+  if (form.label === 'قسط' && extras?.installments?.length)
+    return installmentExtra(extras.installments, extras.equalSplit !== false, unitOf(values, defaultCurrency))
   return { extra: {} }
 }
 
-export async function createEntry(form: EntryForm, values: Values, custom: Values, defaultCurrency: string, attachment?: File | null, extras?: SaveExtras): Promise<Entry | null> {
+export async function createEntry(
+  form: EntryForm,
+  values: Values,
+  custom: Values,
+  defaultCurrency: string,
+  attachment?: File | null,
+  extras?: SaveExtras,
+): Promise<Entry | null> {
   const userId = await currentUserId()
   const { extra, due } = extrasFor(form, values, defaultCurrency, extras)
   // أدوية الوصفة الواحدة تُجمع بمعرّف أولها.
@@ -502,7 +587,8 @@ export async function createEntry(form: EntryForm, values: Values, custom: Value
   if (extras?.me) details = withAssignment(form.label, details, holderNameOf(details), extras.me)
   const attachmentUrl = attachment ? await uploadAttachment(userId, attachment) : null
   // «اسم المستند» المكتوب عند الإرفاق: يظهر به في «المستندات».
-  if (attachment && docDisplayName(attachment.name)) details = { ...details, 'اسم المرفق الإضافي': docDisplayName(attachment.name) }
+  if (attachment && docDisplayName(attachment.name))
+    details = { ...details, 'اسم المرفق الإضافي': docDisplayName(attachment.name) }
   const { data, error } = await supabase
     .from(TABLE)
     .insert({
@@ -526,7 +612,9 @@ const jsonRows = (raw: string | undefined): Record<string, string>[] => {
   try {
     const parsed = JSON.parse(raw || '[]')
     return Array.isArray(parsed)
-      ? parsed.filter((r) => r && typeof r === 'object').map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v)])))
+      ? parsed
+          .filter((r) => r && typeof r === 'object')
+          .map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v)])))
       : []
   } catch {
     return []
@@ -535,7 +623,9 @@ const jsonRows = (raw: string | undefined): Record<string, string>[] => {
 
 /** _custodyTotalSpent: المعتمد وما لا يحتاج اعتمادًا، وما سُجّل خطأً دفعاتٍ. */
 function custodySpentOf(details: Record<string, string>) {
-  const counted = jsonRows(details['سجل صرفيات العهدة']).filter((r) => r['حالة الاعتماد'] !== 'بانتظار الاعتماد' && r['حالة الاعتماد'] !== 'مرفوض')
+  const counted = jsonRows(details['سجل صرفيات العهدة']).filter(
+    (r) => r['حالة الاعتماد'] !== 'بانتظار الاعتماد' && r['حالة الاعتماد'] !== 'مرفوض',
+  )
   return counted.reduce((s, r) => s + parseAmountInt(r['المبلغ'] ?? ''), 0) + totalPaid(details)
 }
 
@@ -553,7 +643,8 @@ function startNewCourse(form: EntryForm, entry: Entry, old: Record<string, strin
     const number = custodyNumber(old)
     const spent = custodySpentOf(old)
     const row: Record<string, string> = { العهدة: `عهدة رقم ${number}` }
-    for (const field of form.fields) if (!field.hidden && (old[field.label] ?? '').trim()) row[field.label] = old[field.label].trim()
+    for (const field of form.fields)
+      if (!field.hidden && (old[field.label] ?? '').trim()) row[field.label] = old[field.label].trim()
     row['قيمة العهدة'] = String(total)
     row['المصروف'] = String(spent)
     row['المتبقي'] = String(total - spent)
@@ -562,7 +653,15 @@ function startNewCourse(form: EntryForm, entry: Entry, old: Record<string, strin
     if (old['سجل زيادات العهدة']) row['سجل زيادات العهدة'] = old['سجل زيادات العهدة']
     merged[CUSTODY_LOG_KEY] = JSON.stringify([...log, row])
     merged['رقم العهدة'] = String(number + 1)
-    for (const key of ['سجل صرفيات العهدة', 'سجل دفعات الالتزام', 'سجل زيادات العهدة', 'تاريخ التسوية', 'المبلغ المعاد عند التسوية', 'تاريخ الإلغاء']) delete merged[key]
+    for (const key of [
+      'سجل صرفيات العهدة',
+      'سجل دفعات الالتزام',
+      'سجل زيادات العهدة',
+      'تاريخ التسوية',
+      'المبلغ المعاد عند التسوية',
+      'تاريخ الإلغاء',
+    ])
+      delete merged[key]
     return
   }
   // الكورس الحالي ينتقل إلى السجل باسم «كورس N»، والجديد = N+1.
@@ -586,7 +685,12 @@ type Row = {
 }
 
 const asStrings = (details: Record<string, unknown> | undefined): Record<string, string> =>
-  Object.fromEntries(Object.entries(details ?? {}).map(([k, v]) => [k, v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v)]))
+  Object.fromEntries(
+    Object.entries(details ?? {}).map(([k, v]) => [
+      k,
+      v === null || v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v),
+    ]),
+  )
 
 function rowOf(e: Entry): Row {
   return {
@@ -603,7 +707,7 @@ function rowOf(e: Entry): Row {
 
 // ---------------- RecordMerge ----------------
 
-const pick = <T,>(base: T, mine: T, theirs: T) => (mine === base ? theirs : mine)
+const pick = <T>(base: T, mine: T, theirs: T) => (mine === base ? theirs : mine)
 
 function decode(raw: string | undefined): unknown {
   const text = (raw ?? '').trim()
@@ -633,7 +737,8 @@ function mergeLists(base: unknown[], mine: unknown[], theirs: unknown[]) {
     seen.add(id)
     if (baseById.has(id) && !mineById.has(id)) continue
     const mineVersion = mineById.get(id)
-    if (mineVersion !== undefined && baseById.has(id) && JSON.stringify(mineVersion) !== baseById.get(id)) result.push(mineVersion)
+    if (mineVersion !== undefined && baseById.has(id) && JSON.stringify(mineVersion) !== baseById.get(id))
+      result.push(mineVersion)
     else result.push(element)
   }
   for (const element of mine) {
@@ -658,13 +763,31 @@ function mergeJson(b: string | undefined, m: string | undefined, t: string | und
   const theirs = decode(t)
   if (mine === null || theirs === null) return null
   const base = decode(b)
-  if (Array.isArray(mine) && Array.isArray(theirs)) return JSON.stringify(mergeLists(Array.isArray(base) ? base : [], mine, theirs))
-  if (mine && theirs && typeof mine === 'object' && typeof theirs === 'object' && !Array.isArray(mine) && !Array.isArray(theirs))
-    return JSON.stringify(mergeMaps(base && typeof base === 'object' && !Array.isArray(base) ? (base as Record<string, unknown>) : {}, mine as Record<string, unknown>, theirs as Record<string, unknown>))
+  if (Array.isArray(mine) && Array.isArray(theirs))
+    return JSON.stringify(mergeLists(Array.isArray(base) ? base : [], mine, theirs))
+  if (
+    mine &&
+    theirs &&
+    typeof mine === 'object' &&
+    typeof theirs === 'object' &&
+    !Array.isArray(mine) &&
+    !Array.isArray(theirs)
+  )
+    return JSON.stringify(
+      mergeMaps(
+        base && typeof base === 'object' && !Array.isArray(base) ? (base as Record<string, unknown>) : {},
+        mine as Record<string, unknown>,
+        theirs as Record<string, unknown>,
+      ),
+    )
   return null
 }
 
-export function mergeDetails(base: Record<string, string>, mine: Record<string, string>, theirs: Record<string, string>) {
+export function mergeDetails(
+  base: Record<string, string>,
+  mine: Record<string, string>,
+  theirs: Record<string, string>,
+) {
   const out = { ...theirs }
   const put = (key: string, value: string | undefined) => {
     if (value === undefined) delete out[key]
@@ -713,7 +836,15 @@ async function updateMerged(base: Entry, mine: Row) {
   if (saveError) throw saveError
 }
 
-export async function updateEntry(entry: Entry, form: EntryForm, values: Values, custom: Values, defaultCurrency: string, attachment?: File | null, extras?: SaveExtras) {
+export async function updateEntry(
+  entry: Entry,
+  form: EntryForm,
+  values: Values,
+  custom: Values,
+  defaultCurrency: string,
+  attachment?: File | null,
+  extras?: SaveExtras,
+) {
   const userId = await currentUserId()
   const { extra, due } = extrasFor(form, values, defaultCurrency, extras)
   const details = { ...detailsFrom(form, values, custom, defaultCurrency), ...extra }
@@ -744,7 +875,10 @@ export async function updateEntry(entry: Entry, form: EntryForm, values: Values,
     } catch {
       log = []
     }
-    merged[EDIT_LOG_KEY] = JSON.stringify([...log, { التاريخ: dmy(new Date()), الوقت: clockNow(), الحقول: changed.join('، ') }])
+    merged[EDIT_LOG_KEY] = JSON.stringify([
+      ...log,
+      { التاريخ: dmy(new Date()), الوقت: clockNow(), الحقول: changed.join('، ') },
+    ])
   }
   const current = rowOf(entry)
   const attachmentUrl = attachment ? await uploadAttachment(userId, attachment) : current.attachment_url
@@ -768,11 +902,19 @@ export const LEGACY_STATUSES = ['نشطة', 'قريبة الاستحقاق', 'م
 /** مفاتيح التفاصيل التي تُعدَّل نصًّا: غير السجلات (JSON) والمفاتيح الداخلية. */
 export function legacyEditableKeys(entry: Entry): string[] {
   return Object.entries(asStrings(entry.details))
-    .filter(([k, v]) => /[\u0600-\u06FF]/.test(k) && !k.startsWith('_') && !k.startsWith('عهدة_') && !/^[[{]/.test(v.trim()))
+    .filter(
+      ([k, v]) => /[\u0600-\u06FF]/.test(k) && !k.startsWith('_') && !k.startsWith('عهدة_') && !/^[[{]/.test(v.trim()),
+    )
     .map(([k]) => k)
 }
 
-export type LegacyValues = { title: string; amount: string; dueDate: string; status: string; details: Record<string, string> }
+export type LegacyValues = {
+  title: string
+  amount: string
+  dueDate: string
+  status: string
+  details: Record<string, string>
+}
 
 export function validateLegacy(v: LegacyValues): string | null {
   if (!v.title.trim()) return 'يرجى إدخال اسم الالتزام'
@@ -815,7 +957,12 @@ export async function trashEntry(entry: Entry) {
   await updateMerged(entry, {
     ...row,
     status: 'محذوف',
-    details: { ...row.details, 'الحالة قبل الحذف': entry.status ?? '', 'تاريخ الحذف': stamp, 'مصدر السجل': 'الالتزامات الشخصية' },
+    details: {
+      ...row.details,
+      'الحالة قبل الحذف': entry.status ?? '',
+      'تاريخ الحذف': stamp,
+      'مصدر السجل': 'الالتزامات الشخصية',
+    },
   })
 }
 
@@ -871,7 +1018,9 @@ export function debtPartyLine(details: Record<string, unknown>, me: string, t: (
 
 /** _isDebtCreditor */
 function isDebtCreditor(details: Record<string, unknown>, me: string) {
-  const ownerIsCreditor = !String(details['نوع الدين'] ?? '').trim().startsWith('له')
+  const ownerIsCreditor = !String(details['نوع الدين'] ?? '')
+    .trim()
+    .startsWith('له')
   const role = roleFor(details, me)
   if (role === 'owner' || role === 'soleOwner') return ownerIsCreditor
   if (role === 'holder') return !ownerIsCreditor
@@ -911,7 +1060,7 @@ export function paymentActions(entry: Entry, me: string): { pay: boolean; increa
 function paymentsOf(details: Record<string, unknown>): Record<string, unknown>[] {
   try {
     const raw = details[PAYMENTS_KEY]
-    const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw ?? []
+    const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw ?? [])
     return Array.isArray(list) ? list.filter((x) => x && typeof x === 'object') : []
   } catch {
     return []
@@ -919,22 +1068,43 @@ function paymentsOf(details: Record<string, unknown>): Record<string, unknown>[]
 }
 
 /** _subscriptionTotalPaid */
-export const totalPaid = (details: Record<string, unknown>) => paymentsOf(details).reduce((s, p) => s + parseAmountInt(String(p['المبلغ'] ?? '')), 0)
+export const totalPaid = (details: Record<string, unknown>) =>
+  paymentsOf(details).reduce((s, p) => s + parseAmountInt(String(p['المبلغ'] ?? '')), 0)
 
 /** المتبقي = الإجمالي − المدفوع (_CommitmentItem.amount). */
 export const remainingOf = (entry: Entry) => Math.round(Number(entry.amount) || 0) - totalPaid(entry.details ?? {})
 
-type Fresh = { id: string; amount: number; details: Record<string, unknown>; attachment_url: string | null; updated_at: string; status: string; entry_type: string }
+type Fresh = {
+  id: string
+  amount: number
+  details: Record<string, unknown>
+  attachment_url: string | null
+  updated_at: string
+  status: string
+  entry_type: string
+}
 
 /** قراءة أحدث نسخة، وتطبيق التغيير، والكتابة بشرط عدم تغيّرها. */
-export async function mutateEntry(entry: Entry, change: (row: Fresh, details: Record<string, string>) => Record<string, unknown>) {
+export async function mutateEntry(
+  entry: Entry,
+  change: (row: Fresh, details: Record<string, string>) => Record<string, unknown>,
+) {
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from(TABLE).select('id, amount, details, attachment_url, updated_at, status, entry_type').eq('id', entry.id).maybeSingle()
+    const { data, error } = await supabase
+      .from(TABLE)
+      .select('id, amount, details, attachment_url, updated_at, status, entry_type')
+      .eq('id', entry.id)
+      .maybeSingle()
     if (error) throw error
     if (!data) throw new EntryError('السجل غير موجود — ربما حُذف من التطبيق')
     const row = data as Fresh
     const patch = change(row, asStrings(row.details))
-    const { data: saved, error: saveError } = await supabase.from(TABLE).update(patch).eq('id', row.id).eq('updated_at', row.updated_at).select('id')
+    const { data: saved, error: saveError } = await supabase
+      .from(TABLE)
+      .update(patch)
+      .eq('id', row.id)
+      .eq('updated_at', row.updated_at)
+      .select('id')
     if (saveError) throw saveError
     if (saved && saved.length) return
   }
@@ -979,8 +1149,12 @@ export const DEBT_REJECTED = 'مرفوضة'
 export function debtRequestsOf(details: Record<string, unknown>): Record<string, string>[] {
   try {
     const raw = details[DEBT_REQUESTS_KEY]
-    const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw ?? []
-    return Array.isArray(list) ? list.filter((x) => x && typeof x === 'object').map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, String(v ?? '')]))) : []
+    const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw ?? [])
+    return Array.isArray(list)
+      ? list
+          .filter((x) => x && typeof x === 'object')
+          .map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, String(v ?? '')])))
+      : []
   } catch {
     return []
   }
@@ -1004,7 +1178,9 @@ export const iAmDebtCreditor = (details: Record<string, unknown>, me: string) =>
 /** اسم الطرف الآخر في الدين المربوط. */
 export function debtOtherParty(details: Record<string, unknown>, me: string): string {
   const d = (k: string) => String(details[k] ?? '').trim()
-  return roleFor(details, me) === 'holder' ? d('عهدة_مالك_الاسم') || d('عهدة_مالك_المعرّف') : d('عهدة_المسند_إليه_الاسم') || d('عهدة_مسندة_إلى')
+  return roleFor(details, me) === 'holder'
+    ? d('عهدة_مالك_الاسم') || d('عهدة_مالك_المعرّف')
+    : d('عهدة_المسند_إليه_الاسم') || d('عهدة_مسندة_إلى')
 }
 
 /** الدائن يوافق (يُضاف إلى الدفعات ويُخصم) أو يرفض سدادًا أرسله المدين. */
@@ -1017,11 +1193,17 @@ export async function decideDebtPayment(entry: Entry, requestId: string, approve
     const index = rows.findIndex((r) => r.id === requestId && r['الحالة'] === DEBT_PENDING)
     if (index < 0) throw new EntryError('لم يعد هذا الطلب قائمًا')
     const r = rows[index]
-    rows[index] = { ...r, الحالة: approve ? DEBT_APPROVED : DEBT_REJECTED, [approve ? 'تاريخ ووقت الاعتماد' : 'تاريخ ووقت الرفض']: stamp, قرّرها: me.name }
+    rows[index] = {
+      ...r,
+      الحالة: approve ? DEBT_APPROVED : DEBT_REJECTED,
+      [approve ? 'تاريخ ووقت الاعتماد' : 'تاريخ ووقت الرفض']: stamp,
+      قرّرها: me.name,
+    }
     const next: Record<string, unknown> = { ...row.details, [DEBT_REQUESTS_KEY]: JSON.stringify(rows) }
     if (approve) {
       const amount = parseAmountInt(r['المبلغ'] ?? '')
-      if (amount > Math.round(Number(row.amount) || 0) - totalPaid(details)) throw new EntryError('المبلغ أكبر من المتبقي')
+      if (amount > Math.round(Number(row.amount) || 0) - totalPaid(details))
+        throw new EntryError('المبلغ أكبر من المتبقي')
       const payment: Record<string, unknown> = { الدافع: r['الدافع'] ?? '' }
       if ((r['ملاحظات'] ?? '').trim()) payment['ملاحظات'] = r['ملاحظات'].trim()
       payment['المبلغ'] = String(amount)
@@ -1043,7 +1225,8 @@ export async function addPayment(entry: Entry, input: PaymentInput, me: Me): Pro
   const problem = validatePayment(entry, input)
   if (problem) throw new EntryError(problem)
   const isDebt = entry.entry_type === 'دين / قرض / سلفة'
-  if (isDebt && !canRepayDebt(entry.details ?? {}, me.fnd)) throw new EntryError('السداد يسجّله المدين — لك الزيادة والمطالبة')
+  if (isDebt && !canRepayDebt(entry.details ?? {}, me.fnd))
+    throw new EntryError('السداد يسجّله المدين — لك الزيادة والمطالبة')
   const userId = await currentUserId()
   const invoicePath = input.invoice ? await uploadAttachment(userId, input.invoice) : ''
   const amount = Math.round(parseFloat(latin(input.amount.trim())))
@@ -1061,8 +1244,11 @@ export async function addPayment(entry: Entry, input: PaymentInput, me: Me): Pro
     if (invoicePath) request['مرفق الفاتورة'] = invoicePath
     request['الحالة'] = DEBT_PENDING
     await mutateEntry(entry, (row, details) => {
-      if (amount > Math.round(Number(row.amount) || 0) - totalPaid(details) - pendingDebtTotal(details)) throw new EntryError('المبلغ أكبر من المتبقي بعد الدفعات بانتظار الموافقة')
-      return { details: { ...row.details, [DEBT_REQUESTS_KEY]: prependJson(details[DEBT_REQUESTS_KEY] ?? '', request) } }
+      if (amount > Math.round(Number(row.amount) || 0) - totalPaid(details) - pendingDebtTotal(details))
+        throw new EntryError('المبلغ أكبر من المتبقي بعد الدفعات بانتظار الموافقة')
+      return {
+        details: { ...row.details, [DEBT_REQUESTS_KEY]: prependJson(details[DEBT_REQUESTS_KEY] ?? '', request) },
+      }
     })
     return 'pending'
   }
@@ -1076,8 +1262,11 @@ export async function addPayment(entry: Entry, input: PaymentInput, me: Me): Pro
   if (invoicePath) payment['مرفق الفاتورة'] = invoicePath
   await mutateEntry(entry, (row, details) => {
     // المتبقي من أحدث نسخة: لا تتجاوز الدفعات الإجمالي.
-    if (amount > Math.round(Number(row.amount) || 0) - totalPaid(details)) throw new EntryError('المبلغ أكبر من المتبقي')
-    const patch: Record<string, unknown> = { details: { ...row.details, [PAYMENTS_KEY]: prependJson(details[PAYMENTS_KEY] ?? '', payment) } }
+    if (amount > Math.round(Number(row.amount) || 0) - totalPaid(details))
+      throw new EntryError('المبلغ أكبر من المتبقي')
+    const patch: Record<string, unknown> = {
+      details: { ...row.details, [PAYMENTS_KEY]: prependJson(details[PAYMENTS_KEY] ?? '', payment) },
+    }
     if (invoicePath) patch.attachment_url = invoicePath
     return patch
   })
@@ -1085,7 +1274,13 @@ export async function addPayment(entry: Entry, input: PaymentInput, me: Me): Pro
 }
 
 /** «زيادة على الدين السابق»: يعيد الإجمالي الجديد. */
-export async function increaseDebt(entry: Entry, amountText: string, note: string, currency: string, me: string): Promise<number> {
+export async function increaseDebt(
+  entry: Entry,
+  amountText: string,
+  note: string,
+  currency: string,
+  me: string,
+): Promise<number> {
   const amount = parseFloat(latin(amountText.trim()))
   if (!/^\d+(\.\d+)?$/.test(latin(amountText.trim())) || !(amount > 0)) throw new EntryError('أدخل مبلغ زيادة صحيحًا')
   if (!paymentActions(entry, me).increase) throw new EntryError('الزيادة يسجّلها الدائن')
@@ -1128,7 +1323,11 @@ export function followupsOf(details: Record<string, unknown>): Record<string, st
   try {
     const raw = details[FOLLOWUP_KEY]
     const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw ?? [])
-    return Array.isArray(list) ? list.filter((x) => x && typeof x === 'object').map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? '' : String(v)]))) : []
+    return Array.isArray(list)
+      ? list
+          .filter((x) => x && typeof x === 'object')
+          .map((x) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v == null ? '' : String(v)])))
+      : []
   } catch {
     return []
   }
@@ -1149,8 +1348,16 @@ function appendJson(raw: string, item: Record<string, unknown>): string {
 
 export async function addFollowup(entry: Entry, row: Followup) {
   if (!row.العنوان.trim()) throw new EntryError('اكتب العنوان أولًا')
-  const item = { النوع: row.النوع, العنوان: row.العنوان.trim(), التفاصيل: row.التفاصيل.trim(), التاريخ: row.التاريخ.trim(), الوقت: row.الوقت.trim() }
-  await mutateEntry(entry, (fresh, details) => ({ details: { ...fresh.details, [FOLLOWUP_KEY]: appendJson(details[FOLLOWUP_KEY] ?? '', item) } }))
+  const item = {
+    النوع: row.النوع,
+    العنوان: row.العنوان.trim(),
+    التفاصيل: row.التفاصيل.trim(),
+    التاريخ: row.التاريخ.trim(),
+    الوقت: row.الوقت.trim(),
+  }
+  await mutateEntry(entry, (fresh, details) => ({
+    details: { ...fresh.details, [FOLLOWUP_KEY]: appendJson(details[FOLLOWUP_KEY] ?? '', item) },
+  }))
 }
 
 /** _deleteFollowupRow: يُحذف ما يطابق العنوان والنوع والتاريخ. */
@@ -1165,7 +1372,10 @@ export async function deleteFollowup(entry: Entry, row: Record<string, string>) 
     } catch {
       throw new EntryError('تعذّرت قراءة السجل — نفّذ ذلك من التطبيق')
     }
-    const same = (x: Record<string, unknown>) => String(x?.['العنوان'] ?? '') === row['العنوان'] && String(x?.['النوع'] ?? '') === row['النوع'] && String(x?.['التاريخ'] ?? '') === row['التاريخ']
+    const same = (x: Record<string, unknown>) =>
+      String(x?.['العنوان'] ?? '') === row['العنوان'] &&
+      String(x?.['النوع'] ?? '') === row['النوع'] &&
+      String(x?.['التاريخ'] ?? '') === row['التاريخ']
     if (!list.some(same)) throw new EntryError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
     return { details: { ...fresh.details, [FOLLOWUP_KEY]: JSON.stringify(list.filter((x) => !same(x))) } }
   })
@@ -1179,7 +1389,10 @@ export async function addDocument(entry: Entry, file: File) {
       const row = { id: String(Date.now()), path, name: docDisplayName(file.name), type: 'مستند' }
       return { details: { ...fresh.details, [EXTRA_FILES_KEY]: appendJson(details[EXTRA_FILES_KEY] ?? '', row) } }
     }
-    return { attachment_url: path, details: { ...fresh.details, 'نوع المرفق الإضافي': 'مستند', 'اسم المرفق الإضافي': docDisplayName(file.name) } }
+    return {
+      attachment_url: path,
+      details: { ...fresh.details, 'نوع المرفق الإضافي': 'مستند', 'اسم المرفق الإضافي': docDisplayName(file.name) },
+    }
   })
 }
 
@@ -1218,7 +1431,9 @@ const isEmployee = (p: PersonLike & { categoryName?: string; additionalCategoryN
   p.typeKey === 'person_employee' || p.categoryName === 'موظف' || (p.additionalCategoryNames ?? []).includes('موظف')
 
 /** خيارات «+» في تفاصيل الفرد: مالية له/عليه، والمتابعة والتخطيط، والأدوية (_addFinance، _addFollowUp، _addMedicine). */
-export function linkedAdds(person: PersonLike & { categoryName?: string; additionalCategoryNames?: string[] }): { group: string; items: LinkedAdd[] }[] {
+export function linkedAdds(
+  person: PersonLike & { categoryName?: string; additionalCategoryNames?: string[] },
+): { group: string; items: LinkedAdd[] }[] {
   const name = person.fullName.trim()
   const base = { [LINKED_PERSON_KEY]: name }
   const money = (tab: 0 | 1): LinkedAdd[] => {
@@ -1227,7 +1442,12 @@ export function linkedAdds(person: PersonLike & { categoryName?: string; additio
     if (tab === 0)
       for (const category of [...(isEmployee(person) ? [] : ['الراتب/معاش']), 'تعويض واسترجاع مصروف', 'كاش باك'])
         items.push({ label: `إيراد — ${category}`, type: 'إيراد', prefill: { 'التصنيف الرئيسي': category }, link })
-    items.push({ label: 'دين / قرض / سلفة', type: 'دين / قرض / سلفة', prefill: { 'نوع الدين': tab === 0 ? 'لي — يدين لي' : 'له — أدين له', 'اسم الجهة': name }, link })
+    items.push({
+      label: 'دين / قرض / سلفة',
+      type: 'دين / قرض / سلفة',
+      prefill: { 'نوع الدين': tab === 0 ? 'لي — يدين لي' : 'له — أدين له', 'اسم الجهة': name },
+      link,
+    })
     return items
   }
   const self = person.typeKey === 'person_self'

@@ -35,7 +35,10 @@ function decode(current: Wrapped | null): Lists {
   return { recent: pick('recent'), archived: pick('archived') }
 }
 
-const encode = (lists: Lists): Wrapped => ({ t: 's', v: JSON.stringify({ recent: lists.recent, archived: lists.archived }) })
+const encode = (lists: Lists): Wrapped => ({
+  t: 's',
+  v: JSON.stringify({ recent: lists.recent, archived: lists.archived }),
+})
 
 /** AppFilterValues.toMap — الحقول التي لا يستعملها الموقع بقيمها الافتراضية. */
 function filterToMap(f: ReportFilter): Raw {

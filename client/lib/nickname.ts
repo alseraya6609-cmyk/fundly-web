@@ -8,13 +8,31 @@ import { useSession } from './session'
   ولا يبدأ بـ fnd، وفريد لكل حساب (fundly_set_nickname / fundly_find_by_nickname).
 */
 const PATTERN = /^[a-z][a-z0-9_.]{2,19}$/
-const RESERVED = new Set(['admin', 'administrator', 'fundly', 'support', 'help', 'system', 'root', 'test', 'owner', 'null', 'undefined', 'noreply', 'no_reply'])
+const RESERVED = new Set([
+  'admin',
+  'administrator',
+  'fundly',
+  'support',
+  'help',
+  'system',
+  'root',
+  'test',
+  'owner',
+  'null',
+  'undefined',
+  'noreply',
+  'no_reply',
+])
 export const NICK_RULE = 'اسم المستخدم: ثلاثة أحرف أو أكثر بالإنجليزية ويمكن معها أرقام، ويبدأ بحرف'
 /** شروط «اسم المستخدم» كما يقرؤها المستخدم (kNicknameRules في التطبيق). */
 export const NICK_RULES =
   'ثلاثة أحرف أو أكثر بالإنجليزية، ويمكن معها أرقام. لا يحتاج رموزًا ولا حروفًا كبيرة. إذا حذفته أو غيّرته يصبح متاحًا لأي مستخدم آخر.'
 /** الكتابة كما تُحفظ: حروف إنجليزية صغيرة وأرقام و _ . فقط. */
-export const filterNickInput = (raw: string) => raw.toLowerCase().replace(/[^a-z0-9_.@]/g, '').slice(0, 21)
+export const filterNickInput = (raw: string) =>
+  raw
+    .toLowerCase()
+    .replace(/[^a-z0-9_.@]/g, '')
+    .slice(0, 21)
 
 /** «@Zain_99 » ← «zain_99». */
 export const cleanNickname = (raw: string) => raw.trim().replace(/^@+/, '').toLowerCase()

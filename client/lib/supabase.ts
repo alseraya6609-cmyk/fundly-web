@@ -28,10 +28,7 @@ function isJwtLike(value: string): boolean {
 const envUrl = clean(import.meta.env.VITE_SUPABASE_URL)
 const envKey = clean(import.meta.env.VITE_SUPABASE_ANON_KEY)
 
-export const supabaseUrl = (/^https?:\/\/[^\s/]+/.test(envUrl) ? envUrl : FALLBACK_URL).replace(
-  /\/+$/,
-  '',
-)
+export const supabaseUrl = (/^https?:\/\/[^\s/]+/.test(envUrl) ? envUrl : FALLBACK_URL).replace(/\/+$/, '')
 const anonKey = isJwtLike(envKey) ? envKey : FALLBACK_ANON_KEY
 
 export const supabase = createClient(supabaseUrl, anonKey, {
@@ -49,8 +46,7 @@ export function errorText(error: unknown): string {
   const lower = message.toLowerCase()
   if (lower.includes('invalid login credentials')) return 'بيانات الدخول أو كلمة المرور غير صحيحة'
   if (lower.includes('email not confirmed')) return 'البريد غير مفعّل بعد — فعّله من التطبيق أولًا'
-  if (lower.includes('failed to fetch') || lower.includes('network'))
-    return 'تعذّر الاتصال بالخادم — تحقق من الإنترنت'
+  if (lower.includes('failed to fetch') || lower.includes('network')) return 'تعذّر الاتصال بالخادم — تحقق من الإنترنت'
   if (lower.includes('too many')) return 'محاولات كثيرة — انتظر قليلًا ثم أعد المحاولة'
   return message || 'حدث خطأ غير متوقع — حاول مرة أخرى'
 }

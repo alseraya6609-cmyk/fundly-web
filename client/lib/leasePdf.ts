@@ -96,7 +96,11 @@ export function isFileValue(raw: string): boolean {
 
 /** المرفق باسمه فقط — بلا المسار ولا ختم الوقت ولا الامتداد. */
 export function fileShownName(raw: string): string {
-  let name = String(raw ?? '').split(/[\\/]/).pop()?.trim() ?? ''
+  let name =
+    String(raw ?? '')
+      .split(/[\\/]/)
+      .pop()
+      ?.trim() ?? ''
   name = name.replace(/^\d{10,}_/, '')
   const dot = name.lastIndexOf('.')
   if (dot > 0 && name.length - dot <= 6) name = name.slice(0, dot)
@@ -187,7 +191,10 @@ function pairsOf(values: Row, specs: FieldSpec[]): [string, string][] {
   for (const [key, raw] of Object.entries(values)) {
     if (seen.has(key) || INTERNAL.has(key)) continue
     if (key.startsWith('__') || !String(raw ?? '').trim()) continue
-    out.push([key === K.mobile ? K.phone : key, isFileValue(String(raw)) ? fileShownName(String(raw)) : showDate(String(raw))])
+    out.push([
+      key === K.mobile ? K.phone : key,
+      isFileValue(String(raw)) ? fileShownName(String(raw)) : showDate(String(raw)),
+    ])
   }
   return out
 }
@@ -195,10 +202,28 @@ function pairsOf(values: Row, specs: FieldSpec[]): [string, string][] {
 /** withAreaUnit: عنوان المساحة بوحدتها، و«وحدة المساحة» لا تُطبع. */
 function propertySpecs(property: Row): FieldSpec[] {
   const unit = (property[K.areaUnit] ?? '').trim() || 'م²'
-  return PROPERTY_FIELDS.filter((s) => s.key !== K.areaUnit).map((s) => (s.key === 'مساحة العين' && unit !== 'م²' ? { ...s, label: `مساحة العين (${unit})` } : s))
+  return PROPERTY_FIELDS.filter((s) => s.key !== K.areaUnit).map((s) =>
+    s.key === 'مساحة العين' && unit !== 'م²' ? { ...s, label: `مساحة العين (${unit})` } : s,
+  )
 }
 
-const ORDINALS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر']
+const ORDINALS = [
+  'الأول',
+  'الثاني',
+  'الثالث',
+  'الرابع',
+  'الخامس',
+  'السادس',
+  'السابع',
+  'الثامن',
+  'التاسع',
+  'العاشر',
+  'الحادي عشر',
+  'الثاني عشر',
+  'الثالث عشر',
+  'الرابع عشر',
+  'الخامس عشر',
+]
 
 export function signatureSvg(strokes: [number, number][][]): string {
   if (!strokes.length) return ''
@@ -208,7 +233,11 @@ export function signatureSvg(strokes: [number, number][][]): string {
   const minY = Math.min(...ys)
   const w = Math.max(1, Math.max(...xs) - minX)
   const h = Math.max(1, Math.max(...ys) - minY)
-  const path = strokes.map((s) => s.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${(x - minX).toFixed(1)} ${(y - minY).toFixed(1)}`).join(' ')).join(' ')
+  const path = strokes
+    .map((s) =>
+      s.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${(x - minX).toFixed(1)} ${(y - minY).toFixed(1)}`).join(' '),
+    )
+    .join(' ')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 ${(w + 12).toFixed(1)} ${(h + 12).toFixed(1)}"><path d="${path}" fill="none" stroke="#0F2420" stroke-width="${(Math.max(w, h) / 70).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 }
 
@@ -228,7 +257,9 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
   const sec = (title: string, content: string) => {
     if (!content) return
     section++
-    body.push(`<section class="sec"><div class="sec-h"><span class="num">${arNum(section, rtl)}</span><b>${T(title)}</b><i></i></div>${content}</section>`)
+    body.push(
+      `<section class="sec"><div class="sec-h"><span class="num">${arNum(section, rtl)}</span><b>${T(title)}</b><i></i></div>${content}</section>`,
+    )
   }
   const kv = (pairs: [string, string][]) => {
     const filled = pairs.filter((p) => p[1].trim())
@@ -240,7 +271,8 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
       const cols = short.length < 3 ? (short.length === 1 ? 2 : short.length) : 3
       html += `<div class="kv" style="grid-template-columns:repeat(${cols},1fr)">${short.map(([k, v]) => `<div class="cell"><span>${T(k)}</span><b><bdi>${esc(v.trim())}</bdi></b></div>`).join('')}</div>`
     }
-    for (const [k, v] of long) html += `<div class="kv-long"><span>${T(k)}</span><b>${esc(v.trim()).replace(/\n/g, '<br>')}</b></div>`
+    for (const [k, v] of long)
+      html += `<div class="kv-long"><span>${T(k)}</span><b>${esc(v.trim()).replace(/\n/g, '<br>')}</b></div>`
     return html
   }
   const table = (heads: string[], rows: string[][], numeric: Set<number>, foot?: string[]) => {
@@ -248,16 +280,24 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
     const cls = (i: number) => (heads[i] === '#' ? ' class="idx"' : numeric.has(i) ? ' class="n"' : '')
     return `<table class="tb"><thead><tr>${heads.map((h, i) => `<th${cls(i)}>${T(h)}</th>`).join('')}</tr></thead><tbody>${rows
       .map((r) => `<tr>${r.map((v, i) => `<td${cls(i)}><bdi>${esc(v)}</bdi></td>`).join('')}</tr>`)
-      .join('')}</tbody>${foot ? `<tfoot><tr>${foot.map((v, i) => `<td${cls(i)}>${T(v)}</td>`).join('')}</tr></tfoot>` : ''}</table>`
+      .join(
+        '',
+      )}</tbody>${foot ? `<tfoot><tr>${foot.map((v, i) => `<td${cls(i)}>${T(v)}</td>`).join('')}</tr></tfoot>` : ''}</table>`
   }
 
-  sec('بيانات العقد', kv(pairsOf(c, vehicle ? VEHICLE_CONTRACT_FIELDS : activity ? ACTIVITY_CONTRACT_FIELDS : CONTRACT_FIELDS)))
+  sec(
+    'بيانات العقد',
+    kv(pairsOf(c, vehicle ? VEHICLE_CONTRACT_FIELDS : activity ? ACTIVITY_CONTRACT_FIELDS : CONTRACT_FIELDS)),
+  )
   sec('الطرف الأول — المؤجر', kv(pairsOf(data.lessor, LESSOR_FIELDS)))
   sec('الطرف الثاني — المستأجر', kv(pairsOf(data.tenant, TENANT_FIELDS)))
   // الممثل لا يظهر إلا إن كُتب اسمه.
   if (!vehicle && hasRepresentative(data)) sec('ممثل المستأجر', kv(pairsOf(data.representative, REP_FIELDS)))
   if (activity) sec('بيانات الرخصة والنشاط', kv(pairsOf(data.license, [])))
-  sec(vehicle ? 'بيانات المركبة' : activity ? 'بيانات المحل' : 'بيانات العين المؤجرة', kv(vehicle ? pairsOf(data.property, []) : pairsOf(propertyForPrint(data.property), propertySpecs(data.property))))
+  sec(
+    vehicle ? 'بيانات المركبة' : activity ? 'بيانات المحل' : 'بيانات العين المؤجرة',
+    kv(vehicle ? pairsOf(data.property, []) : pairsOf(propertyForPrint(data.property), propertySpecs(data.property))),
+  )
 
   if (vehicle) {
     const meta = o.assetMeta ?? {}
@@ -303,22 +343,19 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
         [row[K.paymentCheque] ?? '', row[K.paymentBank] ?? ''].filter((s) => s.trim()).join(' · '),
       ]
     })
-    const kpi = (label: string, value: string, sub: string, strong = false) => `<div class="kpi${strong ? ' strong' : ''}"><span>${T(label)}</span><b>${value}</b><small>${sub}</small></div>`
+    const kpi = (label: string, value: string, sub: string, strong = false) =>
+      `<div class="kpi${strong ? ' strong' : ''}"><span>${T(label)}</span><b>${value}</b><small>${sub}</small></div>`
     const gross = tt.paymentsTotal + tt.paymentsTax
     const note = cv(K.paymentsNote)
     sec(
       'القيمة المالية والدفعات',
       `<div class="kpis">${kpi('القيمة قبل الضريبة', printMoney(tt.paymentsTotal), currency)}${kpi('الضريبة', `${rateLabel(taxRate(data))}%`, `${printMoney(tt.paymentsTax)} ${currency}`)}${kpi('عدد الدفعات', String(data.payments.length), T('دفعة'))}${kpi('الإجمالي', printMoney(gross), currency, true)}</div>` +
-        table(['#', 'اسم الدفعة', 'القيمة', 'الضريبة', 'الإجمالي', 'الاستحقاق', 'طريقة التحصيل', 'شيك / بنك'], rows, new Set([2, 3, 4]), [
-          '',
-          'الإجمالي',
-          printMoney(tt.paymentsTotal),
-          printMoney(tt.paymentsTax),
-          printMoney(gross),
-          '',
-          '',
-          '',
-        ]) +
+        table(
+          ['#', 'اسم الدفعة', 'القيمة', 'الضريبة', 'الإجمالي', 'الاستحقاق', 'طريقة التحصيل', 'شيك / بنك'],
+          rows,
+          new Set([2, 3, 4]),
+          ['', 'الإجمالي', printMoney(tt.paymentsTotal), printMoney(tt.paymentsTax), printMoney(gross), '', '', ''],
+        ) +
         (note ? `<div class="note">${T('ملاحظات الدفعات')}: ${esc(note)}</div>` : ''),
     )
   }
@@ -376,7 +413,9 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
     const start = showDate(cv(K.startDate))
     const end = showDate(cv(K.endDate))
     const clauses = [
-      ...(start && end ? [`${o.t('مدة العقد من')} ${start} ${o.t('إلى')} ${end}${o.t('، ولا يُجدَّد إلا باتفاق مكتوب بين الطرفين.')}`] : []),
+      ...(start && end
+        ? [`${o.t('مدة العقد من')} ${start} ${o.t('إلى')} ${end}${o.t('، ولا يُجدَّد إلا باتفاق مكتوب بين الطرفين.')}`]
+        : []),
       o.t('يلتزم المستأجر بسداد الدفعات في مواعيد استحقاقها المبيّنة في جدول الدفعات.'),
       ...(data.deposits.length ? [o.t('يُردّ مبلغ التأمين عند انتهاء العقد بعد خصم أي مستحقات أو أضرار إن وُجدت.')] : []),
       o.t('يتحمّل المستأجر المخالفات والأضرار الناتجة عن سوء الاستخدام طوال مدة التأجير.'),
@@ -385,7 +424,10 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
     sec(
       'البنود',
       clauses
-        .map((text, i) => `<p class="clause"><b>${T('البند')} ${i < ORDINALS.length ? T(ORDINALS[i]) : i + 1}: </b>${esc(text)}</p>`)
+        .map(
+          (text, i) =>
+            `<p class="clause"><b>${T('البند')} ${i < ORDINALS.length ? T(ORDINALS[i]) : i + 1}: </b>${esc(text)}</p>`,
+        )
         .join(''),
     )
   }
@@ -396,7 +438,10 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
       .split('\n')
       .map((l) => l.trim())
       .filter(Boolean)
-    sec(data.termsVersion ? `${T('الشروط والأحكام')} (${T('الإصدار')} ${data.termsVersion})` : 'الشروط والأحكام', lines.map((l) => `<p class="clause">${esc(l)}</p>`).join(''))
+    sec(
+      data.termsVersion ? `${T('الشروط والأحكام')} (${T('الإصدار')} ${data.termsVersion})` : 'الشروط والأحكام',
+      lines.map((l) => `<p class="clause">${esc(l)}</p>`).join(''),
+    )
   }
 
   // ---------- التوقيعات ----------
@@ -404,7 +449,9 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
   const svg = signed ? signatureSvg(o.signature) : ''
   const box = (label: string, name: string, mine: boolean) =>
     `<div class="sign"><div class="sign-main"><span class="lbl">${T(label)}</span><b>${esc(name)}</b><div class="sig">${mine && svg ? svg : ''}</div><i></i><small>${T('التوقيع')}</small></div><div class="stamp">${
-      mine && signed && o.stamp ? `<img src="data:${imageMime(o.stamp)};base64,${o.stamp}" alt="">` : `<span class="ring">${T('الختم')}</span>`
+      mine && signed && o.stamp
+        ? `<img src="data:${imageMime(o.stamp)};base64,${o.stamp}" alt="">`
+        : `<span class="ring">${T('الختم')}</span>`
     }</div></div>`
   body.push(
     `<div class="signs">${box('الطرف الأول — المؤجر', (data.lessor[K.name] ?? '').trim(), true)}${box(vehicle ? 'الطرف الثاني — المستأجر' : 'الطرف الثاني — المستأجر / ممثله', (data.tenant[K.name] ?? '').trim(), false)}</div>`,
@@ -414,7 +461,12 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
   if (images.length) {
     sec(
       'صور المرفقات',
-      images.map((a) => `<figure class="att"><figcaption>${esc(a.name)}</figcaption><img src="${esc(a.url!)}" alt=""></figure>`).join(''),
+      images
+        .map(
+          (a) =>
+            `<figure class="att"><figcaption>${esc(a.name)}</figcaption><img src="${esc(a.url!)}" alt=""></figure>`,
+        )
+        .join(''),
     )
   }
 
@@ -428,13 +480,16 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
   ]
   const orgLines = [[o.org.city, o.org.phone].filter((v) => v.trim()).join(' · '), o.org.email].filter((v) => v.trim())
   const subtitle = vehicle ? 'VEHICLE RENTAL AGREEMENT' : activity ? 'COMMERCIAL LEASE AGREEMENT' : 'LEASE AGREEMENT'
-  const logo = o.org.logo ? `<img class="org-logo" src="data:${imageMime(o.org.logo)};base64,${o.org.logo}" alt="">` : ''
+  const logo = o.org.logo
+    ? `<img class="org-logo" src="data:${imageMime(o.org.logo)};base64,${o.org.logo}" alt="">`
+    : ''
   const header =
     `<header class="lh">${logo}<div class="org"><b>${esc(o.org.name)}</b>${orgLines.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` +
     `<div class="meta">${meta.map(([k, v], i) => `<div class="${i % 2 ? '' : 'alt'}"><span>${T(k)}</span><b><bdi>${esc(v)}</bdi></b></div>`).join('')}</div></header>` +
     `<div class="rule"></div><h1>${T(o.title)}</h1><p class="sub" dir="ltr">${subtitle}</p>`
 
-  const font = (file: string, weight: number) => `@font-face{font-family:'LeaseCairo';font-weight:${weight};src:url(${o.origin}/fonts/${file}) format('woff2');}`
+  const font = (file: string, weight: number) =>
+    `@font-face{font-family:'LeaseCairo';font-weight:${weight};src:url(${o.origin}/fonts/${file}) format('woff2');}`
   return [
     `<!DOCTYPE html><html lang="${o.lang}" dir="${o.dir}"><head><meta charset="utf-8"><title>${esc(o.t(o.title))}</title><style>`,
     font('Cairo-Regular.woff2', 400),

@@ -125,7 +125,9 @@ export function formOf(p?: Person, entity = false): PersonForm {
   return {
     typeKey: p ? String(p.typeKey ?? '') : '',
     customType:
-      p && String(p.typeKey ?? '').endsWith('_other') && String(p.roleTitle ?? '').trim() !== String(p.categoryName ?? '').trim()
+      p &&
+      String(p.typeKey ?? '').endsWith('_other') &&
+      String(p.roleTitle ?? '').trim() !== String(p.categoryName ?? '').trim()
         ? String(p.roleTitle ?? '').trim()
         : '',
     additional: p ? [...(p.additionalCategoryNames ?? [])] : [],
@@ -144,13 +146,27 @@ export function formOf(p?: Person, entity = false): PersonForm {
       ? Object.keys(d)
           .filter((k) => k.startsWith('انتهاء '))
           .map((k) => k.slice('انتهاء '.length))
-          .map((name) => ({ name, number: '', expiry: v(`انتهاء ${name}`), reminder: v(`تذكير ${name}`) || REMINDER_NONE, file: v(`مرفق ${name}`) }))
+          .map((name) => ({
+            name,
+            number: '',
+            expiry: v(`انتهاء ${name}`),
+            reminder: v(`تذكير ${name}`) || REMINDER_NONE,
+            file: v(`مرفق ${name}`),
+          }))
       : (() => {
           // مستندات الشخص بأسمائها، وواحد فارغ للإضافة.
-          const docs = personDocNames(d).map((name) => ({ name, number: v(`رقم ${name}`), expiry: v(`انتهاء ${name}`), reminder: v(`تذكير ${name}`) || REMINDER_NONE, file: v(`مرفق ${name}`) }))
+          const docs = personDocNames(d).map((name) => ({
+            name,
+            number: v(`رقم ${name}`),
+            expiry: v(`انتهاء ${name}`),
+            reminder: v(`تذكير ${name}`) || REMINDER_NONE,
+            file: v(`مرفق ${name}`),
+          }))
           return docs.length ? docs : [emptyDoc()]
         })(),
-    otherFiles: v('مرفقات أخرى').split('|').filter((x) => x.trim()),
+    otherFiles: v('مرفقات أخرى')
+      .split('|')
+      .filter((x) => x.trim()),
   }
 }
 
@@ -161,7 +177,9 @@ const baseName = (path: string) => path.split(/[\\/]/).pop() ?? path
 function documentsOf(f: PersonForm, entity: boolean): string[] {
   const out: string[] = []
   if (!entity) for (const d of f.docs) if (d.name.trim() && (d.number.trim() || d.file)) out.push(d.name.trim())
-  if (entity) for (const d of f.docs.filter((x) => x.name.trim())) out.push(d.expiry.trim() ? `${d.name.trim()} · ينتهي ${d.expiry.trim()}` : d.name.trim())
+  if (entity)
+    for (const d of f.docs.filter((x) => x.name.trim()))
+      out.push(d.expiry.trim() ? `${d.name.trim()} · ينتهي ${d.expiry.trim()}` : d.name.trim())
   for (const path of f.otherFiles) out.push(baseName(path))
   return out
 }
@@ -188,7 +206,9 @@ function docDetails(f: PersonForm, entity: boolean): Record<string, string> {
 
 /** reminderDaysFromLabel */
 const reminderDays = (label: string) => {
-  const fixed = ({ 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 } as Record<string, number>)[label]
+  const fixed = (
+    { 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 } as Record<string, number>
+  )[label]
   if (fixed) return fixed
   // «مخصص»: «قبل 10 يوم».
   const m = label.trim().match(/^قبل\s+(\d+)\s+(?:يوم|أيام|يومًا)$/)
@@ -203,7 +223,13 @@ async function registerReminders(f: PersonForm, shown: PersonForm | null, person
     const name = d.name.trim()
     if (!name) continue
     const old = before.get(name)
-    if (shown && old && old.expiry.trim() === d.expiry.trim() && (old.reminder || REMINDER_NONE) === (d.reminder || REMINDER_NONE)) continue
+    if (
+      shown &&
+      old &&
+      old.expiry.trim() === d.expiry.trim() &&
+      (old.reminder || REMINDER_NONE) === (d.reminder || REMINDER_NONE)
+    )
+      continue
     const p = d.expiry.trim().split('/')
     if (p.length !== 3) continue
     const [day, month, year] = p.map((x) => parseInt(x, 10))
@@ -212,12 +238,23 @@ async function registerReminders(f: PersonForm, shown: PersonForm | null, person
     if (days <= 0) continue
     const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T00:00:00.000`
     const title = `${name} — ${personName}`
-    items.push({ id: `person_doc_${Date.now() * 1000 + items.length}_${title}`, title, module: 'الأفراد والجهات', expiryDate: iso, remindBeforeDays: days })
+    items.push({
+      id: `person_doc_${Date.now() * 1000 + items.length}_${title}`,
+      title,
+      module: 'الأفراد والجهات',
+      expiryDate: iso,
+      remindBeforeDays: days,
+    })
   }
   if (!items.length) return
   const uid = await userId()
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('fundly_user_store').select('value, updated_at').eq('user_id', uid).eq('key', REMINDERS_KEY).maybeSingle()
+    const { data, error } = await supabase
+      .from('fundly_user_store')
+      .select('value, updated_at')
+      .eq('user_id', uid)
+      .eq('key', REMINDERS_KEY)
+      .maybeSingle()
     if (error) throw error
     const row = data as Row | null
     let list: string[] = []
@@ -233,11 +270,19 @@ async function registerReminders(f: PersonForm, shown: PersonForm | null, person
     const value = JSON.stringify({ t: 'l', v: [...list, ...items.map((x) => JSON.stringify(x))] })
     const now = new Date().toISOString()
     if (row) {
-      const { data: saved, error: saveError } = await supabase.from('fundly_user_store').update({ value, updated_at: now }).eq('user_id', uid).eq('key', REMINDERS_KEY).eq('updated_at', row.updated_at).select('key')
+      const { data: saved, error: saveError } = await supabase
+        .from('fundly_user_store')
+        .update({ value, updated_at: now })
+        .eq('user_id', uid)
+        .eq('key', REMINDERS_KEY)
+        .eq('updated_at', row.updated_at)
+        .select('key')
       if (saveError) throw saveError
       if (saved && saved.length) return
     } else {
-      const { error: insertError } = await supabase.from('fundly_user_store').insert({ user_id: uid, key: REMINDERS_KEY, value, updated_at: now })
+      const { error: insertError } = await supabase
+        .from('fundly_user_store')
+        .insert({ user_id: uid, key: REMINDERS_KEY, value, updated_at: now })
       if (!insertError) return
       if (String((insertError as { code?: string }).code) !== '23505') throw insertError
     }
@@ -282,7 +327,12 @@ async function userId(): Promise<string> {
 async function mutate(change: (list: Item[]) => Item[]): Promise<void> {
   const uid = await userId()
   for (let attempt = 0; attempt < 4; attempt++) {
-    const { data, error } = await supabase.from('fundly_user_store').select('value, updated_at').eq('user_id', uid).eq('key', KEY).maybeSingle()
+    const { data, error } = await supabase
+      .from('fundly_user_store')
+      .select('value, updated_at')
+      .eq('user_id', uid)
+      .eq('key', KEY)
+      .maybeSingle()
     if (error) throw error
     const row = data as Row | null
     let list: Item[] = []
@@ -313,7 +363,9 @@ async function mutate(change: (list: Item[]) => Item[]): Promise<void> {
         if (saveError) throw saveError
         if (!saved || saved.length === 0) throw new Conflict()
       } else {
-        const { error: insertError } = await supabase.from('fundly_user_store').insert({ user_id: uid, key: KEY, value, updated_at: now })
+        const { error: insertError } = await supabase
+          .from('fundly_user_store')
+          .insert({ user_id: uid, key: KEY, value, updated_at: now })
         if (insertError) {
           if (String((insertError as { code?: string }).code) === '23505') throw new Conflict()
           throw insertError
@@ -334,7 +386,9 @@ export async function createPerson(f: PersonForm, linkDetails?: Record<string, s
   const entity = isEntityKey(f.typeKey)
   // «مستأجر»/«مؤجر» تُقبل عند الإضافة من صفحة أصل (الأصل المرتبط).
   const fromAsset = !!(linkDetails?.['الأصل المرتبط'] ?? '').trim()
-  const type = (fromAsset ? [...PERSON_TYPES, ...AUTO_TYPES] : PERSON_TYPES).find((t) => t.key === (f.typeKey || 'person_other'))
+  const type = (fromAsset ? [...PERSON_TYPES, ...AUTO_TYPES] : PERSON_TYPES).find(
+    (t) => t.key === (f.typeKey || 'person_other'),
+  )
   if (!type) throw new PeopleError(entity ? 'اختر نوع الجهة' : 'اختر النوع')
   const name = f.name.trim()
   await mutate((list) => {
@@ -392,7 +446,8 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
   await mutate((list) => {
     const index = list.findIndex((x) => nameOf(x) === oldName)
     if (index < 0) throw new PeopleError('السجل غير موجود — ربما عُدّل أو حُذف من التطبيق')
-    if (name !== oldName && list.some((x, i) => i !== index && nameOf(x) === name)) throw new PeopleError('يوجد فرد أو جهة بهذا الاسم')
+    if (name !== oldName && list.some((x, i) => i !== index && nameOf(x) === name))
+      throw new PeopleError('يوجد فرد أو جهة بهذا الاسم')
     const current = { ...list[index] }
     if (current.isFrozen === true) throw new PeopleError('لا يمكن التعديل لأن السجل مجمّد. ألغِ التجميد أولاً.')
     const details = { ...((current.details as Record<string, string>) ?? {}) }
@@ -415,14 +470,20 @@ export async function updatePerson(original: Person, shown: PersonForm, f: Perso
       current.roleTitle = roleOf(type, f)
       current.categoryName = type.label
     } else if (changed('customType')) current.roleTitle = roleOf(type, f)
-    if (changed('additional') || changed('typeKey')) current.additionalCategoryNames = f.additional.filter((a) => a !== type.label)
+    if (changed('additional') || changed('typeKey'))
+      current.additionalCategoryNames = f.additional.filter((a) => a !== type.label)
     // مسح الملاحظة في التعديل يمسحها فعلًا.
     if (changed('notes')) current.extraNote = f.notes.trim()
     // الوثائق: تُكتب إن تغيّرت (وثائق الجهة تُكتب من جديد لأن اسمها قد يتغيّر).
     if (changed('docs') || changed('otherFiles')) {
-      if (entity) for (const k of Object.keys(details)) if (k.startsWith('انتهاء ') || k.startsWith('تذكير ') || k.startsWith('مرفق ')) delete details[k]
+      if (entity)
+        for (const k of Object.keys(details))
+          if (k.startsWith('انتهاء ') || k.startsWith('تذكير ') || k.startsWith('مرفق ')) delete details[k]
       // مستندات الشخص تُكتب من جديد (قد يتغيّر الاسم أو يُحذف).
-      if (!entity) for (const d of shown.docs) for (const prefix of ['رقم', 'انتهاء', 'تذكير', 'مرفق']) if (d.name.trim()) delete details[`${prefix} ${d.name.trim()}`]
+      if (!entity)
+        for (const d of shown.docs)
+          for (const prefix of ['رقم', 'انتهاء', 'تذكير', 'مرفق'])
+            if (d.name.trim()) delete details[`${prefix} ${d.name.trim()}`]
       Object.assign(details, docDetails(f, entity))
       const old = Array.isArray(current.documents) ? (current.documents as unknown[]).map(String) : []
       const documents = [...old, ...documentsOf(f, entity).filter((x) => !old.includes(x))]
@@ -492,13 +553,24 @@ export async function deletePerson(person: Person): Promise<void> {
 }
 
 /** PeopleDirectoryStore.upsert: يُضاف بالاسم إن لم يوجد، وإلا تُدمج تفاصيله ويُضاف التصنيف إضافيًا. */
-export async function upsertDirectoryPerson(o: { fullName: string; typeKey: string; categoryName: string; details?: Record<string, string>; roleTitle?: string; sourceNote?: string }) {
+export async function upsertDirectoryPerson(o: {
+  fullName: string
+  typeKey: string
+  categoryName: string
+  details?: Record<string, string>
+  roleTitle?: string
+  sourceNote?: string
+}) {
   const name = o.fullName.trim()
   if (!name) return
   const norm = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase()
   const d = new Date()
   const today = `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`
-  const clean = Object.fromEntries(Object.entries(o.details ?? {}).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]))
+  const clean = Object.fromEntries(
+    Object.entries(o.details ?? {})
+      .filter(([, v]) => v.trim())
+      .map(([k, v]) => [k, v.trim()]),
+  )
   const note = (o.sourceNote ?? '').trim()
   await mutate((list) => {
     const i = list.findIndex((x) => norm(String(x.fullName ?? '')) === norm(name))
@@ -531,12 +603,15 @@ export async function upsertDirectoryPerson(o: { fullName: string; typeKey: stri
     }
     const row = list[i] as Record<string, unknown>
     const merged: Record<string, string> = {}
-    if (row.details && typeof row.details === 'object') for (const [k, v] of Object.entries(row.details as Record<string, unknown>)) merged[k] = String(v ?? '')
+    if (row.details && typeof row.details === 'object')
+      for (const [k, v] of Object.entries(row.details as Record<string, unknown>)) merged[k] = String(v ?? '')
     Object.assign(merged, clean)
     row.details = merged
     row.lastUpdate = today
     if (String(row.categoryName ?? '') !== o.categoryName) {
-      const extras = Array.isArray(row.additionalCategoryNames) ? (row.additionalCategoryNames as unknown[]).map(String) : []
+      const extras = Array.isArray(row.additionalCategoryNames)
+        ? (row.additionalCategoryNames as unknown[]).map(String)
+        : []
       if (!extras.includes(o.categoryName)) extras.push(o.categoryName)
       row.additionalCategoryNames = extras
     }

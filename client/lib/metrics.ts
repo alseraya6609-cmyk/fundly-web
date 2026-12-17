@@ -86,7 +86,16 @@ export type Metrics = {
 export const CLOSED_STATUSES = new Set(['مكتملة', 'مكتمل', 'مؤرشف', 'ملغاة', 'ملغى', 'محذوف', 'تمت التسوية', 'مسددة'])
 export const FINAL_STATUSES = new Set(['مكتملة', 'مؤرشف', 'ملغاة', 'تمت التسوية', 'محذوف', 'مجمّدة'])
 export const TRANSACTION_TYPES = new Set(['المصروفات الشخصية', 'مصروف', 'إيراد', 'تحويل مالي'])
-const FINANCIAL_TYPES = new Set(['المصروفات الشخصية', 'مصروف', 'إيراد', 'تحويل مالي', 'دين / قرض / سلفة', 'قسط', 'غرامة', 'جمعية'])
+const FINANCIAL_TYPES = new Set([
+  'المصروفات الشخصية',
+  'مصروف',
+  'إيراد',
+  'تحويل مالي',
+  'دين / قرض / سلفة',
+  'قسط',
+  'غرامة',
+  'جمعية',
+])
 const PAYABLE_TYPES = new Set(['دين / قرض / سلفة', 'قسط'])
 const EVENT_TYPES = new Set(['مناسبة', 'هدية'])
 const REPEAT_MONTHS: Record<string, number> = {
@@ -108,7 +117,8 @@ const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹'
 
 function latinDigits(text: string) {
   let out = text
-  for (let i = 0; i < 10; i++) out = out.split(ARABIC_DIGITS[i]).join(String(i)).split(PERSIAN_DIGITS[i]).join(String(i))
+  for (let i = 0; i < 10; i++)
+    out = out.split(ARABIC_DIGITS[i]).join(String(i)).split(PERSIAN_DIGITS[i]).join(String(i))
   return out
 }
 
@@ -135,7 +145,11 @@ export function startOfToday() {
 
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 const dayDiff = (from: Date, to: Date) =>
-  Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / 86_400_000)
+  Math.round(
+    (Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) -
+      Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) /
+      86_400_000,
+  )
 
 function addMonthsClamped(date: Date, months: number) {
   const total = date.getMonth() + months
@@ -175,16 +189,29 @@ export function entryNextRepeatDate(first: Date | null, details: Record<string, 
 /** HomeDashboardService.nextOccurrence */
 export function nextOccurrence(due: Date, repeat: string, today: Date) {
   const r = repeat.trim()
-  const months = ['شهري', 'شهريًا'].includes(r) ? 1 : ['ربع سنوي', 'كل 3 شهور'].includes(r) ? 3 : ['نصف سنوي', 'كل 6 شهور'].includes(r) ? 6 : ['سنوي', 'سنويًا', 'شهر أختاره'].includes(r) ? 12 : 0
+  const months = ['شهري', 'شهريًا'].includes(r)
+    ? 1
+    : ['ربع سنوي', 'كل 3 شهور'].includes(r)
+      ? 3
+      : ['نصف سنوي', 'كل 6 شهور'].includes(r)
+        ? 6
+        : ['سنوي', 'سنويًا', 'شهر أختاره'].includes(r)
+          ? 12
+          : 0
   const days = ['يومي', 'يوميًا'].includes(r) ? 1 : ['أسبوعي', 'أسبوعيًا'].includes(r) ? 7 : 0
   if (!months && !days) return due
   let next = due
-  for (let i = 1; next < today && i < 5000; i++) next = months ? addMonthsClamped(due, months * i) : addDays(due, days * i)
+  for (let i = 1; next < today && i < 5000; i++)
+    next = months ? addMonthsClamped(due, months * i) : addDays(due, days * i)
   return next
 }
 
 function entryNumber(raw: unknown) {
-  const text = latinDigits(str(raw).replace(/[,،٬\s]/g, '').replace('٫', '.'))
+  const text = latinDigits(
+    str(raw)
+      .replace(/[,،٬\s]/g, '')
+      .replace('٫', '.'),
+  )
   const m = text.match(/\d+(\.\d+)?/)
   return m ? parseFloat(m[0]) || 0 : 0
 }
@@ -226,7 +253,12 @@ function entryNextUnpaidInstallment(details: Record<string, unknown>, paid: numb
   return null
 }
 
-export function entryFollowDate(type: string, due: Date | null, details: Record<string, unknown>, today: Date): Date | null {
+export function entryFollowDate(
+  type: string,
+  due: Date | null,
+  details: Record<string, unknown>,
+  today: Date,
+): Date | null {
   if (!due) return null
   if (type === 'ملاحظات' || type === 'ملاحظة') return null
   if (type === 'عهدة مالية' || type === 'أدوية') return null
@@ -239,7 +271,13 @@ export function entryFollowDate(type: string, due: Date | null, details: Record<
   return entryNextRepeatDate(due, details, today) ?? due
 }
 
-export function entryOutcomeStatus(type: string, due: Date | null, details: Record<string, unknown>, total: number, today: Date): string | null {
+export function entryOutcomeStatus(
+  type: string,
+  due: Date | null,
+  details: Record<string, unknown>,
+  total: number,
+  today: Date,
+): string | null {
   if (PAYABLE_TYPES.has(type) && total > 0 && entryPaidTotal(details) >= total) return 'مكتملة'
   if (EVENT_TYPES.has(type) && due && !entryIsRepeating(details) && due < today) return 'منتهية'
   return null
@@ -250,7 +288,13 @@ const DATED_STATUS_TYPES = new Set(['المصروفات الشخصية', 'مصر
 const CLOSED_PERSONAL = new Set(['مكتملة', 'مؤرشف', 'ملغاة', 'تمت التسوية', 'محذوف', 'مجمّدة'])
 
 /** _shownStatus لهذه الأنواع: بتاريخ نشطة / متأخرة / مكتملة، وبلا تاريخ '' (بلا حالة). null: نوع آخر. */
-export function datedTypeStatus(type: string, stored: string, dueRaw: unknown, details: Record<string, unknown>, total: number): string | null {
+export function datedTypeStatus(
+  type: string,
+  stored: string,
+  dueRaw: unknown,
+  details: Record<string, unknown>,
+  total: number,
+): string | null {
   if (!DATED_STATUS_TYPES.has(type)) return null
   if (CLOSED_PERSONAL.has(stored)) return stored
   const today = startOfToday()
@@ -292,11 +336,11 @@ function snoozeMinutesOf(details: Record<string, unknown>) {
 
 /** itemToneIdOf (alarm_tones.dart): معرّف رنة «نوع التنبيه». */
 const ITEM_TONES: Record<string, string> = {
-  'جرس': 'bell',
+  جرس: 'bell',
   'رنين هادئ': 'chime',
   'منبّه رقمي': 'digital',
   'نبض سريع': 'pulse',
-  'لحن': 'melody',
+  لحن: 'melody',
   'صوت الإشعار المعتاد': 'default',
 }
 function itemToneOf(details: Record<string, unknown>) {
@@ -310,7 +354,10 @@ function reminderDaysOf(details: Record<string, unknown>) {
     if (!raw) continue
     if (raw.includes('بدون')) return NO_REMINDER
     raw = latinDigits(raw)
-    const known = ({ 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 } as Record<string, number>)[raw] ?? 0
+    const known =
+      ({ 'قبل يوم': 1, 'قبل 3 أيام': 3, 'قبل أسبوع': 7, 'قبل أسبوعين': 14, 'قبل شهر': 30 } as Record<string, number>)[
+        raw
+      ] ?? 0
     if (known > 0) return known
     if (raw.includes('يومين')) return 2
     if (raw.includes('شهرين')) return 60
@@ -426,7 +473,8 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
       const type = e.entry_type
       const followDue = entryFollowDate(type, due, d, today)
       const finished =
-        entryDerivedStatus(e.status, d, today) === 'منتهية' || entryOutcomeStatus(type, due, d, Math.round(Number(e.amount) || 0), today) !== null
+        entryDerivedStatus(e.status, d, today) === 'منتهية' ||
+        entryOutcomeStatus(type, due, d, Math.round(Number(e.amount) || 0), today) !== null
       const needs = !closed && !finished && !!followDue && dayDiff(today, followDue) <= 7
       if (needs) personalNeedsFollowup += 1
       const isDocument = type === 'مستند' || type === 'ضمانات'
@@ -487,17 +535,38 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
       const end = parseDay(a.end_date)
       if (!cancelled && end && end <= in30) assetsDocs += 1
       if (end && !cancelled) {
-        cal.push(item({ title: a.title, module: 'العقارات والأنشطة التجارية', date: end, sourceId: a.id, isExpiry: true, to: `/assets?open=${a.id}` }))
+        cal.push(
+          item({
+            title: a.title,
+            module: 'العقارات والأنشطة التجارية',
+            date: end,
+            sourceId: a.id,
+            isExpiry: true,
+            to: `/assets?open=${a.id}`,
+          }),
+        )
       }
     }
-    const assetModules = new Set(['العقارات والأنشطة التجارية', 'الأنشطة التجارية', 'العقارات', 'المركبات ووسائل النقل'])
+    const assetModules = new Set([
+      'العقارات والأنشطة التجارية',
+      'الأنشطة التجارية',
+      'العقارات',
+      'المركبات ووسائل النقل',
+    ])
     for (const r of reminders.data ?? []) {
       const expiry = r.expiryDate ? new Date(r.expiryDate) : null
       if (!expiry || Number.isNaN(expiry.getTime())) continue
       const day = new Date(expiry.getFullYear(), expiry.getMonth(), expiry.getDate())
       const kind = String(r.kind ?? '').trim()
       // بنود «المتابعة والتخطيط» للأصل مواعيد لا مستندات.
-      if (!kind && assetModules.has(r.module) && !r.id.includes('payment') && !r.id.startsWith('vehicle_hourly_end_') && day <= in30) assetsDocs += 1
+      if (
+        !kind &&
+        assetModules.has(r.module) &&
+        !r.id.includes('payment') &&
+        !r.id.startsWith('vehicle_hourly_end_') &&
+        day <= in30
+      )
+        assetsDocs += 1
       const rep = kind ? String(r.repeat ?? '').trim() : ''
       const recurring = !!rep && !rep.includes('بدون') && !rep.includes('لا يتكرر')
       cal.push(
@@ -555,7 +624,9 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
     }
 
     // ---- الالتزامات المشتركة.
-    const myNames = [str(store.data?.['settings_profile_name']), str(store.data?.['settings_shared_nickname'])].filter(Boolean)
+    const myNames = [str(store.data?.['settings_profile_name']), str(store.data?.['settings_shared_nickname'])].filter(
+      Boolean,
+    )
     const plain = (v: number) => {
       const x = Math.round(Math.abs(v) * 100) / 100
       return x % 1 === 0 ? x.toFixed(0) : x.toFixed(2)
@@ -576,10 +647,13 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
         const due = plan?.current?.dueDate ?? parseDay(e.due_date)
         if (due && dayDiff(today, due) <= 7) sharedMoney += 1
       }
-      if (open && jsonList(d['مستندات']).some((doc) => {
-        const date = parseDay(doc['date'])
-        return !!date && dayDiff(today, date) <= 30
-      }))
+      if (
+        open &&
+        jsonList(d['مستندات']).some((doc) => {
+          const date = parseDay(doc['date'])
+          return !!date && dayDiff(today, date) <= 30
+        })
+      )
         sharedDocs += 1
       if (!open) continue
       const currency = str(d['العملة']) || defaultCurrency
@@ -731,7 +805,18 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
       }
       const due = parseDay(e.due_date)
       if (due) {
-        cal.push(item({ title: name, module: 'الالتزامات المشتركة', date: due, sourceId: e.id, status: e.status, entryType: e.entry_type, remindBeforeDays: reminderDaysOf(d), to }))
+        cal.push(
+          item({
+            title: name,
+            module: 'الالتزامات المشتركة',
+            date: due,
+            sourceId: e.id,
+            status: e.status,
+            entryType: e.entry_type,
+            remindBeforeDays: reminderDaysOf(d),
+            to,
+          }),
+        )
       }
     }
 
@@ -761,7 +846,20 @@ export function useMetrics(): { loading: boolean; metrics: Metrics } {
       assetsDocs,
       calendarItems: cal,
     }
-  }, [personal.data, shared.data, assets.data, contracts.data, payments.data, people.data, reminders.data, records.data, delegations.data, fnd, store.data, defaultCurrency])
+  }, [
+    personal.data,
+    shared.data,
+    assets.data,
+    contracts.data,
+    payments.data,
+    people.data,
+    reminders.data,
+    records.data,
+    delegations.data,
+    fnd,
+    store.data,
+    defaultCurrency,
+  ])
 
   return { loading, metrics }
 }

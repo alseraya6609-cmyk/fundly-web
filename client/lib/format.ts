@@ -78,7 +78,8 @@ export function newestFirst<T>(rows: T[], momentOf: (row: T) => number | null, a
 
 /** وقت سطر السجل من مفاتيحه المعروفة. */
 export function rowMoment(row: Record<string, unknown>): number | null {
-  const date = row['التاريخ'] ?? row['date'] ?? row['at'] ?? row['تاريخ الدفع'] ?? row['من تاريخ'] ?? row['تاريخ التسليم'] ?? ''
+  const date =
+    row['التاريخ'] ?? row['date'] ?? row['at'] ?? row['تاريخ الدفع'] ?? row['من تاريخ'] ?? row['تاريخ التسليم'] ?? ''
   const time = row['وقت التسجيل'] ?? row['الوقت'] ?? row['time'] ?? ''
   return logMoment(date, time)
 }

@@ -1,11 +1,41 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AlarmClock, Archive, BadgeCheck, Ban, CheckCircle2, ClipboardList, FileText, HandCoins, LayoutGrid, Pencil, Plus, Receipt, RotateCcw, Table2, Trash2, TrendingUp, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
+import {
+  AlarmClock,
+  Archive,
+  BadgeCheck,
+  Ban,
+  CheckCircle2,
+  ClipboardList,
+  FileText,
+  HandCoins,
+  LayoutGrid,
+  Pencil,
+  Plus,
+  Receipt,
+  RotateCcw,
+  Table2,
+  Trash2,
+  TrendingUp,
+  UserRound,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useI18n } from '@/lib/i18n'
 import { encodeTarget, personalTarget } from '@/lib/delegations'
 import { moduleHidden, useSession } from '@/lib/session'
-import { assignmentPendingLabel, currencyOf, custodyRole, useCommitmentExtras, useCurrency, usePersonal, useShared, useStore, type Entry } from '@/lib/data'
+import {
+  assignmentPendingLabel,
+  currencyOf,
+  custodyRole,
+  useCommitmentExtras,
+  useCurrency,
+  usePersonal,
+  useShared,
+  useStore,
+  type Entry,
+} from '@/lib/data'
 import { MODULE_COLORS, PERSONAL_GROUPS, personalGroup, SHARED_GROUPS, sharedLabel } from '@/lib/catalog'
 import { date, matches, money, newestFirst, rowMoment } from '@/lib/format'
 import { Chip, Empty, ErrorBox, InfoRow, Loading, PageHeader, SearchField, SectionTitle, Sheet } from '@/components/ui'
@@ -14,13 +44,31 @@ import { FileButton } from '@/components/FileButton'
 import { SharedDetails } from '@/components/SharedDetails'
 import { PersonalEditor } from '@/components/PersonalEditor'
 import { Confirm } from '@/components/Confirm'
-import { archiveEntry, canEdit, custodyNumber, debtPartyLine, FORMS, paymentActions, remainingOf, totalPaid, trashEntry } from '@/lib/personalWrite'
+import {
+  archiveEntry,
+  canEdit,
+  custodyNumber,
+  debtPartyLine,
+  FORMS,
+  paymentActions,
+  remainingOf,
+  totalPaid,
+  trashEntry,
+} from '@/lib/personalWrite'
 import { publicName } from '@/lib/requestsWrite'
 import { IncreaseForm, PaymentForm } from '@/components/PaymentForm'
 import { CustodyPanel, SettleDialog } from '@/components/CustodyPanel'
 import { FollowupPanel } from '@/components/FollowupPanel'
 import { DebtRequests } from '@/components/DebtRequests'
-import { cancelDebt, custodyRemaining, isOwnerView, needsSettlement, settleBeforeDelete, settleCustody, type SettleMode } from '@/lib/custodyWrite'
+import {
+  cancelDebt,
+  custodyRemaining,
+  isOwnerView,
+  needsSettlement,
+  settleBeforeDelete,
+  settleCustody,
+  type SettleMode,
+} from '@/lib/custodyWrite'
 import { EntryError, MEDICATION_ACTIONS, logMedication } from '@/lib/personalWrite'
 import { LEDGER_TYPES, archivedForMe, inHistoryForMe } from '@/lib/sharedWrite'
 import { awaitingCount } from '@/lib/shared'
@@ -41,7 +89,10 @@ type Group = { key: string; label: string; icon: LucideIcon }
 /** مصروف راتب (_isSalaryExpense في التطبيق): تصنيفه «رواتب» أو من سند قبض راتب. */
 function isSalaryExpense(e: Entry) {
   const d = e.details ?? {}
-  return String(d['التصنيف الرئيسي'] ?? '').trim() === 'رواتب' || (String(d['سند القبض'] ?? '').trim() !== '' && e.title.startsWith('راتب'))
+  return (
+    String(d['التصنيف الرئيسي'] ?? '').trim() === 'رواتب' ||
+    (String(d['سند القبض'] ?? '').trim() !== '' && e.title.startsWith('راتب'))
+  )
 }
 
 export function Personal() {
@@ -145,7 +196,9 @@ function EntriesPage({
 
   // الفئات التي أخفتها الإدارة من لوحة التحكم لا تظهر (category:page:الفئة).
   const visibleGroups = groups.filter((g) => !hidden.has(`category:${page}:${adminTitle(g)}`))
-  const all = (query.data ?? []).filter((e) => visibleGroups.some((g) => g.key === groupOf(e)) || !groups.some((g) => g.key === groupOf(e)))
+  const all = (query.data ?? []).filter(
+    (e) => visibleGroups.some((g) => g.key === groupOf(e)) || !groups.some((g) => g.key === groupOf(e)),
+  )
   // المشتركة: ما في «السجل التاريخي» عندي خارج القائمة، ويُفتح من «سجل تاريخي».
   const history = page === 'shared' ? all.filter((e) => inHistoryForMe(e, fnd)) : []
   const shownAll = history.length ? all.filter((e) => !history.includes(e)) : all
@@ -231,11 +284,26 @@ function EntriesPage({
 
       <SectionTitle>{t('الفئات')}</SectionTitle>
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        <Chip active={filter === 'all'} label="الكل" icon={LayoutGrid} count={shownAll.length} onClick={() => setFilter('all')} />
+        <Chip
+          active={filter === 'all'}
+          label="الكل"
+          icon={LayoutGrid}
+          count={shownAll.length}
+          onClick={() => setFilter('all')}
+        />
         {visibleGroups.map((g) => {
           const n = shownAll.filter((e) => groupOf(e) === g.key).length
           if (!n) return null
-          return <Chip key={g.key} active={filter === g.key} label={g.label} icon={g.icon} count={n} onClick={() => setFilter(g.key)} />
+          return (
+            <Chip
+              key={g.key}
+              active={filter === g.key}
+              label={g.label}
+              icon={g.icon}
+              count={n}
+              onClick={() => setFilter(g.key)}
+            />
+          )
         })}
       </div>
       {/* البحث تحت الفئات (كالتطبيق). */}
@@ -290,7 +358,12 @@ function EntriesPage({
             {t('راتب')}
           </button>
           {side === 'salary' && (
-            <button type="button" data-testid="salary-table" onClick={() => salaryPdf.start((letterhead) => salaryTableDoc(list, letterhead))} className="flex h-10 items-center gap-1.5 rounded-inner px-3 text-[12.5px] font-extrabold text-brand hover:bg-brand-soft">
+            <button
+              type="button"
+              data-testid="salary-table"
+              onClick={() => salaryPdf.start((letterhead) => salaryTableDoc(list, letterhead))}
+              className="flex h-10 items-center gap-1.5 rounded-inner px-3 text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
+            >
               <Table2 className="size-4" />
               {t('جدول الرواتب PDF')}
             </button>
@@ -328,8 +401,16 @@ function EntriesPage({
       {/* عنوان القائمة و«+ إضافة» في سطر واحد (كالتطبيق). */}
       <div className="mb-3 mt-6 flex items-center gap-2">
         <span className="h-5 w-1 rounded-full bg-gold" />
-        <h2 className="text-[17px] font-extrabold text-title">{t(filter === 'all' ? 'جميع الالتزامات' : (visibleGroups.find((g) => g.key === filter)?.label ?? 'جميع الالتزامات'))}</h2>
-        <span className="grid min-w-7 place-items-center rounded-full bg-brand-soft px-2 text-[12px] font-bold text-brand">{list.length}</span>
+        <h2 className="text-[17px] font-extrabold text-title">
+          {t(
+            filter === 'all'
+              ? 'جميع الالتزامات'
+              : (visibleGroups.find((g) => g.key === filter)?.label ?? 'جميع الالتزامات'),
+          )}
+        </h2>
+        <span className="grid min-w-7 place-items-center rounded-full bg-brand-soft px-2 text-[12px] font-bold text-brand">
+          {list.length}
+        </span>
         {!(page === 'personal' && filter === 'organization') && (
           <button
             type="button"
@@ -362,7 +443,11 @@ function EntriesPage({
                 color={color}
                 title={e.title}
                 type={t(typeLabel(e))}
-                amount={Number(e.amount) > 0 ? `${t('المبلغ')}: ${money(e.amount, t(currencyOf(e.details, currency)))}` : undefined}
+                amount={
+                  Number(e.amount) > 0
+                    ? `${t('المبلغ')}: ${money(e.amount, t(currencyOf(e.details, currency)))}`
+                    : undefined
+                }
                 meta={e.due_date ? `${t('التاريخ')}: ${date(e.due_date)}` : undefined}
                 badge={badgeOf(e)}
                 onClick={() => setParams({ open: e.id })}
@@ -372,7 +457,9 @@ function EntriesPage({
         </div>
       )}
 
-      {page === 'shared' && <SharedListFooter history={history} onOpen={(id) => setParams({ open: id })} onChanged={flash} />}
+      {page === 'shared' && (
+        <SharedListFooter history={history} onOpen={(id) => setParams({ open: id })} onChanged={flash} />
+      )}
 
       <Sheet open={!!open} onClose={() => setParams({})}>
         {open && (
@@ -393,7 +480,9 @@ function EntriesPage({
             }}
             onAddExpense={() =>
               // لا يُستعمل الالتزام حتى يوافق كل الأعضاء.
-              awaitingCount(open.details ?? {}, open.created_at, fnd) > 0 ? flash('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء') : setExpenseFor(open)
+              awaitingCount(open.details ?? {}, open.created_at, fnd) > 0
+                ? flash('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء')
+                : setExpenseFor(open)
             }
             onEditShared={() => setSharedEditing(open)}
             onChanged={(message) => {
@@ -441,7 +530,7 @@ function EntriesPage({
           startType={adding ? addType : undefined}
           // «المنبّه» من الرئيسية: الغفوة «لا» والرنة الافتراضية مختارتان،
           // ويُحفظ تذكيرًا مفعّلًا (كالتطبيق).
-          prefill={adding && addType === ALARM_FORM ? { 'الغفوة': 'لا', 'نوع التنبيه': 'الرنة الافتراضية' } : undefined}
+          prefill={adding && addType === ALARM_FORM ? { الغفوة: 'لا', 'نوع التنبيه': 'الرنة الافتراضية' } : undefined}
           link={adding && addType === ALARM_FORM ? { 'تفعيل تذكير': 'نعم' } : undefined}
           newCourse={!!editing && newCourse}
           onClose={() => {
@@ -481,7 +570,8 @@ const LOGS = [
   'سجل الكورسات',
 ]
 // مفاتيح داخلية يحفظها التطبيق للمزامنة والمشاركة ولا يعرضها.
-const INTERNAL = /^(_|معرف المنشئ|قبول الأعضاء|وقت دعوة الأعضاء|مؤرشف عند|محذوف عند|سجل تاريخي عند|تقسيم الأعضاء|تواريخ الأعضاء|عهدة_)/
+const INTERNAL =
+  /^(_|معرف المنشئ|قبول الأعضاء|وقت دعوة الأعضاء|مؤرشف عند|محذوف عند|سجل تاريخي عند|تقسيم الأعضاء|تواريخ الأعضاء|عهدة_)/
 
 // مفاتيح ملفات داخل السجلات: تُعرض زر فتح بدل النص.
 const FILE_KEYS = new Set(['مرفق الفاتورة', 'receipt', 'path', 'المرفق'])
@@ -546,17 +636,28 @@ function EntryDetails({
   // «مشاركة كمستند PDF» للالتزام المشترك (_shareCommitment).
   const pdf = useRecordShare()
   const shareSharedPdf = () =>
-    pdf.start((letterhead) => commitmentDoc(entry, { letterhead, t, currency: t(ownCurrency), status: archivedForMe(entry, me.fnd) ? 'مؤرشف' : entry.status }))
+    pdf.start((letterhead) =>
+      commitmentDoc(entry, {
+        letterhead,
+        t,
+        currency: t(ownCurrency),
+        status: archivedForMe(entry, me.fnd) ? 'مؤرشف' : entry.status,
+      }),
+    )
   const [moneyForm, setMoneyForm] = useState<'pay' | 'increase' | null>(null)
   // العهدة والدين: «إلغاء» بتسوية، والحذف بعد التسوية (_handleMenuAction).
   const isCustody = page === 'personal' && entry.entry_type === 'عهدة مالية'
   const isDebt = page === 'personal' && entry.entry_type === 'دين / قرض / سلفة'
-  const canCancel = editable && entry.status !== 'ملغاة' && ((isCustody && isOwnerView(entry.details ?? {}, me.fnd)) || isDebt)
+  const canCancel =
+    editable && entry.status !== 'ملغاة' && ((isCustody && isOwnerView(entry.details ?? {}, me.fnd)) || isDebt)
   // العهدة غير الملغاة: «إلغاء» مكان «حذف».
   const canDelete = editable && !(isCustody && entry.status !== 'ملغاة' && isOwnerView(entry.details ?? {}, me.fnd))
   const [closing, setClosing] = useState<'custody-cancel' | 'debt-cancel' | 'settle-delete' | null>(null)
   // الأدوية: تسجيل التناول والتأجيل والتخطي.
-  const isMedicine = page === 'personal' && ['أدوية', 'أدوية وبياناتها'].includes(entry.entry_type) && !['مؤرشف', 'محذوف'].includes(entry.status)
+  const isMedicine =
+    page === 'personal' &&
+    ['أدوية', 'أدوية وبياناتها'].includes(entry.entry_type) &&
+    !['مؤرشف', 'محذوف'].includes(entry.status)
   const [dose, setDose] = useState<string | null>(null)
   const [debtReason, setDebtReason] = useState('')
   const [closeError, setCloseError] = useState('')
@@ -606,7 +707,13 @@ function EntryDetails({
   const extrasQ = useCommitmentExtras(page === 'personal' ? entry.id : undefined)
   const bucket = page === 'personal' ? 'personal-entry-attachments' : 'shared-entry-attachments'
   const fields = Object.entries(entry.details ?? {})
-    .filter(([key, value]) => /[\u0600-\u06FF]/.test(key) && !LOGS.includes(key) && !INTERNAL.test(key) && ['string', 'number'].includes(typeof value))
+    .filter(
+      ([key, value]) =>
+        /[\u0600-\u06FF]/.test(key) &&
+        !LOGS.includes(key) &&
+        !INTERNAL.test(key) &&
+        ['string', 'number'].includes(typeof value),
+    )
     .filter(([, value]) => String(value).trim() !== '' && !/^[[{]/.test(String(value).trim()))
     .slice(0, 40)
   // دفتر المشتركة (المصروفات والمساهمات والتسويات) يُعرض في SharedDetails.
@@ -620,7 +727,12 @@ function EntryDetails({
   const missing =
     page === 'personal' && FORMS[entry.entry_type]
       ? FORMS[entry.entry_type].fields.filter(
-          (f) => !['header', 'toggle'].includes(f.kind) && !f.hidden && !f.isTitle && !f.isAmount && !String(entry.details?.[f.label] ?? '').trim(),
+          (f) =>
+            !['header', 'toggle'].includes(f.kind) &&
+            !f.hidden &&
+            !f.isTitle &&
+            !f.isAmount &&
+            !String(entry.details?.[f.label] ?? '').trim(),
         )
       : []
 
@@ -642,19 +754,33 @@ function EntryDetails({
       {isDebt &&
         String(entry.details?.['عهدة_حالة_الإسناد'] ?? '').trim() === 'بانتظار القبول' &&
         totalPaid(entry.details ?? {}) > 0 && (
-          <p data-testid="debt-paid-before-request" className="mt-2 rounded-inner bg-gold-soft px-3 py-2 text-[12px] font-bold leading-relaxed text-gold-dark">
-            {t('سُدِّد')} {money(totalPaid(entry.details ?? {}))} {t('قبل إرسال الطلب، فالطلب على المتبقي')} {money(Math.max(0, Number(entry.amount || 0) - totalPaid(entry.details ?? {})))}.{' '}
+          <p
+            data-testid="debt-paid-before-request"
+            className="mt-2 rounded-inner bg-gold-soft px-3 py-2 text-[12px] font-bold leading-relaxed text-gold-dark"
+          >
+            {t('سُدِّد')} {money(totalPaid(entry.details ?? {}))} {t('قبل إرسال الطلب، فالطلب على المتبقي')}{' '}
+            {money(Math.max(0, Number(entry.amount || 0) - totalPaid(entry.details ?? {})))}.{' '}
             {t('لا يُسجَّل سداد ولا زيادة حتى يقبل الطرف الآخر.')}
           </p>
         )}
-      {entry.attachment_url && <FileButton className="mt-3" file={{ bucket, path: entry.attachment_url }} label="فتح المرفق" />}
+      {entry.attachment_url && (
+        <FileButton className="mt-3" file={{ bucket, path: entry.attachment_url }} label="فتح المرفق" />
+      )}
       {editable && (
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <button type="button" onClick={onEdit} className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
+          >
             <Pencil className="size-4" />
             {t('تعديل')}
           </button>
-          <button type="button" onClick={() => setAction('archive')} className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-surface text-[13px] font-extrabold text-body hover:bg-line">
+          <button
+            type="button"
+            onClick={() => setAction('archive')}
+            className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-surface text-[13px] font-extrabold text-body hover:bg-line"
+          >
             <Archive className="size-4" />
             {t('أرشفة')}
           </button>
@@ -867,7 +993,11 @@ function EntryDetails({
       {page === 'shared' &&
         SHARED_FORMS[entry.entry_type] &&
         !['مؤرشف', 'ملغاة', 'محذوف'].includes(entry.status) &&
-        iAmManager(entry.details ?? {}, me.fnd, [String(store.data?.['settings_profile_name'] ?? '').trim(), me.name].filter(Boolean)) && (
+        iAmManager(
+          entry.details ?? {},
+          me.fnd,
+          [String(store.data?.['settings_profile_name'] ?? '').trim(), me.name].filter(Boolean),
+        ) && (
           <button
             type="button"
             onClick={onEditShared}
@@ -928,19 +1058,38 @@ function EntryDetails({
         <div className="mb-1 flex items-center justify-between gap-2">
           <span className="text-[14px] font-extrabold text-title">{t('الملخص')}</span>
           {editable && onEdit && (
-            <button type="button" data-testid="summary-add" onClick={onEdit} className="flex h-8 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold text-white" style={{ background: color }}>
+            <button
+              type="button"
+              data-testid="summary-add"
+              onClick={onEdit}
+              className="flex h-8 items-center gap-1 rounded-full px-3 text-[12.5px] font-extrabold text-white"
+              style={{ background: color }}
+            >
               <Plus className="size-4" />
               {t('إضافة')}
             </button>
           )}
         </div>
-        {Number(entry.amount) > 0 && <InfoRow label="المبلغ" value={money(entry.amount, t(currencyOf(entry.details, currency)))} />}
-        {(money$.pay || money$.increase) && <InfoRow label="المتبقي" value={money(remainingOf(entry), t(ownCurrency))} />}
+        {Number(entry.amount) > 0 && (
+          <InfoRow label="المبلغ" value={money(entry.amount, t(currencyOf(entry.details, currency)))} />
+        )}
+        {(money$.pay || money$.increase) && (
+          <InfoRow label="المتبقي" value={money(remainingOf(entry), t(ownCurrency))} />
+        )}
         <InfoRow label="التاريخ" value={date(entry.due_date)} />
         {(() => {
           // المصروف والإيراد والغرامة والدين والقسط: الحالة من التاريخ، وبلا تاريخ بلا حالة.
           const pending = page === 'personal' ? assignmentPendingLabel(entry, me.fnd, t) : ''
-          const dated = page === 'personal' && !pending ? datedTypeStatus(entry.entry_type, entry.status, entry.due_date, entry.details ?? {}, Number(entry.amount) || 0) : null
+          const dated =
+            page === 'personal' && !pending
+              ? datedTypeStatus(
+                  entry.entry_type,
+                  entry.status,
+                  entry.due_date,
+                  entry.details ?? {},
+                  Number(entry.amount) || 0,
+                )
+              : null
           if (dated === '') return null
           return <InfoRow label="الحالة" value={pending || t(dated ?? entry.status)} />
         })()}
@@ -978,10 +1127,26 @@ function EntryDetails({
       </div>
 
       {isCustody && <CustodyPanel entry={entry} currency={ownCurrency} me={me} onChanged={(m) => onChanged?.(m)} />}
-      {page === 'personal' && entry.entry_type === 'دين / قرض / سلفة' && <DebtRequests entry={entry} me={me} currency={ownCurrency} onChanged={(m) => onChanged?.(m)} />}
-      {page === 'personal' && <FollowupPanel entry={entry} canWrite={editable && !['مؤرشف', 'محذوف'].includes(entry.status)} onChanged={(m) => onChanged?.(m)} />}
+      {page === 'personal' && entry.entry_type === 'دين / قرض / سلفة' && (
+        <DebtRequests entry={entry} me={me} currency={ownCurrency} onChanged={(m) => onChanged?.(m)} />
+      )}
+      {page === 'personal' && (
+        <FollowupPanel
+          entry={entry}
+          canWrite={editable && !['مؤرشف', 'محذوف'].includes(entry.status)}
+          onChanged={(m) => onChanged?.(m)}
+        />
+      )}
 
-      {page === 'shared' && <SharedDetails details={entry.details ?? {}} entryType={entry.entry_type} currency={currency} entry={entry} onChanged={onChanged} />}
+      {page === 'shared' && (
+        <SharedDetails
+          details={entry.details ?? {}}
+          entryType={entry.entry_type}
+          currency={currency}
+          entry={entry}
+          onChanged={onChanged}
+        />
+      )}
 
       {logs.map(([key, rows]) => (
         <DetailBlock key={key} title={key} count={rows.length}>
@@ -989,13 +1154,25 @@ function EntryDetails({
             <div key={i} className="card-inner px-3 py-2">
               {extraFile(row.extra) && <FileButton className="my-1" file={{ localPath: extraFile(row.extra) }} />}
               {Object.entries(row)
-                .filter(([k, v]) => !k.startsWith('_') && k !== 'extra' && v !== null && v !== '' && typeof v !== 'object' && !/^[[{]/.test(String(v).trim()))
+                .filter(
+                  ([k, v]) =>
+                    !k.startsWith('_') &&
+                    k !== 'extra' &&
+                    v !== null &&
+                    v !== '' &&
+                    typeof v !== 'object' &&
+                    !/^[[{]/.test(String(v).trim()),
+                )
                 .map(([k, v]) =>
                   FILE_KEYS.has(k) ? (
                     <FileButton
                       key={k}
                       className="my-1"
-                      file={key === 'مرفقات إضافية' || k === 'مرفق الفاتورة' ? { bucket, path: String(v) } : { localPath: String(v) }}
+                      file={
+                        key === 'مرفقات إضافية' || k === 'مرفق الفاتورة'
+                          ? { bucket, path: String(v) }
+                          : { localPath: String(v) }
+                      }
                     />
                   ) : (
                     <p key={k} className="text-[12px] leading-relaxed">

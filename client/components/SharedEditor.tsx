@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, BadgeCheck, ChevronLeft, ChevronRight, Paperclip, Plus, Search, UserPlus, X } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  BadgeCheck,
+  ChevronLeft,
+  ChevronRight,
+  Paperclip,
+  Plus,
+  Search,
+  UserPlus,
+  X,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n'
 import { revealField } from '@/lib/reveal'
 import { cn, money } from '@/lib/format'
@@ -124,10 +135,26 @@ export function MemberPicker({
       <p className="text-[17px] font-extrabold text-title">{t('اختيار شخص')}</p>
       <div className="mt-3 rounded-inner bg-field p-3">
         <p className="mb-1 text-[12px] font-bold text-sub">{t('الرقم التعريفي أو الاسم المختصر')}</p>
-        <input dir="ltr" autoCapitalize="off" autoCorrect="off" spellCheck={false} value={fnd} placeholder="FND-XXXX-XXXX / @nickname" onChange={(e) => setFnd(e.target.value)} className={cn(inputClass, 'bg-white')} />
+        <input
+          dir="ltr"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          value={fnd}
+          placeholder="FND-XXXX-XXXX / @nickname"
+          onChange={(e) => setFnd(e.target.value)}
+          className={cn(inputClass, 'bg-white')}
+        />
         {isSelf && (
           <>
-            <p className={cn('mt-2 rounded-inner px-3 py-2 text-[12px] font-bold leading-relaxed', stress ? 'bg-danger-soft text-danger' : 'bg-gold-soft text-gold-dark')}>{selfNote}</p>
+            <p
+              className={cn(
+                'mt-2 rounded-inner px-3 py-2 text-[12px] font-bold leading-relaxed',
+                stress ? 'bg-danger-soft text-danger' : 'bg-gold-soft text-gold-dark',
+              )}
+            >
+              {selfNote}
+            </p>
             <button
               type="button"
               onClick={() => (canAddSelf ? onPick(meEntry!) : setStress(selfNote))}
@@ -138,15 +165,27 @@ export function MemberPicker({
             </button>
           </>
         )}
-        {isValidFnd(id) && !isSelf && !looking && !found && <p className="mt-1 text-[11.5px] text-muted">{t('لا يوجد حساب بهذا الرقم')}</p>}
-        {lookup.nickMissing && <p className="mt-1 text-[11.5px] text-muted">{t('لا يوجد مستخدم بهذا الاسم المختصر')}</p>}
-        {found && !isSelf && lookup.nick && <p className="ltr mt-1 text-[11.5px] font-bold text-muted">@{lookup.nick} · {id}</p>}
+        {isValidFnd(id) && !isSelf && !looking && !found && (
+          <p className="mt-1 text-[11.5px] text-muted">{t('لا يوجد حساب بهذا الرقم')}</p>
+        )}
+        {lookup.nickMissing && (
+          <p className="mt-1 text-[11.5px] text-muted">{t('لا يوجد مستخدم بهذا الاسم المختصر')}</p>
+        )}
+        {found && !isSelf && lookup.nick && (
+          <p className="ltr mt-1 text-[11.5px] font-bold text-muted">
+            @{lookup.nick} · {id}
+          </p>
+        )}
         {found && !isSelf && (
           <>
-            {foundDup && stress && <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{stress}</p>}
+            {foundDup && stress && (
+              <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{stress}</p>
+            )}
             <button
               type="button"
-              onClick={() => (foundDup ? setStress(`${t('مُضاف مسبقًا في القائمة')}: ${found}`) : onPick(`${found} (${id})`))}
+              onClick={() =>
+                foundDup ? setStress(`${t('مُضاف مسبقًا في القائمة')}: ${found}`) : onPick(`${found} (${id})`)
+              }
               className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
             >
               <BadgeCheck className="size-4" />
@@ -160,14 +199,25 @@ export function MemberPicker({
       </div>
       <div className="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto">
         {q && !names.includes(q) && !exclude.includes(q) && (
-          <button type="button" onClick={() => onPick(q)} className="flex h-11 items-center gap-2 rounded-inner px-3 text-start text-[13px] font-bold text-brand hover:bg-brand-soft">
+          <button
+            type="button"
+            onClick={() => onPick(q)}
+            className="flex h-11 items-center gap-2 rounded-inner px-3 text-start text-[13px] font-bold text-brand hover:bg-brand-soft"
+          >
             <Plus className="size-4" />
             {t('إضافة')} «{q}» {t('كاسم جديد')}
           </button>
         )}
-        {list.length === 0 && !q && <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد محفوظون بعد')}</p>}
+        {list.length === 0 && !q && (
+          <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد محفوظون بعد')}</p>
+        )}
         {list.map((n) => (
-          <button key={n} type="button" onClick={() => onPick(n)} className="flex h-11 items-center rounded-inner px-3 text-start text-[13px] font-bold text-ink hover:bg-line/60">
+          <button
+            key={n}
+            type="button"
+            onClick={() => onPick(n)}
+            className="flex h-11 items-center rounded-inner px-3 text-start text-[13px] font-bold text-ink hover:bg-line/60"
+          >
             {n}
           </button>
         ))}
@@ -211,7 +261,9 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   const [v, setV] = useState<SharedValues>(start)
   // الاسم الظاهر للآخرين لمقدم الطلب (فارغ = اسمه في الملف الشخصي).
   const mine = (n: string) => !!n && (n === meEntry || (!!fnd && (fndIn(n) === fnd || n.endsWith(`(${fnd})`))))
-  const [requesterName, setRequesterName] = useState(() => (mine(start.manager) && start.manager !== meEntry ? withoutFnd(start.manager) : !entry ? shownName : ''))
+  const [requesterName, setRequesterName] = useState(() =>
+    mine(start.manager) && start.manager !== meEntry ? withoutFnd(start.manager) : !entry ? shownName : '',
+  )
   function renameRequester(typed: string) {
     setRequesterName(typed)
     const name = typed.trim()
@@ -281,7 +333,12 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       const base = x.manager ? x : { ...x, manager: meEntry, order: x.order.length ? [meEntry, ...x.order] : x.order }
       const order = base.order.length ? [...base.order, entry] : base.order
       const share = newShare.trim()
-      return { ...base, members: [...base.members, entry], order, shares: share ? { ...base.shares, [entry]: share } : base.shares }
+      return {
+        ...base,
+        members: [...base.members, entry],
+        order,
+        shares: share ? { ...base.shares, [entry]: share } : base.shares,
+      }
     })
     // «حفظ العضو في الأشخاص لمشاركته لاحقًا» — باختياره.
     if (savePerson) {
@@ -335,7 +392,9 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       setConfirming(false)
       onDone(entry ? 'تم حفظ التعديل بنجاح' : 'تم الحفظ بنجاح')
     } catch (e) {
-      setSaveError(e instanceof SharedFormError ? e.message : errorText(e) || 'تعذّر الحفظ. تحقّق من الإنترنت ثم حاول مجددًا.')
+      setSaveError(
+        e instanceof SharedFormError ? e.message : errorText(e) || 'تعذّر الحفظ. تحقّق من الإنترنت ثم حاول مجددًا.',
+      )
     } finally {
       setBusy(false)
     }
@@ -366,19 +425,34 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
     if (f.kind === 'multiline')
       return (
         <Label key={f.label} field={f}>
-          <textarea rows={3} dir="auto" value={v.text[f.label] ?? ''} onChange={(e) => setText(f.label, e.target.value)} className={cn(inputClass, 'h-auto py-3')} />
+          <textarea
+            rows={3}
+            dir="auto"
+            value={v.text[f.label] ?? ''}
+            onChange={(e) => setText(f.label, e.target.value)}
+            className={cn(inputClass, 'h-auto py-3')}
+          />
         </Label>
       )
     if (f.kind === 'date')
       return (
         <Label key={f.label} field={f}>
-          <input type="date" value={toInputDate(v.text[f.label] ?? '')} onChange={(e) => setText(f.label, fromInputDate(e.target.value))} className={inputClass} />
+          <input
+            type="date"
+            value={toInputDate(v.text[f.label] ?? '')}
+            onChange={(e) => setText(f.label, fromInputDate(e.target.value))}
+            className={inputClass}
+          />
         </Label>
       )
     if (f.kind === 'select')
       return (
         <Label key={f.label} field={f}>
-          <select value={v.select[f.label] ?? ''} onChange={(e) => setSelect(f.label, e.target.value)} className={inputClass}>
+          <select
+            value={v.select[f.label] ?? ''}
+            onChange={(e) => setSelect(f.label, e.target.value)}
+            className={inputClass}
+          >
             <option value="">{t('اختر')}</option>
             {(f.options ?? []).map((o) => (
               <option key={o} value={o}>
@@ -390,7 +464,11 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       )
     if (f.kind === 'roscaInfo')
       return (
-        <div key={f.label} data-testid="rosca-info" className="col-span-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
+        <div
+          key={f.label}
+          data-testid="rosca-info"
+          className="col-span-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand"
+        >
           {/* أولًا ما يستلمه كل عضو في دوره (إجمالي المساهمة كاملًا)، ثم حصة كل عضو. */}
           {people.length > 0 && total > 0 ? (
             <>
@@ -400,7 +478,9 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             t('يستلم كل عضو في دوره إجمالي المساهمة')
           )}
           <p className="mt-0.5 text-[11.5px] font-bold text-sub">
-            {t('يدفع كل عضو في كل دورة')}: {people.length && total > 0 ? money(total / people.length, t(v.select['العملة'] || currency)) : '—'} · {t('عدد الدورات')}: {people.length}
+            {t('يدفع كل عضو في كل دورة')}:{' '}
+            {people.length && total > 0 ? money(total / people.length, t(v.select['العملة'] || currency)) : '—'} ·{' '}
+            {t('عدد الدورات')}: {people.length}
           </p>
         </div>
       )
@@ -417,7 +497,10 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 key={o}
                 type="button"
                 onClick={() => setSelect(f.label, o)}
-                className={cn('rounded-inner border px-3 py-2 text-start', v.select[f.label] === o ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-hairline')}
+                className={cn(
+                  'rounded-inner border px-3 py-2 text-start',
+                  v.select[f.label] === o ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-hairline',
+                )}
               >
                 <p className="text-[13px] font-extrabold text-title">{t(o)}</p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-sub">{t(COLLECT_HINTS[o])}</p>
@@ -428,14 +511,22 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             <div className="grid grid-cols-2 gap-2">
               <label className="flex flex-col gap-1">
                 <span className="text-[11.5px] font-bold text-sub">{t(APPROVAL_KEY)}</span>
-                <select value={v.approval} onChange={(e) => update({ approval: e.target.value })} className={inputClass}>
+                <select
+                  value={v.approval}
+                  onChange={(e) => update({ approval: e.target.value })}
+                  className={inputClass}
+                >
                   <option value="نعم">{t('نعم')}</option>
                   <option value="لا">{t('لا')}</option>
                 </select>
               </label>
               <label className="flex flex-col gap-1">
                 <span className="text-[11.5px] font-bold text-sub">{t(BUDGET_ALERT_KEY)}</span>
-                <select value={v.budgetAlert} onChange={(e) => update({ budgetAlert: e.target.value })} className={inputClass}>
+                <select
+                  value={v.budgetAlert}
+                  onChange={(e) => update({ budgetAlert: e.target.value })}
+                  className={inputClass}
+                >
                   {BUDGET_ALERT_OPTIONS.map((o) => (
                     <option key={o} value={o}>
                       {t(o)}
@@ -454,16 +545,21 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       return (
         <div key={f.label} className="col-span-2 flex flex-col gap-2">
           <span className="text-[12px] font-bold text-sub">
-            {t(f.kind === 'team' ? f.label : 'المسؤول / الأعضاء')} ({people.length})<span className="text-danger"> *</span>
+            {t(f.kind === 'team' ? f.label : 'المسؤول / الأعضاء')} ({people.length})
+            <span className="text-danger"> *</span>
           </span>
           {/* ١) مقدم الطلب: صاحب الحساب دائمًا وهو المسؤول؛ الاسم الظاهر يُكتب والرقم تلقائي. */}
           <div data-testid="team-requester" className="rounded-inner border border-brand/30 bg-field px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[13px] font-extrabold text-title">{t('مقدم الطلب')}</p>
-              <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">{t(/رحلة/.test(form.label) ? 'المدير' : 'المسؤول')}</span>
+              <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
+                {t(/رحلة/.test(form.label) ? 'المدير' : 'المسؤول')}
+              </span>
             </div>
             {v.manager && !mine(v.manager) ? (
-              <p dir="auto" className="mt-1 text-[12.5px] font-bold text-title">{memberShown(v.manager)}</p>
+              <p dir="auto" className="mt-1 text-[12.5px] font-bold text-title">
+                {memberShown(v.manager)}
+              </p>
             ) : (
               <>
                 <label className="mt-2 block text-[11px] font-bold text-muted">{t('الاسم')}</label>
@@ -497,50 +593,82 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             )}
           </div>
           {isRosca && <p className="text-[11.5px] text-muted">{t('ترتيب الاستلام — الأول يستلم أولًا')}</p>}
-          {people.map((n, i) => (isRosca || n !== v.manager) && (
-            <div key={n} data-testid="team-member" className="flex flex-wrap items-center gap-2 rounded-inner bg-field px-3 py-2">
-              {isRosca && <span className="grid size-6 place-items-center rounded-full bg-white text-[11px] font-extrabold text-brand">{i + 1}</span>}
-              {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('العضو')}</span>}
-              <span className="min-w-0 flex-1" dir="auto">
-                <span className="block truncate text-[13px] font-bold text-ink">
-                  {n !== v.manager && fndIn(n) ? `${t('الاسم')}: ` : ''}
-                  {n === v.manager || !fndIn(n) ? memberShown(n) : withoutFnd(n) || fndIn(n)}
-                  {n === v.manager && <span className="ms-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">{t('المسؤول')}</span>}
-                </span>
-                {n !== v.manager && fndIn(n) && (
-                  <span className="block text-[11px] font-bold text-muted" data-testid="team-member-fnd">
-                    {t('الرقم التعريفي')}: <span dir="ltr">{fndIn(n)}</span>
+          {people.map(
+            (n, i) =>
+              (isRosca || n !== v.manager) && (
+                <div
+                  key={n}
+                  data-testid="team-member"
+                  className="flex flex-wrap items-center gap-2 rounded-inner bg-field px-3 py-2"
+                >
+                  {isRosca && (
+                    <span className="grid size-6 place-items-center rounded-full bg-white text-[11px] font-extrabold text-brand">
+                      {i + 1}
+                    </span>
+                  )}
+                  {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('العضو')}</span>}
+                  <span className="min-w-0 flex-1" dir="auto">
+                    <span className="block truncate text-[13px] font-bold text-ink">
+                      {n !== v.manager && fndIn(n) ? `${t('الاسم')}: ` : ''}
+                      {n === v.manager || !fndIn(n) ? memberShown(n) : withoutFnd(n) || fndIn(n)}
+                      {n === v.manager && (
+                        <span className="ms-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
+                          {t('المسؤول')}
+                        </span>
+                      )}
+                    </span>
+                    {n !== v.manager && fndIn(n) && (
+                      <span className="block text-[11px] font-bold text-muted" data-testid="team-member-fnd">
+                        {t('الرقم التعريفي')}: <span dir="ltr">{fndIn(n)}</span>
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
-              {f.kind === 'team' && lump && (isRosca || n !== v.manager) && (
-                <input
-                  dir="ltr"
-                  inputMode="decimal"
-                  aria-label={`${t('المساهمة')} ${shown(n)}`}
-                  value={v.shares[n] ?? ''}
-                  placeholder={t('المساهمة')}
-                  onChange={(e) => setV((x) => ({ ...x, shares: { ...x.shares, [n]: e.target.value } }))}
-                  className={cn(inputClass, 'h-9 w-28 bg-white')}
-                />
-              )}
-              {isRosca && (
-                <>
-                  <button type="button" aria-label={t('أعلى')} disabled={i === 0} onClick={() => move(n, -1)} className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30">
-                    <ArrowUp className="size-4" />
-                  </button>
-                  <button type="button" aria-label={t('أسفل')} disabled={i === people.length - 1} onClick={() => move(n, 1)} className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30">
-                    <ArrowDown className="size-4" />
-                  </button>
-                </>
-              )}
-              {n !== v.manager && (
-                <button type="button" aria-label={t('إزالة')} onClick={() => removePerson(n)} className="grid size-8 place-items-center rounded-inner text-danger hover:bg-white">
-                  <X className="size-4" />
-                </button>
-              )}
-            </div>
-          ))}
+                  {f.kind === 'team' && lump && (isRosca || n !== v.manager) && (
+                    <input
+                      dir="ltr"
+                      inputMode="decimal"
+                      aria-label={`${t('المساهمة')} ${shown(n)}`}
+                      value={v.shares[n] ?? ''}
+                      placeholder={t('المساهمة')}
+                      onChange={(e) => setV((x) => ({ ...x, shares: { ...x.shares, [n]: e.target.value } }))}
+                      className={cn(inputClass, 'h-9 w-28 bg-white')}
+                    />
+                  )}
+                  {isRosca && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={t('أعلى')}
+                        disabled={i === 0}
+                        onClick={() => move(n, -1)}
+                        className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30"
+                      >
+                        <ArrowUp className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t('أسفل')}
+                        disabled={i === people.length - 1}
+                        onClick={() => move(n, 1)}
+                        className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30"
+                      >
+                        <ArrowDown className="size-4" />
+                      </button>
+                    </>
+                  )}
+                  {n !== v.manager && (
+                    <button
+                      type="button"
+                      aria-label={t('إزالة')}
+                      onClick={() => removePerson(n)}
+                      className="grid size-8 place-items-center rounded-inner text-danger hover:bg-white"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  )}
+                </div>
+              ),
+          )}
           {f.kind === 'team' && lump && (
             <div className="flex items-center justify-between rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand">
               <span>{t('إجمالي المساهمة')}</span>
@@ -553,7 +681,11 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                   aria-label={t('نفس المبلغ للجميع')}
                   onChange={(e) => {
                     const each = parseMoney(e.target.value)
-                    if (each > 0) setV((x) => ({ ...x, shares: Object.fromEntries(people.map((n) => [n, String(e.target.value).trim()])) }))
+                    if (each > 0)
+                      setV((x) => ({
+                        ...x,
+                        shares: Object.fromEntries(people.map((n) => [n, String(e.target.value).trim()])),
+                      }))
                   }}
                   className="h-8 w-32 rounded-inner border border-line bg-white px-2 text-[12px] font-bold text-title outline-none"
                 />
@@ -594,7 +726,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
               testId="team-new-fnd"
               value={newFnd}
               onChange={setNewFnd}
-              onName={(name) => setNewName((cur) => cur.trim() ? cur : name)}
+              onName={(name) => setNewName((cur) => (cur.trim() ? cur : name))}
               fndLabel="الرقم التعريفي"
               nickLabel="اسم المستخدم"
             />
@@ -612,7 +744,13 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
               />
             )}
             <label className="flex items-center gap-2 text-[12px] font-bold text-body">
-              <input type="checkbox" data-testid="team-save-person" checked={savePerson} onChange={(e) => setSavePerson(e.target.checked)} className="size-4 accent-[#0E7161]" />
+              <input
+                type="checkbox"
+                data-testid="team-save-person"
+                checked={savePerson}
+                onChange={(e) => setSavePerson(e.target.checked)}
+                className="size-4 accent-[#0E7161]"
+              />
               {t('حفظ العضو في الأشخاص لمشاركته لاحقًا')}
             </label>
             <button
@@ -636,21 +774,21 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       return (
         <div key={f.label} className="col-span-2 flex flex-col gap-2">
           {file && <AttachmentPreview file={file} onRemove={() => setFile(null)} onRename={setFile} />}
-        <label className="col-span-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
-          <Paperclip className="size-4" />
-          <span className="truncate">{t(file || entry?.attachment_url ? 'استبدال المرفق' : 'إرفاق مستند')}</span>
-          <input
-            type="file"
-            className="hidden"
-            accept="image/*,application/pdf"
-            onChange={async (e) => {
-              const picked = e.target.files?.[0]
-              e.target.value = ''
-              const named = await namedFile(picked)
-              if (named) setFile(named)
-            }}
-          />
-        </label>
+          <label className="col-span-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
+            <Paperclip className="size-4" />
+            <span className="truncate">{t(file || entry?.attachment_url ? 'استبدال المرفق' : 'إرفاق مستند')}</span>
+            <input
+              type="file"
+              className="hidden"
+              accept="image/*,application/pdf"
+              onChange={async (e) => {
+                const picked = e.target.files?.[0]
+                e.target.value = ''
+                const named = await namedFile(picked)
+                if (named) setFile(named)
+              }}
+            />
+          </label>
         </div>
       )
     return null
@@ -663,9 +801,17 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       </p>
       <p className="mt-0.5 text-[12px] text-muted">{t(form.subtitle)}</p>
       <div className="mt-4 grid grid-cols-2 gap-3">{form.fields.map(field)}</div>
-      <p className="mt-3 rounded-inner bg-surface px-3 py-2 text-[11px] text-sub">{t('من له رقم تعريفي يصله طلب الانضمام، والمدة 24 ساعة للرد.')}</p>
-      {error && <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>}
-      <button type="button" onClick={ask} className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark">
+      <p className="mt-3 rounded-inner bg-surface px-3 py-2 text-[11px] text-sub">
+        {t('من له رقم تعريفي يصله طلب الانضمام، والمدة 24 ساعة للرد.')}
+      </p>
+      {error && (
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>
+      )}
+      <button
+        type="button"
+        onClick={ask}
+        className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
+      >
         {t(entry ? 'حفظ التعديل' : 'حفظ')}
       </button>
       <MemberPicker
@@ -717,7 +863,11 @@ export function SharedEditor({
       {form ? (
         <>
           {!entry && (
-            <button type="button" onClick={() => setType(null)} className="mb-2 flex items-center gap-1 text-[12px] font-bold text-brand">
+            <button
+              type="button"
+              onClick={() => setType(null)}
+              className="mb-2 flex items-center gap-1 text-[12px] font-bold text-brand"
+            >
               <Back className="size-4" />
               {t('اختر نوعًا آخر')}
             </button>
@@ -729,7 +879,12 @@ export function SharedEditor({
           <p className="text-[18px] font-extrabold text-title">{t('إضافة التزام مشترك')}</p>
           <div className="mt-4 flex flex-col gap-2">
             {Object.values(SHARED_FORMS).map((f) => (
-              <button key={f.label} type="button" onClick={() => setType(f.label)} className="card flex flex-col items-start gap-0.5 px-4 py-3 text-start hover:bg-line/70">
+              <button
+                key={f.label}
+                type="button"
+                onClick={() => setType(f.label)}
+                className="card flex flex-col items-start gap-0.5 px-4 py-3 text-start hover:bg-line/70"
+              >
                 <span className="text-[14px] font-extrabold text-ink">{t(sharedLabel(f.label))}</span>
                 <span className="text-[11.5px] text-muted">{t(f.subtitle)}</span>
               </button>
