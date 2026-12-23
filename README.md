@@ -5,7 +5,7 @@
 ## التشغيل على الجهاز
 
 ```powershell
-cd D:\fundly-web
+cd fundly-web
 npm install
 npm run dev
 ```
@@ -18,10 +18,17 @@ npm run dev
 npm run typecheck
 npm run format:check
 npm run check:structure
+npm test
 npm run build
 ```
 
-الأربعة تعمل أيضًا في GitHub Actions على كل PR (`.github/workflows/ci.yml`).
+الخمسة تعمل أيضًا في GitHub Actions على كل PR (`.github/workflows/ci.yml`).
+
+`npm test` (vitest) يفحص حسابات الأعمال وما يُكتب في قاعدة البيانات:
+- `client/lib/shared.test.ts`: نصيب كل مشارك (بالتساوي، بالمبلغ، بالنسبة، بعملة أخرى)، والأرصدة، وأقل عدد من تحويلات التسوية، والميزانية المشتركة. القيم المتوقعة هي ما يعطيه `SharedLedger` في التطبيق للبيانات نفسها.
+- `client/lib/installments.test.ts`: تقسيم القسط بالتساوي، وعدد الأقساط، والتواريخ الشهرية (31 يناير ← آخر فبراير).
+- `client/lib/lease.test.ts`: إجماليات عقد الإيجار والضريبة على الإيجار والرسوم.
+- `client/lib/personalWrite.test.ts`: الصف الذي يُكتب في `personal_entries` عند إضافة مصروف أو قسط، بأسماء الحقول نفسها التي يقرؤها التطبيق.
 
 `check:structure` يفحص حدود الحجم بالأرقام المعتمدة في التطبيق: لا ملف أطول من 2,000 سطر، ولا صفحة أو مكوّن أطول من 1,500، ولا مكوّن أطول من 600 سطر، ولا دالة ترجع أكثر من 150 سطرًا من JSX (القواميس والملفات المولَّدة مستثناة). ويفشل إن استعملت صفحة أو مكوّن عميل Supabase مباشرة؛ الاستعلامات مكانها `client/lib`.
 
@@ -33,18 +40,73 @@ npm run build
 
 متغيرات البيئة اختيارية: `VITE_SUPABASE_URL` و`VITE_SUPABASE_ANON_KEY`. بدونها يُستعمل مشروع Supabase نفسه الذي يستعمله التطبيق.
 
+### الإشعارات والموقع مغلق (Web Push)
+
+**الحالة على الإنتاج: غير مفعّلة.** حزمة الموقع المنشورة على fundlyglobal.com (فُحصت في 23 ديسمبر 2026) لا تحتوي إعداد Firebase. لذلك تعمل اليوم إشعارات الموقع وهو مفتوح فقط. بطاقة «الإشعارات» في «المزيد» تقول ذلك للمستخدم، والتطبيق على الجوال هو ما ينبّهه والموقع مغلق.
+
+خطوات تفعيلها:
+
+1. Firebase Console ← المشروع `fundly-5c5db` (مشروع إشعارات التطبيق نفسه) ← Project settings ← General ← Your apps ← Add app ← Web. اكتب اسمًا (مثلًا Fundly Web) ولا تفعّل Hosting. انسخ من الإعداد الظاهر: `apiKey` و`projectId` و`messagingSenderId` و`appId`.
+2. Project settings ← Cloud Messaging ← Web configuration ← Web Push certificates ← Generate key pair. انسخ المفتاح العام.
+3. Netlify ← مشروع `fundlyglobal.com` ← Site configuration ← Environment variables. أضف:
+
+   | المتغير | القيمة |
+   |---|---|
+   | `VITE_FIREBASE_API_KEY` | `apiKey` |
+   | `VITE_FIREBASE_PROJECT_ID` | `projectId` (‏`fundly-5c5db`) |
+   | `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
+   | `VITE_FIREBASE_APP_ID` | `appId` |
+   | `VITE_FIREBASE_VAPID_KEY` | مفتاح Web Push من الخطوة 2 |
+
+4. Deploys ← Trigger deploy ← Deploy site. القيم تُضمَّن وقت البناء، فلا تعمل قبل نشر جديد.
+
+كلها قيم عامة تظهر في المتصفح وليست أسرارًا. لا يحتاج الخادم أي تغيير: دالة `fundly-push` في Supabase ترسل أصلًا إلى كل رموز المستلم، ومنها رموز المتصفحات المسجّلة بالمنصة `web`.
+
+للتأكد بعد النشر: ادخل الموقع ← «المزيد» ← «الإشعارات» ← تفعيل، واقبل إذن المتصفح، ثم أغلق التبويب وأرسل للحساب طلبًا من التطبيق. يجب أن يصل الإشعار.
+
+## الموقع والتطبيق: منطق واحد في مكانين
+
+الموقع لا يستدعي كود التطبيق وقت التشغيل. حسابات التطبيق ونماذجه أُعيدت كتابتها في `client/lib` بنفس السلوك، وأعلى كل ملف تعليق باسم الملف الأصلي في التطبيق. لذلك أي تغيير في منطق التطبيق يجب أن يُنقل إلى الموقع، وإلا اختلفت النتائج على البيانات نفسها.
+
+**القاعدة:** كل PR في `fundlyapp2` يغيّر حسابًا أو قيمة مخزّنة أو نموذجًا في إحدى الميزات في الجدول يصحبه PR في `fundly-web` بالتغيير نفسه. يُدمج الاثنان معًا، ويُذكر رابط كل منهما في وصف الآخر. إن لم يلزم الموقع شيء يُكتب سبب ذلك في وصف PR التطبيق. قالب PR في المستودعين فيه هذا السؤال.
+
+| الميزة في التطبيق (`lib/`) | ملفاتها في الموقع (`client/lib/`) |
+|---|---|
+| `features/shared_commitments`، `shared_domain/models/shared_expenses.dart` و`rosca_cycles.dart` و`shared_alerts.dart` | `shared.ts`، `sharedWrite.ts`، `sharedForm.ts`، `sharedPdf.ts` |
+| `features/personal`، `shared_domain/models/custody_sharing.dart` | `personalWrite.ts`، `custodyWrite.ts`، `catalog.ts`، `personalForms.gen.ts` (مولَّد) |
+| `features/assets`، `shared_domain/models/lease_contract_data.dart` و`rent_payment_rules.dart` و`project_asset_records.dart` | `lease.ts`، `leaseActions.ts`، `leasePdf.ts`، `contractState.ts`، `contractTerms.ts`، `assetWrite.ts`، `propertyWrite.ts`، `vehicleWrite.ts`، `activityWrite.ts`، `assetStatus.ts` |
+| `features/salary` | `salary.ts` |
+| `features/delegations`، `shared_domain/models/delegation_record.dart` | `delegations.ts`، `delegatedAssets.ts`، `outgoing.ts` |
+| `features/people` | `peopleWrite.ts` |
+| `features/documents` | `documents.ts`، `generalDocsWrite.ts`، `recordPrint.ts`، `templates.ts` |
+| `features/calendar` | `calendar.ts`، `alarms.ts`، `reminders.ts` |
+| `features/reports`، `features/home` | `reports.ts`، `reportsWrite.ts`، `metrics.ts` |
+| `features/notifications` | `requestsWrite.ts`، `requestsList.ts` |
+| `features/settings` | `settingsWrite.ts`، `exchangeRates.ts` |
+
+اختبارات `npm test` تثبت أهم الحسابات وأسماء الحقول المخزّنة. تغيير في التطبيق يغيّر إحدى النتائج يُفشلها حتى يُنقل إلى الموقع.
+
+### ما يعتمد فيه الموقع على ملفات التطبيق
+
+سكربتان فقط يقرآن مستودع التطبيق، وهما للتوليد وقت التطوير لا للبناء:
+
+- `scripts/gen-i18n.mjs` يقرأ قواميس الترجمة من `lib/core/l10n` ويكتب `client/i18n/*.json`.
+- `scripts/gen-forms.py` يقرأ نماذج «أنا» من `lib/features/personal/presentation/widgets/personal_entry_forms.dart` ويكتب `client/lib/personalForms.gen.ts`.
+
+ناتجهما محفوظ في هذا المستودع، فالموقع يُبنى ويُنشر دون مستودع التطبيق، وتغيير في التطبيق لا يكسر البناء. لكن إن تغيّر مكان هذه الملفات في التطبيق أو شكلها، يجب تحديث السكربت في PR الموقع المرافق ثم إعادة التوليد. مرحلة إصلاح نظام الترجمة في التطبيق (ملفات ARB) تشمل تحديث `gen-i18n.mjs` ليقرأها.
+
 ## الترجمة
 
-الموقع يستعمل قواميس التطبيق نفسها. بعد إضافة نصوص جديدة إلى الموقع:
+الموقع يستعمل قواميس التطبيق نفسها، فيحتاج نسخة من مستودع التطبيق `fundlyapp2` بجانب مجلد الموقع (أو مسارها في متغير البيئة `FUNDLY_APP_DIR`). بعد إضافة نصوص جديدة إلى الموقع:
 
 ```powershell
-node scripts/gen-i18n.mjs C:\Users\alzai\fundly-owner
+node scripts/gen-i18n.mjs ../fundlyapp2
 ```
 
 السكربت يقرأ قواميس التطبيق من `lib/core/l10n` وأجزاءها في `translations/` (بعد إعادة هيكلة التطبيق)، أو من `lib/l10n` في نسخه السابقة. ونماذج «أنا» تُولَّد بالطريقة نفسها:
 
 ```powershell
-python scripts/gen-forms.py C:\Users\alzai\fundly-owner
+python scripts/gen-forms.py ../fundlyapp2
 ```
 
 يقرأ `lib/features/personal/presentation/widgets/personal_entry_forms.dart` (أو `lib/screens/personal_commitments_screen.dart` في النسخ السابقة) ويكتب `client/lib/personalForms.gen.ts`.
@@ -98,7 +160,7 @@ python scripts/gen-forms.py C:\Users\alzai\fundly-owner
 - النماذج مولَّدة من التطبيق في `client/lib/personalForms.gen.ts`. إذا تغيّرت نماذج «أنا» في التطبيق:
 
 ```powershell
-python scripts/gen-forms.py C:\Users\alzai\fundly
+python scripts/gen-forms.py ../fundlyapp2
 ```
 
 المرحلة الثامنة — «الأفراد والجهات» (fundly_user_store ← people_management_records_v1):
