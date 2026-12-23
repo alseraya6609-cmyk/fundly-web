@@ -1,8 +1,10 @@
 // يولّد قواميس اللغات الأربع للموقع من قواميس التطبيق نفسها، فتبقى الترجمة
 // مطابقة للتطبيق حرفًا بحرف.
 //
-// الاستعمال (من مجلد fundly-web):
-//   node scripts/gen-i18n.mjs C:\Users\alzai\fundly-owner
+// الاستعمال (من مجلد fundly-web)، ومستودع التطبيق fundlyapp2 منسوخ بجانبه:
+//   node scripts/gen-i18n.mjs ../fundlyapp2
+// أو بمتغير البيئة FUNDLY_APP_DIR بدل المسار. بلا مسار ولا متغير يُجرَّب
+// ../fundlyapp2.
 //
 // يقرأ قواميس التطبيق من lib/core/l10n (وأجزاءها في translations/ بعد إعادة
 // الهيكلة)، أو من lib/l10n في نسخ التطبيق السابقة، ويجمع كل نص عربي
@@ -13,9 +15,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const appDir = process.argv[2]
-if (!appDir) {
-  console.error('اكتب مسار مجلد التطبيق، مثال: node scripts/gen-i18n.mjs C:\\Users\\alzai\\fundly')
+const appDir = process.argv[2] || process.env.FUNDLY_APP_DIR || '../fundlyapp2'
+if (!fs.existsSync(path.join(appDir, 'lib'))) {
+  console.error(`لم يُعثر على مستودع التطبيق في ${appDir}. مثال: node scripts/gen-i18n.mjs ../fundlyapp2`)
   process.exit(1)
 }
 
@@ -67,7 +69,8 @@ function walk(dir, out = []) {
     if (fs.statSync(full).isDirectory()) {
       if (name !== 'i18n') walk(full, out)
     }
-    else if (/\.(tsx?|ts)$/.test(name)) out.push(full)
+    // ملفات الاختبار لا تُعرض للمستخدم، فنصوصها لا تدخل القواميس.
+    else if (/\.(tsx?|ts)$/.test(name) && !/\.test\.tsx?$/.test(name)) out.push(full)
   }
   return out
 }

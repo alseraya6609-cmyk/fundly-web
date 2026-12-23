@@ -1,10 +1,14 @@
 import re, json, sys
 import os
-# الاستعمال: python scripts/gen-forms.py C:\Users\alzai\fundly-owner
+# الاستعمال، ومستودع التطبيق fundlyapp2 منسوخ بجانب fundly-web:
+#   python scripts/gen-forms.py ../fundlyapp2
+# أو بمتغير البيئة FUNDLY_APP_DIR. بلا مسار ولا متغير يُجرَّب ../fundlyapp2.
 # يقرأ نماذج «أنا» من التطبيق ويكتب client/lib/personalForms.gen.ts.
 # بعد إعادة هيكلة التطبيق صارت النماذج في ميزة personal بأسماء بلا شرطة سفلية،
 # والمسار القديم يبقى مقبولًا لنسخ التطبيق السابقة.
-APP = sys.argv[1] if len(sys.argv) > 1 else sys.exit('اكتب مسار مجلد التطبيق')
+APP = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('FUNDLY_APP_DIR', '../fundlyapp2')
+if not os.path.isdir(os.path.join(APP, 'lib')):
+    sys.exit(f'لم يُعثر على مستودع التطبيق في {APP}. مثال: python scripts/gen-forms.py ../fundlyapp2')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORMS_FILE = os.path.join('lib', 'features', 'personal', 'presentation', 'widgets', 'personal_entry_forms.dart')
 OLD_FILE = os.path.join('lib', 'screens', 'personal_commitments_screen.dart')
