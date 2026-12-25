@@ -1,4 +1,4 @@
-// يولّد قواميس اللغات الأربع للموقع من قواميس التطبيق نفسها، فتبقى الترجمة
+// يولّد قواميس اللغات الأربع للموقع من ملفات ARB في التطبيق نفسه، فتبقى الترجمة
 // مطابقة للتطبيق حرفًا بحرف.
 //
 // الاستعمال (من مجلد fundly-web)، ومستودع التطبيق fundlyapp2 منسوخ بجانبه:
@@ -6,10 +6,9 @@
 // أو بمتغير البيئة FUNDLY_APP_DIR بدل المسار. بلا مسار ولا متغير يُجرَّب
 // ../fundlyapp2.
 //
-// يقرأ قواميس التطبيق من lib/core/l10n (وأجزاءها في translations/ بعد إعادة
-// الهيكلة)، أو من lib/l10n في نسخ التطبيق السابقة، ويجمع كل نص عربي
-// مكتوب في ملفات client/، ثم يكتب client/i18n/{en,fr,ur,zh}.json بالنصوص
-// المستعملة في الموقع فقط (القواميس كاملة أكبر من 2 ميغا).
+// يقرأ ملفات ARB في التطبيق (lib/core/l10n/arb)، ويجمع كل نص عربي مكتوب في
+// ملفات client/، ثم يكتب client/i18n/{en,fr,ur,zh}.json بالنصوص المستعملة في
+// الموقع فقط.
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -21,44 +20,40 @@ if (!fs.existsSync(path.join(appDir, 'lib'))) {
   process.exit(1)
 }
 
-const files = {
-  en: 'app_translations.dart',
-  fr: 'app_translations_fr.dart',
-  ur: 'app_translations_ur.dart',
-  zh: 'app_translations_zh.dart',
+const arbDir = path.join(appDir, 'lib', 'core', 'l10n', 'arb')
+if (!fs.existsSync(path.join(arbDir, 'app_ar.arb'))) {
+  console.error(`لم يُعثر على ملفات ARB في ${arbDir}. التطبيق قبل L1 غير مدعوم.`)
+  process.exit(1)
 }
 
-const l10nDir = fs.existsSync(path.join(appDir, 'lib', 'core', 'l10n'))
-  ? path.join(appDir, 'lib', 'core', 'l10n')
-  : path.join(appDir, 'lib', 'l10n')
-
-/** ملف اللغة الرئيسي ثم أجزاؤه بترتيبها (app_translations_en_1.dart، ...). */
-function langFiles(lang, file) {
-  const parts = path.join(l10nDir, 'translations')
-  const split = fs.existsSync(parts)
-    ? fs
-        .readdirSync(parts)
-        .filter((name) => new RegExp(`^app_translations_${lang}_\\d+\\.dart$`).test(name))
-        .sort((a, b) => Number(a.match(/(\d+)\.dart$/)[1]) - Number(b.match(/(\d+)\.dart$/)[1]))
-        .map((name) => path.join(parts, name))
-    : []
-  return [path.join(l10nDir, file), ...split]
+/** النص كما يعرضه التطبيق: use-escaping يضاعف ' ويحيط { } بعلامتين. */
+function unescapeArb(text) {
+  return text.replaceAll("'{'", '{').replaceAll("'}'", '}').replaceAll("''", "'")
 }
 
-function unescapeDart(text) {
-  return text.replace(/\\(.)/g, (_, ch) => {
-    if (ch === 'n') return '\n'
-    if (ch === 't') return '\t'
-    return ch
-  })
-}
+const readArb = (lang) => JSON.parse(fs.readFileSync(path.join(arbDir, `app_${lang}.arb`), 'utf8'))
 
-function readDartMap(paths) {
-  const source = paths.map((file) => fs.readFileSync(file, 'utf8')).join('\n')
+/**
+ * النص العربي ← ترجمته في اللغة، من ARB: كل مفتاح بلا متغيرات بنصه العربي،
+ * والمفردة (description: "stored: ...") بقيمها المخزّنة كلها أيضًا.
+ */
+function arbMap(lang, template) {
+  const arb = readArb(lang)
   const map = new Map()
-  const entry = /'((?:[^'\\]|\\.)*)'\s*:\s*'((?:[^'\\]|\\.)*)'/g
-  let m
-  while ((m = entry.exec(source)) !== null) map.set(unescapeDart(m[1]), unescapeDart(m[2]))
+  const ui = []
+  for (const [key, value] of Object.entries(template)) {
+    if (key.startsWith('@') || typeof value !== 'string' || typeof arb[key] !== 'string') continue
+    const meta = template[`@${key}`]
+    if (meta?.placeholders) continue
+    const shown = unescapeArb(arb[key])
+    const stored = typeof meta?.description === 'string' && meta.description.startsWith('stored: ')
+      ? meta.description.slice('stored: '.length).split(' | ')
+      : []
+    // القيم المخزّنة أولًا: نص الشاشة الذي يطابقها حرفيًا قد يكون لسياق آخر.
+    for (const arabic of stored) map.set(arabic, shown)
+    if (!stored.length) ui.push([unescapeArb(value), shown])
+  }
+  for (const [arabic, shown] of ui) if (!map.has(arabic)) map.set(arabic, shown)
   return map
 }
 
@@ -93,8 +88,9 @@ for (const file of walk(path.join(root, 'client'))) {
 
 const outDir = path.join(root, 'client', 'i18n')
 fs.mkdirSync(outDir, { recursive: true })
-for (const [lang, file] of Object.entries(files)) {
-  const dict = readDartMap(langFiles(lang, file))
+const template = readArb('ar')
+for (const lang of ['en', 'fr', 'ur', 'zh']) {
+  const dict = arbMap(lang, template)
   const out = {}
   const missing = []
   for (const key of [...used].sort()) {
