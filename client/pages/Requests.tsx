@@ -88,11 +88,11 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
       <div className="flex items-start gap-3">
         <IconBadge icon={admin ? Megaphone : UserRound} color={admin ? '#0A5A50' : '#CE8422'} size={42} />
         <div className="min-w-0 flex-1">
-          {admin && <p className="mb-0.5 text-[12px] font-bold text-brand">{t('من إدارة فوندلي')}</p>}
+          {admin && <p className="mb-0.5 text-[12px] font-bold text-brand">{t('webFundlyManagement')}</p>}
           {/* البطاقة الموحّدة: الفئة، من، إلى — كل واحد في سطر. */}
           {!admin && item.entry_type && (
             <p dir="auto" className="text-[13px] font-extrabold text-title">
-              {t(item.entry_type)}
+              {t.stored(item.entry_type)}
               {item.title && item.title !== item.entry_type ? ` — ${item.title}` : ''}
             </p>
           )}
@@ -113,7 +113,7 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
             .filter(([, v]) => !!v)
             .map(([k, v]) => (
               <p key={k} className="flex gap-2">
-                <span className="w-24 shrink-0 font-extrabold text-title">{t(k)}</span>
+                <span className="w-24 shrink-0 font-extrabold text-title">{t.stored(k)}</span>
                 <bdi className="min-w-0 break-words font-bold text-muted">{v}</bdi>
               </p>
             ))}
@@ -123,14 +123,16 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
       {details && (
         <div className="card-inner mt-3 px-3">
           {details.length === 0 ? (
-            <p className="py-3 text-[12px] text-muted">{t('لا توجد تفاصيل إضافية')}</p>
+            <p className="py-3 text-[12px] text-muted">{t('webNoAdditionalDetails')}</p>
           ) : (
             details.map(([k, v]) => <InfoRow key={k} label={k} value={v} />)
           )}
         </div>
       )}
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -142,7 +144,7 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
               className="flex h-10 items-center gap-1.5 rounded-inner bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark"
             >
               <Check className="size-4" />
-              {t('قبول')}
+              {t('delInAccept')}
             </button>
             <button
               type="button"
@@ -150,7 +152,7 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
               className="flex h-10 items-center gap-1.5 rounded-inner bg-danger-soft px-4 text-[13px] font-extrabold text-danger hover:bg-danger/15"
             >
               <X className="size-4" />
-              {t('رفض')}
+              {t('delInReject')}
             </button>
             {item.source !== 'delegations' && (
               <button
@@ -160,7 +162,7 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
                 className="flex h-10 items-center gap-1.5 rounded-inner bg-surface px-3 text-[13px] font-bold text-body hover:bg-line"
               >
                 <ChevronDown className={details ? 'size-4 rotate-180' : 'size-4'} />
-                {t('التفاصيل')}
+                {t('calDetails')}
               </button>
             )}
           </>
@@ -171,13 +173,13 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
             className="flex h-10 items-center gap-1.5 rounded-inner bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark"
           >
             <ReceiptText className="size-4" />
-            {t('فتح السند')}
+            {t('webOpenReceipt')}
           </Link>
         )}
         {!respondable && !info && item.source !== 'salary_receipts' && (
           <p className="flex items-center gap-1.5 text-[12px] font-bold text-sub">
             <Smartphone className="size-4" />
-            {t('يُرد على هذا الطلب من التطبيق.')}
+            {t('webReplyRequestApp')}
           </p>
         )}
         {info && (
@@ -193,7 +195,7 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
             className="flex h-10 items-center gap-1.5 rounded-inner bg-surface px-4 text-[13px] font-extrabold text-body hover:bg-line disabled:opacity-60"
           >
             <Check className="size-4" />
-            {t('حسنًا')}
+            {t('commonOk')}
           </button>
         )}
       </div>
@@ -201,7 +203,7 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
       <Confirm
         open={asking !== null}
         title={asking ? 'قبول' : 'رفض'}
-        message={`${inboxText(item, t)} — ${t(asking ? 'هل تريد القبول؟' : 'هل تريد الرفض؟')}`}
+        message={`${inboxText(item, t)} — ${asking ? t('webAccept') : t('webDecline')}`}
         confirmLabel={asking ? 'قبول' : 'رفض'}
         danger={asking === false}
         busy={busy}
@@ -225,7 +227,7 @@ function LinkCard({ item, sent }: { item: RequestCardItem; sent: boolean }) {
       <div className="min-w-0 flex-1">
         {/* البطاقة الموحّدة: الفئة، من، إلى، المبلغ — كل واحد في سطر. */}
         <p dir="auto" className="truncate text-[14px] font-extrabold text-ink">
-          {item.kind && item.kind !== item.title ? `${t(item.kind)} — ${item.title}` : item.title}
+          {item.kind && item.kind !== item.title ? `${t.stored(item.kind)} — ${item.title}` : item.title}
         </p>
         {(
           [
@@ -240,11 +242,11 @@ function LinkCard({ item, sent }: { item: RequestCardItem; sent: boolean }) {
           .filter(([, v]) => !!v)
           .map(([k, v]) => (
             <p key={k} className="text-[12px] font-bold text-body">
-              {t(k)}: <bdi>{t(v ?? '')}</bdi>
+              {t.stored(k)}: <bdi>{t.stored(v ?? '')}</bdi>
             </p>
           ))}
         <p className="mt-0.5 text-[12.5px] font-bold text-sub">
-          {t(item.label)} <bdi>{item.value}</bdi>
+          {t.stored(item.label)} <bdi>{item.value}</bdi>
         </p>
         {item.at && <p className="mt-0.5 text-[11px] text-muted">{date(item.at)}</p>}
       </div>
@@ -278,7 +280,7 @@ export default function Requests() {
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(notice)}
+          {t.stored(notice)}
         </p>
       )}
       {/* التصنيفات الثلاثة ظاهرة كاملة: تلتف إلى سطر ثانٍ في الشاشة الضيقة. */}
@@ -301,7 +303,7 @@ export default function Requests() {
       </div>
       {filter !== 'others' && lists.approvals.length > 0 && (
         <>
-          <SectionTitle count={lists.approvals.length}>{t('بانتظار اعتمادك')}</SectionTitle>
+          <SectionTitle count={lists.approvals.length}>{t('reqAwaitingApproval')}</SectionTitle>
           <div className="mb-3 flex flex-col gap-2">
             {lists.approvals.map((item) => (
               <LinkCard key={item.key} item={item} sent={false} />
@@ -311,7 +313,7 @@ export default function Requests() {
       )}
       {filter !== 'mine' && lists.sent.length > 0 && (
         <>
-          <SectionTitle count={lists.sent.length}>{t('أرسلتها بانتظار الرد')}</SectionTitle>
+          <SectionTitle count={lists.sent.length}>{t('reqSentAwaiting')}</SectionTitle>
           <div className="mb-3 flex flex-col gap-2">
             {lists.sent.map((item) => (
               <LinkCard key={item.key} item={item} sent />
@@ -323,7 +325,7 @@ export default function Requests() {
         shownInbox.length > 0 &&
         (filter === 'mine' || lists.approvals.length > 0 || lists.sent.length > 0) && (
           <SectionTitle count={shownInbox.length}>
-            {t(filter === 'mine' ? 'بانتظار ردك' : 'الطلبات والردود')}
+            {filter === 'mine' ? t('webAwaitingAcceptance') : t('vocabRequestsReplies')}
           </SectionTitle>
         )}
       {inbox.isLoading ? (

@@ -123,18 +123,18 @@ export function MemberPicker({
   const selfNote = !isSelf
     ? ''
     : canAddSelf
-      ? t('هذا رقمك التعريفي — اضغط «إضافة» لإضافة نفسك')
+      ? t('fndSelfAddHint')
       : selfIn && exclude.length && isMine(exclude[0])
-        ? `${t('هذا رقمك التعريفي — أنت مُضاف تلقائيًا')} ${t(managerWord)}${t('، ويُضاف كل شخص مرة واحدة فقط.')}`
+        ? `${t('vocabIdWereAddedAutomatically')} ${t.stored(managerWord)}${t('vocabEachPersonAddedOnly')}`
         : selfIn
-          ? t('هذا رقمك التعريفي — أنت مُضاف في القائمة، ويُضاف كل شخص مرة واحدة فقط.')
-          : t('هذا رقمك التعريفي — اكتب رقم الشخص الآخر')
+          ? t('shrIdAlreadyListEach')
+          : t('fndSelfNote')
   const foundDup = !!found && exclude.some((e) => fndIn(e) === id)
   return (
     <Sheet open={open} onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('اختيار شخص')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('shrChoosePerson')}</p>
       <div className="mt-3 rounded-inner bg-field p-3">
-        <p className="mb-1 text-[12px] font-bold text-sub">{t('الرقم التعريفي أو الاسم المختصر')}</p>
+        <p className="mb-1 text-[12px] font-bold text-sub">{t('vocabIdNickname')}</p>
         <input
           dir="ltr"
           autoCapitalize="off"
@@ -161,16 +161,14 @@ export function MemberPicker({
               className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
             >
               <Plus className="size-4" />
-              {t('إضافة')}
+              {t('commonAdd')}
             </button>
           </>
         )}
         {isValidFnd(id) && !isSelf && !looking && !found && (
-          <p className="mt-1 text-[11.5px] text-muted">{t('لا يوجد حساب بهذا الرقم')}</p>
+          <p className="mt-1 text-[11.5px] text-muted">{t('vocabNoAccountNumber')}</p>
         )}
-        {lookup.nickMissing && (
-          <p className="mt-1 text-[11.5px] text-muted">{t('لا يوجد مستخدم بهذا الاسم المختصر')}</p>
-        )}
+        {lookup.nickMissing && <p className="mt-1 text-[11.5px] text-muted">{t('fndNoUserWithNick')}</p>}
         {found && !isSelf && lookup.nick && (
           <p className="ltr mt-1 text-[11.5px] font-bold text-muted">
             @{lookup.nick} · {id}
@@ -183,9 +181,7 @@ export function MemberPicker({
             )}
             <button
               type="button"
-              onClick={() =>
-                foundDup ? setStress(`${t('مُضاف مسبقًا في القائمة')}: ${found}`) : onPick(`${found} (${id})`)
-              }
+              onClick={() => (foundDup ? setStress(`${t('vocabAlreadyList')}: ${found}`) : onPick(`${found} (${id})`))}
               className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
             >
               <BadgeCheck className="size-4" />
@@ -205,12 +201,10 @@ export function MemberPicker({
             className="flex h-11 items-center gap-2 rounded-inner px-3 text-start text-[13px] font-bold text-brand hover:bg-brand-soft"
           >
             <Plus className="size-4" />
-            {t('إضافة')} «{q}» {t('كاسم جديد')}
+            {t('commonAdd')} «{q}» {t('vocabNewName')}
           </button>
         )}
-        {list.length === 0 && !q && (
-          <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد محفوظون بعد')}</p>
-        )}
+        {list.length === 0 && !q && <p className="py-3 text-center text-[12px] text-muted">{t('shrNoSavedPeople')}</p>}
         {list.map((n) => (
           <button
             key={n}
@@ -234,7 +228,7 @@ function Label({ field, children, wide }: { field: SharedField; children: React.
   return (
     <label className={cn('flex flex-col gap-1', (wide || !field.half) && 'col-span-2')}>
       <span className="text-[12px] font-bold text-sub">
-        {t(FIELD_DISPLAY[field.label] ?? field.label)}
+        {t.stored(FIELD_DISPLAY[field.label] ?? field.label)}
         {field.required && <span className="text-danger"> *</span>}
       </span>
       {children}
@@ -404,7 +398,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   const tr = (msg: string) =>
     msg
       .split('|')
-      .map((p) => t(p))
+      .map((p) => t.stored(p))
       .join('')
 
   function field(f: SharedField) {
@@ -416,7 +410,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             dir={f.kind === 'number' ? 'ltr' : 'auto'}
             inputMode={f.kind === 'number' ? 'decimal' : undefined}
             value={v.text[f.label] ?? ''}
-            placeholder={f.hint ? t(f.hint) : undefined}
+            placeholder={f.hint ? t.stored(f.hint) : undefined}
             onChange={(e) => setText(f.label, e.target.value)}
             className={inputClass}
           />
@@ -453,10 +447,10 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             onChange={(e) => setSelect(f.label, e.target.value)}
             className={inputClass}
           >
-            <option value="">{t('اختر')}</option>
+            <option value="">{t('astChoose')}</option>
             {(f.options ?? []).map((o) => (
               <option key={o} value={o}>
-                {t(o)}
+                {t.stored(o)}
               </option>
             ))}
           </select>
@@ -470,17 +464,13 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           className="col-span-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand"
         >
           {/* أولًا ما يستلمه كل عضو في دوره (إجمالي المساهمة كاملًا)، ثم حصة كل عضو. */}
-          {people.length > 0 && total > 0 ? (
-            <>
-              {t('يستلم كل عضو')} {money(total, t(v.select['العملة'] || currency))} {t('كاملًا في دوره')}
-            </>
-          ) : (
-            t('يستلم كل عضو في دوره إجمالي المساهمة')
-          )}
+          {people.length > 0 && total > 0
+            ? `${t('vocabEachMemberReceives')} ${money(total, t.stored(v.select['العملة'] || currency))} ${t('webFullTheirTurn')}`
+            : t('shrEachMemberReceivesFull')}
           <p className="mt-0.5 text-[11.5px] font-bold text-sub">
-            {t('يدفع كل عضو في كل دورة')}:{' '}
-            {people.length && total > 0 ? money(total / people.length, t(v.select['العملة'] || currency)) : '—'} ·{' '}
-            {t('عدد الدورات')}: {people.length}
+            {t('vocabEachMemberPaysPer')}:{' '}
+            {people.length && total > 0 ? money(total / people.length, t.stored(v.select['العملة'] || currency)) : '—'}{' '}
+            · {t('vocabNumberRounds')}: {people.length}
           </p>
         </div>
       )
@@ -488,7 +478,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       return (
         <div key={f.label} className="col-span-2 flex flex-col gap-2">
           <span className="text-[12px] font-bold text-sub">
-            {t(f.label)}
+            {t.stored(f.label)}
             <span className="text-danger"> *</span>
           </span>
           <div className="grid grid-cols-2 gap-2">
@@ -502,26 +492,26 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                   v.select[f.label] === o ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-hairline',
                 )}
               >
-                <p className="text-[13px] font-extrabold text-title">{t(o)}</p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-sub">{t(COLLECT_HINTS[o])}</p>
+                <p className="text-[13px] font-extrabold text-title">{t.stored(o)}</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-sub">{t.stored(COLLECT_HINTS[o])}</p>
               </button>
             ))}
           </div>
           {lump && (
             <div className="grid grid-cols-2 gap-2">
               <label className="flex flex-col gap-1">
-                <span className="text-[11.5px] font-bold text-sub">{t(APPROVAL_KEY)}</span>
+                <span className="text-[11.5px] font-bold text-sub">{t.stored(APPROVAL_KEY)}</span>
                 <select
                   value={v.approval}
                   onChange={(e) => update({ approval: e.target.value })}
                   className={inputClass}
                 >
-                  <option value="نعم">{t('نعم')}</option>
-                  <option value="لا">{t('لا')}</option>
+                  <option value="نعم">{t('commonYes')}</option>
+                  <option value="لا">{t('commonNo')}</option>
                 </select>
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[11.5px] font-bold text-sub">{t(BUDGET_ALERT_KEY)}</span>
+                <span className="text-[11.5px] font-bold text-sub">{t.stored(BUDGET_ALERT_KEY)}</span>
                 <select
                   value={v.budgetAlert}
                   onChange={(e) => update({ budgetAlert: e.target.value })}
@@ -529,7 +519,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 >
                   {BUDGET_ALERT_OPTIONS.map((o) => (
                     <option key={o} value={o}>
-                      {t(o)}
+                      {t.stored(o)}
                     </option>
                   ))}
                 </select>
@@ -552,20 +542,20 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                   {i + 1}
                 </span>
               )}
-              {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('العضو')}</span>}
+              {n !== v.manager && <span className="text-[11px] font-extrabold text-brand">{t('vocabMember')}</span>}
               <span className="min-w-0 flex-1" dir="auto">
                 <span className="block truncate text-[13px] font-bold text-ink">
-                  {n !== v.manager && fndIn(n) ? `${t('الاسم')}: ` : ''}
+                  {n !== v.manager && fndIn(n) ? `${t('uiName')}: ` : ''}
                   {n === v.manager || !fndIn(n) ? memberShown(n) : withoutFnd(n) || fndIn(n)}
                   {n === v.manager && (
                     <span className="ms-1.5 rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
-                      {t('المسؤول')}
+                      {t('shrResponsiblePerson')}
                     </span>
                   )}
                 </span>
                 {n !== v.manager && fndIn(n) && (
                   <span className="block text-[11px] font-bold text-muted" data-testid="team-member-fnd">
-                    {t('الرقم التعريفي')}: <span dir="ltr">{fndIn(n)}</span>
+                    {t('syncFnd')}: <span dir="ltr">{fndIn(n)}</span>
                   </span>
                 )}
               </span>
@@ -573,9 +563,9 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 <input
                   dir="ltr"
                   inputMode="decimal"
-                  aria-label={`${t('المساهمة')} ${shown(n)}`}
+                  aria-label={`${t('shrContribution2')} ${shown(n)}`}
                   value={v.shares[n] ?? ''}
-                  placeholder={t('المساهمة')}
+                  placeholder={t('shrContribution2')}
                   onChange={(e) => setV((x) => ({ ...x, shares: { ...x.shares, [n]: e.target.value } }))}
                   className={cn(inputClass, 'h-9 w-28 bg-white')}
                 />
@@ -584,7 +574,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                 <>
                   <button
                     type="button"
-                    aria-label={t('أعلى')}
+                    aria-label={t('setMoveUp')}
                     disabled={i === 0}
                     onClick={() => move(n, -1)}
                     className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30"
@@ -593,7 +583,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
                   </button>
                   <button
                     type="button"
-                    aria-label={t('أسفل')}
+                    aria-label={t('setMoveDown')}
                     disabled={i === people.length - 1}
                     onClick={() => move(n, 1)}
                     className="grid size-8 place-items-center rounded-inner text-sub hover:bg-white disabled:opacity-30"
@@ -605,7 +595,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
               {n !== v.manager && (
                 <button
                   type="button"
-                  aria-label={t('إزالة')}
+                  aria-label={t('homeRemove')}
                   onClick={() => removePerson(n)}
                   className="grid size-8 place-items-center rounded-inner text-danger hover:bg-white"
                 >
@@ -617,21 +607,21 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       )
     const renderMemberAdd = (needsCollect: boolean, needsTotal: boolean) => (
       <div data-testid="team-add" className="flex flex-col gap-2 rounded-inner bg-field p-2.5">
-        <p className="text-[13px] font-extrabold text-title">{t('العضو')}</p>
+        <p className="text-[13px] font-extrabold text-title">{t('vocabMember')}</p>
         <div className="flex gap-2">
           <input
             dir="auto"
             data-testid="team-new-name"
             value={newName}
-            placeholder={t('اسم العضو')}
-            aria-label={t('الاسم')}
+            placeholder={t('vocabMemberName')}
+            aria-label={t('uiName')}
             onChange={(e) => setNewName(e.target.value)}
             className={cn(inputClass, 'bg-white')}
           />
           <button
             type="button"
-            aria-label={t('من الأفراد')}
-            title={t('من الأفراد')}
+            aria-label={t('shrPeople')}
+            title={t('shrPeople')}
             onClick={() => {
               if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
               if (needsTotal) return setError('أدخل المساهمة أولًا')
@@ -660,8 +650,8 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             inputMode="decimal"
             data-testid="team-new-share"
             value={newShare}
-            placeholder={t('المساهمة')}
-            aria-label={t('المساهمة')}
+            placeholder={t('shrContribution2')}
+            aria-label={t('shrContribution2')}
             onChange={(e) => setNewShare(e.target.value)}
             className={cn(inputClass, 'bg-white')}
           />
@@ -674,7 +664,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             onChange={(e) => setSavePerson(e.target.checked)}
             className="size-4 accent-[#0E7161]"
           />
-          {t('حفظ العضو في الأشخاص لمشاركته لاحقًا')}
+          {t('shrSaveMemberPeopleShare2')}
         </label>
         <button
           type="button"
@@ -687,7 +677,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           className="flex h-11 w-full items-center justify-center gap-1.5 rounded-field bg-[#E3E7E6] text-[13.5px] font-extrabold text-title hover:bg-[#D8DDDC]"
         >
           <Plus className="size-4" />
-          {t('إضافة عضو آخر')}
+          {t('shrAddAnotherMember')}
         </button>
       </div>
     )
@@ -698,15 +688,15 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       return (
         <div key={f.label} className="col-span-2 flex flex-col gap-2">
           <span className="text-[12px] font-bold text-sub">
-            {t(f.kind === 'team' ? f.label : 'المسؤول / الأعضاء')} ({people.length})
+            {f.kind === 'team' ? t.stored(f.label) : t('vocabManagerMembers')} ({people.length})
             <span className="text-danger"> *</span>
           </span>
           {/* ١) مقدم الطلب: صاحب الحساب دائمًا وهو المسؤول؛ الاسم الظاهر يُكتب والرقم تلقائي. */}
           <div data-testid="team-requester" className="rounded-inner border border-brand/30 bg-field px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[13px] font-extrabold text-title">{t('مقدم الطلب')}</p>
+              <p className="text-[13px] font-extrabold text-title">{t('noticeRequester')}</p>
               <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
-                {t(/رحلة/.test(form.label) ? 'المدير' : 'المسؤول')}
+                {/رحلة/.test(form.label) ? t('vocabManager') : t('shrResponsiblePerson')}
               </span>
             </div>
             {v.manager && !mine(v.manager) ? (
@@ -715,48 +705,48 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
               </p>
             ) : (
               <>
-                <label className="mt-2 block text-[11px] font-bold text-muted">{t('الاسم')}</label>
+                <label className="mt-2 block text-[11px] font-bold text-muted">{t('uiName')}</label>
                 <input
                   dir="auto"
                   data-testid="team-requester-name"
                   value={requesterName}
-                  placeholder={t('الاسم الظاهر للآخرين')}
-                  aria-label={t('الاسم')}
+                  placeholder={t('shrNameShownOthers')}
+                  aria-label={t('uiName')}
                   onChange={(e) => renameRequester(e.target.value)}
                   className={cn(inputClass, 'mt-1 bg-white')}
                 />
                 <p className="mt-1.5 text-[11.5px] font-bold text-muted" data-testid="team-requester-fnd">
-                  {t('الرقم التعريفي')}: <span dir="ltr">{fnd}</span>
+                  {t('syncFnd')}: <span dir="ltr">{fnd}</span>
                 </p>
               </>
             )}
             {f.kind === 'team' && lump && v.manager && !isRosca && (
               <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-bold text-muted">{t('المساهمة')}</span>
+                <span className="text-[11.5px] font-bold text-muted">{t('shrContribution2')}</span>
                 <input
                   dir="ltr"
                   inputMode="decimal"
-                  aria-label={`${t('المساهمة')} ${shown(v.manager)}`}
+                  aria-label={`${t('shrContribution2')} ${shown(v.manager)}`}
                   value={v.shares[v.manager] ?? ''}
-                  placeholder={t('المساهمة')}
+                  placeholder={t('shrContribution2')}
                   onChange={(e) => setV((x) => ({ ...x, shares: { ...x.shares, [x.manager]: e.target.value } }))}
                   className={cn(inputClass, 'h-9 w-28 bg-white')}
                 />
               </div>
             )}
           </div>
-          {isRosca && <p className="text-[11.5px] text-muted">{t('ترتيب الاستلام — الأول يستلم أولًا')}</p>}
+          {isRosca && <p className="text-[11.5px] text-muted">{t('shrPayoutOrderFirstReceives')}</p>}
           {renderMembersList()}
           {f.kind === 'team' && lump && (
             <div className="flex items-center justify-between rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand">
-              <span>{t('إجمالي المساهمة')}</span>
-              <span>{money(sum, t(currency))}</span>
+              <span>{t('vocabTotalContribution')}</span>
+              <span>{money(sum, t.stored(currency))}</span>
               {people.length > 0 && (
                 <input
                   dir="ltr"
                   inputMode="decimal"
-                  placeholder={t('نفس المبلغ للجميع')}
-                  aria-label={t('نفس المبلغ للجميع')}
+                  placeholder={t('webSameAmountAll')}
+                  aria-label={t('webSameAmountAll')}
                   onChange={(e) => {
                     const each = parseMoney(e.target.value)
                     if (each > 0)
@@ -781,7 +771,9 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           {file && <AttachmentPreview file={file} onRemove={() => setFile(null)} onRename={setFile} />}
           <label className="col-span-2 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
             <Paperclip className="size-4" />
-            <span className="truncate">{t(file || entry?.attachment_url ? 'استبدال المرفق' : 'إرفاق مستند')}</span>
+            <span className="truncate">
+              {file || entry?.attachment_url ? t('persReplaceAttachment') : t('shrAttachDocument')}
+            </span>
             <input
               type="file"
               className="hidden"
@@ -802,13 +794,13 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   return (
     <div>
       <p className="text-[18px] font-extrabold text-title">
-        {entry ? `${t('تعديل')} ${t(sharedLabel(form.label))}` : `${t('إضافة')} ${t(sharedLabel(form.label))}`}
+        {entry
+          ? `${t('commonEdit')} ${t.stored(sharedLabel(form.label))}`
+          : `${t('commonAdd')} ${t.stored(sharedLabel(form.label))}`}
       </p>
-      <p className="mt-0.5 text-[12px] text-muted">{t(form.subtitle)}</p>
+      <p className="mt-0.5 text-[12px] text-muted">{t.stored(form.subtitle)}</p>
       <div className="mt-4 grid grid-cols-2 gap-3">{form.fields.map(field)}</div>
-      <p className="mt-3 rounded-inner bg-surface px-3 py-2 text-[11px] text-sub">
-        {t('من له رقم تعريفي يصله طلب الانضمام، والمدة 24 ساعة للرد.')}
-      </p>
+      <p className="mt-3 rounded-inner bg-surface px-3 py-2 text-[11px] text-sub">{t('webMembersIdReceiveJoin')}</p>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>
       )}
@@ -817,7 +809,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
         onClick={ask}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t(entry ? 'حفظ التعديل' : 'حفظ')}
+        {entry ? t('delFormSaveEdit') : t('commonSave')}
       </button>
       <MemberPicker
         open={picking}
@@ -831,7 +823,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       <Confirm
         open={confirming}
         title={entry ? 'تأكيد التعديل' : 'تأكيد الحفظ'}
-        message={`«${(v.text[form.fields.find((x) => x.isTitle)!.label] ?? '').trim()}» — ${t(entry ? 'هل تريد حفظ التعديل؟' : 'هل تريد حفظ البيانات؟')}`}
+        message={`«${(v.text[form.fields.find((x) => x.isTitle)!.label] ?? '').trim()}» — ${entry ? t('webSaveChanges') : t('webSaveData')}`}
         busy={busy}
         error={saveError ? tr(saveError) : ''}
         onConfirm={save}
@@ -874,14 +866,14 @@ export function SharedEditor({
               className="mb-2 flex items-center gap-1 text-[12px] font-bold text-brand"
             >
               <Back className="size-4" />
-              {t('اختر نوعًا آخر')}
+              {t('webChooseAnotherType')}
             </button>
           )}
           <Body key={`${type}-${entry?.id ?? 'new'}`} form={form} entry={entry} onDone={onSaved} />
         </>
       ) : (
         <div>
-          <p className="text-[18px] font-extrabold text-title">{t('إضافة التزام مشترك')}</p>
+          <p className="text-[18px] font-extrabold text-title">{t('webAddSharedCommitment')}</p>
           <div className="mt-4 flex flex-col gap-2">
             {Object.values(SHARED_FORMS).map((f) => (
               <button
@@ -890,8 +882,8 @@ export function SharedEditor({
                 onClick={() => setType(f.label)}
                 className="card flex flex-col items-start gap-0.5 px-4 py-3 text-start hover:bg-line/70"
               >
-                <span className="text-[14px] font-extrabold text-ink">{t(sharedLabel(f.label))}</span>
-                <span className="text-[11.5px] text-muted">{t(f.subtitle)}</span>
+                <span className="text-[14px] font-extrabold text-ink">{t.stored(sharedLabel(f.label))}</span>
+                <span className="text-[11.5px] text-muted">{t.stored(f.subtitle)}</span>
               </button>
             ))}
           </div>

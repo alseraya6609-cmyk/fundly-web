@@ -44,26 +44,26 @@ export function SettleRent({
     `rounded-inner border px-3 py-2.5 text-start ${on ? 'border-brand bg-brand-soft' : 'border-line bg-white'}`
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t('نوع السداد')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('vocabPaymentType')}</p>
       <p className="mt-0.5 text-[12px] text-muted">
-        {date(payment.due_date)} · {t('المتبقي')}: {money(remaining, t(currency))}
+        {date(payment.due_date)} · {t('astRemaining')}: {money(remaining, t.stored(currency))}
       </p>
       <div className="mt-4 flex flex-col gap-2">
         <button type="button" onClick={() => setMode('full')} className={option(mode === 'full')}>
-          <p className="text-[13.5px] font-extrabold text-title">{t('سداد كامل')}</p>
+          <p className="text-[13.5px] font-extrabold text-title">{t('vocabFullPayment2')}</p>
           <p className="text-[11.5px] text-sub">
-            {t('المتبقي')}: {money(remaining, t(currency))}
+            {t('astRemaining')}: {money(remaining, t.stored(currency))}
           </p>
         </button>
         {!cheque && (
           <button type="button" onClick={() => setMode('partial')} className={option(mode === 'partial')}>
-            <p className="text-[13.5px] font-extrabold text-title">{t('سداد جزئي')}</p>
-            <p className="text-[11.5px] text-sub">{t('تبقى الدفعة مفتوحة بالمبلغ المتبقي')}</p>
+            <p className="text-[13.5px] font-extrabold text-title">{t('vocabPartialPayment')}</p>
+            <p className="text-[11.5px] text-sub">{t('webPaymentStaysOpenRemaining')}</p>
           </button>
         )}
         {mode === 'partial' && (
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('المبلغ المستلم')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('vocabAmountReceived')}</span>
             <input
               dir="ltr"
               inputMode="decimal"
@@ -75,7 +75,9 @@ export function SettleRent({
         )}
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -83,7 +85,7 @@ export function SettleRent({
         onClick={save}
         className="mt-5 flex w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
       >
-        {t('تسجيل السداد')}
+        {t('vocabRecordPayment2')}
       </button>
     </Sheet>
   )

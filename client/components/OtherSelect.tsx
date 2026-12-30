@@ -33,7 +33,7 @@ export function OtherSelect({
         {blank && <option value="">{blankLabel}</option>}
         {options.map((o) => (
           <option key={o} value={o}>
-            {t(o)}
+            {t.stored(o)}
           </option>
         ))}
       </select>
@@ -42,7 +42,7 @@ export function OtherSelect({
           dir="auto"
           data-testid="other-value-input"
           value={custom ? v : ''}
-          placeholder={label ? `${t('اكتب')} ${t(label)}` : t('اكتب الاسم')}
+          placeholder={label ? `${t('vocabEnter2')} ${t.stored(label)}` : t('otherWriteName')}
           onChange={(e) => onChange(e.target.value.trim() ? e.target.value : OTHER_OPTION)}
           className={cn(className, 'mt-2')}
         />

@@ -1,5 +1,6 @@
 import { inboxText, type InboxItem } from './data'
 import { CLOSED_STATUSES, NO_REMINDER, SNOOZE_REPEATS, nextOccurrence, type CalItem } from './metrics'
+import type { Translate } from '@/lib/i18n'
 
 /*
   إشعارات المتصفح — مثل FundlyNotifications وFundlyPush في التطبيق:
@@ -80,18 +81,20 @@ function writeList(key: string, list: string[]) {
 // ---------------- الطلبات ----------------
 
 /** FundlyAccount.inboxNotice: (العنوان، النص). */
-export function inboxNotice(item: InboxItem, t: (s: string) => string): [string, string] {
+export function inboxNotice(item: InboxItem, t: Translate): [string, string] {
   const action = item.action || 'invite'
   const title =
     action === 'announcement'
-      ? `${t('إعلان من فَندلي')} — ${item.title}`
+      ? `${t('noticeAnnouncement')} — ${item.title}`
       : action === 'admin_message'
-        ? `${t('رسالة من فَندلي')} — ${item.title}`
+        ? `${t('noticeMessage')} — ${item.title}`
         : action === 'support'
-          ? t('رد الدعم الفني على بلاغك')
+          ? t('ntfSupportReplied')
           : action === 'activity'
-            ? `${t('إضافة جديدة')} — ${item.title}`
-            : t(['accepted', 'rejected', 'archived', 'removed'].includes(action) ? 'رد على ما أرسلته' : 'وصلك طلب جديد')
+            ? `${t('commonAddNew')} — ${item.title}`
+            : ['accepted', 'rejected', 'archived', 'removed'].includes(action)
+              ? t('ntfReplyReceived')
+              : t('ntfNewRequest')
   return [title, inboxText(item, t)]
 }
 
@@ -170,12 +173,7 @@ export const isAlarmItem = (item: CalItem) => item.category === 'organization' |
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** FundlyNotifications._reschedule: مواعيد الإشعارات القادمة والحالية. */
-export function planReminders(
-  items: CalItem[],
-  settings: ReminderSettings,
-  now: Date,
-  t: (s: string) => string,
-): PlannedNotice[] {
+export function planReminders(items: CalItem[], settings: ReminderSettings, now: Date, t: Translate): PlannedNotice[] {
   if (!settings.enabled) return []
   const out: PlannedNotice[] = []
   for (const item of items) {
@@ -197,13 +195,15 @@ export function planReminders(
     }
     const title = item.title.trim() || item.type
     const timeText = `${pad(clock[0])}:${pad(clock[1])}`
-    const what = `«${title}» · ${t(item.module)}`
+    const what = `«${title}» · ${t.stored(item.module)}`
     const dateText = `${day.getDate()}/${day.getMonth() + 1}/${day.getFullYear()}`
     out.push({
       key: `${item.module}|${item.sourceId}|due`,
       at,
       title,
-      body: item.isExpiry ? `${t('ينتهي اليوم')} (${dateText}) — ${what}` : `${t('موعده الآن')} ${timeText} — ${what}`,
+      body: item.isExpiry
+        ? `${t('calExpiresToday')} (${dateText}) — ${what}`
+        : `${t('vocabDueNow')} ${timeText} — ${what}`,
       to: item.to,
       alarm: isAlarmItem(item),
       tone: item.alarmTone,
@@ -216,7 +216,7 @@ export function planReminders(
           key: `${item.module}|${item.sourceId}|snooze${k}`,
           at: new Date(at.getTime() + snooze * k * 60_000),
           title,
-          body: `${t('غفوة')} — ${t('موعده')} ${timeText} — ${what}`,
+          body: `${t('alarmSnooze')} — ${t('vocabDue5')} ${timeText} — ${what}`,
           to: item.to,
           alarm: true,
           tone: item.alarmTone,
@@ -227,12 +227,14 @@ export function planReminders(
       // «وقت التذكير»: قبل الموعد بساعة/12 ساعة/يوم أو مخصص.
       const m = item.leadMinutes
       const span =
-        m % 1440 === 0 ? `${m / 1440} ${t(m / 1440 === 1 ? 'يوم' : 'أيام')}` : `${Math.round(m / 60)} ${t('ساعة')}`
+        m % 1440 === 0
+          ? `${m / 1440} ${m / 1440 === 1 ? t('astDay') : t('vocabDays')}`
+          : `${Math.round(m / 60)} ${t('vocabHour2')}`
       out.push({
         key: `${item.module}|${item.sourceId}|lead`,
         at: new Date(at.getTime() - m * 60_000),
         title,
-        body: `${t('موعده بعد')} ${span} — ${dateText} ${timeText} — ${what}`,
+        body: `${t('vocabDue6')} ${span} — ${dateText} ${timeText} — ${what}`,
         to: item.to,
         alarm: isAlarmItem(item),
         tone: item.alarmTone,
@@ -242,7 +244,7 @@ export function planReminders(
         key: `${item.module}|${item.sourceId}|lead`,
         at: new Date(at.getFullYear(), at.getMonth(), at.getDate() - lead, clock[0], clock[1]),
         title,
-        body: `${t(item.isExpiry ? 'ينتهي بعد' : 'موعده بعد')} ${lead} ${t(lead === 1 ? 'يوم' : 'أيام')} (${dateText}) — ${what}`,
+        body: `${item.isExpiry ? t('vocabExpires2') : t('vocabDue6')} ${lead} ${lead === 1 ? t('astDay') : t('vocabDays')} (${dateText}) — ${what}`,
         to: item.to,
         alarm: isAlarmItem(item),
       })

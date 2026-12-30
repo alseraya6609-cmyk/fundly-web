@@ -179,7 +179,7 @@ export default function Notifications() {
           className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft"
         >
           <Plus className="size-4" />
-          {t('إرسال بلاغ أو اقتراح')}
+          {t('supportTitle')}
         </Link>
         {tickets.isLoading ? (
           <Loading />
@@ -194,10 +194,10 @@ export default function Notifications() {
                 <LifeBuoy className="size-5 shrink-0 text-brand" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-extrabold text-title">{tk.subject || t(tk.category)}</p>
+                <p className="truncate text-[14px] font-extrabold text-title">{tk.subject || t.stored(tk.category)}</p>
                 <p className="line-clamp-2 text-[11.5px] text-sub">
-                  {t(statusLabel(tk.status))} · {date(new Date(tk.created_at))}
-                  {tk.admin_reply?.trim() ? ` · ${t('الرد')}: ${tk.admin_reply.trim()}` : ''}
+                  {t.stored(statusLabel(tk.status))} · {date(new Date(tk.created_at))}
+                  {tk.admin_reply?.trim() ? ` · ${t('vocabReply')}: ${tk.admin_reply.trim()}` : ''}
                 </p>
               </div>
               <Chevron />
@@ -236,7 +236,7 @@ export default function Notifications() {
                     {i.title}
                   </span>
                   <span className="block text-[11.5px] text-sub">
-                    {t(i.module)} · {date(i.date)}
+                    {t.stored(i.module)} · {date(i.date)}
                     {i.time ? ` · ${i.time}` : ''}
                   </span>
                 </span>
@@ -244,8 +244,8 @@ export default function Notifications() {
               <button
                 type="button"
                 onClick={() => setRead(i, !isRead)}
-                aria-label={t(isRead ? 'وضع كغير مقروء' : 'وضع كمقروء')}
-                title={t(isRead ? 'وضع كغير مقروء' : 'وضع كمقروء')}
+                aria-label={isRead ? t('notifMarkUnread') : t('notifMarkRead')}
+                title={isRead ? t('notifMarkUnread') : t('notifMarkRead')}
                 className="grid size-9 place-items-center rounded-full bg-surface text-brand hover:bg-line"
               >
                 {isRead ? <MailOpen className="size-4" /> : <Check className="size-4" />}
@@ -257,8 +257,8 @@ export default function Notifications() {
                   await change(DISMISSED_KEY, (list) => [...new Set([...list, keyFor(i)])].slice(-500))
                   await setRead(i, true)
                 }}
-                aria-label={t('مسح التنبيه')}
-                title={t('مسح التنبيه')}
+                aria-label={t('notifClear')}
+                title={t('notifClear')}
                 className="grid size-9 place-items-center rounded-full bg-surface text-danger hover:bg-line"
               >
                 <Trash2 className="size-4" />
@@ -276,16 +276,18 @@ export default function Notifications() {
         title="مركز التنبيهات"
         subtitle={
           alerts.length
-            ? `${t('غير مقروءة')}: ${unread} ${t('من')} ${alerts.length}`
+            ? `${t('vocabUnread2')}: ${unread} ${t('reqFrom')} ${alerts.length}`
             : 'كل التنبيهات القادمة من الالتزامات والمستندات والمهام'
         }
       />
       {error && (
-        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>
+        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       {!settings.enabled && (
         <p className="mb-3 rounded-inner bg-gold-soft px-4 py-3 text-[12.5px] font-bold text-gold-dark">
-          {t('التنبيهات موقوفة من الإعدادات، لذلك لا تظهر هنا.')}
+          {t('notifDisabled')}
         </p>
       )}
       <div className="mb-3 flex flex-wrap gap-2">

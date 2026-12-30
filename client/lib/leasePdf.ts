@@ -22,6 +22,7 @@ import {
 } from './lease'
 import { hijri } from './recordPrint'
 import { plainTerms } from './contractTerms'
+import type { Translate } from '@/lib/i18n'
 
 export { isVehicleLease }
 
@@ -69,7 +70,7 @@ const INTERNAL = new Set<string>([
 ])
 
 export type LeasePrintOptions = {
-  t: (s: string) => string
+  t: Translate
   lang: string
   dir: 'rtl' | 'ltr'
   origin: string
@@ -244,13 +245,13 @@ export function signatureSvg(strokes: [number, number][][]): string {
 export const imageMime = (b64: string) => (b64.startsWith('/9j/') ? 'image/jpeg' : 'image/png')
 
 export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
-  const T = (s: string) => esc(o.t(s))
+  const T = (s: string) => esc(o.t.stored(s))
   const rtl = o.dir === 'rtl'
   const vehicle = isVehicleLease(data)
   const activity = !!o.activity && !vehicle
   const c = data.contract
   const cv = (key: string) => (c[key] ?? '').trim()
-  const currency = esc(o.t(cv('العملة') || o.currency))
+  const currency = esc(o.t.stored(cv('العملة') || o.currency))
   let section = 0
   const body: string[] = []
 
@@ -402,7 +403,7 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
       'المرفقات',
       table(
         ['#', 'المرفق', 'البند'],
-        attachments.map((a, i) => [String(i + 1), a.name, o.t(a.section)]),
+        attachments.map((a, i) => [String(i + 1), a.name, o.t.stored(a.section)]),
         new Set<number>(),
       ),
     )
@@ -414,12 +415,12 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
     const end = showDate(cv(K.endDate))
     const clauses = [
       ...(start && end
-        ? [`${o.t('مدة العقد من')} ${start} ${o.t('إلى')} ${end}${o.t('، ولا يُجدَّد إلا باتفاق مكتوب بين الطرفين.')}`]
+        ? [`${o.t('vocabContractTerm2')} ${start} ${o.t('reqTo')} ${end}${o.t('vocabRenewedOnlyWrittenAgreement')}`]
         : []),
-      o.t('يلتزم المستأجر بسداد الدفعات في مواعيد استحقاقها المبيّنة في جدول الدفعات.'),
-      ...(data.deposits.length ? [o.t('يُردّ مبلغ التأمين عند انتهاء العقد بعد خصم أي مستحقات أو أضرار إن وُجدت.')] : []),
-      o.t('يتحمّل المستأجر المخالفات والأضرار الناتجة عن سوء الاستخدام طوال مدة التأجير.'),
-      o.t('إذا أخلّ أحد الطرفين بالتزاماته يحق للطرف الآخر المطالبة بحقوقه وفق الأنظمة المعمول بها.'),
+      o.t('vocabTenantShallPayInstallments'),
+      ...(data.deposits.length ? [o.t('vocabDepositRefundedEndContract')] : []),
+      o.t('vocabTenantBearsViolationsDamages'),
+      o.t('vocabIfEitherPartyBreaches'),
     ]
     sec(
       'البنود',
@@ -474,8 +475,8 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
   const issued = parseDate(cv(K.startDate)) ?? new Date()
   const meta: [string, string][] = [
     ['رقم المستند', cv(K.newNo) || '—'],
-    ['التاريخ', `${dmy(issued)} ${o.t('م')}`],
-    ...(hijri(issued) ? ([['الموافق', `${hijri(issued)} ${o.t('هـ')}`]] as [string, string][]) : []),
+    ['التاريخ', `${dmy(issued)} ${o.t('vocabPm')}`],
+    ...(hijri(issued) ? ([['الموافق', `${hijri(issued)} ${o.t('vocabAh')}`]] as [string, string][]) : []),
     ...(cv(K.termMode) ? ([['نمط المدة', cv(K.termMode)]] as [string, string][]) : []),
   ]
   const orgLines = [[o.org.city, o.org.phone].filter((v) => v.trim()).join(' · '), o.org.email].filter((v) => v.trim())
@@ -491,7 +492,7 @@ export function buildLeaseHtml(data: Lease, o: LeasePrintOptions): string {
   const font = (file: string, weight: number) =>
     `@font-face{font-family:'LeaseCairo';font-weight:${weight};src:url(${o.origin}/fonts/${file}) format('woff2');}`
   return [
-    `<!DOCTYPE html><html lang="${o.lang}" dir="${o.dir}"><head><meta charset="utf-8"><title>${esc(o.t(o.title))}</title><style>`,
+    `<!DOCTYPE html><html lang="${o.lang}" dir="${o.dir}"><head><meta charset="utf-8"><title>${esc(o.t.stored(o.title))}</title><style>`,
     font('Cairo-Regular.woff2', 400),
     font('Cairo-SemiBold.woff2', 600),
     font('Cairo-Bold.woff2', 700),

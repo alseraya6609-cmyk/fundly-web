@@ -80,23 +80,25 @@ export function SettleDialog({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
       >
-        <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
+        <p className="text-[17px] font-extrabold text-title">{t.stored(title)}</p>
         <p dir="auto" className="mt-2 text-[13px] leading-relaxed text-sub">
           {intro}
         </p>
         <label className="mt-3 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t(noteLabel)}</span>
+          <span className="text-[12px] font-bold text-sub">{t.stored(noteLabel)}</span>
           <textarea
             rows={3}
             dir="auto"
             value={note}
-            placeholder={t('مثال: استلمت المتبقي نقدًا')}
+            placeholder={t('persExampleReceivedRemainderCash')}
             onChange={(e) => setNote(e.target.value)}
             className={`${fieldClass} h-auto py-3`}
           />
         </label>
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <div className="mt-5 flex flex-col gap-2">
           {options.map((o) => (
@@ -107,7 +109,7 @@ export function SettleDialog({
               onClick={() => onPick(o.mode, note)}
               className={`flex h-11 items-center justify-center rounded-field text-[14px] font-extrabold text-white disabled:opacity-50 ${o.danger ? 'bg-danger hover:bg-danger/90' : 'bg-brand hover:bg-brand-dark'}`}
             >
-              {t(o.label)}
+              {t.stored(o.label)}
             </button>
           ))}
           <button
@@ -116,7 +118,7 @@ export function SettleDialog({
             onClick={onCancel}
             className="h-11 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line"
           >
-            {t('رجوع')}
+            {t('commonBack')}
           </button>
         </div>
       </div>
@@ -167,15 +169,15 @@ function SpendForm({
 
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t('تسجيل صرف من العهدة')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('persRecordDisbursementCustody')}</p>
       <p className="mt-0.5 text-[12px] text-muted">
-        {t('الرصيد المتبقي حاليًا')}: {money(custodyRemaining(entry), t(currency))} {t('من أصل')}{' '}
-        {money(total, t(currency))}
+        {t('vocabCurrentRemainingBalance')}: {money(custodyRemaining(entry), t.stored(currency))} {t('vocabOut')}{' '}
+        {money(total, t.stored(currency))}
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t('مبلغ الصرف')} ({t(currency)})
+            {t('vocabDisbursementAmount')} ({t.stored(currency)})
           </span>
           <input
             dir="ltr"
@@ -186,15 +188,15 @@ function SpendForm({
           />
         </label>
         <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('الغرض من الصرف')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabPurposeDisbursement')}</span>
           <input dir="auto" value={purpose} onChange={(e) => setPurpose(e.target.value)} className={fieldClass} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('تاريخ الصرف')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabDisbursementDate')}</span>
           <input type="date" value={dateValue} onChange={(e) => setDateValue(e.target.value)} className={fieldClass} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('ساعة الصرف')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabSpendingTime')}</span>
           <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={fieldClass} />
         </label>
         <div className="col-span-2">
@@ -202,7 +204,9 @@ function SpendForm({
         </div>
       </div>
       {error && !confirming && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -213,12 +217,12 @@ function SpendForm({
         }}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ عملية الصرف')}
+        {t('persSaveDisbursement')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد"
-        message={`${money(parseFloat(amount) || 0, t(currency))} · ${purpose} — ${t('هل تريد حفظ عملية الصرف؟')}`}
+        message={`${money(parseFloat(amount) || 0, t.stored(currency))} · ${purpose} — ${t('webSaveSpending')}`}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -255,7 +259,7 @@ function TopUpForm({
       const added = await topUp(entry, amount, note, me)
       await qc.invalidateQueries({ queryKey: ['personal'] })
       setConfirming(false)
-      onDone(`${t('تم الحفظ — أُضيف')} ${added} ${t(currency)} ${t('إلى العهدة')}`)
+      onDone(`${t('webSavedAdded')} ${added} ${t.stored(currency)} ${t('vocabCustody')}`)
     } catch (e) {
       setError(errMsg(e, 'تعذّر الحفظ. حاول مرة أخرى.'))
     } finally {
@@ -264,11 +268,11 @@ function TopUpForm({
   }
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t('إضافة مبلغ للعهدة')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('persAddAmountCustody')}</p>
       <div className="mt-4 flex flex-col gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t('المبلغ المضاف')} ({t(currency)})
+            {t('vocabAmountAdded')} ({t.stored(currency)})
           </span>
           <input
             dir="ltr"
@@ -279,12 +283,14 @@ function TopUpForm({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('سبب الإضافة (اختياري)')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabReasonAdditionOptional')}</span>
           <input dir="auto" value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass} />
         </label>
       </div>
       {error && !confirming && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -298,12 +304,12 @@ function TopUpForm({
         }}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('إضافة المبلغ')}
+        {t('persAddAmount2')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد"
-        message={`${t('المبلغ المضاف')}: ${money(parseFloat(amount) || 0, t(currency))} — ${t('هل تريد إضافة المبلغ؟')}`}
+        message={`${t('vocabAmountAdded')}: ${money(parseFloat(amount) || 0, t.stored(currency))} — ${t('webAddAmount')}`}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -367,7 +373,7 @@ export function CustodyPanel({
           className={`${btn} bg-brand text-white hover:bg-brand-dark`}
         >
           <MinusCircle className="size-4" />
-          {t('صرف من العهدة')}
+          {t('persCustodyDisbursement')}
         </button>
       )}
       {a.topUp && (
@@ -377,7 +383,7 @@ export function CustodyPanel({
           className={`${btn} border border-brand text-brand hover:bg-brand-soft`}
         >
           <PlusCircle className="size-4" />
-          {t('إضافة مبلغ')}
+          {t('persAddAmount')}
         </button>
       )}
       {a.settle && (
@@ -387,7 +393,7 @@ export function CustodyPanel({
           className={`${btn} bg-brand-mid text-white hover:bg-brand`}
         >
           <Handshake className="size-4" />
-          {t('تسوية العهدة')}
+          {t('persSettleCustody')}
         </button>
       )}
       {a.freeze && (
@@ -397,7 +403,7 @@ export function CustodyPanel({
           className={`${btn} bg-surface text-body hover:bg-line`}
         >
           <Snowflake className="size-4" />
-          {t(a.frozen ? 'إلغاء التجميد' : 'تجميد العهدة')}
+          {a.frozen ? t('persUnfreeze') : t('persFreezeCustody')}
         </button>
       )}
       {a.reopen && (
@@ -407,7 +413,7 @@ export function CustodyPanel({
           className={`${btn} bg-surface text-body hover:bg-line`}
         >
           <RotateCcw className="size-4" />
-          {t('إعادة فتح العهدة')}
+          {t('persReopenCustody')}
         </button>
       )}
     </div>
@@ -428,14 +434,12 @@ export function CustodyPanel({
       }
       message={
         task?.kind === 'decide'
-          ? `${money(parseFloat(task.row['المبلغ']) || 0, t(currency))} · ${task.row['الغرض'] ?? ''}`
+          ? `${money(parseFloat(task.row['المبلغ']) || 0, t.stored(currency))} · ${task.row['الغرض'] ?? ''}`
           : task?.kind === 'freeze'
-            ? t(
-                a.frozen
-                  ? 'ستعود العهدة نشطة ويُصرف منها من جديد. هل تريد المتابعة؟'
-                  : 'سيتوقف الصرف من العهدة والإضافة عليها حتى تُلغي التجميد، وتبقى بياناتها وسجلها كما هي. هل تريد المتابعة؟',
-              )
-            : `${t('ستعود العهدة نشطة، ويُصرف منها من جديد من المتبقي')}: ${money(custodyRemaining(entry), t(currency))}. ${t('هل تريد المتابعة؟')}`
+            ? a.frozen
+              ? t('persCustodyActiveAgainSpending')
+              : t('persSpendingAddingCustodyStop')
+            : `${t('vocabCustodyBecomeActiveAgain')}: ${money(custodyRemaining(entry), t.stored(currency))}. ${t('vocabContinue')}`
       }
       confirmLabel={
         task?.kind === 'decide'
@@ -467,7 +471,7 @@ export function CustodyPanel({
   )
   return (
     <div className="mt-5">
-      <p className="mb-2 text-[14px] font-extrabold text-title">{t('إدارة العهدة')}</p>
+      <p className="mb-2 text-[14px] font-extrabold text-title">{t('persCustodyManagement')}</p>
       <div className="grid grid-cols-3 gap-2">
         {[
           ['قيمة العهدة', total],
@@ -475,15 +479,15 @@ export function CustodyPanel({
           ['المتبقي', total - spent],
         ].map(([label, value]) => (
           <div key={label as string} className="card-inner px-3 py-2">
-            <p className="text-[11px] text-muted">{t(label as string)}</p>
-            <p className="text-[14px] font-extrabold text-title">{money(value, t(currency))}</p>
+            <p className="text-[11px] text-muted">{t.stored(label as string)}</p>
+            <p className="text-[14px] font-extrabold text-title">{money(value, t.stored(currency))}</p>
           </div>
         ))}
       </div>
       {pending.length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
           <p className="text-[12.5px] font-extrabold text-gold-dark">
-            {t('بانتظار الاعتماد')}: {pending.length}
+            {t('vocabSalaryPending')}: {pending.length}
           </p>
           {[...pending].reverse().map(([row, index]) => (
             <div
@@ -491,7 +495,7 @@ export function CustodyPanel({
               className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
             >
               <span className="font-bold text-ink">
-                {money(parseFloat(row['المبلغ']) || 0, t(currency))} · {row['الغرض']}
+                {money(parseFloat(row['المبلغ']) || 0, t.stored(currency))} · {row['الغرض']}
               </span>
               <span className="text-muted">
                 {row['التاريخ']} {row['بواسطة'] ? `· ${row['بواسطة']}` : ''}
@@ -504,7 +508,7 @@ export function CustodyPanel({
                     className="flex h-8 items-center gap-1 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white"
                   >
                     <Check className="size-3.5" />
-                    {t('اعتماد')}
+                    {t('persApprove')}
                   </button>
                   <button
                     type="button"
@@ -512,7 +516,7 @@ export function CustodyPanel({
                     className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger"
                   >
                     <X className="size-3.5" />
-                    {t('رفض')}
+                    {t('delInReject')}
                   </button>
                 </span>
               )}
@@ -542,9 +546,7 @@ export function CustodyPanel({
       {form === 'settle' && (
         <SettleDialog
           title="تسوية العهدة"
-          intro={t(
-            'ستُغلق العهدة ولا يُصرف منها بعد ذلك. اكتب ما تم في التسوية (مثل: استلمت المتبقي نقدًا)، ثم اختر إبقاءها أو أرشفتها.',
-          )}
+          intro={t('vocabCustodyClosedNothingMore')}
           noteLabel="ملاحظة التسوية — ماذا تم؟ *"
           options={[
             { mode: 'keep', label: 'تسوية وإبقاؤها' },

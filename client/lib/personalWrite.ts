@@ -9,6 +9,7 @@ import {
   type EntryForm,
   type FormField,
 } from './personalForms.gen'
+import type { Translate } from '@/lib/i18n'
 
 /*
   الإضافة والتعديل في «أنا» (personal_entries) بنفس طريقة التطبيق حرفيًا:
@@ -1006,13 +1007,13 @@ export function roleFor(details: Record<string, unknown>, me: string): 'soleOwne
 }
 
 /** الدين: اسم الطرف الآخر مع «يدين لي» أو «أدين له» من جهتي (_debtPartyLine). */
-export function debtPartyLine(details: Record<string, unknown>, me: string, t: (s: string) => string) {
+export function debtPartyLine(details: Record<string, unknown>, me: string, t: Translate) {
   const d = (k: string) => String(details[k] ?? '').trim()
   const holder = roleFor(details, me) === 'holder'
   const ownerSide = d('نوع الدين').startsWith('لي')
   // أنا الطرف الآخر: «اسم الجهة» هو اسمي كما كتبه صاحب الدين.
   const name = holder ? d('عهدة_مالك_الاسم') : d('اسم الجهة') || d('عهدة_المسند_إليه_الاسم')
-  const side = t((holder ? !ownerSide : ownerSide) ? 'يدين لي' : 'أدين له')
+  const side = holder ? !ownerSide : ownerSide ? t('vocabOwesMe') : t('vocabOweHim')
   return name ? `${name} · ${side}` : side
 }
 

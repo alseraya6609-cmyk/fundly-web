@@ -40,7 +40,7 @@ export function DelegationCard({
       await qc.invalidateQueries({ queryKey: ['assets'] })
       await qc.invalidateQueries({ queryKey: ['delegations'] })
       setAsking(false)
-      onWithdrawn(`${t('تم إلغاء التفويض وإشعار')} ${owner}`)
+      onWithdrawn(`${t('vocabDelegationCancelledNotified')} ${owner}`)
     } catch {
       setError('تعذّر إلغاء التفويض. حاول مرة أخرى.')
     } finally {
@@ -55,21 +55,21 @@ export function DelegationCard({
     >
       <p className="flex items-center gap-1.5 text-[14px] font-black" style={{ color: DELEGATED_COLOR }}>
         <ShieldCheck className="size-4" />
-        {t('صلاحيات التفويض')}
+        {t('astDelegationPermissions')}
       </p>
       <p dir="auto" className="mt-1.5 text-[13px] font-extrabold text-title">
-        {t(DELEGATED_LABEL)} — {t('من')}: {owner}
+        {t.stored(DELEGATED_LABEL)} — {t('reqFrom')}: {owner}
       </p>
       {!delegation.wholeAsset && delegation.unitRefs.length > 0 && (
         <p dir="auto" className="mt-1 text-[12px] text-sub">
-          {t('الوحدات')}: {delegation.unitRefs.join('، ')}
+          {t('astUnits')}: {delegation.unitRefs.join('، ')}
         </p>
       )}
       {perms.length > 0 && (
         <ol className="mt-1.5 flex flex-col gap-0.5 text-[12px] text-sub">
           {perms.map((p, i) => (
             <li key={p}>
-              {i + 1}. {t(p)}
+              {i + 1}. {t.stored(p)}
             </li>
           ))}
         </ol>
@@ -84,13 +84,13 @@ export function DelegationCard({
           className="mt-3 flex h-10 items-center gap-1.5 rounded-inner border border-danger px-3 text-[12.5px] font-extrabold text-danger hover:bg-danger-soft"
         >
           <UserX className="size-4" />
-          {t('إلغاء التفويض')}
+          {t('delRevoke')}
         </button>
       )}
       <Confirm
         open={asking}
         title="إلغاء التفويض"
-        message={`${t('ستتوقف عن إدارة')} «${asset.title}» ${t('فورًا، ويصل لصاحبه إشعار بإلغائك للتفويض. تستطيع العودة إليه من «المزيد ← التفويضات ← أشخاص فوّضوني» ما دام صاحبه لم يُنهِه. هل تريد المتابعة؟')}`}
+        message={`${t('vocabStopManaging')} «${asset.title}» ${t('vocabImmediatelyOwnerNotifiedReturn')}`}
         confirmLabel="إلغاء التفويض"
         danger
         busy={busy}

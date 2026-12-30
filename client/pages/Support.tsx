@@ -57,23 +57,21 @@ function SentNotice({ subject, number, onClose }: { subject: string; number: str
       >
         <p className="flex items-center gap-2 text-[17px] font-extrabold text-title">
           <MailCheck className="size-5 text-brand" />
-          {t('تم إرسال البلاغ')}
+          {t('supportSentTitle')}
         </p>
         <p className="mt-3 text-[13px] font-bold leading-relaxed text-title">
-          {t('وصل بلاغك')} «<bdi>{subject}</bdi>» {t('إلى فريق الدعم الفني في فوندلي.')}
+          {t('supportSentPrefix')} «<bdi>{subject}</bdi>» {t('supportSentSuffix')}
         </p>
         {number && (
           <p className="mt-2 text-[12.5px] text-muted">
-            {t('رقم البلاغ')}:{' '}
+            {t('vocabTicketNumber')}:{' '}
             <b dir="ltr" data-testid="support-ticket-number" className="text-[14px] font-extrabold text-brand">
               {number}
             </b>
           </p>
         )}
-        <p className="mt-2 text-[12.5px] leading-relaxed text-body">
-          {t('سيصلك الرد في «التنبيهات» (طلبات الدعم) مع إشعار، وتجد البلاغ وحالته في «بلاغاتي» أسفل هذه الصفحة.')}
-        </p>
-        <p className="mt-3 text-[12px] text-muted">{t('وللتواصل المباشر مع الدعم الفني بالبريد:')}</p>
+        <p className="mt-2 text-[12.5px] leading-relaxed text-body">{t('webReplyReachNotificationsSupport')}</p>
+        <p className="mt-3 text-[12px] text-muted">{t('supportEmailHint')}</p>
         <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="block text-[13px] font-extrabold text-brand underline">
           {SUPPORT_EMAIL}
         </a>
@@ -82,7 +80,7 @@ function SentNotice({ subject, number, onClose }: { subject: string; number: str
           onClick={onClose}
           className="mt-5 h-11 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
         >
-          {t('حسنًا')}
+          {t('commonOk')}
         </button>
       </div>
     </div>
@@ -137,22 +135,20 @@ export default function Support() {
     <div>
       <PageHeader icon={LifeBuoy} color="#0A5A50" title="إرسال بلاغ أو اقتراح" />
       <div className="card p-4">
-        <p className="text-[12.5px] font-bold leading-relaxed text-body">
-          {t('اكتب المشكلة أو الاقتراح، ويصلك رد فريق الدعم في «التنبيهات» (طلبات الدعم) وإشعارًا على الجوال.')}
-        </p>
+        <p className="text-[12.5px] font-bold leading-relaxed text-body">{t('webDescribeIssueSuggestionSupport')}</p>
         <label className="mt-3 block">
-          <span className="mb-1 block text-[12px] font-bold text-sub">{t('نوع البلاغ')}</span>
+          <span className="mb-1 block text-[12px] font-bold text-sub">{t('supportCategory')}</span>
           <select value={category} onChange={(e) => setCategory(e.target.value)} className={cn(field, 'h-11')}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
-                {t(c)}
+                {t.stored(c)}
               </option>
             ))}
           </select>
         </label>
         <label className="mt-3 block">
           <span className="mb-1 block text-[12px] font-bold text-sub">
-            {t('العنوان')} <span className="text-danger">*</span>
+            {t('delInFieldTitle')} <span className="text-danger">*</span>
           </span>
           <input
             dir="auto"
@@ -164,7 +160,7 @@ export default function Support() {
         </label>
         <label className="mt-3 block">
           <span className="mb-1 block text-[12px] font-bold text-sub">
-            {t('التفاصيل')} <span className="text-danger">*</span>
+            {t('calDetails')} <span className="text-danger">*</span>
           </span>
           <textarea
             dir="auto"
@@ -177,7 +173,9 @@ export default function Support() {
           <span className="mt-0.5 block text-end text-[10.5px] text-muted">{body.length}/4000</span>
         </label>
         {error && (
-          <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <button
           type="button"
@@ -186,11 +184,11 @@ export default function Support() {
           className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
         >
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-          {t(busy ? 'جارٍ الإرسال...' : 'إرسال البلاغ')}
+          {busy ? t('supportSending') : t('supportSend')}
         </button>
       </div>
 
-      <SectionTitle count={tickets.data?.length}>{t('بلاغاتي')}</SectionTitle>
+      <SectionTitle count={tickets.data?.length}>{t('supportMyTickets')}</SectionTitle>
       {tickets.isError ? (
         <ErrorBox error={tickets.error} />
       ) : tickets.isLoading ? (
@@ -220,11 +218,11 @@ export default function Support() {
                           : 'bg-brand-soft text-brand',
                     )}
                   >
-                    {t(statusLabel(k.status))}
+                    {t.stored(statusLabel(k.status))}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-muted">
-                  {t(k.category)} ·{' '}
+                  {t.stored(k.category)} ·{' '}
                   {Number.isNaN(d.getTime()) ? '' : `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`}
                 </p>
                 <p dir="auto" className="mt-2 whitespace-pre-wrap text-[12.5px] leading-relaxed text-body">
@@ -232,7 +230,7 @@ export default function Support() {
                 </p>
                 {k.admin_reply.trim() && (
                   <div className="mt-3 rounded-inner bg-brand-soft px-3 py-2">
-                    <p className="text-[11.5px] font-extrabold text-brand">{t('رد فريق الدعم')}</p>
+                    <p className="text-[11.5px] font-extrabold text-brand">{t('supportReply')}</p>
                     <p dir="auto" className="mt-1 whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink">
                       {k.admin_reply}
                     </p>
@@ -244,7 +242,7 @@ export default function Support() {
         </div>
       )}
       <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-        {t('وللتواصل المباشر مع الدعم الفني بالبريد:')}{' '}
+        {t('supportEmailHint')}{' '}
         <a href={`mailto:${SUPPORT_EMAIL}`} dir="ltr" className="font-extrabold text-brand underline">
           {SUPPORT_EMAIL}
         </a>

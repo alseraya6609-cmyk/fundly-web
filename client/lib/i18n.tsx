@@ -1,11 +1,27 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { extra } from '@/i18n/extra'
+import type { MessageKey } from '@/i18n/keys.gen'
+import arMessages from '@/i18n/messages/ar.json'
+import storedKeys from '@/i18n/stored-keys.json'
 
 /*
-  الترجمة كما في التطبيق: النص العربي هو المفتاح، ويُترجم وقت العرض فقط.
-  القواميس مولَّدة من قواميس التطبيق نفسها (scripts/gen-i18n.mjs)، وما ليس
-  فيها من نصوص الموقع الخاصة في i18n/extra.ts.
+  الترجمة بمفاتيح دلالية كما في التطبيق: t('commonSave'). النصوص في
+  i18n/messages/{lang}.json، مولَّدة بـ scripts/gen-i18n.mjs من ملفات ARB في
+  التطبيق ومن مفاتيح الموقع الخاصة في i18n/site/.
+
+  القيم العربية المخزّنة في قاعدة البيانات (حالة، نوع، اسم حقل) لا تتغير:
+  تُعرض بـ t.stored(value) من جدول i18n/stored-keys.json، وما ليس فيه (نص
+  كتبه المستخدم) يُعرض كما هو.
 */
+
+export type { MessageKey }
+export type Params = Record<string, string | number>
+export type Translate = ((key: MessageKey, params?: Params) => string) & {
+  /** اسم قيمة عربية مخزّنة بلغة الواجهة. */
+  stored: (value: string) => string
+}
+
+const ar = arMessages as Record<string, string>
+const stored = storedKeys as Record<string, string>
 
 export type Lang = 'ar' | 'en' | 'fr' | 'ur' | 'zh'
 
@@ -21,25 +37,42 @@ const RTL: Lang[] = ['ar', 'ur']
 const STORAGE_KEY = 'fundly-web-lang'
 
 const loaders: Record<Exclude<Lang, 'ar'>, () => Promise<{ default: Record<string, string> }>> = {
-  en: () => import('@/i18n/en.json'),
-  fr: () => import('@/i18n/fr.json'),
-  ur: () => import('@/i18n/ur.json'),
-  zh: () => import('@/i18n/zh.json'),
+  en: () => import('@/i18n/messages/en.json'),
+  fr: () => import('@/i18n/messages/fr.json'),
+  ur: () => import('@/i18n/messages/ur.json'),
+  zh: () => import('@/i18n/messages/zh.json'),
 }
 
 type Ctx = {
   lang: Lang
   dir: 'rtl' | 'ltr'
   setLang: (lang: Lang) => void
-  t: (text: string) => string
+  t: Translate
 }
 
 const I18nContext = createContext<Ctx>({
   lang: 'ar',
   dir: 'rtl',
   setLang: () => {},
-  t: (text) => text,
+  t: makeTranslate('ar', ar),
 })
+
+/** يستبدل {name} في النص بقيمته. */
+function fill(text: string, params?: Params) {
+  if (!params) return text
+  return text.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (all, name) => (name in params ? String(params[name]) : all))
+}
+
+/** الترجمة بلغة [lang] من [dict]؛ ما لم يُحمَّل بعد يُعرض بالعربية. */
+function makeTranslate(lang: Lang, dict: Record<string, string>): Translate {
+  const t = ((key: MessageKey, params?: Params) => fill(dict[key] ?? ar[key] ?? key, params)) as Translate
+  t.stored = (value: string) => {
+    if (!value || typeof value !== 'string') return value
+    const key = stored[value]
+    return key ? t(key as MessageKey) : renamed(value, lang)
+  }
+  return t
+}
 
 /*
   أسماء الأقسام الجديدة كما في التطبيق (AppTr._renamed) — العرض وحده؛ القيم
@@ -128,7 +161,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true
     if (lang === 'ar') {
-      setDict({})
+      setDict(ar)
     } else {
       loaders[lang]()
         .then((mod) => alive && setDict(mod.default))
@@ -151,14 +184,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const t = useCallback(
-    (text: string) => {
-      if (!text) return text
-      if (lang === 'ar') return renamed(text, lang)
-      return renamed(dict[text] ?? extra[lang]?.[text] ?? text, lang)
-    },
-    [lang, dict],
-  )
+  const t = useMemo(() => makeTranslate(lang, lang === 'ar' ? ar : dict), [lang, dict])
 
   const value = useMemo<Ctx>(() => ({ lang, dir: RTL.includes(lang) ? 'rtl' : 'ltr', setLang, t }), [lang, setLang, t])
 

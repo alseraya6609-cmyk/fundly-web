@@ -106,7 +106,7 @@ export function FndPickSheet({
   }
   return (
     <Sheet open={open} onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
+      <p className="text-[17px] font-extrabold text-title">{t.stored(title)}</p>
       <div className="mt-3">
         <FndOrNicknameField
           key={gen}
@@ -123,7 +123,9 @@ export function FndPickSheet({
         />
       </div>
       {error && (
-        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <div className="mt-4 flex gap-2">
         <button
@@ -131,7 +133,7 @@ export function FndPickSheet({
           onClick={onClose}
           className="h-11 flex-1 rounded-field border border-line text-[13px] font-extrabold text-sub"
         >
-          {t('إلغاء')}
+          {t('commonCancel')}
         </button>
         <button
           type="button"
@@ -140,7 +142,7 @@ export function FndPickSheet({
           onClick={confirm}
           className="h-11 flex-1 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
         >
-          {t(confirmLabel)}
+          {t.stored(confirmLabel)}
         </button>
       </div>
     </Sheet>
@@ -161,8 +163,8 @@ export function NicknameButton({
     <>
       <button
         type="button"
-        title={t('البحث بالاسم المختصر')}
-        aria-label={t('البحث بالاسم المختصر')}
+        title={t('fndSearchByNick')}
+        aria-label={t('fndSearchByNick')}
         data-testid="nickname-button"
         onClick={() => setOpen(true)}
         className={cn(
@@ -232,7 +234,7 @@ export function FndOrNicknameField({
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t(fndLabel)}
+            {t.stored(fndLabel)}
             {required && <span className="text-danger"> *</span>}
           </span>
           <input
@@ -250,7 +252,7 @@ export function FndOrNicknameField({
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t(nickLabel)}
+            {t.stored(nickLabel)}
             {required && <span className="text-danger"> *</span>}
           </span>
           <input
@@ -267,11 +269,9 @@ export function FndOrNicknameField({
           />
         </label>
       </div>
-      {r.looking && <p className="text-[11.5px] text-muted">{t('جارٍ البحث...')}</p>}
+      {r.looking && <p className="text-[11.5px] text-muted">{t('fndSearching')}</p>}
       {!r.looking && isSelf && (
-        <p className="text-[11.5px] font-bold text-gold-dark">
-          {t(usingNick ? 'هذا اسمك أنت — اكتب اسم الطرف الآخر' : 'هذا رقمك التعريفي — اكتب رقم الشخص الآخر')}
-        </p>
+        <p className="text-[11.5px] font-bold text-gold-dark">{usingNick ? t('fndThisIsYou') : t('fndSelfNote')}</p>
       )}
       {!r.looking && valid && !isSelf && r.found && (
         <p
@@ -284,14 +284,12 @@ export function FndOrNicknameField({
         </p>
       )}
       {!r.looking && (r.nickMissing || badNick) && (
-        <p className="text-[11.5px] font-bold text-gold-dark">{t('لا يوجد مستخدم بهذا الاسم')}</p>
+        <p className="text-[11.5px] font-bold text-gold-dark">{t('fndNoUserWithName')}</p>
       )}
       {!r.looking && usingFnd && valid && !isSelf && r.checked && !r.found && (
-        <p className="text-[11.5px] font-bold text-gold-dark">{t('لم يُعثر على اسم لهذا الرقم — تأكد منه')}</p>
+        <p className="text-[11.5px] font-bold text-gold-dark">{t('fndNoNameForNumber')}</p>
       )}
-      {!usingNick && !usingFnd && (
-        <p className="text-[11px] text-muted">{t('اكتب الرقم التعريفي أو اسم المستخدم — واحدًا منهما — ويظهر صاحبه')}</p>
-      )}
+      {!usingNick && !usingFnd && <p className="text-[11px] text-muted">{t('fndTypeOne')}</p>}
     </div>
   )
 }
@@ -311,11 +309,9 @@ export function PeoplePickSheet({
   const list = people.data ?? []
   return (
     <Sheet open={open} onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('جلب من الأفراد')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('delFormFromPeople')}</p>
       <div className="mt-3 flex max-h-96 flex-col gap-1 overflow-y-auto" data-testid="people-pick-list">
-        {list.length === 0 && (
-          <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>
-        )}
+        {list.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('salaryNoPeople')}</p>}
         {list.map((p) => {
           const id = String(p.details?.['الرقم التعريفي'] ?? '').trim()
           return (
@@ -330,7 +326,7 @@ export function PeoplePickSheet({
             >
               <span className="text-[13px] font-bold text-ink">{p.fullName}</span>
               <span className="text-[11px] text-muted">
-                {t(String(p.categoryName ?? ''))}
+                {t.stored(String(p.categoryName ?? ''))}
                 {id ? ` · ${id}` : ''}
               </span>
             </button>

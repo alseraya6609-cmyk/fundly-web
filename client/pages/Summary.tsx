@@ -118,7 +118,7 @@ export default function Summary() {
         className="mb-3 flex h-10 items-center gap-1.5 rounded-inner border border-brand bg-white px-4 text-[13px] font-extrabold text-brand hover:bg-brand-soft print:hidden"
       >
         <FileDown className="size-4" />
-        {t('تصدير PDF')}
+        {t('vocabExportPdf')}
       </button>
       {loading ? (
         <Loading />
@@ -126,13 +126,13 @@ export default function Summary() {
         <>
           {!moduleHidden(hidden, 'personal') && (
             <>
-              <SectionTitle>{t('الالتزامات الشخصية')}</SectionTitle>
+              <SectionTitle>{t('webMe')}</SectionTitle>
               <div className="grid gap-3 sm:grid-cols-3">
                 {money_cards.map((card) => (
                   <div key={card.title} className="card p-4">
                     <div className="flex items-center gap-2">
                       <IconBadge icon={card.icon} color={card.color} size={38} />
-                      <p className="text-[14px] font-extrabold text-title">{t(card.title)}</p>
+                      <p className="text-[14px] font-extrabold text-title">{t.stored(card.title)}</p>
                     </div>
                     <div className="mt-3 flex flex-col gap-1">
                       {card.rows.length === 0 ? (
@@ -140,7 +140,7 @@ export default function Summary() {
                       ) : (
                         card.rows.map(([c, v]) => (
                           <p key={c} className="text-[18px] font-extrabold" style={{ color: card.color }}>
-                            {money(v, t(c))}
+                            {money(v, t.stored(c))}
                           </p>
                         ))
                       )}
@@ -153,7 +153,7 @@ export default function Summary() {
 
           {!moduleHidden(hidden, 'personal') && (
             <>
-              <SectionTitle>{t('المتابعة والتذكير')}</SectionTitle>
+              <SectionTitle>{t('catOrganization')}</SectionTitle>
               <div data-testid="summary-follow" className="grid grid-cols-2 gap-3">
                 {follow.map(([label, n, Icon]) => (
                   <Link
@@ -162,7 +162,7 @@ export default function Summary() {
                     className="card flex items-center gap-3 p-4 hover:bg-line/70"
                   >
                     <IconBadge icon={Icon} color="#0E7161" size={38} />
-                    <p className="min-w-0 flex-1 text-[14px] font-extrabold text-title">{t(label)}</p>
+                    <p className="min-w-0 flex-1 text-[14px] font-extrabold text-title">{t.stored(label)}</p>
                     <span className="text-[20px] font-extrabold text-brand">{n}</span>
                   </Link>
                 ))}
@@ -170,12 +170,12 @@ export default function Summary() {
             </>
           )}
 
-          <SectionTitle>{t('معلومات الوحدات')}</SectionTitle>
+          <SectionTitle>{t('vocabUnitsInformation')}</SectionTitle>
           <div className="grid gap-2 sm:grid-cols-2">
             {modules.map((m) => (
               <Link key={m.id} to={m.to} className="card flex items-center gap-3 p-4 hover:bg-line/70">
                 <IconBadge icon={m.icon} color={m.color} size={44} />
-                <p className="min-w-0 flex-1 text-[15px] font-extrabold text-title">{t(m.title)}</p>
+                <p className="min-w-0 flex-1 text-[15px] font-extrabold text-title">{t.stored(m.title)}</p>
                 <span className="text-[20px] font-extrabold" style={{ color: m.color }}>
                   {m.n ?? 0}
                 </span>

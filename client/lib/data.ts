@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { useSession } from './session'
 import { CURRENCIES } from './catalog'
+import type { Translate } from '@/lib/i18n'
 
 /*
   المرحلة الأولى: قراءة فقط. لا يكتب الموقع شيئًا في بيانات المستخدم، لأن
@@ -159,7 +160,7 @@ export function custodyRole(details: Record<string, unknown> | undefined, fnd: s
   «بانتظار الموافقة من فلان» لمن أرسله، و«بانتظار قبولك — من فلان» لمن وصله.
   في البطاقة والتفاصيل معًا بدل «نشطة».
 */
-export function assignmentPendingLabel(e: Entry, fnd: string, t: (s: string) => string): string | null {
+export function assignmentPendingLabel(e: Entry, fnd: string, t: Translate): string | null {
   if (e.entry_type !== 'عهدة مالية' && e.entry_type !== 'دين / قرض / سلفة') return null
   if (['مكتملة', 'مكتمل', 'مؤرشف', 'ملغاة', 'ملغى', 'محذوف', 'تمت التسوية', 'مسددة'].includes((e.status ?? '').trim()))
     return null
@@ -167,10 +168,10 @@ export function assignmentPendingLabel(e: Entry, fnd: string, t: (s: string) => 
   if (!d('عهدة_مسندة_إلى') || d('عهدة_حالة_الإسناد') !== 'بانتظار القبول') return null
   if (fnd && d('عهدة_مسندة_إلى') === fnd) {
     const owner = d('عهدة_مالك_الاسم') || d('عهدة_مالك_المعرّف')
-    return owner ? `${t('بانتظار قبولك — من')} ${owner}` : t('بانتظار قبولك')
+    return owner ? `${t('webAwaitingAcceptance4')} ${owner}` : t('webAwaitingAcceptance3')
   }
   const holder = d('عهدة_المسند_إليه_الاسم') || d('عهدة_مسندة_إلى')
-  return holder ? `${t('بانتظار الموافقة من')} ${holder}` : t('بانتظار الموافقة')
+  return holder ? `${t('vocabAwaitingApproval3')} ${holder}` : t('shrAwaitingApproval')
 }
 
 /** عهدة أو دين لا يخصني، أو أُسند إليّ ولم أقبله بعد: لا يظهر ولا يُحسب. */
@@ -691,7 +692,7 @@ function noteMap(note?: string): Record<string, unknown> {
 }
 
 /** نص الطلب كما يبنيه التطبيق (FundlyAccount._inboxText) — مبسّط للعرض. */
-export function inboxText(item: InboxItem, t: (s: string) => string): string {
+export function inboxText(item: InboxItem, t: Translate): string {
   const who = item.sender_name?.trim() || item.sender_fnd
   const title = item.title?.trim() ? ` «${item.title}»` : ''
   const action = item.action || 'invite'
@@ -699,26 +700,26 @@ export function inboxText(item: InboxItem, t: (s: string) => string): string {
   if (['announcement', 'admin_message'].includes(action)) return String(note.body ?? '').trim()
   if (action === 'support') return `«${item.title}»: ${String(note.body ?? '').trim()}`
   if (action === 'archived' || action === 'removed')
-    return `${who} ${t(action === 'removed' ? 'حذف هذا الالتزام من عنده' : 'أرشف هذا الالتزام عنده')}${title}`
+    return `${who} ${action === 'removed' ? t('vocabRemovedCommitmentTheirList') : t('vocabArchivedCommitmentTheirSide')}${title}`
   if (action === 'accepted' || action === 'rejected')
-    return `${who} ${t(action === 'accepted' ? 'قبِل' : 'رفضَ')} ${t(item.entry_type)}${title}`
+    return `${who} ${action === 'accepted' ? t('vocabAccepted2') : t('vocabRejected4')} ${t.stored(item.entry_type)}${title}`
   if (action === 'activity') {
     const kind = String(note.kind ?? '')
     const value = Number(note.amount ?? 0) || 0
     const cur = String(note.currency ?? '').trim()
-    const amount = `${value % 1 === 0 ? value.toFixed(0) : value.toFixed(2)}${cur ? ` ${t(cur)}` : ''}`
+    const amount = `${value % 1 === 0 ? value.toFixed(0) : value.toFixed(2)}${cur ? ` ${t.stored(cur)}` : ''}`
     // سداد دين أرسله المدين / قرار الدائن عليه (fundly_debt_payment_notices).
     if (kind === 'debt_payment') {
       const when = String(note.when ?? '').trim()
-      return `${t('أرسل')} ${who} ${t('إليك مبلغ')} ${amount}${when ? ` · ${when}` : ''} — ${t('بانتظار موافقتك')}${title}`
+      return `${t('vocabSent')} ${who} ${t('vocabAmount3')} ${amount}${when ? ` · ${when}` : ''} — ${t('persAwaitingApproval')}${title}`
     }
     if (kind === 'debt_payment_decision')
-      return `${who} ${t(String(note.status) === 'تمت الموافقة' ? 'وافق على سدادك' : 'رفض سدادك')} ${amount}${title}`
+      return `${who} ${String(note.status) === 'تمت الموافقة' ? t('vocabApprovedPayment') : t('vocabRejectedPayment')} ${amount}${title}`
     const name = String(note.name ?? '').trim()
-    return `${who} ${t('أضاف مصروفًا')}${name ? ` «${name}»` : ''}`
+    return `${who} ${t('vocabAddedExpense')}${name ? ` «${name}»` : ''}`
   }
-  if (item.source === 'delegations') return `${t('فوّضك')} ${who}`
-  if (item.source === 'shared_entries') return `${t('دعاك')} ${who} ${t('للمشاركة في')}${title}`
-  if (item.entry_type?.includes('عهدة')) return `${t('أسند إليك')} ${who} ${t('عهدة مالية')}${title}`
-  return `${t('أرسل إليك')} ${who} ${t(item.entry_type)}${title}`
+  if (item.source === 'delegations') return `${t('vocabDelegated')} ${who}`
+  if (item.source === 'shared_entries') return `${t('vocabInvitation')} ${who} ${t('vocabJoin')}${title}`
+  if (item.entry_type?.includes('عهدة')) return `${t('vocabAssigned')} ${who} ${t('catCustody')}${title}`
+  return `${t('vocabSent2')} ${who} ${t.stored(item.entry_type)}${title}`
 }

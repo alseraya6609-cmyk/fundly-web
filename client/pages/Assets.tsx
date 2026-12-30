@@ -112,7 +112,7 @@ export default function Assets() {
     const d = delegatedOf(params.get('open'))
     setNotice(
       d && message
-        ? `${t(message)} — ${t('تم الحفظ وإشعار')} ${d.ownerName.trim() || d.ownerFnd} ${t('بما قمت به')}`
+        ? `${t.stored(message)} — ${t('vocabSavedNotified')} ${d.ownerName.trim() || d.ownerFnd} ${t('vocabWhatDid')}`
         : message,
     )
     window.setTimeout(() => setNotice(''), 4000)
@@ -206,7 +206,7 @@ export default function Assets() {
               icon={group?.icon ?? Building2}
               color={group?.color ?? MODULE_COLORS.assets}
               title={a.title}
-              type={[t(a.sub_type), a.location_or_type].filter(Boolean).join(' · ')}
+              type={[t.stored(a.sub_type), a.location_or_type].filter(Boolean).join(' · ')}
               badge={
                 isCancelledAsset(a) && pendingFollowUps(a.id, entries.data ?? []) > 0
                   ? 'ملغي - تحتاج متابعة'
@@ -218,11 +218,11 @@ export default function Assets() {
               meta={
                 [
                   delegatedOf(a.id)
-                    ? t(DELEGATED_LABEL)
+                    ? t.stored(DELEGATED_LABEL)
                     : outgoingBadge(outgoing.get(a.id))
-                      ? t(outgoingBadge(outgoing.get(a.id))!)
+                      ? t.stored(outgoingBadge(outgoing.get(a.id))!)
                       : '',
-                  a.end_date ? `${t('تاريخ الانتهاء')}: ${date(a.end_date)}` : '',
+                  a.end_date ? `${t('calExpiryDate')}: ${date(a.end_date)}` : '',
                 ]
                   .filter(Boolean)
                   .join(' · ') || undefined
@@ -313,13 +313,15 @@ export default function Assets() {
             className="text-[12px] font-bold"
             style={{ color: ASSET_GROUPS.find((g) => g.key === assetGroup(open.category))?.color }}
           >
-            {t(isBranch(open) ? 'فرع' : (ASSET_GROUPS.find((g) => g.key === assetGroup(open.category))?.label ?? ''))}
+            {isBranch(open)
+              ? t('astBranch2')
+              : t.stored(ASSET_GROUPS.find((g) => g.key === assetGroup(open.category))?.label ?? '')}
           </p>
           {renderSheetTitle()}
           <div className="mt-4">
-            <InfoRow label="النوع" value={t(open.sub_type)} />
+            <InfoRow label="النوع" value={t.stored(open.sub_type)} />
             <InfoRow label="الموقع" value={open.location_or_type} />
-            <InfoRow label="الحالة" value={t(open.status)} />
+            <InfoRow label="الحالة" value={t.stored(open.status)} />
             <InfoRow label="المالك" value={open.owner} />
             <InfoRow label="المستأجر" value={open.tenant} />
             <InfoRow label="قيمة الإيجار" value={open.rent_value} />
@@ -357,7 +359,7 @@ export default function Assets() {
               className="mt-3 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub"
               data-testid="delegated-sections"
             >
-              {t('مفوَّض على أقسام:')} {openDelegation!.sections!.map((x) => t(x)).join('، ')}
+              {t('vocabDelegatedSections')} {openDelegation!.sections!.map((x) => t.stored(x)).join('، ')}
             </p>
           )}
           {allowsSection(openDelegation, 'الوحدات') && (
@@ -425,11 +427,7 @@ export default function Assets() {
           )}
           <AssetRecords asset={open} delegation={openDelegation} onChanged={(m) => (setParams({}), flash(m))} />
           <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-            {t(
-              openDelegation
-                ? 'ما تحفظه هنا يُحفظ باسم المالك ويصله إشعاره.'
-                : 'التعديل هنا يحفظ في حسابك ويظهر في التطبيق.',
-            )}
+            {openDelegation ? t('webWhatSaveSavedUnder') : t('webChangesSavedAccountAppear')}
           </p>
         </div>
       )}
@@ -445,10 +443,11 @@ export default function Assets() {
         <UserRoundCheck className="mt-0.5 size-5 shrink-0 text-gold-dark" />
         <span className="min-w-0 flex-1">
           <span dir="auto" className="block text-[13px] font-extrabold leading-relaxed text-title">
-            {t('فوّضك')} {incomingOwnerName(d) || t('صاحب التفويض')} {t('بإدارة')} {incomingTargetsText(d, t)}
+            {t('vocabDelegated')} {incomingOwnerName(d) || t('vocabDelegationOwner')} {t('vocabManage')}{' '}
+            {incomingTargetsText(d, t)}
           </span>
           <span className="mt-0.5 block text-[11.5px] font-bold leading-relaxed text-gold-dark">
-            {t('بانتظار قبولك — اضغط لعرض التفويض وقبوله، ثم يظهر هنا بوسم «مفوَّض أنا بإدارته»')}
+            {t('webAwaitingAcceptanceTapView')}
           </span>
         </span>
       </Link>
@@ -487,16 +486,16 @@ export default function Assets() {
         className="mb-3 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-line bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft"
       >
         <FileSearch className="size-4" />
-        {t('البحث في العقود')}
+        {t('astSearchContracts')}
       </Link>
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(notice)}
+          {t.stored(notice)}
         </p>
       )}
 
-      <SectionTitle>{t('الفئات')}</SectionTitle>
+      <SectionTitle>{t('pplCategories')}</SectionTitle>
       {renderFilters()}
       {/* البحث تحت الفئات (كالتطبيق). */}
       <div className="mt-3">
@@ -506,7 +505,7 @@ export default function Assets() {
       {/* تفويض وصلني على عقار/نشاط/مركبة ولم أقبله بعد — يظهر ولو لم يكن عندي أصول. */}
       {renderIncomingDelegations()}
 
-      <SectionTitle count={list.length}>{t('العناصر')}</SectionTitle>
+      <SectionTitle count={list.length}>{t('scopeItems')}</SectionTitle>
       {renderList()}
 
       {renderDetailsSheet()}
@@ -648,21 +647,21 @@ function AssetMenu({
       className={`flex h-12 items-center gap-2 rounded-inner border border-line bg-white px-3 text-[13.5px] font-bold hover:border-brand ${danger ? 'text-danger' : 'text-ink'}`}
     >
       <Icon className="size-4" />
-      {t(label)}
+      {t.stored(label)}
     </button>
   )
   return (
     <>
       <button
         type="button"
-        aria-label={t('خيارات')}
+        aria-label={t('repOptions')}
         onClick={() => setMenu(true)}
         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-sub hover:text-brand"
       >
         <MoreVertical className="size-5" />
       </button>
       <Sheet open={menu} onClose={() => setMenu(false)}>
-        <p className="text-[18px] font-extrabold text-title">{t('خيارات')}</p>
+        <p className="text-[18px] font-extrabold text-title">{t('repOptions')}</p>
         <p className="mt-0.5 text-[12px] text-muted" dir="auto">
           {asset.title}
         </p>
@@ -684,7 +683,7 @@ function AssetMenu({
         </div>
       </Sheet>
       <Sheet open={!!blocked} onClose={() => setBlocked('')}>
-        <p className="text-[18px] font-extrabold text-title">{t('إلغاء')}</p>
+        <p className="text-[18px] font-extrabold text-title">{t('commonCancel')}</p>
         <p className="mt-3 whitespace-pre-line text-[13px] font-bold text-sub" dir="auto">
           {blocked}
         </p>
@@ -693,17 +692,13 @@ function AssetMenu({
           onClick={() => setBlocked('')}
           className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white"
         >
-          {t('حسنًا')}
+          {t('commonOk')}
         </button>
       </Sheet>
       <Confirm
         open={!!action}
         title={action === 'cancel' ? 'إلغاء' : 'أرشفة'}
-        message={
-          action === 'cancel'
-            ? `«${asset.title}» — ${t('إذا ألغيته فلن تستطيع استعادته: يصبح «ملغي» وتنتقل كل أموره (العقود والدفعات والمستندات) إلى «السجل التاريخي». هل تريد الإلغاء؟')}`
-            : t('سيُنقل العنصر إلى الأرشيف ويمكن إخراجه لاحقًا. هل تريد الأرشفة؟')
-        }
+        message={action === 'cancel' ? `«${asset.title}» — ${t('webIfCancelCannotRestore')}` : t('menuArchiveConfirm')}
         confirmLabel={action === 'cancel' ? 'إلغاء العنصر' : 'تأكيد'}
         danger={action === 'cancel'}
         busy={busy}
@@ -828,7 +823,7 @@ function AssetRecords({
       <div className="mb-2 flex items-center justify-between">
         <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
           <span className="h-4 w-1 rounded-full bg-gold" />
-          {t('السجلات')}
+          {t('webRecords')}
         </p>
         {writable && canAdd(delegation) && groups.length > 0 && (
           <button
@@ -837,7 +832,7 @@ function AssetRecords({
             className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
           >
             <Plus className="size-4" />
-            {t('إضافة')}
+            {t('commonAdd')}
           </button>
         )}
       </div>
@@ -876,7 +871,7 @@ function AssetRecords({
                   }
                 />
                 {mine.some((e) => e.kind === 'maintenance') && (
-                  <p className="mt-1 text-[12.5px] font-extrabold text-gold-dark">{t('صيانة العقار')}</p>
+                  <p className="mt-1 text-[12.5px] font-extrabold text-gold-dark">{t('astPropertyMaintenance')}</p>
                 )}
               </>
             )}
@@ -903,7 +898,7 @@ function AssetRecords({
         </>
       )}
       <Sheet open={menu} onClose={() => setMenu(false)}>
-        <p className="text-[18px] font-extrabold text-title">{t('إضافة')}</p>
+        <p className="text-[18px] font-extrabold text-title">{t('commonAdd')}</p>
         <p className="mt-0.5 text-[12px] text-muted" dir="auto">
           {asset.title}
         </p>
@@ -919,7 +914,7 @@ function AssetRecords({
               className="flex h-12 items-center justify-center gap-1.5 rounded-inner border border-line bg-white text-[13px] font-bold text-ink hover:border-brand hover:text-brand"
             >
               <Plus className="size-4" />
-              {t(g.addTitle ?? g.title)}
+              {t.stored(g.addTitle ?? g.title)}
             </button>
           ))}
         </div>
@@ -940,7 +935,7 @@ function AssetRecords({
       <Confirm
         open={!!removing}
         title="حذف"
-        message={`«${String(removing?.data?.[groupOf(removing!)?.fields[0].label ?? ''] ?? '')}» — ${t('هل تريد الحذف؟')}`}
+        message={`«${String(removing?.data?.[groupOf(removing!)?.fields[0].label ?? ''] ?? '')}» — ${t('vocabDelete2')}`}
         confirmLabel="حذف"
         danger
         busy={busy}
@@ -978,9 +973,9 @@ function AssetRecord({ entry, onEdit, onDelete }: { entry: AssetEntry; onEdit?: 
     <div className="card-inner px-3 py-2">
       {pairs.slice(0, 16).map(([k, v]) => (
         <p key={k} className="text-[12px] leading-relaxed">
-          <span className="text-muted">{t(k)}: </span>
+          <span className="text-muted">{t.stored(k)}: </span>
           <span dir="auto" className="font-semibold text-ink">
-            {SENSITIVE.test(k) ? t('مخفية في الموقع') : String(v)}
+            {SENSITIVE.test(k) ? t('webHiddenWebsite') : String(v)}
           </span>
         </p>
       ))}
@@ -995,7 +990,7 @@ function AssetRecord({ entry, onEdit, onDelete }: { entry: AssetEntry; onEdit?: 
               className="flex h-8 items-center gap-1 rounded-inner bg-brand-soft px-3 text-[12px] font-extrabold text-brand"
             >
               <Pencil className="size-3.5" />
-              {t('تعديل')}
+              {t('commonEdit')}
             </button>
           )}
           {onDelete && (
@@ -1005,7 +1000,7 @@ function AssetRecord({ entry, onEdit, onDelete }: { entry: AssetEntry; onEdit?: 
               className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger"
             >
               <Trash2 className="size-3.5" />
-              {t('حذف')}
+              {t('commonDelete')}
             </button>
           )}
         </div>

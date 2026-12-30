@@ -290,18 +290,20 @@ export function AssetUnits({
             >
               <p dir="auto" className="flex items-center gap-1.5 text-[13px] font-extrabold text-title">
                 <Icon className="size-3.5 shrink-0 text-brand" />
-                <span className="truncate">{u.name || u.unitNumber || t('وحدة')}</span>
+                <span className="truncate">{u.name || u.unitNumber || t('vocabUnit3')}</span>
               </p>
               <p className="text-[11px] text-muted">
                 {[u.type, u.status]
                   .filter(Boolean)
-                  .map((x) => t(x))
+                  .map((x) => t.stored(x))
                   .join(' · ')}
               </p>
               {/* _unitDelegationLabel: مفوَّض أنا، أو فوّضت هذه الوحدة لغيري. */}
               {(delegation || unitOutgoingBadge(outgoing, u.unitNumber ?? '', u.name ?? '', i)) && (
                 <p className="mt-0.5 text-[10.5px] font-extrabold text-mod-people">
-                  {t(delegation ? DELEGATED_LABEL : unitOutgoingBadge(outgoing, u.unitNumber ?? '', u.name ?? '', i)!)}
+                  {t.stored(
+                    delegation ? DELEGATED_LABEL : unitOutgoingBadge(outgoing, u.unitNumber ?? '', u.name ?? '', i)!,
+                  )}
                 </p>
               )}
             </button>
@@ -316,7 +318,7 @@ export function AssetUnits({
         <div className="mt-4 mb-2 flex items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
             <span className="h-4 w-1 rounded-full bg-gold" />
-            {t('المرافق العامة')}
+            {t('astPublicFacilities')}
           </p>
           {canGrow && (
             <button
@@ -325,7 +327,7 @@ export function AssetUnits({
               className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
             >
               <Plus className="size-4" />
-              {t('إضافة')}
+              {t('commonAdd')}
             </button>
           )}
         </div>
@@ -333,20 +335,20 @@ export function AssetUnits({
           <div className="flex flex-wrap gap-1.5">
             {annexes.map(([k, v]) => (
               <span key={k} className="rounded-full bg-surface px-3 py-1 text-[12px] font-bold text-ink">
-                {t(k)} ({String(v)})
+                {t.stored(k)} ({String(v)})
               </span>
             ))}
           </div>
         ) : (
-          <p className="text-[12px] text-muted">{t('لا توجد بيانات حالياً')}</p>
+          <p className="text-[12px] text-muted">{t('commonNoDataNow')}</p>
         )}
       </>
     )
   const renderUnitPicker = () => (
     <Sheet open={pickingUnit} onClose={() => setPickingUnit(false)}>
-      <p className="text-[17px] font-extrabold text-title">{t('اختر الوحدة')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('astChooseUnit')}</p>
       {vacantUnits.length === 0 ? (
-        <p className="mt-3 text-[13px] font-bold text-muted">{t('لا توجد وحدة شاغرة لإنشاء عقد لها')}</p>
+        <p className="mt-3 text-[13px] font-bold text-muted">{t('astNoVacantUnitCreate')}</p>
       ) : (
         <div className="mt-3 flex flex-col gap-2">
           {vacantUnits.map((u) => (
@@ -365,7 +367,7 @@ export function AssetUnits({
               <span dir="auto" className="flex-1 text-[13px] font-extrabold text-title">
                 {u.name || u.unitNumber}
               </span>
-              <span className="text-[11px] text-muted">{t(u.type)}</span>
+              <span className="text-[11px] text-muted">{t.stored(u.type)}</span>
             </button>
           ))}
         </div>
@@ -377,7 +379,7 @@ export function AssetUnits({
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
           <span className="h-4 w-1 rounded-full bg-gold" />
-          {t('الوحدات')}
+          {t('astUnits')}
           <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{units.length}</span>
         </p>
         {canGrow && (
@@ -387,7 +389,7 @@ export function AssetUnits({
             className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
           >
             <Plus className="size-4" />
-            {t('إضافة وحدة')}
+            {t('astAddUnit')}
           </button>
         )}
       </div>
@@ -414,7 +416,7 @@ export function AssetUnits({
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand bg-white text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
           >
             <DoorOpen className="size-4" />
-            {t('عقد وحدة واحدة')}
+            {t('astSingleUnitContract')}
           </button>
           <button
             type="button"
@@ -423,17 +425,19 @@ export function AssetUnits({
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
           >
             <Building2 className="size-4" />
-            {t('عقد متعدد الوحدات')}
+            {t('astMultiUnitContract')}
           </button>
         </div>
       )}
       {renderUnitPicker()}
       {multiError && (
-        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(multiError)}</p>
+        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(multiError)}
+        </p>
       )}
       {statuses.length > 1 && (
         <p className="mb-2 text-[12px] text-sub">
-          {statuses.map((st) => `${t(st)}: ${units.filter((u) => u.status === st).length}`).join(' · ')}
+          {statuses.map((st) => `${t.stored(st)}: ${units.filter((u) => u.status === st).length}`).join(' · ')}
         </p>
       )}
       {units.length > 1 && (
@@ -449,7 +453,7 @@ export function AssetUnits({
           >
             {['الكل', 'شاغرة', 'مؤجرة', 'مسودة', 'ملغاة', 'متعدد الوحدات'].map((x) => (
               <option key={x} value={x}>
-                {t(x)}
+                {t.stored(x)}
               </option>
             ))}
           </select>
@@ -457,7 +461,7 @@ export function AssetUnits({
       )}
       {units.length > 0 && shownUnits.length === 0 && (
         <p className="rounded-inner bg-surface px-3 py-3 text-center text-[12.5px] font-bold text-muted">
-          {t('لا توجد وحدات مطابقة للبحث أو الفلتر.')}
+          {t('astNoUnitsMatchSearch')}
         </p>
       )}
       {shownGroups.length > 0 && (
@@ -568,23 +572,23 @@ export function UnitSheet({
       className={`flex h-11 flex-1 items-center justify-center gap-1.5 rounded-inner border border-line bg-white px-2 text-[12.5px] font-extrabold hover:border-brand disabled:opacity-60 ${danger ? 'text-danger' : 'text-ink'}`}
     >
       <Icon className="size-4" />
-      {t(label)}
+      {t.stored(label)}
     </button>
   )
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[12px] font-bold text-brand">
-        {t(unit.type)} · <span dir="auto">{asset.title}</span>
+        {t.stored(unit.type)} · <span dir="auto">{asset.title}</span>
       </p>
       <h3 dir="auto" className="mt-1 text-[19px] font-extrabold text-title">
-        {unit.name || t(unit.type)}
+        {unit.name || t.stored(unit.type)}
       </h3>
       <div className="mt-3">
         {/* المسودة حالة الإيجار لا حالة الوحدة: «حالة الإيجار: مسودة». */}
         {contract?.status === 'pending' && !contractClosed(contract) ? (
-          <InfoRow label="حالة الإيجار" value={t('مسودة')} />
+          <InfoRow label="حالة الإيجار" value={t('astDraft')} />
         ) : (
-          <InfoRow label="الحالة" value={t(unit.status)} />
+          <InfoRow label="الحالة" value={t.stored(unit.status)} />
         )}
         {unitInfoRows(unit).map(([k, v]) => (
           <InfoRow key={k} label={k} value={v} />
@@ -607,7 +611,9 @@ export function UnitSheet({
         </div>
       )}
       {error && !archiving && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <UnitLeaseBox
         asset={asset}
@@ -636,7 +642,7 @@ export function UnitSheet({
                   key,
                   (contracts.data ?? []).filter((c) => c.id !== contract.id),
                 ),
-              `${t('أُرشفت')} ${unit.name} — ${t('تجدها في صفحة «الأرشيف»')}`,
+              `${t('vocabArchived2')} ${unit.name} — ${t('webFindArchivePage')}`,
             )
           }}
         />
@@ -644,13 +650,13 @@ export function UnitSheet({
       <Confirm
         open={archiving}
         title="أرشفة"
-        message={`«${unit.name}» — ${t('ستُنقل الوحدة إلى الأرشيف وتجدها في صفحة «الأرشيف». هل تريد الأرشفة؟')}`}
+        message={`«${unit.name}» — ${t('webUnitMoveArchiveAppear')}`}
         busy={busy}
         error={error}
         onConfirm={() =>
           run(
             () => archiveUnit(asset.id, key, contracts.data ?? []),
-            `${t('أُرشفت')} ${unit.name} — ${t('تجدها في صفحة «الأرشيف»')}`,
+            `${t('vocabArchived2')} ${unit.name} — ${t('webFindArchivePage')}`,
           )
         }
         onCancel={() => setArchiving(false)}
@@ -674,7 +680,7 @@ export function UnitsFinanceTable({ contracts, payments }: { contracts: UnitCont
   const { t } = useI18n()
   const byUnit = new Map<string, Record<string, [number, number]>>()
   for (const c of contracts) {
-    const unit = (c.unit_name || c.unit_key || '').trim() || t('وحدة')
+    const unit = (c.unit_name || c.unit_key || '').trim() || t('vocabUnit3')
     for (const p of payments) {
       if (p.contract_id !== c.id) continue
       const kind = (payExtra(p.notes)[PAY.kind] || PAY.rent).trim()
@@ -686,11 +692,7 @@ export function UnitsFinanceTable({ contracts, payments }: { contracts: UnitCont
     }
   }
   if (!byUnit.size)
-    return (
-      <p className="text-[11.5px] font-bold leading-relaxed text-sub">
-        {t('لا توجد دفعات بعد — يظهر الجدول عند إضافة عقد أو دفعة.')}
-      </p>
-    )
+    return <p className="text-[11.5px] font-bold leading-relaxed text-sub">{t('astNoPaymentsTableAppears')}</p>
   const rows: { cells: string[]; strong?: boolean }[] = []
   const deposits: { cells: string[]; strong?: boolean }[] = []
   let all = [0, 0]
@@ -703,12 +705,12 @@ export function UnitsFinanceTable({ contracts, payments }: { contracts: UnitCont
     ] as const) {
       const v = kinds[kind]
       if (!v) continue
-      rows.push({ cells: [unit, t(label), money(v[0]), money(v[1]), money(Math.max(0, v[0] - v[1]))] })
+      rows.push({ cells: [unit, t.stored(label), money(v[0]), money(v[1]), money(Math.max(0, v[0] - v[1]))] })
       u = [u[0] + v[0], u[1] + v[1]]
     }
     if (u[0] > 0 || u[1] > 0)
       rows.push({
-        cells: [unit, t('إجمالي الوحدة'), money(u[0]), money(u[1]), money(Math.max(0, u[0] - u[1]))],
+        cells: [unit, t('vocabUnitTotal'), money(u[0]), money(u[1]), money(Math.max(0, u[0] - u[1]))],
         strong: true,
       })
     all = [all[0] + u[0], all[1] + u[1]]
@@ -719,24 +721,24 @@ export function UnitsFinanceTable({ contracts, payments }: { contracts: UnitCont
     }
   }
   rows.push({
-    cells: [t('الكل'), t('الإجمالي'), money(all[0]), money(all[1]), money(Math.max(0, all[0] - all[1]))],
+    cells: [t('commonAll'), t('commonTotal'), money(all[0]), money(all[1]), money(Math.max(0, all[0] - all[1]))],
     strong: true,
   })
   if (deposits.length)
     deposits.push({
-      cells: [t('الإجمالي'), money(dep[0]), money(dep[1]), money(Math.max(0, dep[0] - dep[1]))],
+      cells: [t('commonTotal'), money(dep[0]), money(dep[1]), money(Math.max(0, dep[0] - dep[1]))],
       strong: true,
     })
   const table = (title: string, heads: string[], body: { cells: string[]; strong?: boolean }[]) => (
     <div className="mb-3">
-      <p className="mb-1.5 text-[12.5px] font-extrabold text-brand">{t(title)}</p>
+      <p className="mb-1.5 text-[12.5px] font-extrabold text-brand">{t.stored(title)}</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[420px] border-collapse text-[11.5px]">
           <thead>
             <tr>
               {heads.map((h) => (
                 <th key={h} className="border border-line bg-brand px-2 py-1.5 text-start font-extrabold text-white">
-                  {t(h)}
+                  {t.stored(h)}
                 </th>
               ))}
             </tr>
@@ -808,11 +810,11 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
     <div data-testid="asset-pay-box" className={box}>
       <p className="mb-2 flex items-center gap-2 text-[13.5px] font-extrabold text-title">
         <ListChecks className="size-4 text-brand" />
-        {t('عرض / سداد الدفعات')}
+        {t('astViewPayPayments')}
         <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{mine.length}</span>
       </p>
       {mine.length === 0 ? (
-        <p className="text-[11.5px] font-bold text-sub">{t('لا توجد دفعات بعد')}</p>
+        <p className="text-[11.5px] font-bold text-sub">{t('persNoPayments')}</p>
       ) : (
         <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
           {mine.map((c) => {
@@ -828,17 +830,17 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
                       {c.tenant_name ? ` — ${c.tenant_name}` : ''}
                     </p>
                     <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
-                      {t(CONTRACT_STATUS[c.status] ?? c.status)}
+                      {t.stored(CONTRACT_STATUS[c.status] ?? c.status)}
                     </span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted">
-                    {date(c.start_date)} — {date(c.end_date)} · {t('الإيجار السنوي')}:{' '}
-                    {money(c.annual_rent, t(currency))} · {t(c.payment_cycle)}
+                    {date(c.start_date)} — {date(c.end_date)} · {t('vocabAnnualRent')}:{' '}
+                    {money(c.annual_rent, t.stored(currency))} · {t.stored(c.payment_cycle)}
                   </p>
                   {pays.length > 0 && (
                     <p className="mt-0.5 text-[11px] text-sub">
-                      {t('المدفوع')}: {money(paid, t(currency))} · {t('المتبقي')}:{' '}
-                      {money(Math.max(0, due - paid), t(currency))}
+                      {t('vocabPaid')}: {money(paid, t.stored(currency))} · {t('astRemaining')}:{' '}
+                      {money(Math.max(0, due - paid), t.stored(currency))}
                     </p>
                   )}
                 </summary>
@@ -849,9 +851,9 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
                       return (
                         <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                           <span className="text-muted">{date(p.due_date)}</span>
-                          <span className="font-bold text-ink">{money(p.amount_due, t(currency))}</span>
+                          <span className="font-bold text-ink">{money(p.amount_due, t.stored(currency))}</span>
                           <span className={left > 0.009 ? 'font-bold text-gold-dark' : 'font-bold text-brand'}>
-                            {left > 0.009 ? `${t('المتبقي')}: ${money(left)}` : t('مسددة')}
+                            {left > 0.009 ? `${t('astRemaining')}: ${money(left)}` : t('vocabPaid10')}
                           </span>
                           {left > 0.009 && asset.status !== ARCHIVED && canPay(delegation) && (
                             <button
@@ -859,7 +861,7 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
                               onClick={() => setPaying(p)}
                               className="h-7 rounded-inner bg-brand px-2.5 text-[11.5px] font-extrabold text-white hover:bg-brand-dark"
                             >
-                              {t('تسجيل السداد')}
+                              {t('vocabRecordPayment2')}
                             </button>
                           )}
                         </div>
@@ -878,20 +880,20 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
     <div className="mt-5">
       <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
         <span className="h-4 w-1 rounded-full bg-gold" />
-        {t('الحركات المالية')}
-        {hasDue && <span data-dot="" title={t('مستحقات')} className="size-2.5 rounded-full bg-danger" />}
+        {t('vocabFinancialTransactions')}
+        {hasDue && <span data-dot="" title={t('vocabDues2')} className="size-2.5 rounded-full bg-danger" />}
       </p>
       {done && (
         <p className="mb-2 flex items-center gap-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(done)}
+          {t.stored(done)}
         </p>
       )}
       {/* ١) «التفاصيل المالية للوحدات» جدولًا. */}
       <div data-testid="asset-finance-table" className={box}>
         <p className="mb-2 flex items-center gap-2 text-[13.5px] font-extrabold text-title">
           <Table2 className="size-4 text-brand" />
-          {t('التفاصيل المالية للوحدات')}
+          {t('astUnitsFinancialDetails')}
         </p>
         <UnitsFinanceTable contracts={mine} payments={payments.data ?? []} />
       </div>
@@ -905,11 +907,11 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
           className="mt-2.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft"
         >
           <Plus className="size-4" />
-          {t('إضافة دفعة')}
+          {t('persAddPayment')}
         </button>
       )}
       <Sheet open={choosing} onClose={() => setChoosing(false)}>
-        <p className="text-[17px] font-extrabold text-title">{t('اختر العقد')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('astChooseContract')}</p>
         <div className="mt-3 flex flex-col gap-2">
           {live.map((c) => (
             <button

@@ -131,16 +131,16 @@ function Select({
   const { t } = useI18n()
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[12px] font-bold text-sub">{t(label)}</span>
+      <span className="text-[12px] font-bold text-sub">{t.stored(label)}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="h-12 rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title outline-none focus:border-gold"
       >
-        {empty !== undefined && <option value="">{t(empty)}</option>}
+        {empty !== undefined && <option value="">{t.stored(empty)}</option>}
         {options.map((o) => (
           <option key={o} value={o}>
-            {t(o)}
+            {t.stored(o)}
           </option>
         ))}
       </select>
@@ -162,7 +162,7 @@ function TextInput({
   const { t } = useI18n()
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[12px] font-bold text-sub">{t(label)}</span>
+      <span className="text-[12px] font-bold text-sub">{t.stored(label)}</span>
       <input
         type={type}
         value={value}
@@ -256,13 +256,11 @@ function NewReport({
     ASSET_MODULES.includes(module) && (
       <div data-testid="report-asset-item" className="flex flex-col gap-1.5">
         <p className="text-[13px] font-extrabold text-title">
-          {t(
-            module === 'العقارات'
-              ? 'تقرير عن عقار أو وحدة محددة (اختياري)'
-              : module === 'الأنشطة التجارية'
-                ? 'تقرير عن نشاط محدد (اختياري)'
-                : 'تقرير عن مركبة محددة (اختياري)',
-          )}
+          {module === 'العقارات'
+            ? t('repPropertyHeading')
+            : module === 'الأنشطة التجارية'
+              ? t('repActivityHeading')
+              : t('repVehicleHeading')}
         </p>
         <Select
           label={
@@ -284,13 +282,11 @@ function NewReport({
       <div className="flex items-center gap-3">
         <IconBadge icon={archive ? Search : FileText} color="#0A5A50" size={44} />
         <div>
-          <p className="text-[17px] font-extrabold text-title">{t(archive ? 'البحث في الأرشيف' : 'إنشاء تقرير')}</p>
+          <p className="text-[17px] font-extrabold text-title">
+            {archive ? t('repSearchArchive') : t('repCreateReport')}
+          </p>
           <p className="text-[11px] text-muted">
-            {t(
-              archive
-                ? 'تُحفظ النتيجة في ملفات الأرشيف ثم تُفتح معاينتها.'
-                : 'يُحفظ في التقارير المنجزة ثم تُفتح معاينته للطباعة والحفظ PDF.',
-            )}
+            {archive ? t('webResultSavedArchiveFiles') : t('webSavedCompletedReportsThen')}
           </p>
         </div>
       </div>
@@ -379,19 +375,19 @@ function NewReport({
         {/* بلا «عنصر محدد» العام: «من هذا الشخص» في الأشخاص، والعقار/الوحدة أو النشاط أو المركبة في الأصول. */}
         {peopleModule && mainCat === 'أشخاص' && (
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('من هذا الشخص (اختياري)')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('repFromPersonField')}</span>
             <input
               list="report-item-options"
               data-testid="report-item"
               value={item}
               onChange={(e) => setItem(e.target.value)}
-              placeholder={t('ابحث')}
+              placeholder={t('repSearch')}
               className="h-12 w-full rounded-field border border-line bg-field px-3 text-[13px] font-bold text-title outline-none focus:border-gold"
             />
             <datalist id="report-item-options">
               {personList.map(([title, type]) => (
                 <option key={title} value={title}>
-                  {t(type)}
+                  {t.stored(type)}
                 </option>
               ))}
             </datalist>
@@ -405,7 +401,7 @@ function NewReport({
         {archive && <TextInput label="كلمة بحث داخل البيانات (اختياري)" value={query} onChange={setQuery} />}
         {archive && <TextInput label="سبب الأرشفة (اختياري)" value={reason} onChange={setReason} />}
         {error && (
-          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t.stored(error)}</p>
         )}
         <button
           type="button"
@@ -420,7 +416,7 @@ function NewReport({
           ) : (
             <FileText className="size-5" />
           )}
-          {t(archive ? 'ابحث' : 'إنشاء تقرير')}
+          {archive ? t('repSearch') : t('repCreateReport')}
         </button>
       </div>
     </Sheet>
@@ -455,17 +451,17 @@ function ReportRow({
             {report.title}
           </p>
           <p className="mt-0.5 text-[11px] font-semibold text-sub">
-            {t(report.type)} • {reportDate(report.createdAt)}
+            {t.stored(report.type)} • {reportDate(report.createdAt)}
           </p>
           {report.subject && (
             <p dir="auto" className="mt-0.5 text-[11px] text-muted">
-              {report.filter ? report.subject : `${t('الأقسام')}: ${report.subject}`}
+              {report.filter ? report.subject : `${t('filterModules')}: ${report.subject}`}
             </p>
           )}
           {archived && (
             <p className="mt-1 text-[11px] font-bold text-gold-dark">
-              {t('تاريخ الأرشفة')}: {report.archivedAt ? reportDate(report.archivedAt) : '—'}
-              {report.archiveReason ? ` · ${t('سبب الأرشفة')}: ${report.archiveReason}` : ''}
+              {t('vocabArchiveDate')}: {report.archivedAt ? reportDate(report.archivedAt) : '—'}
+              {report.archiveReason ? ` · ${t('repArchiveReason')}: ${report.archiveReason}` : ''}
             </p>
           )}
         </div>
@@ -482,11 +478,17 @@ function ReportRow({
           className="flex h-9 items-center gap-1.5 rounded-full bg-brand-soft px-3 text-[12px] font-bold text-brand hover:bg-brand-tint"
         >
           <Eye className="size-4" />
-          {t('فتح')}
+          {t('commonOpen')}
         </button>
         <span className="flex-1" />
         {archived ? (
-          <button type="button" onClick={onRestore} className={action} title={t('استعادة')} aria-label={t('استعادة')}>
+          <button
+            type="button"
+            onClick={onRestore}
+            className={action}
+            title={t('setRestore')}
+            aria-label={t('setRestore')}
+          >
             <RotateCcw className="size-4" />
           </button>
         ) : (
@@ -494,8 +496,8 @@ function ReportRow({
             type="button"
             onClick={onArchive}
             className={action}
-            title={t('أرشفة التقرير')}
-            aria-label={t('أرشفة التقرير')}
+            title={t('repArchiveReport')}
+            aria-label={t('repArchiveReport')}
           >
             <Archive className="size-4" />
           </button>
@@ -504,8 +506,8 @@ function ReportRow({
           type="button"
           onClick={onDelete}
           className="grid size-9 place-items-center rounded-full bg-danger-soft text-danger hover:bg-danger/15"
-          title={t(archived ? 'حذف نهائي' : 'حذف')}
-          aria-label={t(archived ? 'حذف نهائي' : 'حذف')}
+          title={archived ? t('repDeleteForever') : t('commonDelete')}
+          aria-label={archived ? t('repDeleteForever') : t('commonDelete')}
         >
           <Trash2 className="size-4" />
         </button>
@@ -529,18 +531,20 @@ function ArchiveReason({ busy, error, onDone }: { busy: boolean; error: string; 
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
       >
-        <p className="text-[17px] font-extrabold text-title">{t('سبب الأرشفة')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('repArchiveReason')}</p>
         <input
           autoFocus
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !busy && onDone(reason.trim())}
-          placeholder={t('مثال: انتهت الفترة / للحفظ المرجعي')}
-          aria-label={t('سبب الأرشفة')}
+          placeholder={t('repArchiveReasonHint')}
+          aria-label={t('repArchiveReason')}
           className="mt-3 h-11 w-full rounded-field bg-field px-3 text-[13px] text-title outline-none ring-1 ring-line focus:ring-2 focus:ring-gold"
         />
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <div className="mt-5 flex gap-2">
           <button
@@ -550,7 +554,7 @@ function ArchiveReason({ busy, error, onDone }: { busy: boolean; error: string; 
             className="flex h-11 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('حفظ')}
+            {t('commonSave')}
           </button>
           <button
             type="button"
@@ -558,7 +562,7 @@ function ArchiveReason({ busy, error, onDone }: { busy: boolean; error: string; 
             onClick={() => onDone('')}
             className="h-11 flex-1 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line disabled:opacity-60"
           >
-            {t('تخطٍّ')}
+            {t('repSkip')}
           </button>
         </div>
       </div>
@@ -759,7 +763,7 @@ export default function Reports() {
           className="ms-auto flex h-11 items-center gap-2 rounded-inner bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
         >
           {tab === 'recent' ? <Plus className="size-4" /> : <Search className="size-4" />}
-          {t(tab === 'recent' ? 'إنشاء تقرير' : 'البحث في الأرشيف')}
+          {tab === 'recent' ? t('repCreateReport') : t('repSearchArchive')}
         </button>
       </div>
 
@@ -787,7 +791,7 @@ export default function Reports() {
                 : 'border-line bg-white text-sub hover:border-hairline',
             )}
           >
-            {t(f)}
+            {t.stored(f)}
           </button>
         ))}
         {listFilter === 'مخصص' && (
@@ -797,33 +801,33 @@ export default function Reports() {
               value={from}
               onChange={(e) => setFrom(e.target.value)}
               className="h-9 rounded-full border border-line bg-white px-3 text-[12px]"
-              aria-label={t('من تاريخ')}
+              aria-label={t('pplDate')}
             />
             <input
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
               className="h-9 rounded-full border border-line bg-white px-3 text-[12px]"
-              aria-label={t('إلى تاريخ')}
+              aria-label={t('pplDate2')}
             />
           </div>
         )}
       </div>
 
       {notice && (
-        <p className="mt-4 rounded-inner bg-gold-soft px-4 py-3 text-[12px] font-bold text-gold-dark">{t(notice)}</p>
+        <p className="mt-4 rounded-inner bg-gold-soft px-4 py-3 text-[12px] font-bold text-gold-dark">
+          {t.stored(notice)}
+        </p>
       )}
       {error && !creating && !archiving && !deleting && (
-        <p className="mt-4 rounded-inner bg-danger-soft px-4 py-3 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-4 rounded-inner bg-danger-soft px-4 py-3 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
 
-      <SectionTitle count={list.length}>{t(tab === 'recent' ? 'التقارير المنجزة' : 'ملفات الأرشيف')}</SectionTitle>
+      <SectionTitle count={list.length}>{tab === 'recent' ? t('repDone') : t('repArchiveFiles')}</SectionTitle>
       {renderList()}
-      <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-        {t(
-          'التقارير وملفات الأرشيف تُحفظ في حسابك وتظهر في التطبيق، وتُبنى عند فتحها من بياناتك الحالية بمعاييرها المحفوظة.',
-        )}
-      </p>
+      <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">{t('webReportsArchiveFilesSaved')}</p>
 
       {creating && (
         <NewReport
@@ -855,7 +859,7 @@ export default function Reports() {
       <Confirm
         open={!!deleting}
         title="حذف التقرير"
-        message={`${t('سيُحذف')} "${deleting?.title ?? ''}" ${t('نهائيًا. هل تريد المتابعة؟')}`}
+        message={`${t('vocabDeleted3')} "${deleting?.title ?? ''}" ${t('webPermanentlyContinue')}`}
         confirmLabel="حذف"
         danger
         busy={busy}
@@ -921,8 +925,8 @@ function PieCard({ title, slices, money }: { title: string; slices: [string, num
   let offset = 0
   return (
     <div className="flex flex-col items-center rounded-card border border-line bg-white p-3">
-      <p className="text-center text-[12.5px] font-extrabold text-title">{t(title)}</p>
-      <svg viewBox="0 0 104 104" className="mt-2 size-[104px] -rotate-90" role="img" aria-label={t(title)}>
+      <p className="text-center text-[12.5px] font-extrabold text-title">{t.stored(title)}</p>
+      <svg viewBox="0 0 104 104" className="mt-2 size-[104px] -rotate-90" role="img" aria-label={t.stored(title)}>
         <circle cx="52" cy="52" r={r} fill="none" stroke="#E4EAE8" strokeWidth="18" />
         {total > 0 &&
           slices.map(([label, v, color]) => {
@@ -945,12 +949,12 @@ function PieCard({ title, slices, money }: { title: string; slices: [string, num
             return el
           })}
       </svg>
-      {total === 0 && <p className="mt-1 text-[11px] font-bold text-muted">{t('لا بيانات')}</p>}
+      {total === 0 && <p className="mt-1 text-[11px] font-bold text-muted">{t('repNoData')}</p>}
       <div className="mt-2 flex w-full flex-col gap-1">
         {slices.map(([label, v, color]) => (
           <div key={label} className="flex items-center gap-1.5 text-[11px] font-bold text-sub">
             <span className="size-2.5 shrink-0 rounded-full" style={{ background: color }} />
-            <span className="min-w-0 flex-1 truncate">{t(label)}</span>
+            <span className="min-w-0 flex-1 truncate">{t.stored(label)}</span>
             <span className="font-extrabold text-title">{money ? v.toLocaleString('en-US') : v}</span>
           </div>
         ))}

@@ -23,7 +23,7 @@ export function StoreLinks({ className }: { className?: string }) {
         rel="noreferrer"
         className="rounded-full bg-white px-4 py-2 text-[13px] font-bold text-brand ring-1 ring-line hover:ring-brand"
       >
-        {t('App Store')}
+        {t.stored('App Store')}
       </a>
       {android && (
         <a
@@ -32,7 +32,7 @@ export function StoreLinks({ className }: { className?: string }) {
           rel="noreferrer"
           className="rounded-full bg-white px-4 py-2 text-[13px] font-bold text-brand ring-1 ring-line hover:ring-brand"
         >
-          {t('Google Play')}
+          {t.stored('Google Play')}
         </a>
       )}
     </div>
@@ -60,7 +60,7 @@ function GateLayout({
         >
           {icon}
         </div>
-        <h1 className="text-[20px] font-extrabold text-title">{t(title)}</h1>
+        <h1 className="text-[20px] font-extrabold text-title">{t.stored(title)}</h1>
         <div className="mt-3 text-[14px] leading-relaxed text-sub">{children}</div>
       </div>
     </div>
@@ -80,10 +80,10 @@ export function Maintenance() {
   const { config, user } = useSession()
   return (
     <GateLayout icon={<Wrench className="size-8" />} color="#CE8422" title="التطبيق تحت الصيانة">
-      <p>{config?.maintenance_message || t('نعمل على تحسين الخدمة، وسنعود قريبًا.')}</p>
+      <p>{config?.maintenance_message || t('webWeImprovingServiceBack')}</p>
       {!user && (
         <Link to="/login" className="mt-6 inline-block text-[13px] font-bold text-brand underline">
-          {t('تسجيل الدخول')}
+          {t('authSignIn')}
         </Link>
       )}
     </GateLayout>
@@ -96,7 +96,7 @@ export function Suspended() {
   return (
     <GateLayout icon={<Ban className="size-8" />} color="#C4392E" title="حسابك موقوف">
       {account?.reason && <p>{account.reason}</p>}
-      <p className="mt-2">{t('للاستفسار تواصل مع الدعم')}</p>
+      <p className="mt-2">{t('webInquiriesContactSupport')}</p>
       <a href="mailto:support@fundlyglobal.com" className="ltr mt-1 block font-bold text-brand">
         support@fundlyglobal.com
       </a>
@@ -105,7 +105,7 @@ export function Suspended() {
         onClick={signOut}
         className="mt-6 h-12 w-full rounded-field bg-surface font-bold text-body hover:bg-line"
       >
-        {t('تسجيل الخروج')}
+        {t('accSignOut')}
       </button>
     </GateLayout>
   )
@@ -132,13 +132,13 @@ export function PolicyConsent() {
   return (
     <GateLayout icon={<FileCheck2 className="size-8" />} color="#0A5A50" title="تحديث سياسة الخصوصية وشروط الاستخدام">
       {config?.policy_note && <p className="mb-3">{config.policy_note}</p>}
-      <p>{t('للمتابعة اقرأ السياسة والشروط ووافق عليها.')}</p>
+      <p>{t('webContinueReadAcceptPolicy')}</p>
       <div className="mt-4 flex justify-center gap-4 text-[13px] font-bold">
         <a className="text-brand underline" href={`${SITE}/privacy.html${q}`} target="_blank" rel="noreferrer">
-          {t('سياسة الخصوصية')}
+          {t('policyPrivacy')}
         </a>
         <a className="text-brand underline" href={`${SITE}/terms.html${q}`} target="_blank" rel="noreferrer">
-          {t('شروط الاستخدام')}
+          {t('setTerms')}
         </a>
       </div>
       {error && <p className="mt-4 rounded-inner bg-danger-soft px-3 py-2 text-[13px] text-danger">{error}</p>}
@@ -149,10 +149,10 @@ export function PolicyConsent() {
         className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand font-extrabold text-white hover:bg-brand-dark disabled:opacity-70"
       >
         {busy && <Loader2 className="size-4 animate-spin" />}
-        {t('أوافق')}
+        {t('policyAgree')}
       </button>
       <button type="button" onClick={signOut} className="mt-3 h-11 w-full text-[13px] font-bold text-muted">
-        {t('تسجيل الخروج')}
+        {t('accSignOut')}
       </button>
     </GateLayout>
   )

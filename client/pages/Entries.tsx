@@ -22,7 +22,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useI18n } from '@/lib/i18n'
+import { useI18n, type Translate } from '@/lib/i18n'
 import { encodeTarget, personalTarget } from '@/lib/delegations'
 import { moduleHidden, useSession } from '@/lib/session'
 import {
@@ -165,7 +165,7 @@ function EntriesPage({
     if (page === 'shared') {
       const creator = String(e.details?.['معرف المنشئ'] ?? '').trim()
       const waiting = awaitingCount(e.details ?? {}, e.created_at, fnd)
-      if (waiting > 0) return `${t('بانتظار موافقة')} (${waiting})`
+      if (waiting > 0) return `${t('vocabAwaitingApproval4')} (${waiting})`
       return creator && fnd && creator !== fnd ? 'مشترك معك' : undefined
     }
     const pending = assignmentPendingLabel(e, fnd, t)
@@ -226,23 +226,23 @@ function EntriesPage({
   const salaryTableDoc = (rows: Entry[], letterhead: boolean) => {
     const total = rows.reduce((sum, e) => sum + (Number(e.amount) || 0), 0)
     return {
-      title: t('جدول الرواتب'),
+      title: t('persSalariesTable'),
       subtitle: 'SALARIES',
       letterhead,
       sections: [
         {
-          title: t('الرواتب'),
+          title: t('vocabSalaries'),
           pairs: [
-            [t('العدد'), String(rows.length)],
-            [t('الإجمالي'), money(total, t(currency))],
+            [t('astCount'), String(rows.length)],
+            [t('commonTotal'), money(total, t.stored(currency))],
           ] as [string, string][],
-          heads: ['الاسم', 'البيان', 'المبلغ', 'التاريخ', 'الحالة'].map((h) => t(h)),
+          heads: ['الاسم', 'البيان', 'المبلغ', 'التاريخ', 'الحالة'].map((h) => t.stored(h)),
           rows: rows.map((e) => [
             String(e.details?.['الفرد المرتبط'] ?? e.details?.['جهة الصرف'] ?? '—'),
             e.title.split(' — ')[0],
-            money(e.amount, t(currencyOf(e.details, currency))),
+            money(e.amount, t.stored(currencyOf(e.details, currency))),
             e.due_date ? date(e.due_date) : '—',
-            t(e.status),
+            t.stored(e.status),
           ]),
         },
       ],
@@ -321,7 +321,7 @@ function EntriesPage({
           }
         >
           <BadgeCheck className="size-4" />
-          {t('راتب')}
+          {t('salaryKindSalary')}
         </button>
         {side === 'salary' && (
           <button
@@ -331,7 +331,7 @@ function EntriesPage({
             className="flex h-10 items-center gap-1.5 rounded-inner px-3 text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
           >
             <Table2 className="size-4" />
-            {t('جدول الرواتب PDF')}
+            {t('persSalariesTablePdf')}
           </button>
         )}
         {salaryPdf.ui}
@@ -354,13 +354,13 @@ function EntriesPage({
               icon={group?.icon ?? ClipboardList}
               color={color}
               title={e.title}
-              type={t(typeLabel(e))}
+              type={t.stored(typeLabel(e))}
               amount={
                 Number(e.amount) > 0
-                  ? `${t('المبلغ')}: ${money(e.amount, t(currencyOf(e.details, currency)))}`
+                  ? `${t('commonAmount')}: ${money(e.amount, t.stored(currencyOf(e.details, currency)))}`
                   : undefined
               }
-              meta={e.due_date ? `${t('التاريخ')}: ${date(e.due_date)}` : undefined}
+              meta={e.due_date ? `${t('commonDate')}: ${date(e.due_date)}` : undefined}
               badge={badgeOf(e)}
               onClick={() => setParams({ open: e.id })}
             />
@@ -394,7 +394,7 @@ function EntriesPage({
                 : 'flex h-10 items-center justify-center rounded-inner border border-line bg-white text-[12.5px] font-extrabold text-title hover:bg-field'
             }
           >
-            {t(label)}
+            {t.stored(label)}
           </button>
         ))}
       </div>
@@ -403,11 +403,9 @@ function EntriesPage({
     <div className="mb-3 mt-6 flex items-center gap-2">
       <span className="h-5 w-1 rounded-full bg-gold" />
       <h2 className="text-[17px] font-extrabold text-title">
-        {t(
-          filter === 'all'
-            ? 'جميع الالتزامات'
-            : (visibleGroups.find((g) => g.key === filter)?.label ?? 'جميع الالتزامات'),
-        )}
+        {filter === 'all'
+          ? t('shrAllCommitments')
+          : t.stored(visibleGroups.find((g) => g.key === filter)?.label ?? 'جميع الالتزامات')}
       </h2>
       <span className="grid min-w-7 place-items-center rounded-full bg-brand-soft px-2 text-[12px] font-bold text-brand">
         {list.length}
@@ -423,7 +421,7 @@ function EntriesPage({
           className="ms-auto flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
         >
           <Plus className="size-4" />
-          {t('إضافة')}
+          {t('commonAdd')}
         </button>
       )}
     </div>
@@ -435,11 +433,11 @@ function EntriesPage({
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(notice)}
+          {t.stored(notice)}
         </p>
       )}
 
-      <SectionTitle>{t('الفئات')}</SectionTitle>
+      <SectionTitle>{t('pplCategories')}</SectionTitle>
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         <Chip
           active={filter === 'all'}
@@ -491,7 +489,7 @@ function EntriesPage({
               className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand-soft text-[13px] font-extrabold text-brand hover:bg-brand/15"
             >
               <Icon className="size-4" />
-              {t(label)}
+              {t.stored(label)}
             </button>
           ))}
         </div>
@@ -620,7 +618,7 @@ function extraFile(extra: unknown): string {
 type EntryRecordsCtx = {
   logs: (readonly [string, Record<string, unknown>[]])[]
   bucket: 'personal-entry-attachments' | 'shared-entry-attachments'
-  t: (text: string) => string
+  t: Translate
   x: CommitmentExtras
   entry: Entry
   currency: string
@@ -657,9 +655,9 @@ function renderLogs(ctx: EntryRecordsCtx) {
                 />
               ) : (
                 <p key={k} className="text-[12px] leading-relaxed">
-                  <span className="text-muted">{t(k)}: </span>
+                  <span className="text-muted">{t.stored(k)}: </span>
                   <span dir="auto" className="font-semibold text-ink">
-                    {SENSITIVE.test(k) ? t('مخفية في الموقع') : String(v)}
+                    {SENSITIVE.test(k) ? t('webHiddenWebsite') : String(v)}
                   </span>
                 </p>
               ),
@@ -678,10 +676,10 @@ function renderPayments(ctx: EntryRecordsCtx) {
       <DetailBlock title="الدفعات" count={x.payments.length}>
         {x.payments.map((p) => (
           <div key={p.id} className="card-inner flex flex-wrap justify-between gap-2 px-3 py-2 text-[12px]">
-            <span className="font-bold text-ink">{money(p.amount, t(currencyOf(entry.details, currency)))}</span>
+            <span className="font-bold text-ink">{money(p.amount, t.stored(currencyOf(entry.details, currency)))}</span>
             <span className="text-muted">
               {date(p.payment_date)}
-              {p.payment_method ? ` · ${t(p.payment_method)}` : ''}
+              {p.payment_method ? ` · ${t.stored(p.payment_method)}` : ''}
             </span>
             {p.notes && <span className="w-full text-sub">{p.notes}</span>}
           </div>
@@ -701,8 +699,8 @@ function renderAppointments(ctx: EntryRecordsCtx) {
           <div key={a.id} className="card-inner px-3 py-2 text-[12px]">
             <p className="font-bold text-ink">{a.title}</p>
             <p className="text-muted">
-              {t(a.appointment_type)} · {date(a.appointment_date)}
-              {a.appointment_time ? ` · ${a.appointment_time.slice(0, 5)}` : ''} · {t(a.status)}
+              {t.stored(a.appointment_type)} · {date(a.appointment_date)}
+              {a.appointment_time ? ` · ${a.appointment_time.slice(0, 5)}` : ''} · {t.stored(a.status)}
             </p>
           </div>
         ))}
@@ -721,7 +719,7 @@ function renderPeople(ctx: EntryRecordsCtx) {
           <div key={p.id} className="card-inner px-3 py-2 text-[12px]">
             <p className="font-bold text-ink">{p.person_name}</p>
             <p className="text-muted">
-              {p.role_or_relationship ? t(p.role_or_relationship) : ''}
+              {p.role_or_relationship ? t.stored(p.role_or_relationship) : ''}
               {p.phone_number ? <span className="ltr ms-2 inline-block">{p.phone_number}</span> : null}
             </p>
           </div>
@@ -741,9 +739,9 @@ function renderPendingNote(ctx: EntryRecordsCtx) {
         data-testid="debt-paid-before-request"
         className="mt-2 rounded-inner bg-gold-soft px-3 py-2 text-[12px] font-bold leading-relaxed text-gold-dark"
       >
-        {t('سُدِّد')} {money(totalPaid(entry.details ?? {}))} {t('قبل إرسال الطلب، فالطلب على المتبقي')}{' '}
+        {t('vocabPaid7')} {money(totalPaid(entry.details ?? {}))} {t('vocabBeforeRequestSentSo')}{' '}
         {money(Math.max(0, Number(entry.amount || 0) - totalPaid(entry.details ?? {})))}.{' '}
-        {t('لا يُسجَّل سداد ولا زيادة حتى يقبل الطرف الآخر.')}
+        {t('vocabNoPaymentIncreaseRecorded')}
       </p>
     )
   )
@@ -788,7 +786,7 @@ function EntryDetails({
       commitmentDoc(entry, {
         letterhead,
         t,
-        currency: t(ownCurrency),
+        currency: t.stored(ownCurrency),
         status: archivedForMe(entry, me.fnd) ? 'مؤرشف' : entry.status,
       }),
     )
@@ -887,7 +885,7 @@ function EntryDetails({
   const renderSummary = () => (
     <div className="mt-4">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-[14px] font-extrabold text-title">{t('الملخص')}</span>
+        <span className="text-[14px] font-extrabold text-title">{t('repSummary')}</span>
         {editable && onEdit && (
           <button
             type="button"
@@ -897,14 +895,16 @@ function EntryDetails({
             style={{ background: color }}
           >
             <Plus className="size-4" />
-            {t('إضافة')}
+            {t('commonAdd')}
           </button>
         )}
       </div>
       {Number(entry.amount) > 0 && (
-        <InfoRow label="المبلغ" value={money(entry.amount, t(currencyOf(entry.details, currency)))} />
+        <InfoRow label="المبلغ" value={money(entry.amount, t.stored(currencyOf(entry.details, currency)))} />
       )}
-      {(money$.pay || money$.increase) && <InfoRow label="المتبقي" value={money(remainingOf(entry), t(ownCurrency))} />}
+      {(money$.pay || money$.increase) && (
+        <InfoRow label="المتبقي" value={money(remainingOf(entry), t.stored(ownCurrency))} />
+      )}
       <InfoRow label="التاريخ" value={date(entry.due_date)} />
       {(() => {
         // المصروف والإيراد والغرامة والدين والقسط: الحالة من التاريخ، وبلا تاريخ بلا حالة.
@@ -920,7 +920,7 @@ function EntryDetails({
               )
             : null
         if (dated === '') return null
-        return <InfoRow label="الحالة" value={pending || t(dated ?? entry.status)} />
+        return <InfoRow label="الحالة" value={pending || t.stored(dated ?? entry.status)} />
       })()}
       {fields.map(([key, value]) => (
         <InfoRow
@@ -928,7 +928,7 @@ function EntryDetails({
           label={key}
           value={
             SENSITIVE.test(key)
-              ? t('مخفية في الموقع')
+              ? t('webHiddenWebsite')
               : // سجل بأسطر («سجل الزيادات»، «سجل الجرعات»): الأحدث في أول سطر.
                 key.startsWith('سجل') && String(value).includes('\n')
                 ? String(value).split('\n').reverse().join('\n')
@@ -945,7 +945,7 @@ function EntryDetails({
           onClick={onEdit}
           className="flex w-full items-center justify-between gap-4 border-b border-line py-3 text-start disabled:cursor-default"
         >
-          <span className="shrink-0 text-[13px] text-muted">{t(f.display || f.label)}</span>
+          <span className="shrink-0 text-[13px] text-muted">{t.stored(f.display || f.label)}</span>
           <span className="flex items-center gap-2 text-[14px] font-semibold text-muted">
             —{editable && onEdit && <Pencil className="size-4" style={{ color }} />}
           </span>
@@ -964,7 +964,7 @@ function EntryDetails({
           className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
         >
           <Pencil className="size-4" />
-          {t('تعديل')}
+          {t('commonEdit')}
         </button>
         <button
           type="button"
@@ -972,7 +972,7 @@ function EntryDetails({
           className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-surface text-[13px] font-extrabold text-body hover:bg-line"
         >
           <Archive className="size-4" />
-          {t('أرشفة')}
+          {t('noticeArchive')}
         </button>
         {canCancel && (
           <button
@@ -985,7 +985,7 @@ function EntryDetails({
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15"
           >
             <Ban className="size-4" />
-            {t('إلغاء')}
+            {t('commonCancel')}
           </button>
         )}
         {canDelete && (
@@ -999,7 +999,7 @@ function EntryDetails({
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15"
           >
             <Trash2 className="size-4" />
-            {t('حذف')}
+            {t('commonDelete')}
           </button>
         )}
       </div>
@@ -1009,7 +1009,7 @@ function EntryDetails({
     (needsSettlement(entry) ? (
       <SettleDialog
         title="يحتاج تسوية قبل الإلغاء"
-        intro={`${t('لا يُلغى')} «${entry.title}» ${t('قبل التسوية — المتبقي')}: ${money(remainingOf(entry), t(ownCurrency))}`}
+        intro={`${t('vocabCannotCancel2')} «${entry.title}» ${t('vocabBeforeSettlementRemaining')}: ${money(remainingOf(entry), t.stored(ownCurrency))}`}
         noteLabel="ماذا تم في التسوية؟ (وملاحظاتك) *"
         options={[{ mode: 'ok', label: 'تمت التسوية' }]}
         busy={busy}
@@ -1026,7 +1026,7 @@ function EntryDetails({
       <Confirm
         open
         title="إلغاء الدين"
-        message={t('سيُلغى الدين ويبقى للاطلاع.')}
+        message={t('persDebtCancelledKeptReference')}
         confirmLabel="إلغاء الدين"
         danger
         busy={busy}
@@ -1045,7 +1045,7 @@ function EntryDetails({
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand-mid text-[13px] font-extrabold text-white hover:bg-brand"
           >
             <HandCoins className="size-4" />
-            {t('تسجيل سداد / سداد جزئي')}
+            {t('vocabRecordPaymentPartialPayment')}
           </button>
         )}
         {money$.increase && (
@@ -1055,7 +1055,7 @@ function EntryDetails({
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
           >
             <TrendingUp className="size-4" />
-            {t('زيادة على الدين السابق')}
+            {t('persAdditionPreviousDebt')}
           </button>
         )}
       </div>
@@ -1064,7 +1064,7 @@ function EntryDetails({
     closing === 'custody-cancel' && (
       <SettleDialog
         title="تسوية العهدة قبل الإلغاء"
-        intro={t('لا تُلغى العهدة بدون تسوية. اكتب سبب التسوية ثم اختر إلغاء العهدة أو تسويتها وأرشفتها.')}
+        intro={t('vocabCustodyCannotCancelledWithout')}
         noteLabel="سبب التسوية *"
         options={[
           { mode: 'cancel', label: 'إلغاء العهدة', danger: true },
@@ -1085,11 +1085,7 @@ function EntryDetails({
     <Confirm
       open={!!action}
       title={action === 'delete' ? 'حذف الالتزام' : 'أرشفة الالتزام'}
-      message={`«${entry.title}» — ${t(
-        action === 'archive'
-          ? 'سيُنقل إلى الأرشيف ويمكنك إخراجه لاحقًا. هل تريد الأرشفة؟'
-          : 'سيُنقل إلى سلة المهملات، ويمكنك استعادته منها أو حذفه نهائيًا. هل تريد المتابعة؟',
-      )}`}
+      message={`«${entry.title}» — ${action === 'archive' ? t('webMoveArchiveRestoreLater') : t('webMoveTrashWhereRestore')}`}
       confirmLabel={action === 'delete' ? 'حذف' : 'أرشفة'}
       danger={action === 'delete'}
       busy={busy}
@@ -1114,7 +1110,7 @@ function EntryDetails({
             }}
             className={`flex h-11 items-center justify-center rounded-inner text-[13px] font-extrabold ${a === 'تسجيل التناول' ? 'bg-brand-mid text-white hover:bg-brand' : 'border border-hairline bg-white text-body hover:bg-surface'}`}
           >
-            {t(a)}
+            {t.stored(a)}
           </button>
         ))}
       </div>
@@ -1123,7 +1119,7 @@ function EntryDetails({
     closing === 'settle-delete' && (
       <SettleDialog
         title="يحتاج تسوية قبل الحذف"
-        intro={`${t('لا يُحذف')} «${entry.title}» ${t('قبل التسوية — المتبقي')}: ${money(isCustody ? custodyRemaining(entry) : remainingOf(entry), t(ownCurrency))}`}
+        intro={`${t('vocabCannotDelete')} «${entry.title}» ${t('vocabBeforeSettlementRemaining')}: ${money(isCustody ? custodyRemaining(entry) : remainingOf(entry), t.stored(ownCurrency))}`}
         noteLabel="ماذا تم في التسوية؟ (وملاحظاتك) *"
         options={[{ mode: 'ok', label: 'تمت التسوية' }]}
         busy={busy}
@@ -1152,7 +1148,7 @@ function EntryDetails({
         className="mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
       >
         <Pencil className="size-4" />
-        {t('تعديل البيانات')}
+        {t('astEditDetails')}
       </button>
     )
   const renderSharedActions = () =>
@@ -1165,7 +1161,7 @@ function EntryDetails({
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
           >
             <Receipt className="size-4" />
-            {t('مصروف جديد')}
+            {t('shrNewExpense')}
           </button>
         ) : (
           <span />
@@ -1179,8 +1175,8 @@ function EntryDetails({
       title={newCourseKind === 'custody' ? 'بدء عهدة جديدة' : 'بدء كورس جديد'}
       message={
         newCourseKind === 'custody'
-          ? `${t('ستُفتح بيانات')} «${entry.title}» ${t('كما هي بتاريخ اليوم — غيّر ما تراه ثم احفظ. العهدة الحالية تُحفظ في السجل كعهدة رقم')} ${custodyNumber(entry.details)} ${t('بكل معلوماتها ومصروفاتها.')}`
-          : `${t('ستُفتح بيانات')} «${entry.title}» ${t('كما هي لتعدّل التاريخ؛ الكورس الحالي يُحفظ في السجل. هل تريد المتابعة؟')}`
+          ? `${t('vocabDetailsOpen')} «${entry.title}» ${t('webOpenTodayDateChange')} ${custodyNumber(entry.details)} ${t('vocabAllInformationExpenses')}`
+          : `${t('vocabDetailsOpen')} «${entry.title}» ${t('webOpenSoChangeDate')}`
       }
       onConfirm={() => {
         setAskNewCourse(false)
@@ -1194,7 +1190,7 @@ function EntryDetails({
     <div>
       {/* «أنا» فوق النوع: القسم ظاهر حتى لو فُتح البند من تنبيه أو إشعار. */}
       <p className="text-[12px] font-bold" style={{ color }}>
-        {page === 'personal' ? `${t('أنا')} · ${t(typeLabel)}` : t(typeLabel)}
+        {page === 'personal' ? `${t('commonMe')} · ${t.stored(typeLabel)}` : t.stored(typeLabel)}
       </p>
       <h2 dir="auto" className="mt-1 text-[20px] font-extrabold text-title">
         {entry.title}
@@ -1218,7 +1214,7 @@ function EntryDetails({
           className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner border border-hairline bg-white text-[13px] font-extrabold text-body hover:bg-surface"
         >
           <UsersRound className="size-4" />
-          {t('تفويض آخرين')}
+          {t('persDelegateOthers')}
         </Link>
       )}
       {newCourseKind && (
@@ -1228,7 +1224,7 @@ function EntryDetails({
           className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner border border-hairline bg-white text-[13px] font-extrabold text-body hover:bg-surface"
         >
           <RotateCcw className="size-4" />
-          {t(newCourseKind === 'custody' ? 'بدء عهدة جديدة' : 'بدء كورس جديد')}
+          {newCourseKind === 'custody' ? t('persStartNewCustody') : t('persStartNewCourse')}
         </button>
       )}
       {renderNewCourseConfirm()}
@@ -1236,10 +1232,10 @@ function EntryDetails({
       <Confirm
         open={!!dose}
         title={dose ?? ''}
-        message={`«${entry.title}» — ${t(dose ?? '')}`}
+        message={`«${entry.title}» — ${t.stored(dose ?? '')}`}
         busy={busy}
         error={closeError}
-        onConfirm={() => dose && runClose(() => logMedication(entry, dose), `${t('تم الحفظ')}: ${t(dose)}`)}
+        onConfirm={() => dose && runClose(() => logMedication(entry, dose), `${t('vocabSaved')}: ${t.stored(dose)}`)}
         onCancel={() => setDose(null)}
       />
       {renderCustodyCancel()}
@@ -1279,7 +1275,7 @@ function EntryDetails({
           className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
         >
           <FileText className="size-4" />
-          {t('مشاركة كمستند PDF')}
+          {t('pdfShareTitle')}
         </button>
       )}
       {pdf.ui}
@@ -1327,15 +1323,13 @@ function EntryDetails({
       {renderPeople(ctx)}
 
       <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-        {t(
-          page === 'personal'
-            ? editable
-              ? 'التعديل هنا يحفظ في حسابك ويظهر في التطبيق.'
-              : entry.user_id && user?.id && entry.user_id !== user.id
-                ? 'بيانات هذا الالتزام يعدّلها صاحبه.'
-                : 'هذا النوع يُعدَّل من التطبيق حاليًا.'
-            : 'التعديل هنا يحفظ في الالتزام المشترك ويظهر لبقية الأعضاء في التطبيق.',
-        )}
+        {page === 'personal'
+          ? editable
+            ? t('webChangesSavedAccountAppear')
+            : entry.user_id && user?.id && entry.user_id !== user.id
+              ? t('webCommitmentDetailsEditedOwner')
+              : t('webTypeEditedAppNow')
+          : t('webChangesSavedSharedCommitment')}
       </p>
     </div>
   )
@@ -1347,7 +1341,7 @@ function DetailBlock({ title, count, children }: { title: string; count: number;
     <div className="mt-5">
       <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
         <span className="h-4 w-1 rounded-full bg-gold" />
-        {t(title)}
+        {t.stored(title)}
         <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{count}</span>
       </p>
       <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">{children}</div>

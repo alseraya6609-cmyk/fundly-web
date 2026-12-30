@@ -188,17 +188,23 @@ export default function Home() {
       {/* السطر الأول: «الحياة أسهل بكثير» والتقويم والمنبّه. */}
       <div className="relative flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-extrabold leading-relaxed text-white/90">{t('الحياة أسهل بكثير')}</p>
+          <p className="text-[16px] font-extrabold leading-relaxed text-white/90">{t('homeTagline')}</p>
           {/* سطر تعريفي تحتها (ملف المالك). */}
           <p data-testid="home-tagline-sub" className="text-[12px] font-semibold leading-snug text-white/75">
-            {t('تسجيل وإدارة أموالك ومستنداتك في مكان واحد')}
+            {t('homeTaglineSub')}
           </p>
         </div>
-        <Link to="/calendar" aria-label={t('التقويم الذكي')} title={t('التقويم')} className={headerIcon}>
+        <Link to="/calendar" aria-label={t('homeSmartCalendar')} title={t('homeCalendar')} className={headerIcon}>
           <CalendarDays className="size-5" />
         </Link>
         {/* المنبّه صفحة مستقلة (تنبيهاتها لا تظهر في «أنا» ولا في أي قسم). */}
-        <Link to="/alarms" aria-label={t('المنبّه')} title={t('المنبّه')} data-testid="home-alarm" className={headerIcon}>
+        <Link
+          to="/alarms"
+          aria-label={t('homeAlarm')}
+          title={t('homeAlarm')}
+          data-testid="home-alarm"
+          className={headerIcon}
+        >
           <AlarmClock className="size-5" />
         </Link>
       </div>
@@ -226,11 +232,11 @@ export default function Home() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('أبحث عن أي شيء')}
+            placeholder={t('homeSearchHint')}
             className="min-w-0 flex-1 bg-transparent text-[14px] text-title outline-none placeholder:text-muted"
           />
           {query && (
-            <button type="button" onClick={() => setQuery('')} aria-label={t('مسح')} className="text-muted">
+            <button type="button" onClick={() => setQuery('')} aria-label={t('commonClear')} className="text-muted">
               <X className="size-4" />
             </button>
           )}
@@ -239,8 +245,8 @@ export default function Home() {
               type="button"
               data-testid="home-filter-clear"
               onClick={() => setModuleFilter('all')}
-              aria-label={t('مسح الفلتر')}
-              title={t('مسح الفلتر')}
+              aria-label={t('filterClear')}
+              title={t('filterClear')}
               className="text-muted hover:text-danger"
             >
               <FilterX className="size-5" />
@@ -251,7 +257,7 @@ export default function Home() {
             type="button"
             data-testid="home-filter"
             onClick={() => setFilterOpen((v) => !v)}
-            aria-label={t('الفلتر')}
+            aria-label={t('filterTitle')}
             className="relative grid h-14 w-13 place-items-center text-brand-mid"
           >
             <ListFilter className="size-6" />
@@ -276,7 +282,7 @@ export default function Home() {
                     moduleFilter === id ? 'bg-brand-soft text-brand' : 'text-body hover:bg-surface',
                   )}
                 >
-                  {t(id === 'all' ? 'الكل' : modules[id].title)}
+                  {id === 'all' ? t('commonAll') : t.stored(modules[id].title)}
                 </button>
               )
               // «أنا» قسم داخل «الأشخاص»: بعدها مباشرة «الأشخاص › أنا» (كما في فلتر التطبيق).
@@ -293,7 +299,7 @@ export default function Home() {
                   }}
                   className="flex w-full items-center rounded-inner px-3 py-2.5 ps-7 text-start text-[13.5px] font-bold text-body hover:bg-surface"
                 >
-                  {t('الأشخاص')} › {t('أنا')}
+                  {t('commonPeople')} › {t('commonMe')}
                 </button>,
               ]
             })}
@@ -346,9 +352,9 @@ export default function Home() {
                       g ? 'text-[15.5px] sm:text-[16.5px]' : 'text-[16.5px]',
                     )}
                   >
-                    {t(m.title)}
+                    {t.stored(m.title)}
                   </p>
-                  <p className="mt-0.5 text-[12px] font-bold text-muted">{t(m.subtitle)}</p>
+                  <p className="mt-0.5 text-[12px] font-bold text-muted">{t.stored(m.subtitle)}</p>
                 </div>
               </div>
               <div className={cn('mt-auto flex flex-col gap-1', !g && 'sm:mt-0 sm:w-[300px] sm:shrink-0')}>
@@ -367,7 +373,7 @@ export default function Home() {
                         g ? 'text-[10.5px] min-[420px]:text-[12.5px] sm:text-[13px]' : 'text-[13px]',
                       )}
                     >
-                      {t(label)}:{' '}
+                      {t.stored(label)}:{' '}
                       <span className={g ? 'text-[12px] sm:text-[15px]' : 'text-[15px]'} style={{ color }}>
                         {metricsLoading ? '…' : n}
                       </span>
@@ -397,7 +403,7 @@ export default function Home() {
               onClick={() => setModuleFilter('all')}
               className="mt-4 flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1.5 text-[12px] font-extrabold text-brand"
             >
-              {t('الفلتر')}: {t(modules[moduleFilter].title)}
+              {t('filterTitle')}: {t.stored(modules[moduleFilter].title)}
               <X className="size-3.5" />
             </button>
           )}
@@ -405,7 +411,7 @@ export default function Home() {
               ملخص شامل، الوصول السريع (المثبّتات داخله)، الطلبات بعددها فقط. */}
           {/* «نظرة سريعة» فوق المستطيلات الثلاثة. */}
           <div data-testid="home-quick-look-title">
-            <SectionTitle bar={false}>{t('نظرة سريعة')}</SectionTitle>
+            <SectionTitle bar={false}>{t('homeQuickLook')}</SectionTitle>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <Link
@@ -414,7 +420,7 @@ export default function Home() {
               className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface"
             >
               <GrayIcon icon={LayoutDashboard} />
-              <span className="text-[14px] font-bold leading-tight text-body">{t('ملخص شامل')}</span>
+              <span className="text-[14px] font-bold leading-tight text-body">{t('homeFullSummary')}</span>
             </Link>
             <button
               type="button"
@@ -423,7 +429,7 @@ export default function Home() {
               className="flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-card border border-line bg-field px-2 py-3 text-center hover:bg-surface"
             >
               <GrayIcon icon={Plus} small />
-              <span className="text-[14px] font-bold leading-tight text-body">{t('الوصول السريع')}</span>
+              <span className="text-[14px] font-bold leading-tight text-body">{t('homeQuickAccess')}</span>
             </button>
             <Link
               to="/requests"
@@ -432,7 +438,7 @@ export default function Home() {
             >
               <GrayIcon icon={Inbox} />
               <span className="text-[14px] font-bold leading-tight text-body">
-                {t('الطلبات')} ({incoming + outgoing})
+                {t('reqTitle')} ({incoming + outgoing})
               </span>
             </Link>
           </div>
@@ -441,9 +447,9 @@ export default function Home() {
           <div className="flex items-center justify-between gap-2">
             <div>
               {/* بلا الخط البرتقالي بجانب «أدواتي». */}
-              <SectionTitle bar={false}>{t('أدواتي')}</SectionTitle>
+              <SectionTitle bar={false}>{t('homeMyTools')}</SectionTitle>
               <p data-testid="home-tools-subtitle" className="-mt-2 mb-3 text-[12px] font-bold text-muted">
-                {t('إدارة شؤونك المالية والإدارية')}
+                {t('homeToolsSubtitle')}
               </p>
             </div>
             <div className="mt-3 flex items-center gap-1 rounded-full bg-surface p-1 ring-1 ring-line">
@@ -458,8 +464,8 @@ export default function Home() {
                   type="button"
                   data-testid={`home-layout-${value ? 'grid' : 'list'}`}
                   aria-pressed={grid === value}
-                  aria-label={t(label)}
-                  title={t(label)}
+                  aria-label={t.stored(label)}
+                  title={t.stored(label)}
                   onClick={() => chooseLayout(value)}
                   className={cn(
                     'grid size-8 place-items-center rounded-full',
@@ -497,7 +503,7 @@ function SearchResults({ query }: { query: string }) {
         icon: group?.icon ?? ClipboardList,
         color: MODULE_COLORS.personal,
         title: e.title,
-        sub: `${t('أنا')} · ${t(e.entry_type)}`,
+        sub: `${t('commonMe')} · ${t.stored(e.entry_type)}`,
         to: `/me?open=${e.id}`,
       })
     }
@@ -509,7 +515,7 @@ function SearchResults({ query }: { query: string }) {
         icon: group?.icon ?? UsersRound,
         color: MODULE_COLORS.shared,
         title: e.title,
-        sub: `${t('الالتزامات المشتركة')} · ${t(sharedLabel(e.entry_type))}`,
+        sub: `${t('planModuleShared')} · ${t.stored(sharedLabel(e.entry_type))}`,
         to: `/shared?open=${e.id}`,
       })
     }
@@ -521,7 +527,7 @@ function SearchResults({ query }: { query: string }) {
         icon: group?.icon ?? Building2,
         color: MODULE_COLORS.assets,
         title: a.title,
-        sub: `${t(group?.label ?? '')} · ${t(a.sub_type)}`,
+        sub: `${t.stored(group?.label ?? '')} · ${t.stored(a.sub_type)}`,
         to: `/assets?open=${a.id}`,
       })
     }
@@ -532,7 +538,7 @@ function SearchResults({ query }: { query: string }) {
         icon: UserRound,
         color: MODULE_COLORS.people,
         title: p.fullName,
-        sub: `${t('الأشخاص')} · ${t(p.categoryName || p.roleTitle || '')}`,
+        sub: `${t('commonPeople')} · ${t.stored(p.categoryName || p.roleTitle || '')}`,
         to: `/people?open=${i}`,
       })
     })
@@ -541,10 +547,10 @@ function SearchResults({ query }: { query: string }) {
 
   return (
     <div className="mt-5">
-      <SectionTitle count={results.length}>{t('نتائج البحث')}</SectionTitle>
+      <SectionTitle count={results.length}>{t('vocabSearchResults')}</SectionTitle>
       {results.length === 0 ? (
         <p className="rounded-card bg-surface px-5 py-10 text-center text-[14px] text-sub">
-          {t('لا توجد نتائج مطابقة')}
+          {t('vocabNoMatchingResults')}
         </p>
       ) : (
         <div className="flex flex-col gap-2">

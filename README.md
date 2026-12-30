@@ -90,28 +90,41 @@ npm run build
 
 سكربتان فقط يقرآن مستودع التطبيق، وهما للتوليد وقت التطوير لا للبناء:
 
-- `scripts/gen-i18n.mjs` يقرأ ملفات الترجمة ARB من `lib/core/l10n/arb` ويكتب `client/i18n/*.json`.
+- `scripts/gen-i18n.mjs` يقرأ ملفات الترجمة ARB من `lib/core/l10n/arb` ويكتب `client/i18n/messages/*.json` و`client/i18n/keys.gen.ts`.
 - `scripts/gen-forms.py` يقرأ نماذج «أنا» من `lib/features/personal/presentation/widgets/personal_entry_forms.dart` ويكتب `client/lib/personalForms.gen.ts`.
 
 ناتجهما محفوظ في هذا المستودع، فالموقع يُبنى ويُنشر دون مستودع التطبيق، وتغيير في التطبيق لا يكسر البناء. لكن إن تغيّر مكان هذه الملفات في التطبيق أو شكلها، يجب تحديث السكربت في PR الموقع المرافق ثم إعادة التوليد.
 
 ## الترجمة
 
-الموقع يستعمل ترجمات التطبيق نفسها، فيحتاج نسخة من مستودع التطبيق `fundlyapp2` بجانب مجلد الموقع (أو مسارها في متغير البيئة `FUNDLY_APP_DIR`). بعد إضافة نصوص جديدة إلى الموقع:
+الموقع يترجم بمفاتيح دلالية كما في التطبيق، ويستعمل مفاتيح التطبيق نفسها حيث يعرض النص نفسه:
+
+```tsx
+const { t } = useI18n()
+t('commonSave')                 // نص ثابت
+t('ntfDelegatedYou', { who })   // نص بمتغير {who}
+t.stored(entry.status)          // قيمة عربية مخزّنة في قاعدة البيانات (حالة، نوع، اسم حقل)
+```
+
+- `client/i18n/messages/{ar,en,fr,ur,zh}.json` و`client/i18n/keys.gen.ts` مولَّدة، لا تُعدَّل يدويًا. نوع `MessageKey` يجعل المفتاح غير الموجود خطأً في `npm run typecheck`.
+- `client/i18n/site/{ar,en,fr,ur,zh}.json`: نصوص الموقع الخاصة التي ليست في التطبيق، باللغات الخمس.
+- `client/i18n/stored-keys.json`: القيمة العربية المخزّنة ← مفتاحها، يقرؤه `t.stored()`. ما ليس فيه (نص كتبه المستخدم) يُعرض كما هو.
+
+**إضافة نص:** إن كان النص نفسه في التطبيق فاستعمل مفتاحه. وإلا أضف المفتاح (يبدأ بـ `web`) بنصه في الملفات الخمسة في `client/i18n/site/`. ثم ولّد الملفات، ويحتاج ذلك نسخة من مستودع التطبيق `fundlyapp2` بجانب مجلد الموقع (أو مسارها في `FUNDLY_APP_DIR`):
 
 ```powershell
 node scripts/gen-i18n.mjs ../fundlyapp2
 ```
 
-السكربت يقرأ ملفات ARB في `lib/core/l10n/arb`: كل نص عربي في الموقع يُطابَق بنص مفتاح عربي، أو بقيمة مخزّنة في وصف المفتاح (`stored: ...`). نص الموقع الذي لا مقابل له يُكتب في `client/i18n/missing.txt`، وتُضاف ترجمته في التطبيق أولًا (`dart run tool/l10n_arb.dart add-file`). ونماذج «أنا» تُولَّد بالطريقة نفسها:
+`npm test` يُفشل أي مفتاح ناقص في لغة، أو نص عربي بقي في الإنجليزية والفرنسية والصينية.
+
+ونماذج «أنا» تُولَّد من التطبيق بالطريقة نفسها:
 
 ```powershell
 python scripts/gen-forms.py ../fundlyapp2
 ```
 
 يقرأ `lib/features/personal/presentation/widgets/personal_entry_forms.dart` (أو `lib/screens/personal_commitments_screen.dart` في النسخ السابقة) ويكتب `client/lib/personalForms.gen.ts`.
-
-النصوص التي ليست في قواميس التطبيق تُضاف في `client/i18n/extra.ts`.
 
 ## ما في الموقع الآن: عرض فقط
 

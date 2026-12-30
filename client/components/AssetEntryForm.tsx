@@ -64,7 +64,7 @@ export function AssetEntryForm({
   const tr = (m: string) =>
     m
       .split('|')
-      .map((p) => t(p))
+      .map((p) => t.stored(p))
       .join('')
 
   async function save() {
@@ -85,7 +85,9 @@ export function AssetEntryForm({
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">
-        {entry ? `${t('تعديل')} — ${t(group.title)}` : t(group.addTitle ?? `إضافة إلى ${group.title}`)}
+        {entry
+          ? `${t('commonEdit')} — ${t.stored(group.title)}`
+          : t.stored(group.addTitle ?? `إضافة إلى ${group.title}`)}
       </p>
       <p className="mt-0.5 text-[12px] text-muted" dir="auto">
         {assetTitle}
@@ -94,7 +96,7 @@ export function AssetEntryForm({
         {group.fields.map((f) => {
           const label = (
             <span className="text-[12px] font-bold text-sub">
-              {t(f.display ?? f.label)}
+              {t.stored(f.display ?? f.label)}
               {(f.required || f === group.fields[0]) && <span className="text-danger"> *</span>}
             </span>
           )
@@ -112,7 +114,7 @@ export function AssetEntryForm({
                     </span>
                     <button
                       type="button"
-                      aria-label={t('إزالة')}
+                      aria-label={t('homeRemove')}
                       onClick={() => set(f.label, '')}
                       className="text-danger"
                     >
@@ -122,7 +124,7 @@ export function AssetEntryForm({
                 ) : (
                   <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
                     {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
-                    {t('إرفاق مستند')}
+                    {t('shrAttachDocument')}
                     <input
                       type="file"
                       className="hidden"
@@ -155,10 +157,10 @@ export function AssetEntryForm({
               {label}
               {f.options ? (
                 <select value={v} onChange={(e) => set(f.label, e.target.value)} className={inputClass}>
-                  <option value="">{t('اختر')}</option>
+                  <option value="">{t('astChoose')}</option>
                   {f.options.map((o) => (
                     <option key={o} value={o}>
-                      {t(o)}
+                      {t.stored(o)}
                     </option>
                   ))}
                 </select>
@@ -210,12 +212,12 @@ export function AssetEntryForm({
         }}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t(entry ? 'حفظ التعديل' : 'حفظ')}
+        {entry ? t('delFormSaveEdit') : t('commonSave')}
       </button>
       <Confirm
         open={confirming}
         title={entry ? 'تأكيد التعديل' : 'تأكيد الحفظ'}
-        message={`«${values[group.fields[0].label] ?? ''}» — ${t(entry ? 'هل تريد حفظ التعديل؟' : 'هل تريد حفظ البيانات؟')}`}
+        message={`«${values[group.fields[0].label] ?? ''}» — ${entry ? t('webSaveChanges') : t('webSaveData')}`}
         busy={busy}
         error={error ? tr(error) : ''}
         onConfirm={save}

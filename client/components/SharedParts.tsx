@@ -21,7 +21,7 @@ export function Block({
     <div className="mt-5">
       <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
         <span className="h-4 w-1 rounded-full bg-gold" />
-        {t(title)}
+        {t.stored(title)}
         {count !== undefined && <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{count}</span>}
         {action && <span className="ms-auto">{action}</span>}
       </p>
@@ -34,7 +34,7 @@ export function Stat({ label, value, color }: { label: string; value: string; co
   const { t } = useI18n()
   return (
     <div className="card-inner px-3 py-2">
-      <p className="text-[11px] text-muted">{t(label)}</p>
+      <p className="text-[11px] text-muted">{t.stored(label)}</p>
       <p className="text-[15px] font-extrabold" style={{ color: color ?? '#0F1F1C' }}>
         {value}
       </p>
@@ -56,7 +56,7 @@ export function ReceiptPicker({
   return (
     <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand px-3 text-[13px] font-extrabold text-brand hover:bg-brand-soft">
       <Paperclip className="size-4" />
-      <span className="truncate">{file ? file.name : t(label)}</span>
+      <span className="truncate">{file ? file.name : t.stored(label)}</span>
       {file && (
         <button
           type="button"
@@ -64,7 +64,7 @@ export function ReceiptPicker({
             e.preventDefault()
             onChange(null)
           }}
-          aria-label={t('إزالة')}
+          aria-label={t('homeRemove')}
         >
           <X className="size-4" />
         </button>

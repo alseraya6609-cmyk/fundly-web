@@ -128,27 +128,22 @@ export function SharedActions({
 
   const title = entry.title
   const archiveMessage = mineArchived
-    ? `${t('سيعود')} «${title}» ${t('إلى قائمتك النشطة. هل تريد المتابعة؟')}`
+    ? `${t('vocabReturn')} «${title}» ${t('webActiveListContinue')}`
     : shared
-      ? `«${title}» — ${t('يُؤرشف عندك وحدك ويبقى عند بقية الأعضاء، ويصلهم إشعار. هل تريد الأرشفة؟')}`
-      : `«${title}» — ${t('سيختفي من الالتزامات المشتركة وتجده في «الأرشيف»، ويمكنك إخراجه لاحقًا. هل تريد الأرشفة؟')}`
+      ? `«${title}» — ${t('webArchivedOnlyStayOther')}`
+      : `«${title}» — ${t('webLeaveSharedCommitmentsFind')}`
 
   const renderDeleteSheet = () => (
     <Sheet open={step === 'reason'} onClose={() => !busy && setStep(null)}>
-      <p className="text-[18px] font-extrabold text-title">{t('حذف الالتزام')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('shrDeleteCommitment')}</p>
       <p className="mt-3 rounded-inner bg-gold-soft px-3 py-2.5 text-center text-[12px] font-extrabold text-gold-dark">
-        ⚠️ {t('أرشف لكي تحافظ على تقاريرك، الحذف يفقدك المعلومات')}
+        ⚠️ {t('vocabArchiveKeepReportsDeleting')}
       </p>
       <p dir="auto" className="mt-3 text-center text-[13px] leading-relaxed text-sub">
-        «{title}» —{' '}
-        {t(
-          shared
-            ? 'سيُلغى عند بقية الأعضاء ويصلهم إشعار، ويُحذف نهائيًا بعد موافقتهم جميعًا.'
-            : 'سينتقل إلى «المحذوفة عندي»، ويمكنك استعادته منها.',
-        )}
+        «{title}» — {shared ? t('webCancelledOtherMembersWho') : t('webMovesDeletedMeWhere')}
       </p>
       <label className="mt-3 flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('سبب الحذف *')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('shrReasonDeletion')}</span>
         <textarea
           dir="auto"
           rows={2}
@@ -158,7 +153,9 @@ export function SharedActions({
         />
       </label>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <div className="mt-5 grid grid-cols-2 gap-2">
         <button
@@ -168,7 +165,7 @@ export function SharedActions({
           className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-line text-[14px] font-extrabold text-ink"
         >
           <Archive className="size-4" />
-          {t('أرشفة')}
+          {t('noticeArchive')}
         </button>
         <button
           type="button"
@@ -192,7 +189,7 @@ export function SharedActions({
           className="flex h-12 items-center justify-center gap-1.5 rounded-field bg-danger text-[14px] font-extrabold text-white disabled:opacity-50"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {t('حذف')}
+          {t('commonDelete')}
         </button>
       </div>
     </Sheet>
@@ -201,14 +198,15 @@ export function SharedActions({
     <Sheet open={step === 'history'} onClose={() => !busy && setStep(null)}>
       <p className="flex items-center gap-2 text-[18px] font-extrabold text-title">
         <History className="size-5 text-gold-dark" />
-        {t('لم تتم تسوية الحساب')}
+        {t('shrAccountIsntSettled')}
       </p>
       <p dir="auto" className="mt-3 text-[13px] leading-relaxed text-sub">
-        ⚠️ {t('ما لم تتم تسويته لا يُمسح')}. {t('سينتقل')} «{title}»{' '}
-        {t('إلى «السجل التاريخي» للمتابعة لاحقًا، حفظًا لحقوق الأعضاء')}.
+        ⚠️ {t('vocabWhatIsntSettledNever')}. {t('vocabMove2')} «{title}» {t('vocabHistoricalRecordLaterFollow')}.
       </p>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <div className="mt-5 flex flex-col gap-2">
         <button
@@ -223,7 +221,7 @@ export function SharedActions({
           className="flex h-12 items-center justify-center gap-2 rounded-field bg-gold-dark text-[14px] font-extrabold text-white disabled:opacity-60"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {t('نقله للسجل التاريخي')}
+          {t('shrMoveHistoricalRecord')}
         </button>
         {/* «تسوية الحساب» للمسؤول وحده. */}
         {!circle && manager && (
@@ -236,7 +234,7 @@ export function SharedActions({
             }}
             className="h-12 rounded-field border border-brand text-[14px] font-extrabold text-brand"
           >
-            {t('تسوية الحساب')}
+            {t('shrSettleAccount')}
           </button>
         )}
       </div>
@@ -250,7 +248,7 @@ export function SharedActions({
         className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-surface text-[13px] font-extrabold text-body hover:bg-line"
       >
         <Archive className="size-4" />
-        {t(mineArchived ? 'إلغاء الأرشفة' : 'أرشفة')}
+        {mineArchived ? t('repUnarchive') : t('noticeArchive')}
       </button>
       <button
         type="button"
@@ -258,7 +256,7 @@ export function SharedActions({
         className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15"
       >
         {manager || cancelled ? <Trash2 className="size-4" /> : <LogOut className="size-4" />}
-        {t(manager || cancelled ? 'حذف' : 'مغادرة المشاركة')}
+        {manager || cancelled ? t('commonDelete') : t('shrLeave')}
       </button>
 
       {/* لم تتم التسوية: لا يُمسح — ينتقل للسجل التاريخي أو يُسوّى الآن. */}
@@ -270,7 +268,7 @@ export function SharedActions({
       <Confirm
         open={step === 'leave'}
         title="مغادرة المشاركة"
-        message={`${t('هل تريد مغادرة')} «${title}»؟ ${t('يصل المسؤول وبقية الأعضاء إشعار، ويبقى سجلك عندهم.')}`}
+        message={`${t('vocabLeave')} «${title}»؟ ${t('webManagerOtherMembersNotified')}`}
         confirmLabel="مغادرة"
         danger
         busy={busy}
@@ -281,7 +279,7 @@ export function SharedActions({
       <Confirm
         open={step === 'roscaLeave'}
         title="مغادرة المشاركة"
-        message={`${t('هل تريد مغادرة')} «${title}»؟ ${t('تُحذف من الأعضاء وتُبنى الدورات بالباقين، ويصل المسؤول إشعار.')}`}
+        message={`${t('vocabLeave')} «${title}»؟ ${t('vocabLlRemovedMembersCycles')}`}
         confirmLabel="مغادرة"
         danger
         busy={busy}
@@ -298,7 +296,7 @@ export function SharedActions({
       <Confirm
         open={step === 'roscaBlocked'}
         title="مغادرة المشاركة"
-        message={`${t('سجّلت دفعات أو استلمت دورك في')} «${title}»، ${t('فلا تغادر قبل التسوية مع المسؤول')}.`}
+        message={`${t('vocabRecordedPaymentsReceivedTurn')} «${title}»، ${t('vocabSoCantLeaveBefore')}.`}
         confirmLabel="حسنًا"
         busy={false}
         error=""
@@ -308,7 +306,7 @@ export function SharedActions({
       <Confirm
         open={step === 'approve'}
         title="موافق على الحذف"
-        message={`«${title}» — ${t('سيُحذف من عندك. الأرشفة تحافظ عليه في تقاريرك.')}`}
+        message={`«${title}» — ${t('webDeletedArchivingKeepsReports')}`}
         confirmLabel="موافق"
         danger
         busy={busy}
@@ -337,16 +335,14 @@ export function SharedActions({
       {/* لا أرشفة قبل التسوية للمسؤول. */}
       <Sheet open={step === 'block'} onClose={() => setStep(null)}>
         <p className="text-[18px] font-extrabold text-title">
-          {t('لا يمكن')} {t('الأرشفة')} {t('قبل تسوية الحساب')}
+          {t('vocabCannot')} {t('vocabArchive2')} {t('vocabBeforeSettlingAccount')}
         </p>
         <p className="mt-3 text-[13px] leading-relaxed text-sub">
-          {t(
-            circle
-              ? 'دورات تحديد الأدوار بدأت ولم تكتمل وتُسلَّم كلها بعد.'
-              : manager
-                ? 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. سوِّ الحساب أولًا ثم احذف أو أرشف.'
-                : 'توجد مبالغ معلّقة بين الأعضاء أو في الميزانية المشتركة. يسوّي المسؤول الحساب أولًا ثم احذف أو أرشف.',
-          )}
+          {circle
+            ? t('shrTurnCyclesStartedHavent')
+            : manager
+              ? t('shrPendingAmountsBetweenMembers')
+              : t('shrPendingAmountsBetweenMembers2')}
         </p>
         {!circle && manager && (
           <button
@@ -357,7 +353,7 @@ export function SharedActions({
             }}
             className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white"
           >
-            {t('تسوية الحساب')}
+            {t('shrSettleAccount')}
           </button>
         )}
       </Sheet>
@@ -367,8 +363,8 @@ export function SharedActions({
           entry={entry}
           details={details}
           names={memberNames(details)}
-          cur={t(String(details['العملة'] ?? '').trim() || currency)}
-          shown={(n) => (n === 'الميزانية المشتركة' ? t(n) : withoutFnd(n) || n)}
+          cur={t.stored(String(details['العملة'] ?? '').trim() || currency)}
+          shown={(n) => (n === 'الميزانية المشتركة' ? t.stored(n) : withoutFnd(n) || n)}
           onClose={() => setSettling(false)}
           onDone={(m) => {
             setSettling(false)
@@ -412,15 +408,15 @@ export function SharedBanners({ entry, onChanged }: { entry: Entry; onChanged: (
     <>
       {isCancelledShared(entry) && (
         <div className="mt-3 rounded-inner border border-danger/35 bg-danger-soft px-3 py-2.5">
-          <p className="text-[13px] font-extrabold text-danger">{t('ألغى المسؤول هذا الالتزام')}</p>
+          <p className="text-[13px] font-extrabold text-danger">{t('noticeCancelledByAdmin')}</p>
           {reason && (
             <p dir="auto" className="mt-1 text-[12px] font-bold text-title">
-              {t('السبب')}: {reason}
+              {t('vocabReason')}: {reason}
             </p>
           )}
           {!manager && (
             <>
-              <p className="mt-1 text-[11px] text-muted">{t('وافق على حذفه، أو أرشفه عندك لتحافظ عليه في تقاريرك.')}</p>
+              <p className="mt-1 text-[11px] text-muted">{t('shrAgreeDeleteArchiveKeep')}</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -430,7 +426,7 @@ export function SharedBanners({ entry, onChanged }: { entry: Entry; onChanged: (
                   }}
                   className="h-10 rounded-inner bg-danger text-[12.5px] font-extrabold text-white"
                 >
-                  {t('موافق على الحذف')}
+                  {t('noticeAgreeDelete')}
                 </button>
                 <button
                   type="button"
@@ -439,7 +435,7 @@ export function SharedBanners({ entry, onChanged }: { entry: Entry; onChanged: (
                   className="flex h-10 items-center justify-center gap-1 rounded-inner border border-line bg-white text-[12.5px] font-extrabold text-ink"
                 >
                   <Archive className="size-4" />
-                  {t('أرشفة عندي')}
+                  {t('noticeArchiveMine')}
                 </button>
               </div>
             </>
@@ -449,21 +445,21 @@ export function SharedBanners({ entry, onChanged }: { entry: Entry; onChanged: (
       {inHistory && (
         <div className="mt-3 flex items-center gap-2 rounded-inner bg-gold-soft px-3 py-2">
           <History className="size-4 shrink-0 text-gold-dark" />
-          <p className="flex-1 text-[12px] font-extrabold text-gold-dark">{t('في السجل التاريخي — لم تتم التسوية')}</p>
+          <p className="flex-1 text-[12px] font-extrabold text-gold-dark">{t('shrHistoricalRecordNotSettled')}</p>
           <button
             type="button"
             disabled={busy}
             onClick={() => run(() => markMine(entry, HISTORY_KEY, me.fnd, false), 'أُعيد الالتزام إلى القائمة')}
             className="text-[11.5px] font-extrabold text-gold-dark underline"
           >
-            {t('إعادة للقائمة')}
+            {t('shrBackList')}
           </button>
         </div>
       )}
       <Confirm
         open={step === 'approve'}
         title="موافق على الحذف"
-        message={`«${entry.title}» — ${t('سيُحذف من عندك. الأرشفة تحافظ عليه في تقاريرك.')}`}
+        message={`«${entry.title}» — ${t('webDeletedArchivingKeepsReports')}`}
         confirmLabel="موافق"
         danger
         busy={busy}
@@ -474,7 +470,7 @@ export function SharedBanners({ entry, onChanged }: { entry: Entry; onChanged: (
       <Confirm
         open={step === 'history'}
         title="لم تتم تسوية الحساب"
-        message={`⚠️ ${t('ما لم تتم تسويته لا يُمسح')}. ${t('سينتقل')} «${entry.title}» ${t('إلى «السجل التاريخي» للمتابعة لاحقًا، حفظًا لحقوق الأعضاء')}.`}
+        message={`⚠️ ${t('vocabWhatIsntSettledNever')}. ${t('vocabMove2')} «${entry.title}» ${t('vocabHistoricalRecordLaterFollow')}.`}
         confirmLabel="نقله للسجل التاريخي"
         busy={busy}
         error={error}
@@ -550,7 +546,7 @@ export function SharedListFooter({
           className="flex h-9 items-center gap-1.5 rounded-full bg-gold-soft px-3 text-[12.5px] font-extrabold text-gold-dark"
         >
           <History className="size-4" />
-          {t('سجل تاريخي')} ({history.length})
+          {t('shrHistoricalRecord')} ({history.length})
         </button>
       )}
       {removedList.length > 0 && (
@@ -560,25 +556,25 @@ export function SharedListFooter({
           className="flex h-9 items-center gap-1.5 rounded-full bg-surface px-3 text-[12.5px] font-extrabold text-sub"
         >
           <Trash2 className="size-4" />
-          {t('المحذوفة عندي')} ({removedList.length})
+          {t('shrDeletedMe')} ({removedList.length})
         </button>
       )}
       <Sheet open={sheet === 'history'} onClose={() => setSheet(null)}>
-        <p className="text-[18px] font-extrabold text-title">{t('سجل تاريخي')}</p>
-        <p className="mt-0.5 text-[12px] text-muted">
-          {t('ما حُذف ولم تتم تسويته — يُفتح لمتابعته وتسويته، أو يُعاد إلى القائمة.')}
-        </p>
+        <p className="text-[18px] font-extrabold text-title">{t('shrHistoricalRecord')}</p>
+        <p className="mt-0.5 text-[12px] text-muted">{t('webDeletedButNotSettled')}</p>
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <div className="mt-4 flex flex-col gap-2">
-          {history.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('لا توجد عناصر')}</p>}
+          {history.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('shrNoItems')}</p>}
           {history.map((e) => (
             <div key={e.id} className="rounded-inner bg-surface p-3">
               <p dir="auto" className="text-[13.5px] font-extrabold text-title">
-                {e.title} · {t(e.entry_type)}
+                {e.title} · {t.stored(e.entry_type)}
               </p>
-              <p className="text-[11px] font-bold text-gold-dark">{t('لم تتم التسوية')}</p>
+              <p className="text-[11px] font-bold text-gold-dark">{t('shrNotSettled')}</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -588,7 +584,7 @@ export function SharedListFooter({
                   }}
                   className="h-10 rounded-inner bg-brand text-[12.5px] font-extrabold text-white"
                 >
-                  {t('فتح')}
+                  {t('commonOpen')}
                 </button>
                 <button
                   type="button"
@@ -597,7 +593,7 @@ export function SharedListFooter({
                   className="flex h-10 items-center justify-center gap-1 rounded-inner border border-line bg-white text-[12.5px] font-extrabold text-ink"
                 >
                   {busyId === e.id ? <Loader2 className="size-4 animate-spin" /> : <Undo2 className="size-4" />}
-                  {t('إعادة للقائمة')}
+                  {t('shrBackList')}
                 </button>
               </div>
             </div>
@@ -605,13 +601,13 @@ export function SharedListFooter({
         </div>
       </Sheet>
       <Sheet open={sheet === 'removed'} onClose={() => setSheet(null)}>
-        <p className="text-[18px] font-extrabold text-title">{t('المحذوفة عندي')}</p>
-        <p className="mt-0.5 text-[12px] text-muted">{t('ما حذفته من عندك ولا يزال عند بقية الأعضاء.')}</p>
+        <p className="text-[18px] font-extrabold text-title">{t('shrDeletedMe')}</p>
+        <p className="mt-0.5 text-[12px] text-muted">{t('webWhatDeletedOtherMembers')}</p>
         <div className="mt-4 flex flex-col gap-2">
           {removedList.map((e) => (
             <div key={e.id} className="flex items-center justify-between gap-2 rounded-inner bg-surface p-3">
               <p dir="auto" className="min-w-0 text-[13.5px] font-extrabold text-title">
-                {e.title} <span className="text-[11.5px] font-bold text-muted">· {t(e.entry_type)}</span>
+                {e.title} <span className="text-[11.5px] font-bold text-muted">· {t.stored(e.entry_type)}</span>
               </p>
               <button
                 type="button"
@@ -622,7 +618,7 @@ export function SharedListFooter({
                 className="flex h-9 shrink-0 items-center gap-1 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white"
               >
                 <Undo2 className="size-4" />
-                {t('استعادة')}
+                {t('setRestore')}
               </button>
             </div>
           ))}
@@ -631,7 +627,7 @@ export function SharedListFooter({
       <Confirm
         open={!!restoring}
         title="استعادة"
-        message={`«${restoring?.title ?? ''}» — ${t('سيعود إلى قائمتك. هل تريد المتابعة؟')}`}
+        message={`«${restoring?.title ?? ''}» — ${t('webReturnListContinue')}`}
         confirmLabel="استعادة"
         busy={!!busyId}
         error={error}
@@ -683,7 +679,7 @@ export function MemberDatesActions({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   if (!iAmManager(details, me.fnd, me.myNames) || CLOSED.includes(entry.status)) return null
-  const cur = t(String(details['العملة'] ?? '').trim() || currency)
+  const cur = t.stored(String(details['العملة'] ?? '').trim() || currency)
   const manager = managerNameOf(details)
   const candidates = leaveCandidates(details)
   const pickedDay = () => {
@@ -733,10 +729,10 @@ export function MemberDatesActions({
         className="flex h-8 items-center gap-1 rounded-inner bg-brand px-2.5 text-[12px] font-extrabold text-white hover:bg-brand-dark"
       >
         <UserPlus className="size-4" />
-        {t('الأعضاء')}
+        {t('shrMembers')}
       </button>
       <Sheet open={menu} onClose={() => setMenu(false)}>
-        <p className="text-[17px] font-extrabold text-title">{t('الأعضاء')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('shrMembers')}</p>
         <div className="mt-3 flex flex-col gap-2">
           <button
             type="button"
@@ -745,9 +741,9 @@ export function MemberDatesActions({
           >
             <p className="flex items-center gap-2 text-[13.5px] font-extrabold text-title">
               <UserPlus className="size-4 text-brand" />
-              {t('انضمام عضو جديد')}
+              {t('shrNewMemberJoining')}
             </p>
-            <p className="text-[11px] text-sub">{t('يُضاف من تاريخ انضمامه، ولا تُحسب عليه المصروفات قبله')}</p>
+            <p className="text-[11px] text-sub">{t('shrAddedDateTheyJoin')}</p>
           </button>
           <button
             type="button"
@@ -757,14 +753,10 @@ export function MemberDatesActions({
           >
             <p className="flex items-center gap-2 text-[13.5px] font-extrabold text-title">
               <PlaneTakeoff className="size-4 text-brand" />
-              {t('مغادرة عضو')}
+              {t('shrMemberLeaving')}
             </p>
             <p className="text-[11px] text-sub">
-              {t(
-                candidates.length
-                  ? 'تختار من الأعضاء الحاليين من سيغادر وتاريخ مغادرته'
-                  : 'لا يوجد عضو يمكن تسجيل مغادرته',
-              )}
+              {candidates.length ? t('shrChooseWhoLeavingCurrent') : t('shrNoMemberMarkedLeft')}
             </p>
           </button>
         </div>
@@ -783,10 +775,12 @@ export function MemberDatesActions({
         }}
       />
       <Sheet open={!!mode && !picking} onClose={() => !busy && setMode(null)}>
-        <p className="text-[17px] font-extrabold text-title">{t(mode === 'join' ? 'انضمام عضو جديد' : 'مغادرة عضو')}</p>
+        <p className="text-[17px] font-extrabold text-title">
+          {mode === 'join' ? t('shrNewMemberJoining') : t('shrMemberLeaving')}
+        </p>
         {mode === 'leave' && (
           <div className="mt-3 flex flex-col gap-1.5">
-            <p className="text-[12px] font-bold text-sub">{t('من غادر؟')}</p>
+            <p className="text-[12px] font-bold text-sub">{t('shrWhoLeft')}</p>
             {candidates.map((c) => (
               <button
                 key={c}
@@ -806,7 +800,7 @@ export function MemberDatesActions({
         )}
         <label className="mt-3 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t(mode === 'join' ? 'تاريخ الانضمام' : 'تاريخ المغادرة')}
+            {mode === 'join' ? t('vocabJoiningDate') : t('vocabDepartureDate')}
           </span>
           <input
             type="date"
@@ -817,17 +811,19 @@ export function MemberDatesActions({
         </label>
         {mode === 'leave' && name && blocking > 0 && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t('مصروفات تشمله بعد تاريخ المغادرة أو بانتظار الموافقة')}: {blocking} — {t('عدّلها أولًا')}
+            {t('vocabExpensesIncludingHimAfter')}: {blocking} — {t('vocabEditThemFirst')}
           </p>
         )}
         {mode === 'leave' && name && due && blocking === 0 && (
           <div className="mt-3 rounded-inner bg-gold-soft px-3 py-2.5 text-[12.5px] leading-relaxed text-ink">
             <p dir="auto">
-              {t(owes ? 'عليه' : 'له')} {money(Math.abs(net), cur)} —{' '}
+              {owes ? t('vocabTheyOwe') : t('vocabThem')} {money(Math.abs(net), cur)} —{' '}
               {lump
-                ? t(owes ? 'يدفعها للميزانية المشتركة' : 'تُرد له من الميزانية المشتركة وتنقص من المتبقي')
-                : `${t(owes ? 'يدفعها للمسؤول' : 'يدفعها له المسؤول')} (${shown(manager)})`}{' '}
-              {t('وتُغلق حسابه في الرحلة')}.
+                ? owes
+                  ? t('vocabPaysIntoSharedBudget2')
+                  : t('vocabRefundedHimSharedBudget')
+                : `${owes ? t('vocabPaysManager') : t('vocabManagerPaysHim')} (${shown(manager)})`}{' '}
+              {t('vocabHisTripAccountClosed')}.
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button
@@ -835,20 +831,22 @@ export function MemberDatesActions({
                 onClick={() => setSettle(false)}
                 className={`h-10 rounded-inner border text-[12.5px] font-extrabold ${!settle ? 'border-brand bg-white text-brand' : 'border-line bg-white text-sub'}`}
               >
-                {t('المغادرة فقط')}
+                {t('shrDepartureOnly')}
               </button>
               <button
                 type="button"
                 onClick={() => setSettle(true)}
                 className={`h-10 rounded-inner border text-[12.5px] font-extrabold ${settle ? 'border-brand bg-white text-brand' : 'border-line bg-white text-sub'}`}
               >
-                {t('المغادرة مع التسوية')}
+                {t('shrDepartureSettlement')}
               </button>
             </div>
           </div>
         )}
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <button
           type="button"
@@ -857,7 +855,7 @@ export function MemberDatesActions({
           className="mt-5 flex w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {t(mode === 'join' ? 'تسجيل الانضمام' : 'تسجيل المغادرة')}
+          {mode === 'join' ? t('webRecordJoining') : t('webRecordDeparture')}
         </button>
       </Sheet>
     </>

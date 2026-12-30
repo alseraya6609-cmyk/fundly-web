@@ -119,18 +119,20 @@ export function ActivityLeaseBox({
       <div className="mt-5">
         <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
           <span className="h-4 w-1 rounded-full bg-gold" />
-          {t('إدارة النشاط')}
+          {t('vocabActivityManagement')}
         </p>
         {error && (
-          <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <div className="flex items-center gap-2 rounded-inner bg-surface px-3 py-3">
-          <p className="flex-1 text-[12.5px] text-sub">{t('لا يوجد عقد إيجار بعد — اضغط + لإضافته.')}</p>
+          <p className="flex-1 text-[12.5px] text-sub">{t('astNoLeaseContractTap')}</p>
           {editable && (
             <button
               type="button"
-              aria-label={t('إضافة عقد الإيجار')}
-              title={t('إضافة عقد الإيجار')}
+              aria-label={t('astAddLeaseContract')}
+              title={t('astAddLeaseContract')}
               onClick={() => (blocked ? setError(blockedMessage) : (setError(''), onLease()))}
               className="grid size-9 place-items-center rounded-full bg-brand text-white"
             >
@@ -166,21 +168,21 @@ export function ActivityLeaseBox({
 
   const renderLeaseTerm = () => (
     <div className="mt-3 rounded-inner border border-line p-3">
-      <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
+      <p className="mb-2 text-[13px] font-extrabold text-title">{t('vocabContractTerm')}</p>
       {endedByDate && (
         <p className="mb-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
-          {t('انتهت مدة العقد — يُرجى إلغاء العقد أو تجديده.')}
+          {t('vocabContractTermEndedCancel')}
         </p>
       )}
       <div className="grid grid-cols-2 gap-2">
         <div className="rounded-inner bg-surface px-3 py-2">
-          <p className="text-[11px] font-bold text-muted">{t('بداية العقد')}</p>
+          <p className="text-[11px] font-bold text-muted">{t('vocabContractStart')}</p>
           <p className="text-[13.5px] font-extrabold text-title">
             {contract.start_date ? pretty(contract.start_date) : '—'}
           </p>
         </div>
         <div className="rounded-inner bg-surface px-3 py-2">
-          <p className="text-[11px] font-bold text-muted">{t('نهاية العقد')}</p>
+          <p className="text-[11px] font-bold text-muted">{t('vocabContractEnd')}</p>
           <p className="text-[13.5px] font-extrabold text-title">
             {contract.end_date ? pretty(contract.end_date) : '—'}
           </p>
@@ -206,16 +208,22 @@ export function ActivityLeaseBox({
     <div className="mt-5">
       <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
         <span className="h-4 w-1 rounded-full bg-gold" />
-        {t('إدارة النشاط')}
+        {t('vocabActivityManagement')}
       </p>
       {notice && (
-        <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{t(notice)}</p>
+        <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
+          {t.stored(notice)}
+        </p>
       )}
       {error && (
-        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <div className="flex items-center gap-2">
-        <span className={cn('rounded-full px-3 py-1 text-[12px] font-extrabold', statusClass)}>{t(statusLabel)}</span>
+        <span className={cn('rounded-full px-3 py-1 text-[12px] font-extrabold', statusClass)}>
+          {t.stored(statusLabel)}
+        </span>
         <span className="flex-1" />
         <button
           type="button"
@@ -223,7 +231,7 @@ export function ActivityLeaseBox({
           className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
         >
           <Maximize2 className="size-4" />
-          {t('العقد كامل')}
+          {t('astFullContract')}
         </button>
       </div>
 
@@ -244,7 +252,7 @@ export function ActivityLeaseBox({
           onDone={async (end) => {
             setExtending(false)
             await refresh()
-            flash(`${t('مُدِّد العقد حتى')} ${pretty(isoOf(end))}`)
+            flash(`${t('vocabContractExtendedUntil')} ${pretty(isoOf(end))}`)
           }}
         />
       )}
@@ -282,7 +290,7 @@ export function ActivityLeaseBox({
       <Confirm
         open={cancelling}
         title="إلغاء العقد"
-        message={t('سيصبح عقد إيجار النشاط «ملغي». هل تريد المتابعة؟')}
+        message={t('astActivityLeaseBecomeCancelled')}
         confirmLabel="إلغاء العقد"
         danger
         busy={busy}
@@ -297,7 +305,7 @@ export function ActivityLeaseBox({
             setCancelling(false)
             onDone('أُلغي العقد')
           } catch (e) {
-            setError(`${t('تعذر إلغاء العقد')}: ${errorText(e)}`)
+            setError(`${t('astCouldNotCancelContract')}: ${errorText(e)}`)
           } finally {
             setBusy(false)
           }
@@ -414,11 +422,11 @@ function ActivityContractSheet({
         className="flex h-[88vh] w-full flex-col overflow-hidden rounded-t-card bg-white shadow-2xl sm:max-w-2xl sm:rounded-card"
       >
         <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <p className="text-[16px] font-extrabold text-title">{t('العقد كامل')}</p>
+          <p className="text-[16px] font-extrabold text-title">{t('astFullContract')}</p>
           <button
             type="button"
             onClick={onClose}
-            aria-label={t('إغلاق')}
+            aria-label={t('commonClose')}
             className="grid size-9 place-items-center rounded-full bg-surface text-body"
           >
             <X className="size-4" />
@@ -437,7 +445,7 @@ function ActivityContractSheet({
             className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
           >
             <Printer className="size-4" />
-            {t('طباعة / مشاركة')}
+            {t('astPrintShare')}
           </button>
         </div>
       </div>

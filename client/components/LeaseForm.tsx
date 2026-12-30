@@ -219,7 +219,7 @@ export function LeaseForm({
   const key = unit ? unitKey(unit) : activity ? ACTIVITY_UNIT_KEY : vehicle ? VEHICLE_UNIT_KEY : ''
   const unitName = unit?.name ?? ((activity || vehicle) && asset ? asset.title : '')
   const branch = !asset ? activity?.branch : undefined
-  const propertyTitle = asset?.title ?? (branch ? `${t('فرع جديد لنشاط:')} ${branch.parent.title}` : 'نشاط تجاري جديد')
+  const propertyTitle = asset?.title ?? (branch ? `${t('webNewBranch')} ${branch.parent.title}` : 'نشاط تجاري جديد')
   const numbers = useMemo(
     () =>
       contractNumbers(
@@ -293,7 +293,7 @@ export function LeaseForm({
       setDiscarding(false)
       onDone('أُلغيت المسودة')
     } catch (e) {
-      setDiscardError(`${t('تعذّر إلغاء المسودة. حاول مرة أخرى.')} ${errorText(e)}`)
+      setDiscardError(`${t('astCouldntDiscardDraftTry')} ${errorText(e)}`)
     } finally {
       setBusy(false)
     }
@@ -309,7 +309,7 @@ export function LeaseForm({
     setError('')
     if (enabled && rate <= 0)
       return setError(
-        `${t('اكتب نسبة الضريبة في مستطيل')} ${t(fees ? 'مبالغ رسوم إدارية' : 'مبالغ دفعات الإيجار')} ${t('أولًا')}`,
+        `${t('vocabEnterTaxRateBox')} ${fees ? t('astAdministrativeFeeAmounts') : t('astRentPaymentAmounts')} ${t('vocabFirst')}`,
       )
     setTaxAsk({ fees, then })
   }
@@ -334,7 +334,7 @@ export function LeaseForm({
       if (!(probe.tenant[K.name] ?? '').trim() && tradeName) probe.tenant[K.name] = tradeName
       if (!asDraft) {
         const missing = activityMissing(probe)
-        if (missing.length) return setError(`${t('أكمل الحقول الإلزامية:')} ${missing.join('، ')}`)
+        if (missing.length) return setError(`${t('webCompleteRequiredFields')} ${missing.join('، ')}`)
       }
     }
     if (isMulti) {
@@ -355,7 +355,7 @@ export function LeaseForm({
           const problem = rowProblem(fields, list[i])
           if (!problem) continue
           const name = (list[i][K.paymentFee] ?? '').trim()
-          return setError(`${t(title)} ${name ? `«${name}»` : i + 1}: ${t(problem)}`)
+          return setError(`${t.stored(title)} ${name ? `«${name}»` : i + 1}: ${t.stored(problem)}`)
         }
       }
     }
@@ -367,7 +367,8 @@ export function LeaseForm({
         termsKindFor(!!vehicle, vehicle?.vehicleClass === 'مركبات بحرية'),
       )
       if (terms) {
-        probe.terms = `${terms.text}${terms.file ? `\n${t('مرفق')}: ${docDisplayName(terms.file)}` : ''}`.trim()
+        probe.terms =
+          `${terms.text}${terms.file ? `\n${t('attachmentDefaultName')}: ${docDisplayName(terms.file)}` : ''}`.trim()
         probe.termsVersion = String(terms.version)
       }
     }
@@ -467,19 +468,19 @@ export function LeaseForm({
       const missing = missingRequired(l)
       const base = draft
         ? missing.length
-          ? `${t('حُفظ العقد كمسودة — ينقصه:')} ${missing.map((m) => t(m)).join('، ')}`
-          : t('حُفظ العقد كمسودة.')
+          ? `${t('webContractSavedDraftMissing')} ${missing.map((m) => t.stored(m)).join('، ')}`
+          : t('astContractSavedDraft')
         : renewal
-          ? `${t('تم تجديد العقد بنجاح — رقم العقد الجديد')} ${contractNumber(saved)} (${t('السابق')} ${renewal.oldNo})`
+          ? `${t('webContractRenewedNewContract')} ${contractNumber(saved)} (${t('vocabPrevious')} ${renewal.oldNo})`
           : branch
-            ? `${t('تم إنشاء الفرع:')} ${createdTitle || tradeName}`
+            ? `${t('webBranchCreated')} ${createdTitle || tradeName}`
             : activity && !asset
-              ? t('تمت إضافة النشاط التجاري وعقد الإيجار')
-              : t('تم حفظ العقد')
-      onDone(paymentsIssue ? `${base}\n${t('حُفظ العقد، وتعذّر توليد الدفعات الآن')} (${paymentsIssue})` : base)
+              ? t('astBusinessActivityLeaseContract')
+              : t('webContractSaved')
+      onDone(paymentsIssue ? `${base}\n${t('vocabContractSavedButPayments')} (${paymentsIssue})` : base)
     } catch (e) {
       setReview(null)
-      setError(e instanceof AssetError ? e.message : `${t('تعذّر حفظ العقد:')} ${errorText(e)}`)
+      setError(e instanceof AssetError ? e.message : `${t('webCouldNotSaveContract')} ${errorText(e)}`)
     } finally {
       setBusy(false)
     }
@@ -490,7 +491,7 @@ export function LeaseForm({
     : renewal
       ? 'تجديد العقد'
       : vehicle
-        ? `${t('عقد تأجير')} ${t(vehicle.vehicleClass)}`
+        ? `${t('vocabRentalContract')} ${t.stored(vehicle.vehicleClass)}`
         : multi && !existing
           ? 'عقد متعدد الوحدات'
           : branch
@@ -503,7 +504,7 @@ export function LeaseForm({
   const payDue = (row: Row) => {
     const cheque = (row[K.collectMethod] ?? '') === 'شيك' ? (row[K.paymentChequeDate] ?? '').trim() : ''
     const due = cheque || (row[K.paymentDue] ?? '').trim()
-    return `${t('تاريخ الاستحقاق:')} ${due ? pretty(due) : t('غير محدد')}`
+    return `${t('webDueDate')} ${due ? pretty(due) : t('repUnspecified')}`
   }
   const renderDialog = () => (
     <div
@@ -512,7 +513,7 @@ export function LeaseForm({
       className="flex h-[96vh] w-full flex-col overflow-hidden rounded-t-card bg-page shadow-2xl sm:h-[92vh] sm:max-w-3xl sm:rounded-card"
     >
       <div className="flex items-center justify-between gap-2 border-b border-line bg-white px-4 py-3">
-        <p className="min-w-0 flex-1 text-[17px] font-extrabold text-title">{t(title)}</p>
+        <p className="min-w-0 flex-1 text-[17px] font-extrabold text-title">{t.stored(title)}</p>
         <button
           type="button"
           onClick={() =>
@@ -524,8 +525,8 @@ export function LeaseForm({
               assetId: asset?.id,
             })
           }
-          aria-label={t('طباعة العقد')}
-          title={t('طباعة العقد')}
+          aria-label={t('astPrintContract')}
+          title={t('astPrintContract')}
           className="grid size-9 place-items-center rounded-full bg-surface text-brand"
         >
           <Printer className="size-4" />
@@ -534,7 +535,7 @@ export function LeaseForm({
         <button
           type="button"
           onClick={onClose}
-          aria-label={t('إغلاق')}
+          aria-label={t('commonClose')}
           className="grid size-9 place-items-center rounded-full bg-surface text-body"
         >
           <X className="size-4" />
@@ -544,7 +545,7 @@ export function LeaseForm({
       <div className="border-t border-line bg-white px-4 py-3">
         {error && (
           <p className="mb-2 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t(error)}
+            {t.stored(error)}
           </p>
         )}
         <div className="flex gap-2">
@@ -555,7 +556,7 @@ export function LeaseForm({
               onClick={() => (setDiscardError(''), setDiscarding(true))}
               className="h-12 flex-1 rounded-field border border-danger text-[14px] font-extrabold text-danger disabled:opacity-60"
             >
-              {t('إلغاء المسودة')}
+              {t('astDiscardDraft')}
             </button>
           )}
           <button
@@ -564,7 +565,7 @@ export function LeaseForm({
             onClick={() => startSave(true)}
             className="h-12 flex-1 rounded-field border border-gold text-[14px] font-extrabold text-gold-dark disabled:opacity-60"
           >
-            {t('حفظ كمسودة')}
+            {t('docSaveDraft')}
           </button>
           <button
             type="button"
@@ -573,7 +574,13 @@ export function LeaseForm({
             className="flex h-12 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {t(busy ? 'جارٍ الحفظ...' : renewal ? 'تجديد العقد' : activity ? 'حفظ عقد النشاط' : 'حفظ العقد')}
+            {busy
+              ? t('profSaving')
+              : renewal
+                ? t('astRenewContract')
+                : activity
+                  ? t('astSaveActivityContract')
+                  : t('astSaveContract')}
           </button>
         </div>
       </div>
@@ -650,7 +657,7 @@ export function LeaseForm({
       <Confirm
         open={discarding}
         title="إلغاء المسودة"
-        message={t('ستُحذف هذه المسودة وما فيها من دفعات، وتعود الوحدة شاغرة. لا يمكن التراجع. هل تريد إلغاء المسودة؟')}
+        message={t('astDraftPaymentsDeletedUnit')}
         confirmLabel="إلغاء المسودة"
         danger
         busy={busy}
@@ -664,11 +671,11 @@ export function LeaseForm({
           title="تأكيد الضريبة"
           message={
             (taxAsk.fees ? adminFeesTaxable(lease) : rentTaxable(lease))
-              ? `${t('سيُسجَّل البند بضريبة')} ${(() => {
+              ? `${t('vocabItemRecordedTax')} ${(() => {
                   const r = taxAsk.fees ? adminFeesTaxRate(lease) : taxRate(lease)
                   return r.toFixed(r % 1 === 0 ? 0 : 2)
-                })()}%. ${t('هل تريد المتابعة؟')}`
-              : t('الضريبة غير مفعّلة، فسيُسجَّل البند بلا ضريبة. إن أردت ضريبة فعّل خيار الضريبة في أعلى المستطيل.')
+                })()}%. ${t('vocabContinue')}`
+              : t('astTaxNotEnabledSo')
           }
           confirmLabel="متابعة"
           onCancel={() => setTaxAsk(null)}

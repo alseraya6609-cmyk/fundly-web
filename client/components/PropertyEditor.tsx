@@ -153,29 +153,29 @@ export function UnitsAdder({
         delete next[pending.type]
         return next
       })
-    setNotice(`${t('تم حفظ')} ${t(pending.type)} ${t('في العقار')}`)
+    setNotice(`${t('shrSaved2')} ${t.stored(pending.type)} ${t('vocabProperty3')}`)
     window.setTimeout(() => setNotice(''), 4000)
     setPending(null)
   }
 
   const side = (
     <>
-      {types.length > 0 && <SideHeader>{t('الوحدات')}</SideHeader>}
+      {types.length > 0 && <SideHeader>{t('astUnits')}</SideHeader>}
       {types.map((type) => (
         <SideEntry
           key={type}
-          label={t(type)}
+          label={t.stored(type)}
           icon={unitIcon(type)}
           active={entry === type}
           badge={all.filter((u) => u.type === type && unitIsLive(u)).length}
           onClick={() => (setError(''), setEntry(type))}
         />
       ))}
-      <SideHeader>{t('المرافق العامة')}</SideHeader>
+      <SideHeader>{t('astPublicFacilities')}</SideHeader>
       {COMMON_FACILITIES.map((f) => (
         <SideEntry
           key={f}
-          label={t(f)}
+          label={t.stored(f)}
           icon={Circle}
           active={entry === FAC + f}
           badge={savedTypes.filter((x) => x === f).length}
@@ -196,7 +196,7 @@ export function UnitsAdder({
             facility={facility}
             count={fac[facility]?.count ?? ''}
             notes={fac[facility]?.notes ?? ''}
-            error={error ? t(error) : undefined}
+            error={error ? t.stored(error) : undefined}
             onChange={(count, notes) => setFac((x) => ({ ...x, [facility]: { count, notes } }))}
             onCommit={commit}
           />
@@ -209,7 +209,7 @@ export function UnitsAdder({
             wizard={false}
             singleUnit={false}
             areaFeet={false}
-            error={error ? t(error) : undefined}
+            error={error ? t.stored(error) : undefined}
             onCommit={commit}
           />
         )}
@@ -309,11 +309,7 @@ export function PropertyEditor({
       const result = await saveFullEdit(asset.id, s, originals, focusKey)
       await qc.invalidateQueries({ queryKey: ['assets'] })
       await qc.invalidateQueries({ queryKey: ['unit-contracts'] })
-      onDone(
-        result.contractsError
-          ? `${t('حُفظ التعديل، وتعذّر تحديث اسم الوحدة في العقد:')} ${result.contractsError}`
-          : 'تم حفظ تعديل العقار',
-      )
+      onDone(result.contractsError ? `${t('webEditSavedButUnit')} ${result.contractsError}` : 'تم حفظ تعديل العقار')
     } catch (e) {
       setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
     } finally {
@@ -324,25 +320,30 @@ export function PropertyEditor({
   const side = (
     <>
       {!unitsOnly && (
-        <SideEntry label={t('بيانات العقار')} icon={PenLine} active={selected === DATA} onClick={() => pick(DATA)} />
+        <SideEntry
+          label={t('astPropertyDetails')}
+          icon={PenLine}
+          active={selected === DATA}
+          onClick={() => pick(DATA)}
+        />
       )}
-      <SideHeader>{t('الوحدات')}</SideHeader>
+      <SideHeader>{t('astUnits')}</SideHeader>
       {unitTypes.map((type) => (
         <SideEntry
           key={type}
-          label={t(type)}
+          label={t.stored(type)}
           icon={unitIcon(type)}
           active={selected === type}
           badge={s.units.filter((u) => u.type === type).length}
           onClick={() => pick(type)}
         />
       ))}
-      <SideEntry label={t('إضافة وحدة جديدة')} icon={PlusCircle} accent onClick={() => setAdding(true)} />
-      <SideHeader>{t('المرافق العامة')}</SideHeader>
+      <SideEntry label={t('astAddNewUnit')} icon={PlusCircle} accent onClick={() => setAdding(true)} />
+      <SideHeader>{t('astPublicFacilities')}</SideHeader>
       {s.facilityNames.map((f) => (
         <SideEntry
           key={f}
-          label={t(f)}
+          label={t.stored(f)}
           icon={Circle}
           active={selected === FAC + f}
           badge={n(s.facilities[f] ?? '')}
@@ -364,32 +365,46 @@ export function PropertyEditor({
         <p className="mb-3 flex items-center gap-1.5 text-[13px] font-extrabold text-title">
           <Icon className="size-4 text-brand" />
           <span dir="auto" className="min-w-0 flex-1">
-            {u.name.trim() ? `${u.name.trim()} · ${t(type)}` : t(type)}
+            {u.name.trim() ? `${u.name.trim()} · ${t.stored(type)}` : t.stored(type)}
           </span>
-          <span className="text-[10.5px] font-bold text-muted">{t(u.status)}</span>
+          <span className="text-[10.5px] font-bold text-muted">{t.stored(u.status)}</span>
         </p>
-        <Field label={`${t('رقم')} ${t(type)}`} value={u.unitNumber} onChange={(v) => setUnit(i, { unitNumber: v })} />
-        <Field label={`${t('اسم')} ${t(type)}`} value={u.name} onChange={(v) => setUnit(i, { name: v })} />
+        <Field
+          label={`${t('astNumber')} ${t.stored(type)}`}
+          value={u.unitNumber}
+          onChange={(v) => setUnit(i, { unitNumber: v })}
+        />
+        <Field label={`${t('vocabName')} ${t.stored(type)}`} value={u.name} onChange={(v) => setUnit(i, { name: v })} />
         {type !== UNIT.parking && (
-          <Field label={t('المساحة (متر مربع)')} value={u.area} numeric onChange={(v) => setUnit(i, { area: v })} />
+          <Field label={t('vocabAreaSquareMeters')} value={u.area} numeric onChange={(v) => setUnit(i, { area: v })} />
         )}
         {rooms && (
-          <Field label={t('عدد الغرف')} value={num(u.rooms)} numeric onChange={(v) => setUnit(i, { rooms: n(v) })} />
+          <Field
+            label={t('astNumberRooms')}
+            value={num(u.rooms)}
+            numeric
+            onChange={(v) => setUnit(i, { rooms: n(v) })}
+          />
         )}
         {(rooms || full) && (
           <Field
-            label={t('عدد البلكونات')}
+            label={t('vocabNumberBalconies')}
             value={num(u.balconies)}
             numeric
             onChange={(v) => setUnit(i, { balconies: n(v) })}
           />
         )}
         {full && (
-          <Field label={t('عدد الصالات')} value={num(u.halls)} numeric onChange={(v) => setUnit(i, { halls: n(v) })} />
+          <Field
+            label={t('vocabNumberLivingRooms')}
+            value={num(u.halls)}
+            numeric
+            onChange={(v) => setUnit(i, { halls: n(v) })}
+          />
         )}
         {residential && (
           <Field
-            label={t('عدد الحمامات')}
+            label={t('astNumberBathrooms')}
             value={num(u.bathrooms)}
             numeric
             onChange={(v) => setUnit(i, { bathrooms: n(v) })}
@@ -397,7 +412,7 @@ export function PropertyEditor({
         )}
         {residential && (
           <Field
-            label={t('عدد مواقف السيارات الخاصة')}
+            label={t('vocabNumberPrivateParkingSpaces')}
             value={num(u.parkingCount)}
             numeric
             onChange={(v) => setUnit(i, { parkingCount: n(v) })}
@@ -406,7 +421,7 @@ export function PropertyEditor({
         {type !== UNIT.parking && (
           <MeterFields values={u.extras} onChange={(patch) => setUnit(i, { extras: { ...u.extras, ...patch } })} />
         )}
-        <Field label={t('الملاحظات')} value={u.notes} multiline onChange={(v) => setUnit(i, { notes: v })} />
+        <Field label={t('astNotes')} value={u.notes} multiline onChange={(v) => setUnit(i, { notes: v })} />
       </div>
     )
   }
@@ -415,47 +430,49 @@ export function PropertyEditor({
   if (selected === DATA) {
     body = (
       <div>
-        <Field label={t('اسم العقار')} value={s.name} onChange={(v) => setS((x) => ({ ...x, name: v }))} />
+        <Field label={t('vocabPropertyName')} value={s.name} onChange={(v) => setS((x) => ({ ...x, name: v }))} />
         <Field
-          label={t('الوصف')}
+          label={t('vocabDescription2')}
           value={s.description}
           multiline
           onChange={(v) => setS((x) => ({ ...x, description: v }))}
         />
         {subOptions.length > 0 && (
           <SelectField
-            label={t('النوع')}
+            label={t('calType')}
             value={s.meta[PROPERTY_SUBTYPE_KEY] ?? ''}
             options={subOptions}
             onChange={(v) => setMeta({ [PROPERTY_SUBTYPE_KEY]: v })}
           />
         )}
-        <Field label={t('العنوان / الموقع')} value={s.address} onChange={(v) => setS((x) => ({ ...x, address: v }))} />
-        <Field label={t('المالك')} value={s.owner} onChange={(v) => setS((x) => ({ ...x, owner: v }))} />
         <Field
-          label={t('رابط الموقع على خرائط جوجل')}
+          label={t('vocabAddressLocation')}
+          value={s.address}
+          onChange={(v) => setS((x) => ({ ...x, address: v }))}
+        />
+        <Field label={t('astOwner')} value={s.owner} onChange={(v) => setS((x) => ({ ...x, owner: v }))} />
+        <Field
+          label={t('vocabGoogleMapsLocationLink')}
           value={s.mapLink}
           onChange={(v) => setS((x) => ({ ...x, mapLink: v }))}
         />
-        <p className="mt-1 mb-2 text-[13px] font-extrabold text-title">
-          {t('بيانات العقار الرسمية (تُستعمل في عقود الإيجار)')}
-        </p>
-        <Field label={t('المدينة')} value={s.meta['المدينة'] ?? ''} onChange={(v) => setMeta({ المدينة: v })} />
-        <Field label={t('المنطقة')} value={s.meta['المنطقة'] ?? ''} onChange={(v) => setMeta({ المنطقة: v })} />
+        <p className="mt-1 mb-2 text-[13px] font-extrabold text-title">{t('vocabOfficialPropertyDetailsUsed')}</p>
+        <Field label={t('profCity')} value={s.meta['المدينة'] ?? ''} onChange={(v) => setMeta({ المدينة: v })} />
+        <Field label={t('vocabArea4')} value={s.meta['المنطقة'] ?? ''} onChange={(v) => setMeta({ المنطقة: v })} />
         <SelectField
-          label={t('نوع العين')}
+          label={t('vocabPremisesType')}
           value={s.meta['نوع العين'] ?? ''}
           options={PREMISES_TYPES}
           onChange={(v) => setMeta({ 'نوع العين': v })}
         />
         <Field
-          label={t('مساحة العين (م٢)')}
+          label={t('vocabPremisesArea2')}
           value={s.meta['مساحة العين'] ?? ''}
           numeric
           onChange={(v) => setMeta({ 'مساحة العين': v })}
         />
         <Field
-          label={t('رقم العقار')}
+          label={t('vocabPropertyNumber')}
           value={s.meta['رقم العقار'] ?? ''}
           onChange={(v) => setMeta({ 'رقم العقار': v })}
         />
@@ -466,9 +483,9 @@ export function PropertyEditor({
     const f = selected.slice(FAC.length)
     body = (
       <div>
-        <p className="mb-3 text-[15px] font-extrabold text-title">{t(f)}</p>
+        <p className="mb-3 text-[15px] font-extrabold text-title">{t.stored(f)}</p>
         <Field
-          label={t('العدد (0 = غير موجود)')}
+          label={t('vocabCount0None')}
           value={s.facilities[f] ?? ''}
           numeric
           onChange={(v) => setS((x) => ({ ...x, facilities: { ...x.facilities, [f]: v } }))}
@@ -486,7 +503,7 @@ export function PropertyEditor({
           <SearchField value={query} onChange={setQuery} placeholder="ابحث باسم الوحدة أو رقمها" />
         </div>
         {indexes.length === 0 && (
-          <p className="py-5 text-center text-[12px] font-bold text-muted">{t('لا توجد وحدة مطابقة')}</p>
+          <p className="py-5 text-center text-[12px] font-bold text-muted">{t('astNoMatchingUnit')}</p>
         )}
         {indexes.map(([u, i]) => unitCard(u, i))}
       </div>
@@ -503,7 +520,7 @@ export function PropertyEditor({
           <div>
             {error && (
               <p className="mb-2 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-                {t(error)}
+                {t.stored(error)}
               </p>
             )}
             <button
@@ -513,7 +530,7 @@ export function PropertyEditor({
               className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
             >
               {busy && <Loader2 className="size-4 animate-spin" />}
-              {t('حفظ التعديل')}
+              {t('delFormSaveEdit')}
             </button>
           </div>
         }

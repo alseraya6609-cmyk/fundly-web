@@ -49,7 +49,7 @@ export function Notice({ text, tone = 'ok' }: { text: string; tone?: 'ok' | 'err
         tone === 'ok' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger',
       )}
     >
-      {t(text)}
+      {t.stored(text)}
     </p>
   )
 }
@@ -58,7 +58,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   const { t } = useI18n()
   return (
     <label className="flex flex-col gap-1">
-      <span className="ps-1 text-[12px] font-bold text-sub">{t(label)}</span>
+      <span className="ps-1 text-[12px] font-bold text-sub">{t.stored(label)}</span>
       {children}
     </label>
   )

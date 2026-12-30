@@ -14,6 +14,7 @@ import {
   type Delegation,
 } from './delegations'
 import type { Asset } from './data'
+import type { Translate } from '@/lib/i18n'
 
 /*
   تفويضاتي على العقارات والأنشطة والمركبات — مثل OutgoingDelegations و
@@ -95,14 +96,14 @@ export function outgoingBadge(list: Outgoing[] | undefined): string | null {
 }
 
 /** OutgoingDelegations.noteOf: «فوّضت غيري بإدارته — زين (بانتظار قبوله)». */
-export function outgoingNote(list: Outgoing[] | undefined, t: (s: string) => string): string {
+export function outgoingNote(list: Outgoing[] | undefined, t: Translate): string {
   if (!list?.length) return ''
-  const shown = (o: Outgoing) => (o.pending ? `${o.delegateName} (${t('بانتظار قبوله')})` : o.delegateName)
+  const shown = (o: Outgoing) => (o.pending ? `${o.delegateName} (${t('webAwaitingAcceptance5')})` : o.delegateName)
   const whole = [...new Set(list.filter((o) => o.wholeAsset).map(shown))]
   const units = [...new Set(list.filter((o) => !o.wholeAsset).map(shown))]
   return [
-    whole.length ? `${t('فوّضت غيري بإدارته')} — ${whole.join('، ')}` : '',
-    units.length ? `${t('فوّضت غيري بإدارة وحدات منه')} — ${units.join('، ')}` : '',
+    whole.length ? `${t('webDelegatedOthers')} — ${whole.join('، ')}` : '',
+    units.length ? `${t('vocabSomeUnitsDelegatedMe')} — ${units.join('، ')}` : '',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -148,13 +149,13 @@ export function usePendingIncoming(): Delegation[] {
 }
 
 /** على ماذا التفويض: أسماء العناصر، وإلا الفئات أو القسم. */
-export function incomingTargetsText(d: Delegation, t: (s: string) => string): string {
+export function incomingTargetsText(d: Delegation, t: Translate): string {
   const labels = targetsOf(d.permissions)
     .filter((x) => x.kind === 'asset' || x.kind === 'unit' || x.kind === 'section')
     .map((x) => `«${x.label}»`)
   if (labels.length) return labels.join('، ')
   const subs = subScopesOf(d.scope)
-  return subs.length ? subs.map(t).join('، ') : t(mainScopeOf(d.scope))
+  return subs.length ? subs.map(t.stored).join('، ') : t.stored(mainScopeOf(d.scope))
 }
 
 export const incomingOwnerName = (d: Delegation) => ownerNameOf(d.permissions)

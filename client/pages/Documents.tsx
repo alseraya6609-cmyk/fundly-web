@@ -68,15 +68,19 @@ function ExpiryBadge({ doc }: { doc: AppDocument }) {
   const left = daysLeft(doc.expiry) ?? 0
   if (isExpired(doc))
     return (
-      <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-bold text-danger">{t('منتهي')}</span>
+      <span className="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-bold text-danger">
+        {t('delStatusEnded')}
+      </span>
     )
   if (isExpiringSoon(doc))
     return (
       <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-bold text-gold-dark">
-        {left === 0 ? t('ينتهي اليوم') : `${t('ينتهي خلال')} ${left} ${t('يوم')}`}
+        {left === 0 ? t('calExpiresToday') : `${t('vocabExpiresWithin')} ${left} ${t('astDay')}`}
       </span>
     )
-  return <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">{t('ساري')}</span>
+  return (
+    <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">{t('vocabValid')}</span>
+  )
 }
 
 const PERSONAL = 'الالتزامات الشخصية'
@@ -138,8 +142,8 @@ export default function Documents() {
           <div className="relative flex items-center gap-3">
             <FolderOpen className="size-9 shrink-0" />
             <div>
-              <p className="text-[18px] font-extrabold">{t('كل مستنداتك في مكان واحد')}</p>
-              <p className="text-[12px] text-white/75">{t('كل المستندات منظّمة ومرتّبة حسب القسم')}</p>
+              <p className="text-[18px] font-extrabold">{t('docAllDocumentsOnePlace')}</p>
+              <p className="text-[12px] text-white/75">{t('docAllDocumentsOrganizedSection')}</p>
             </div>
           </div>
         </div>
@@ -177,7 +181,7 @@ export default function Documents() {
         <Loading />
       ) : browsing ? (
         <>
-          <SectionTitle>{t('الأقسام')}</SectionTitle>
+          <SectionTitle>{t('filterModules')}</SectionTitle>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {tiles.map((m) => {
               const look = MODULE_LOOK[m]
@@ -192,12 +196,12 @@ export default function Documents() {
                 >
                   <IconBadge icon={look.icon} color={look.color} size={42} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[14px] font-extrabold leading-snug text-title">{t(look.label)}</p>
+                    <p className="text-[14px] font-extrabold leading-snug text-title">{t.stored(look.label)}</p>
                     <p className="text-[11px] text-muted">
-                      {n} {t('مستند')}
+                      {n} {t('shrDocument')}
                       {late ? (
                         <span className="ms-1 font-bold text-gold-dark">
-                          · {late} {t('تحتاج متابعة')}
+                          · {late} {t('vocabNeedsFollowUp')}
                         </span>
                       ) : null}
                     </p>
@@ -217,10 +221,10 @@ export default function Documents() {
                 onClick={() => setModule(null)}
                 className="text-[13px] font-bold text-brand underline"
               >
-                {t('كل الأقسام')}
+                {t('vocabAllSections')}
               </button>
               <Chevron className="size-4" />
-              <span className="text-[13px] font-extrabold text-title">{t(MODULE_LOOK[module].label)}</span>
+              <span className="text-[13px] font-extrabold text-title">{t.stored(MODULE_LOOK[module].label)}</span>
             </div>
           )}
           {sections.length === 0 ? (
@@ -231,7 +235,7 @@ export default function Documents() {
             sections.map(([section, items]) => (
               <div key={section}>
                 <SectionTitle count={items.length}>
-                  {t(module ? section : (MODULE_LOOK[section]?.label ?? section))}
+                  {t.stored(module ? section : (MODULE_LOOK[section]?.label ?? section))}
                 </SectionTitle>
                 <div className="grid gap-2 lg:grid-cols-2">
                   {items.map((d) => (
@@ -282,9 +286,10 @@ function DocsAddButton({
 
   const done = async (message: string) => {
     await qc.invalidateQueries({ queryKey: ['store'] })
-    onNotice({ text: t(message) })
+    onNotice({ text: t.stored(message) })
   }
-  const fail = (e: unknown) => onNotice({ text: e instanceof FileError ? t(e.message) : t(errorText(e)), error: true })
+  const fail = (e: unknown) =>
+    onNotice({ text: e instanceof FileError ? t.stored(e.message) : t.stored(errorText(e)), error: true })
 
   async function upload(file: File | undefined) {
     const named = await namedFile(file)
@@ -378,7 +383,7 @@ function DocsAddButton({
         className="fixed bottom-24 left-4 z-30 flex h-12 items-center gap-1.5 rounded-full bg-brand px-5 text-[14px] font-extrabold text-white shadow-lg hover:bg-brand-dark disabled:opacity-60 print:hidden lg:bottom-8 lg:left-8"
       >
         <Plus className="size-5" />
-        {t(module ? 'إضافة مستند' : 'إضافة')}
+        {module ? t('docAddDocument') : t('commonAdd')}
       </button>
       <input
         ref={fileInput}
@@ -391,7 +396,7 @@ function DocsAddButton({
         }}
       />
       <Sheet open={menu} onClose={() => setMenu(false)}>
-        <p className="text-[18px] font-extrabold text-title">{t('إضافة')}</p>
+        <p className="text-[18px] font-extrabold text-title">{t('commonAdd')}</p>
         <div className="mt-3">
           {(
             [
@@ -414,19 +419,21 @@ function DocsAddButton({
               className="flex w-full items-center gap-3 border-b border-line py-3 text-start text-[14px] font-bold text-title last:border-b-0 hover:bg-surface/60"
             >
               <Icon className="size-5 text-brand" />
-              {t(label)}
+              {t.stored(label)}
             </button>
           ))}
         </div>
       </Sheet>
       <Sheet open={!!naming} onClose={() => setNaming(null)}>
-        <p className="text-[17px] font-extrabold text-title">{t(naming === 'note' ? 'ملاحظة' : 'مجلد جديد')}</p>
+        <p className="text-[17px] font-extrabold text-title">
+          {naming === 'note' ? t('astNote') : t('vocabNewFolder')}
+        </p>
         <input
           autoFocus
           data-testid="general-add-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={t(naming === 'note' ? 'العنوان' : 'اسم المجلد')}
+          placeholder={naming === 'note' ? t('delInFieldTitle') : t('webFolderName')}
           className="mt-3 h-12 w-full rounded-field border border-line bg-field px-3 text-[14px] text-title outline-none focus:border-brand"
         />
         {naming === 'note' && (
@@ -435,7 +442,7 @@ function DocsAddButton({
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={6}
-            placeholder={t('اكتب الملاحظة')}
+            placeholder={t('webWriteNote')}
             className="mt-3 w-full rounded-field border border-line bg-field p-3 text-[14px] text-title outline-none focus:border-brand"
           />
         )}
@@ -446,17 +453,17 @@ function DocsAddButton({
           onClick={saveNamed}
           className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
         >
-          {t('حفظ')}
+          {t('commonSave')}
         </button>
       </Sheet>
       <Sheet open={picking} onClose={() => setPicking(false)}>
-        <p className="text-[17px] font-extrabold text-title">{t('أين تضيف المستند؟')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('docWhereAddDocument')}</p>
         <div className="mt-3">
           <SearchField value={search} onChange={setSearch} placeholder="بحث" />
         </div>
         <div className="mt-2 max-h-[50vh] overflow-y-auto">
           {shownTargets.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-muted">{t('لا توجد عناصر في هذا القسم بعد')}</p>
+            <p className="py-6 text-center text-[13px] text-muted">{t('vocabNoItemsSection')}</p>
           ) : (
             shownTargets.map((x) => (
               <button
@@ -473,7 +480,7 @@ function DocsAddButton({
                   <span dir="auto" className="block truncate text-[14px] font-extrabold text-title">
                     {x.label}
                   </span>
-                  {x.sub && <span className="block truncate text-[11.5px] text-muted">{t(x.sub)}</span>}
+                  {x.sub && <span className="block truncate text-[11.5px] text-muted">{t.stored(x.sub)}</span>}
                 </span>
                 <Chevron className="size-4" />
               </button>
@@ -508,9 +515,9 @@ function DocCard({
         target,
       )
       await qc.invalidateQueries({ queryKey: ['store'] })
-      onNotice({ text: `${t('تم الحفظ في')} «${path}»` })
+      onNotice({ text: `${t('vocabSaved2')} «${path}»` })
     } catch (e) {
-      onNotice({ text: t(String((e as Error)?.message ?? e)), error: true })
+      onNotice({ text: t.stored(String((e as Error)?.message ?? e)), error: true })
     }
   }
   return (
@@ -524,18 +531,18 @@ function DocCard({
           <ExpiryBadge doc={doc} />
         </div>
         <p className="mt-0.5 text-[12px] font-bold" style={{ color: look?.color }}>
-          {t(doc.group)}
+          {t.stored(doc.group)}
         </p>
         <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-muted">
           {doc.owner && <span dir="auto">{doc.owner}</span>}
           {doc.number && (
             <span>
-              {t('الرقم')}: <span className="ltr">{doc.number}</span>
+              {t('vocabNumber2')}: <span className="ltr">{doc.number}</span>
             </span>
           )}
           {doc.expiry && (
             <span>
-              {t('تاريخ الانتهاء')}: {date(doc.expiry)}
+              {t('calExpiryDate')}: {date(doc.expiry)}
             </span>
           )}
         </div>
@@ -549,7 +556,7 @@ function DocCard({
               className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-bold text-brand ring-1 ring-line hover:bg-brand-soft"
             >
               <FolderInput className="size-4" />
-              {t('حفظ في مجلد')}
+              {t('docSaveFolder')}
             </button>
           </div>
         )}
@@ -596,10 +603,10 @@ function FolderPicker({
     for (let guard = 0; at && guard < 50; guard++) {
       const f = items.find((i) => i.id === at)
       if (!f) break
-      names.unshift(t(f.name))
+      names.unshift(t.stored(f.name))
       at = f.parentId ?? null
     }
-    return [t('عام'), ...names].join(' › ')
+    return [t('vocabGeneral'), ...names].join(' › ')
   }
   const folders = items.filter((i) => i.type === 'folder' && (i.parentId ?? null) === current && !exclude.has(i.id))
   const close = () => {
@@ -609,7 +616,7 @@ function FolderPicker({
   return (
     <Sheet open={open} onClose={close}>
       <div data-testid="folder-picker">
-        <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
+        <p className="text-[17px] font-extrabold text-title">{t.stored(title)}</p>
         <div className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-sub">
           {current && (
             <button
@@ -618,7 +625,7 @@ function FolderPicker({
               onClick={() => setCurrent(items.find((i) => i.id === current)?.parentId ?? null)}
               className="text-brand underline"
             >
-              {t('رجوع')}
+              {t('commonBack')}
             </button>
           )}
           <span dir="auto" data-testid="folder-picker-path">
@@ -627,7 +634,7 @@ function FolderPicker({
         </div>
         <div className="mt-3 max-h-[45vh] overflow-y-auto">
           {folders.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-muted">{t('لا مجلدات هنا')}</p>
+            <p className="py-6 text-center text-[13px] text-muted">{t('webNoFolders')}</p>
           ) : (
             folders.map((f) => (
               <button
@@ -639,7 +646,7 @@ function FolderPicker({
               >
                 <Folder className="size-7 shrink-0" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
                 <span dir="auto" className="min-w-0 flex-1 truncate text-[14px] font-bold text-title">
-                  {t(f.name)}
+                  {t.stored(f.name)}
                 </span>
                 <Chevron className="size-4" />
               </button>
@@ -656,7 +663,7 @@ function FolderPicker({
           }}
           className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark"
         >
-          {t(action)}
+          {t.stored(action)}
         </button>
       </div>
     </Sheet>
@@ -690,11 +697,11 @@ function GeneralDocs({
     setBusy(true)
     try {
       if (mode === 'move') await moveGeneralItems([item.id], dest)
-      else await copyGeneralItems([item.id], dest, t('نسخة'))
+      else await copyGeneralItems([item.id], dest, t('vocabCopy2'))
       await qc.invalidateQueries({ queryKey: ['store'] })
-      onNotice({ text: `${t(mode === 'move' ? 'تم النقل إلى' : 'تم النسخ إلى')} «${path}»` })
+      onNotice({ text: `${mode === 'move' ? t('vocabMoved') : t('vocabCopied')} «${path}»` })
     } catch (e) {
-      onNotice({ text: t(String((e as Error)?.message ?? e)), error: true })
+      onNotice({ text: t.stored(String((e as Error)?.message ?? e)), error: true })
     } finally {
       setBusy(false)
     }
@@ -709,9 +716,9 @@ function GeneralDocs({
     try {
       await moveGeneralItems([id], dest.id)
       await qc.invalidateQueries({ queryKey: ['store'] })
-      onNotice({ text: `${t('تم النقل إلى')} «${t(dest.name)}»` })
+      onNotice({ text: `${t('vocabMoved')} «${t.stored(dest.name)}»` })
     } catch (e) {
-      onNotice({ text: t(String((e as Error)?.message ?? e)), error: true })
+      onNotice({ text: t.stored(String((e as Error)?.message ?? e)), error: true })
     } finally {
       setBusy(false)
     }
@@ -765,7 +772,7 @@ function GeneralDocs({
       <button
         type="button"
         data-testid="general-item-menu"
-        aria-label={t('خيارات')}
+        aria-label={t('repOptions')}
         disabled={busy}
         onClick={(e) => {
           e.stopPropagation()
@@ -782,7 +789,7 @@ function GeneralDocs({
   if (!items.length) return null
   return (
     <>
-      <SectionTitle>{t('عام')}</SectionTitle>
+      <SectionTitle>{t('vocabGeneral')}</SectionTitle>
       {folder && (
         <div className="mb-3 flex items-center gap-2">
           <button
@@ -790,10 +797,10 @@ function GeneralDocs({
             onClick={() => setFolder(parent)}
             className="text-[13px] font-bold text-brand underline"
           >
-            {t('رجوع')}
+            {t('commonBack')}
           </button>
           <Chevron className="size-4" />
-          <span className="text-[13px] font-extrabold text-title">{t(folderName ?? '')}</span>
+          <span className="text-[13px] font-extrabold text-title">{t.stored(folderName ?? '')}</span>
         </div>
       )}
       {current.length === 0 ? (
@@ -823,9 +830,11 @@ function GeneralDocs({
                   >
                     <Folder className="size-20" style={{ color: '#CE8422' }} fill="#F2A93F" strokeWidth={1.2} />
                     <span dir="auto" className="line-clamp-2 break-words text-[13px] font-extrabold text-title">
-                      {t(item.name)}
+                      {t.stored(item.name)}
                     </span>
-                    <span className="text-[11px] text-muted">{count ? `${count} ${t('عنصر')}` : t('لا عناصر')}</span>
+                    <span className="text-[11px] text-muted">
+                      {count ? `${count} ${t('vocabItems3')}` : t('docNoItems')}
+                    </span>
                   </button>
                   {/* «•••» تحت المجلد. */}
                   <div className="flex justify-center">{options(item)}</div>
@@ -846,11 +855,11 @@ function GeneralDocs({
                   fill={isFolder ? '#F2A93F33' : 'none'}
                 />
                 <p dir="auto" className="break-words text-[13px] font-extrabold text-title">
-                  {t(item.name)}
+                  {t.stored(item.name)}
                 </p>
                 {isFolder && (
                   <p className="text-[11px] text-muted">
-                    {count} {t('عنصر')}
+                    {count} {t('vocabItems3')}
                   </p>
                 )}
                 {isNote && item.data && (
@@ -860,7 +869,7 @@ function GeneralDocs({
                 )}
                 {expiry && (
                   <p className="text-[11px] text-muted">
-                    {t('تاريخ الانتهاء')}: {date(expiry)}
+                    {t('calExpiryDate')}: {date(expiry)}
                   </p>
                 )}
                 {!isFolder && !isNote && item.path && <FileButton file={{ localPath: item.path }} label="فتح" />}
@@ -873,7 +882,7 @@ function GeneralDocs({
       )}
       <Sheet open={!!menuFor} onClose={() => setMenuFor(null)}>
         <p dir="auto" className="text-[16px] font-extrabold text-title">
-          {menuFor ? t(menuFor.name) : ''}
+          {menuFor ? t.stored(menuFor.name) : ''}
         </p>
         <div className="mt-3">
           {(
@@ -894,7 +903,7 @@ function GeneralDocs({
               className="flex w-full items-center gap-3 border-b border-line py-3 text-start text-[14px] font-bold text-title last:border-b-0 hover:bg-surface/60"
             >
               <FolderInput className="size-5 text-brand" />
-              {t(label)}
+              {t.stored(label)}
             </button>
           ))}
         </div>

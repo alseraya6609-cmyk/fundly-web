@@ -179,18 +179,18 @@ export default function Calendar() {
             type="button"
             onClick={() => shift(-1)}
             className="grid size-9 place-items-center rounded-full hover:bg-line"
-            aria-label={t('الشهر السابق')}
+            aria-label={t('webPreviousMonth')}
           >
             <Prev className="size-5 text-body" />
           </button>
           <p className="text-[17px] font-extrabold text-title">
-            {t(MONTHS[month.getMonth()])} {month.getFullYear()}
+            {t.stored(MONTHS[month.getMonth()])} {month.getFullYear()}
           </p>
           <button
             type="button"
             onClick={() => shift(1)}
             className="grid size-9 place-items-center rounded-full hover:bg-line"
-            aria-label={t('الشهر التالي')}
+            aria-label={t('webNextMonth')}
           >
             <Next className="size-5 text-body" />
           </button>
@@ -198,7 +198,7 @@ export default function Calendar() {
         <div className="grid grid-cols-7 text-center text-[11px] font-bold text-sub">
           {/* أسماء الأيام كاملة، تصغر لتتسع في عمودها بلا قطع (FittedBox scaleDown). */}
           {DAYS.map((d) => (
-            <FitText key={d} text={t(d)} />
+            <FitText key={d} text={t.stored(d)} />
           ))}
         </div>
         <div className="grid grid-cols-7 gap-1">
@@ -263,16 +263,16 @@ export default function Calendar() {
             )}
           >
             {rangeMode ? <X className="size-4" /> : <CalendarRange className="size-4" />}
-            {t(rangeMode ? (anchor ? 'اضغط آخر يوم في الفترة' : 'اضغط أول يوم في الفترة') : 'تحديد فترة من / إلى')}
+            {rangeMode ? (anchor ? t('calPickRangeEnd') : t('calPickRangeStart')) : t('calPickRange')}
           </button>
         </div>
-        <p className="mt-3 mb-2 text-[13px] font-extrabold text-title">{t('دليل الألوان')}</p>
+        <p className="mt-3 mb-2 text-[13px] font-extrabold text-title">{t('calColorGuide')}</p>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5">
           {LEGEND.filter(([, c]) => c === COLORS.overdue || c === COLORS.high || c === COLORS.follow).map(
             ([label, color]) => (
               <span key={label} className="flex items-center gap-1.5 text-[11px] text-sub">
                 <span className="size-2 rounded-full" style={{ background: color }} />
-                {t(label)}
+                {t.stored(label)}
               </span>
             ),
           )}
@@ -298,11 +298,11 @@ export default function Calendar() {
           className="flex h-9 items-center justify-center gap-1 rounded-full bg-brand px-4 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
         >
           <Plus className="size-4" />
-          {t('مهمة أو تذكير')}
+          {t('calTaskOrReminder')}
         </button>
       </div>
       <Sheet open={adding} onClose={() => setAdding(false)}>
-        <p className="text-[17px] font-extrabold text-title">{t('إضافة')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('commonAdd')}</p>
         <div className="mt-3 flex flex-col gap-2">
           {(
             [
@@ -318,7 +318,7 @@ export default function Calendar() {
               className="flex h-12 items-center gap-2 rounded-inner border border-line bg-white px-3 text-[14px] font-extrabold text-title hover:border-brand hover:text-brand"
             >
               <Icon className="size-5 text-brand" />
-              {t(label)}
+              {t.stored(label)}
             </button>
           ))}
         </div>
@@ -333,9 +333,7 @@ export default function Calendar() {
             {(ranged || anchor) && (
               <div className="mb-3 flex items-center justify-between gap-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand">
                 <span data-testid="calendar-range-label">
-                  {range
-                    ? `${t('من')} ${date(range[0])} ${t('إلى')} ${date(range[1])}`
-                    : t('اضغط على آخر يوم في الفترة')}
+                  {range ? `${t('reqFrom')} ${date(range[0])} ${t('reqTo')} ${date(range[1])}` : t('calTapRangeEnd')}
                 </span>
                 <button
                   type="button"
@@ -344,7 +342,7 @@ export default function Calendar() {
                   className="flex items-center gap-1 text-[12px] hover:underline"
                 >
                   <X className="size-3.5" />
-                  {t('مسح الفترة')}
+                  {t('calClearRange')}
                 </button>
               </div>
             )}
@@ -371,10 +369,10 @@ export default function Calendar() {
             </div>
             <SectionTitle count={dayItems.length}>
               {range
-                ? `${t('من')} ${date(range[0])} ${t('إلى')} ${date(range[1])}`
+                ? `${t('reqFrom')} ${date(range[0])} ${t('reqTo')} ${date(range[1])}`
                 : selected
                   ? date(selected)
-                  : `${t(MONTHS[month.getMonth()])} ${month.getFullYear()}`}
+                  : `${t.stored(MONTHS[month.getMonth()])} ${month.getFullYear()}`}
             </SectionTitle>
             {dayItems.length === 0 ? (
               <Empty icon={CalendarDays} text="لا توجد عناصر في هذا اليوم" />
@@ -394,13 +392,13 @@ export default function Calendar() {
                         {i.title}
                       </p>
                       <p className="text-[11px] text-sub">
-                        {t(kindOf(i) || 'موعد')} · {t(i.module)}
+                        {t.stored(kindOf(i) || 'موعد')} · {t.stored(i.module)}
                         {(!selected || ranged) && ` · ${date(i.date)}`}
                         {i.time ? ` · ${i.time}` : ''}
                         {isOverdue(i) && (
                           <span className="font-bold" style={{ color: COLORS.overdue }}>
                             {' '}
-                            · {t('متأخر')}
+                            · {t('vocabOverdue')}
                           </span>
                         )}
                       </p>

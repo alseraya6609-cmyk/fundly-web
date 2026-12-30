@@ -77,7 +77,7 @@ function Field({
   return (
     <label className={cn('flex flex-col gap-1', wide && 'col-span-2')}>
       <span className="text-[12px] font-bold text-sub">
-        {t(label)}
+        {t.stored(label)}
         {required && <span className="text-danger"> *</span>}
       </span>
       {children}
@@ -99,7 +99,7 @@ function FilePick({ file, onChange, label }: { file: string; onChange: (name: st
             {file.split(/[\\/]/).pop()}
           </span>
         </span>
-        <button type="button" aria-label={t('إزالة')} onClick={() => onChange('')} className="text-danger">
+        <button type="button" aria-label={t('homeRemove')} onClick={() => onChange('')} className="text-danger">
           <X className="size-4" />
         </button>
       </span>
@@ -108,7 +108,7 @@ function FilePick({ file, onChange, label }: { file: string; onChange: (name: st
     <div>
       <label className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand hover:bg-brand-soft">
         {busy ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
-        {t(label)}
+        {t.stored(label)}
         <input
           type="file"
           className="hidden"
@@ -130,7 +130,7 @@ function FilePick({ file, onChange, label }: { file: string; onChange: (name: st
           }}
         />
       </label>
-      {error && <p className="mt-1 text-[11px] font-bold text-danger">{t(error)}</p>}
+      {error && <p className="mt-1 text-[11px] font-bold text-danger">{t.stored(error)}</p>}
     </div>
   )
 }
@@ -156,7 +156,7 @@ function FoldButton({
       className="col-span-2 flex h-12 items-center gap-2 rounded-field bg-field px-3 text-start text-[13.5px] font-extrabold text-title hover:bg-line/60"
     >
       <span className="flex-1">
-        {t(title)}
+        {t.stored(title)}
         {count > 0 ? ` (${count})` : ''}
       </span>
       {open ? <ChevronUp className="size-5 text-brand" /> : <ChevronDown className="size-5 text-brand" />}
@@ -178,7 +178,7 @@ function ReminderSelect({ value, onChange }: { value: string; onChange: (v: stri
       >
         {DOC_REMINDERS.map((o) => (
           <option key={o} value={o}>
-            {t(o)}
+            {t.stored(o)}
           </option>
         ))}
       </select>
@@ -188,7 +188,7 @@ function ReminderSelect({ value, onChange }: { value: string; onChange: (v: stri
           min={1}
           data-testid="reminder-custom-days"
           value={days}
-          placeholder={t('عدد الأيام')}
+          placeholder={t('pplNumberDays')}
           onChange={(e) => onChange(e.target.value ? `قبل ${parseInt(e.target.value, 10)} يوم` : 'مخصص')}
           className={cn(inputClass, 'h-10 bg-white')}
         />
@@ -218,7 +218,7 @@ function DocBlock({
           <input
             dir="auto"
             value={doc.name}
-            placeholder={t('اسم الوثيقة')}
+            placeholder={t('vocabDocumentName2')}
             onChange={(e) => set('name', e.target.value)}
             className={cn(inputClass, 'h-10 bg-white')}
           />
@@ -227,9 +227,9 @@ function DocBlock({
           <input
             dir="auto"
             data-testid="person-doc-name"
-            aria-label={t('الاسم')}
+            aria-label={t('uiName')}
             value={doc.name}
-            placeholder={t('مثال: هوية')}
+            placeholder={t('vocabIdCard')}
             onChange={(e) => set('name', e.target.value)}
             className={cn(inputClass, 'h-10 flex-1 bg-white')}
           />
@@ -237,7 +237,7 @@ function DocBlock({
         {onRemove && (
           <button
             type="button"
-            aria-label={t('حذف')}
+            aria-label={t('commonDelete')}
             onClick={onRemove}
             className="ms-2 grid size-9 shrink-0 place-items-center rounded-inner text-danger hover:bg-danger-soft"
           >
@@ -247,11 +247,11 @@ function DocBlock({
       </div>
       {!entity && (
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold text-sub">{t('الرقم')}</span>
+          <span className="text-[11px] font-bold text-sub">{t('vocabNumber2')}</span>
           <input
             dir="ltr"
             value={doc.number}
-            placeholder={t('رقم الهوية')}
+            placeholder={t('vocabIdNumber')}
             onChange={(e) => set('number', e.target.value)}
             className={cn(inputClass, 'h-10 bg-white')}
           />
@@ -259,7 +259,7 @@ function DocBlock({
       )}
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold text-sub">{t(entity ? 'تاريخ الانتهاء' : 'التاريخ')}</span>
+          <span className="text-[11px] font-bold text-sub">{entity ? t('calExpiryDate') : t('commonDate')}</span>
           <input
             type="date"
             value={toInputDate(doc.expiry)}
@@ -268,7 +268,7 @@ function DocBlock({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold text-sub">{t('تذكير')}</span>
+          <span className="text-[11px] font-bold text-sub">{t('vocabReminder')}</span>
           <ReminderSelect value={doc.reminder || 'بلا تذكير'} onChange={(v) => set('reminder', v)} />
         </label>
       </div>
@@ -339,7 +339,7 @@ function Body({
   const renderDocuments = () =>
     entity ? (
       <>
-        <p className="mb-2 mt-5 text-[14px] font-extrabold text-title">{t('الوثائق')}</p>
+        <p className="mb-2 mt-5 text-[14px] font-extrabold text-title">{t('webDocuments')}</p>
         <div className="grid grid-cols-2 gap-3">
           {f.docs.map((doc, i) => (
             <DocBlock
@@ -372,12 +372,12 @@ function Body({
               className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-inner border border-dashed border-brand text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
             >
               <Plus className="size-4" />
-              {t('إضافة وثيقة أخرى')}
+              {t('pplAddAnotherDocument')}
             </button>
           )}
           {!entity && (
             <div className="col-span-2 flex flex-col gap-2 rounded-inner bg-field p-3">
-              <p className="text-[13px] font-extrabold text-title">{t('مرفقات أخرى')}</p>
+              <p className="text-[13px] font-extrabold text-title">{t('vocabOtherAttachments')}</p>
               {f.otherFiles.map((file, i) => (
                 <FilePick
                   key={file}
@@ -440,14 +440,14 @@ function Body({
               className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-inner border border-dashed border-brand text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
             >
               <Plus className="size-4" />
-              {t('إرفاق مستند آخر')}
+              {t('pplAttachAnotherDocument')}
             </button>
           </>
         )}
         {/* مرفقات قديمة حُفظت قبل «إرفاق مستندات». */}
         {f.otherFiles.length > 0 && (
           <div className="col-span-2 flex flex-col gap-2 rounded-inner bg-field p-3">
-            <p className="text-[13px] font-extrabold text-title">{t('مرفقات أخرى')}</p>
+            <p className="text-[13px] font-extrabold text-title">{t('vocabOtherAttachments')}</p>
             {f.otherFiles.map((file, i) => (
               <FilePick
                 key={file}
@@ -498,10 +498,10 @@ function Body({
               }}
               className={inputClass}
             >
-              <option value="">{t('اختر')}</option>
+              <option value="">{t('astChoose')}</option>
               {types.map((x) => (
                 <option key={x.key} value={x.key}>
-                  {t(x.label)}
+                  {t.stored(x.label)}
                 </option>
               ))}
             </select>
@@ -530,7 +530,7 @@ function Body({
               <input
                 dir="auto"
                 value={f.location}
-                placeholder={t('الموقع')}
+                placeholder={t('vocabLocation')}
                 onChange={(e) => set('location', e.target.value)}
                 className={cn(inputClass, 'pe-11')}
               />
@@ -538,7 +538,7 @@ function Body({
             </span>
           </Field>
           <div className="col-span-2">
-            <p className="mb-1.5 text-[12px] font-bold text-sub">{t('تصنيفات إضافية (اختياري)')}</p>
+            <p className="mb-1.5 text-[12px] font-bold text-sub">{t('pplAdditionalCategoriesOptional')}</p>
             <div className="flex flex-wrap gap-2">
               {types
                 .filter((x) => x.key !== f.typeKey)
@@ -558,7 +558,7 @@ function Body({
                           : 'border-line bg-white text-sub hover:border-hairline',
                       )}
                     >
-                      {t(x.label)}
+                      {t.stored(x.label)}
                     </button>
                   )
                 })}
@@ -594,7 +594,7 @@ function Body({
             <input
               dir="auto"
               value={f.location}
-              placeholder={t('الموقع')}
+              placeholder={t('vocabLocation')}
               onChange={(e) => set('location', e.target.value)}
               className={cn(inputClass, 'pe-11')}
             />
@@ -602,7 +602,7 @@ function Body({
           </span>
         </Field>
         <div className="col-span-2">
-          <p className="mb-1.5 text-[12px] font-bold text-sub">{t('تصنيفات إضافية (اختياري)')}</p>
+          <p className="mb-1.5 text-[12px] font-bold text-sub">{t('pplAdditionalCategoriesOptional')}</p>
           <div className="flex flex-wrap gap-2">
             {types
               .filter((x) => x.key !== f.typeKey)
@@ -622,7 +622,7 @@ function Body({
                         : 'border-line bg-white text-sub hover:border-hairline',
                     )}
                   >
-                    {t(x.label)}
+                    {t.stored(x.label)}
                   </button>
                 )
               })}
@@ -657,10 +657,10 @@ function Body({
               }}
               className={inputClass}
             >
-              <option value="">{t('اختر')}</option>
+              <option value="">{t('astChoose')}</option>
               {types.map((x) => (
                 <option key={x.key} value={x.key}>
-                  {t(x.label)}
+                  {t.stored(x.label)}
                 </option>
               ))}
             </select>
@@ -694,7 +694,7 @@ function Body({
       {/* الرقم التعريفي واسم المستخدم في سطر واحد (ملف المالك). */}
       {!entity && (
         <div className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('الرقم التعريفي')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('syncFnd')}</span>
           <button
             type="button"
             data-testid="person-fnd-box"
@@ -722,8 +722,8 @@ function Body({
               <span
                 role="button"
                 tabIndex={0}
-                aria-label={t('إزالة')}
-                title={t('إزالة')}
+                aria-label={t('homeRemove')}
+                title={t('homeRemove')}
                 onClick={(e) => {
                   e.stopPropagation()
                   set('fnd', '')
@@ -780,8 +780,14 @@ function Body({
   return (
     <div>
       <p className="text-[18px] font-extrabold text-title">
-        {t(person ? (entity ? 'تعديل بيانات جهة' : 'تعديل بيانات شخص') : entity ? 'إضافة جهة' : 'إضافة شخص')}
-        {typeLabel ? ` · ${t(typeLabel)}` : ''}
+        {person
+          ? entity
+            ? t('pplEditEntityDetails')
+            : t('pplEditPersonDetails')
+          : entity
+            ? t('vocabAddEntity')
+            : t('homeAddPersonSub')}
+        {typeLabel ? ` · ${t.stored(typeLabel)}` : ''}
       </p>
       {renderMainFields()}
       {renderDocuments()}
@@ -789,7 +795,7 @@ function Body({
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
           {error
             .split('|')
-            .map((part) => t(part))
+            .map((part) => t.stored(part))
             .join('')}
         </p>
       )}
@@ -798,12 +804,12 @@ function Body({
         onClick={ask}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ')}
+        {t('commonSave')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد الحفظ"
-        message={`«${name}» — ${t(person ? 'هل تريد حفظ التعديل؟' : 'هل تريد حفظ البيانات؟')}`}
+        message={`«${name}» — ${person ? t('webSaveChanges') : t('webSaveData')}`}
         confirmLabel="حفظ"
         busy={busy}
         error={saveError}
@@ -841,7 +847,7 @@ export function PersonEditor({
     <Sheet open={open} onClose={onClose}>
       {entity === null ? (
         <div>
-          <p className="text-[18px] font-extrabold text-title">{t('إضافة شخص')}</p>
+          <p className="text-[18px] font-extrabold text-title">{t('homeAddPersonSub')}</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {[
               { value: false, label: 'إضافة شخص', icon: UserRound },
@@ -854,7 +860,7 @@ export function PersonEditor({
                 className="card flex flex-col items-center gap-2 px-3 py-6 text-[14px] font-extrabold text-ink hover:bg-line/70"
               >
                 <x.icon className="size-7 text-brand" />
-                {t(x.label)}
+                {t.stored(x.label)}
               </button>
             ))}
           </div>

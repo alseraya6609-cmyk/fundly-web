@@ -24,6 +24,7 @@ import {
 } from './shared'
 import { roscaWithEnoughEnd } from './sharedWrite'
 import { pdfSafeText, type PrintSection, type RecordDoc } from './recordPrint'
+import type { Translate } from './i18n'
 
 /*
   مستندا PDF في الالتزامات المشتركة (shared_commitments_screen.dart):
@@ -33,7 +34,7 @@ import { pdfSafeText, type PrintSection, type RecordDoc } from './recordPrint'
 */
 
 type D = Record<string, unknown>
-type Tr = (s: string) => string
+type Tr = Translate
 
 const str = (v: unknown) => (v === null || v === undefined ? '' : String(v)).trim()
 const asStrings = (d: D): Record<string, string> => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, str(v)]))
@@ -45,7 +46,7 @@ export const pdfMoney = (value: number, currency: string) => {
 }
 
 /** _shownName: بلا رقم FND، والصندوق باسمه. */
-const shownName = (t: Tr, name: string) => (name === POT ? t(POT) : withoutFnd(name) || name)
+const shownName = (t: Tr, name: string) => (name === POT ? t.stored(POT) : withoutFnd(name) || name)
 
 /** _memberMath: ما وضعه العضو (حصته الأساسية + الإضافات المعتمدة) ونصيبه من المصروفات. */
 export function memberMath(d: D, name: string) {
@@ -100,7 +101,7 @@ function roscaSections(d: D, t: Tr, currency: string): PrintSection[] {
         dueText(c),
         money(cycleTarget(c)),
         money(cycleCollected(c)),
-        pdfSafeText(t(cycleState(plan, c, today))),
+        pdfSafeText(t.stored(cycleState(plan, c, today))),
       ]),
     },
     ...(late.length ? [{ title: 'مساهمات متأخرة', heads: ['العضو', 'الدورة', 'الموعد', 'المتبقي'], rows: late }] : []),
@@ -123,17 +124,17 @@ export function commitmentDoc(
   const withBudget = hasBudget(d)
   const money = (v: number) => pdfMoney(v, currency)
   const manager = managerName(d)
-  const pairs: [string, string][] = [['النوع', pdfSafeText(t(entry.entry_type))]]
+  const pairs: [string, string][] = [['النوع', pdfSafeText(t.stored(entry.entry_type))]]
   const amount = Number(entry.amount) || 0
   if (amount > 0) pairs.push(['المبلغ', `${amount} ${currency}`])
   const due = dueDmy(entry.due_date)
-  pairs.push(['التاريخ', due || pdfSafeText(t('غير محدد'))])
-  pairs.push(['الحالة', pdfSafeText(t(opts.status))])
+  pairs.push(['التاريخ', due || pdfSafeText(t('repUnspecified'))])
+  pairs.push(['الحالة', pdfSafeText(t.stored(opts.status))])
   if (manager) pairs.push(['المسؤول', pdfSafeText(shownName(t, manager))])
   if (rosca) {
     const ends = roscaWithEnoughEnd(asStrings(d))
     for (const key of ['تاريخ البداية', 'تاريخ النهاية', 'تكرار المساهمة'])
-      if ((ends[key] ?? '').trim()) pairs.push([key, pdfSafeText(t(ends[key].trim()))])
+      if ((ends[key] ?? '').trim()) pairs.push([key, pdfSafeText(t.stored(ends[key].trim()))])
   }
   if (withBudget) {
     pairs.push(['إجمالي المساهمة', money(budget(d))])
@@ -143,7 +144,7 @@ export function commitmentDoc(
     .filter((m) => m.name.trim())
     .map((m) => [
       pdfSafeText(shownName(t, m.name)),
-      pdfSafeText(t(m.role)),
+      pdfSafeText(t.stored(m.role)),
       ...(withBudget ? [money(memberMath(d, m.name).put)] : []),
     ])
   return {
@@ -182,7 +183,7 @@ export function settlementDoc(
     pairs.push(['المتبقي من المساهمة', money(remaining(d))])
   }
   return {
-    title: `${t('تسوية حساب')} — ${pdfSafeText(entry.title)}`,
+    title: `${t('vocabAccountSettlement')} — ${pdfSafeText(entry.title)}`,
     subtitle: 'SETTLEMENT',
     letterhead: true,
     sections: [

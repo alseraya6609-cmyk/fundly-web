@@ -49,15 +49,13 @@ export default function Login() {
         <div className="absolute -bottom-32 -end-20 size-96 rounded-full bg-white/5" />
         <div className="relative flex items-center gap-3">
           <img src="/img/logo.png" alt="" className="h-12 w-auto rounded-xl bg-white p-1.5" />
-          <span className="text-[26px] font-extrabold text-white">{t('فوندلي')}</span>
+          <span className="text-[26px] font-extrabold text-white">{t('authAppName')}</span>
         </div>
         <div className="relative">
           <h2 className="max-w-md text-[34px] font-extrabold leading-snug text-white">
-            {t('أموالك، أصولك، التزاماتك وعلاقاتك في لوحة واحدة')}
+            {t('vocabMoneyAssetsCommitmentsRelationships')}
           </h2>
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/75">
-            {t('ادخل بحساب التطبيق نفسه لتطّلع على بياناتك من الحاسوب.')}
-          </p>
+          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/75">{t('webSignAppAccountView')}</p>
         </div>
         <p className="relative text-[12px] text-white/50">© {new Date().getFullYear()} Fundly</p>
       </div>
@@ -71,12 +69,12 @@ export default function Login() {
               className="flex items-center gap-1.5 text-[13px] font-bold text-brand"
             >
               <ArrowRight className="size-4 ltr:rotate-180" />
-              {t('تسجيل الدخول')}
+              {t('authSignIn')}
             </button>
           ) : (
             <Link to="/welcome" className="flex items-center gap-1.5 text-[13px] font-bold text-brand">
               <ArrowRight className="size-4 ltr:rotate-180" />
-              {t('الصفحة الرئيسية')}
+              {t('homeFilterTitle')}
             </Link>
           )}
           <LanguagePicker compact />
@@ -84,17 +82,19 @@ export default function Login() {
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
           <div className="mb-8 flex flex-col items-center text-center lg:hidden">
             <img src="/img/logo.png" alt="" className="mb-3 h-16 w-auto" />
-            <p className="text-[14px] text-sub">{t('أموالك، أصولك، التزاماتك وعلاقاتك في لوحة واحدة')}</p>
+            <p className="text-[14px] text-sub">{t('vocabMoneyAssetsCommitmentsRelationships')}</p>
           </div>
-          <h1 className="text-[26px] font-extrabold text-title">{t(heading[mode][0])}</h1>
-          {heading[mode][1] && <p className="mt-1 text-[14px] leading-relaxed text-sub">{t(heading[mode][1])}</p>}
+          <h1 className="text-[26px] font-extrabold text-title">{t.stored(heading[mode][0])}</h1>
+          {heading[mode][1] && (
+            <p className="mt-1 text-[14px] leading-relaxed text-sub">{t.stored(heading[mode][1])}</p>
+          )}
 
           {mode === 'login' && <LoginForm onMode={setMode} />}
           {mode === 'signup' && <SignUpForm />}
           {mode === 'reset' && <ResetForm />}
 
           <div className="mt-8 rounded-inner bg-surface p-4 text-[13px] leading-relaxed text-sub">
-            {t('التطبيق متوفر على الجوال بنفس الحساب.')}
+            {t('webAppAvailableMobileSame')}
             <StoreLinks className="mt-3" />
           </div>
         </div>
@@ -131,7 +131,7 @@ function Field({
   const { t } = useI18n()
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13px] font-bold text-body">{t(label)}</span>
+      <span className="mb-1.5 block text-[13px] font-bold text-body">{t.stored(label)}</span>
       <span className="flex h-14 items-center gap-3 rounded-field bg-field px-4 ring-1 ring-line focus-within:ring-2 focus-within:ring-gold">
         {icon}
         <input
@@ -152,7 +152,7 @@ function Field({
 function EyeToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) {
   const { t } = useI18n()
   return (
-    <button type="button" onClick={onToggle} className="text-muted" aria-label={t(show ? 'إخفاء' : 'إظهار')}>
+    <button type="button" onClick={onToggle} className="text-muted" aria-label={show ? t('persHide') : t('persShow')}>
       {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
     </button>
   )
@@ -161,7 +161,7 @@ function EyeToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) 
 function ErrorLine({ text }: { text: string }) {
   const { t } = useI18n()
   if (!text) return null
-  return <p className="rounded-inner bg-danger-soft px-4 py-3 text-[13px] text-danger">{t(text)}</p>
+  return <p className="rounded-inner bg-danger-soft px-4 py-3 text-[13px] text-danger">{t.stored(text)}</p>
 }
 
 function Primary({ busy, label, onClick }: { busy: boolean; label: string; onClick?: () => void }) {
@@ -174,7 +174,7 @@ function Primary({ busy, label, onClick }: { busy: boolean; label: string; onCli
       className="mt-2 flex h-14 items-center justify-center gap-2 rounded-field bg-brand text-[16px] font-extrabold text-white transition-colors hover:bg-brand-dark disabled:opacity-70"
     >
       {busy && <Loader2 className="size-5 animate-spin" />}
-      {t(label)}
+      {t.stored(label)}
     </button>
   )
 }
@@ -241,7 +241,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
           onClick={() => onMode('reset')}
           className="text-[13px] font-bold text-brand hover:underline"
         >
-          {t('نسيت كلمة المرور؟')}
+          {t('authForgotPassword')}
         </button>
       </div>
 
@@ -253,7 +253,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
         onClick={() => onMode('signup')}
         className="flex h-12 items-center justify-center rounded-field bg-white text-[15px] font-extrabold text-brand ring-1 ring-line hover:bg-surface"
       >
-        {t('إنشاء حساب جديد')}
+        {t('authCreateAccount')}
       </button>
       <SocialMethods onError={setError} />
     </form>
@@ -296,7 +296,7 @@ function SocialMethods({ onError }: { onError: (text: string) => void }) {
     <div className="mt-2">
       <div className="flex items-center gap-3 text-[11.5px] font-bold text-muted">
         <span className="h-px flex-1 bg-line" />
-        {t('أو تابع عبر')}
+        {t('authOrContinueWith')}
         <span className="h-px flex-1 bg-line" />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -340,22 +340,14 @@ function SocialMethods({ onError }: { onError: (text: string) => void }) {
             <span className="text-[18px] font-black">f</span>
             <span className="flex flex-col items-center leading-tight">
               <span className="text-[12px] font-extrabold">Facebook</span>
-              <span className="text-[10px] font-black">{t('بانتظار موافقة Meta')}</span>
+              <span className="text-[10px] font-black">{t('authFacebookPendingShort')}</span>
             </span>
           </button>
         )}
       </div>
-      {note && (
-        <p className="mt-2 text-center text-[12px] font-bold text-[#8A5A2B]">
-          {t('الدخول بـ Facebook بانتظار موافقة Meta — ادخل الآن بطريقة أخرى')}
-        </p>
-      )}
+      {note && <p className="mt-2 text-center text-[12px] font-bold text-[#8A5A2B]">{t('authFacebookPending')}</p>}
       <p className="mt-2 text-center text-[11px] font-semibold text-muted">
-        {t(
-          FACEBOOK_LIVE
-            ? 'بالمتابعة عبر Google أو Facebook فإنك توافق على شروط الاستخدام وسياسة الخصوصية.'
-            : 'بالمتابعة عبر Google فإنك توافق على شروط الاستخدام وسياسة الخصوصية.',
-        )}
+        {FACEBOOK_LIVE ? t('authSocialNoteGoogleFacebook') : t('authSocialNoteGoogle')}
       </p>
     </div>
   )
@@ -513,18 +505,18 @@ function PolicyAgreement({ onAgree, onCancel }: { onAgree: () => void; onCancel:
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
       >
-        <p className="text-[17px] font-extrabold text-title">{t('شروط الاستخدام وسياسة الخصوصية')}</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-sub">{t('للمتابعة اقرأ السياسة والشروط ووافق عليها.')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('policyTitle')}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-sub">{t('webContinueReadAcceptPolicy')}</p>
         <div className="mt-4 flex justify-center gap-4 text-[13px] font-bold">
           <a className="text-brand underline" href={`${SITE}/privacy.html${q}`} target="_blank" rel="noreferrer">
-            {t('سياسة الخصوصية')}
+            {t('policyPrivacy')}
           </a>
           <a className="text-brand underline" href={`${SITE}/terms.html${q}`} target="_blank" rel="noreferrer">
-            {t('شروط الاستخدام')}
+            {t('setTerms')}
           </a>
         </div>
         <p className="mt-4 rounded-inner bg-surface px-3 py-2 text-[12px] leading-relaxed text-sub">
-          {t('بالضغط على «أوافق» تقرّ بأنك قرأت شروط الاستخدام وسياسة الخصوصية ووافقت عليهما.')}
+          {t('policyAgreeNote')}
         </p>
         <div className="mt-5 flex gap-2">
           <button
@@ -532,14 +524,14 @@ function PolicyAgreement({ onAgree, onCancel }: { onAgree: () => void; onCancel:
             onClick={onAgree}
             className="h-11 flex-[2] rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
           >
-            {t('أوافق وأنشئ الحساب')}
+            {t('policyAgreeAndCreate')}
           </button>
           <button
             type="button"
             onClick={onCancel}
             className="h-11 flex-1 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line"
           >
-            {t('إلغاء')}
+            {t('commonCancel')}
           </button>
         </div>
       </div>
@@ -595,10 +587,8 @@ function OtpDialog({
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4">
       <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
-        <p className="text-[17px] font-extrabold text-title">{t('رمز التحقق')}</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-sub">
-          {t('أرسلنا رمز تحقق من 6 أرقام إلى بريدك، اكتبه هنا لتفعيل الحساب.')}
-        </p>
+        <p className="text-[17px] font-extrabold text-title">{t('setVerifyCode')}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-sub">{t('authVerifyCodeBody')}</p>
         <p className="mt-1 text-[12px] font-bold text-body" dir="ltr">
           {maskEmail(email)}
         </p>
@@ -610,14 +600,18 @@ function OtpDialog({
           autoComplete="one-time-code"
           dir="ltr"
           placeholder="------"
-          aria-label={t('رمز التحقق')}
+          aria-label={t('setVerifyCode')}
           className="mt-4 h-14 w-full rounded-field bg-field text-center text-[22px] font-extrabold tracking-[0.5em] text-title outline-none ring-1 ring-line focus:ring-2 focus:ring-gold"
         />
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         {notice && (
-          <p className="mt-3 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">{t(notice)}</p>
+          <p className="mt-3 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">
+            {t.stored(notice)}
+          </p>
         )}
         <div className="mt-5 flex items-end gap-2">
           <div className="flex flex-col items-start">
@@ -627,7 +621,7 @@ function OtpDialog({
               onClick={resend}
               className="px-1.5 py-1 text-[13px] font-bold text-brand disabled:opacity-60"
             >
-              {t('إعادة إرسال الرمز')}
+              {t('authResendCode')}
             </button>
             <button
               type="button"
@@ -635,7 +629,7 @@ function OtpDialog({
               onClick={onCancel}
               className="px-1.5 py-1 text-[13px] font-bold text-muted disabled:opacity-60"
             >
-              {t('إلغاء')}
+              {t('commonCancel')}
             </button>
           </div>
           <button
@@ -645,7 +639,7 @@ function OtpDialog({
             className="ms-auto flex h-11 min-w-28 items-center justify-center gap-2 rounded-field bg-brand px-5 text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('تأكيد')}
+            {t('commonConfirm')}
           </button>
         </div>
       </div>
@@ -703,9 +697,7 @@ function ResetForm() {
         }}
         className="mt-6 flex flex-col gap-4"
       >
-        <p className="text-[14px] leading-relaxed text-sub">
-          {t('اكتب بريدك أو رقم هاتفك أو رقمك التعريفي، ونرسل رمزًا إلى البريد المرتبط بحسابك.')}
-        </p>
+        <p className="text-[14px] leading-relaxed text-sub">{t('authResetSubtitle')}</p>
         <Field
           label="البريد أو الهاتف أو الرقم التعريفي"
           icon={<UserRound className={iconCls} />}
@@ -723,15 +715,13 @@ function ResetForm() {
   return (
     <form onSubmit={reset} className="mt-6 flex flex-col gap-4">
       <p className="text-[14px] leading-relaxed text-sub">
-        {t('أرسلنا الرمز إلى بريدك المرتبط بالحساب')}{' '}
+        {t('vocabWeSentCodeEmail')}{' '}
         <bdi dir="ltr" className="font-bold text-body">
           {maskEmail(sentTo)}
         </bdi>
       </p>
       <p className="rounded-inner bg-gold-soft px-4 py-3 text-[12.5px] font-bold leading-relaxed text-gold-dark">
-        {t(
-          'الرمز يصل إلى البريد الإلكتروني وليس برسالة نصية على الهاتف — افتح بريدك، وتحقق أيضًا من الرسائل غير المرغوب فيها (Spam).',
-        )}
+        {t('authCodeByEmailNote')}
       </p>
       <Field
         label="الرمز"
@@ -770,7 +760,7 @@ function ResetForm() {
         onClick={send}
         className="h-10 text-[13px] font-bold text-brand disabled:opacity-60"
       >
-        {t('إعادة إرسال الرمز')}
+        {t('authResendCode')}
       </button>
     </form>
   )

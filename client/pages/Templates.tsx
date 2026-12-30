@@ -212,15 +212,17 @@ export default function Templates() {
           </span>
           <Chevron className="ms-auto size-3.5 text-muted" />
         </span>
-        <span className="mt-auto pt-3 text-[13px] font-extrabold leading-tight text-title">{t(type)}</span>
-        <span className="mt-1 text-[10.5px] font-semibold leading-snug text-sub">{t(TEMPLATE_HINTS[type] ?? '')}</span>
+        <span className="mt-auto pt-3 text-[13px] font-extrabold leading-tight text-title">{t.stored(type)}</span>
+        <span className="mt-1 text-[10.5px] font-semibold leading-snug text-sub">
+          {t.stored(TEMPLATE_HINTS[type] ?? '')}
+        </span>
       </button>
     )
   }
   const sectionTitle = (text: string) => (
     <p className="mb-2.5 flex items-center gap-2 text-[14px] font-extrabold text-title">
       <span className="h-[17px] w-1 rounded-full bg-gold" />
-      {t(text)}
+      {t.stored(text)}
     </p>
   )
 
@@ -251,7 +253,7 @@ export default function Templates() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-extrabold text-title">
-                    {t(r.doc_type)}
+                    {t.stored(r.doc_type)}
                     {name && (
                       <span dir="auto" className="font-bold text-sub">
                         {' '}
@@ -261,9 +263,9 @@ export default function Templates() {
                   </span>
                   <span className="mt-0.5 block text-[11.5px] text-sub">
                     {[
-                      isDraft(r) && t('مسودة'),
-                      expiry ? `${t('ينتهي:')} ${expiry}` : t('بدون تاريخ انتهاء'),
-                      (r.linked_label ?? '').trim() && `${t(r.linked_kind ?? '')}: ${r.linked_label}`,
+                      isDraft(r) && t('astDraft'),
+                      expiry ? `${t('webExpires')} ${expiry}` : t('docNoExpiryDate'),
+                      (r.linked_label ?? '').trim() && `${t.stored(r.linked_kind ?? '')}: ${r.linked_label}`,
                     ]
                       .filter(Boolean)
                       .join('  •  ')}
@@ -272,7 +274,7 @@ export default function Templates() {
               </button>
               <button
                 type="button"
-                aria-label={t('خيارات')}
+                aria-label={t('repOptions')}
                 onClick={() => setMenu(menu === r.id ? null : r.id)}
                 className="grid size-9 place-items-center rounded-full text-sub hover:bg-line"
               >
@@ -290,7 +292,7 @@ export default function Templates() {
                       className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
                     >
                       <PenLine className="size-4" />
-                      {t('فتح / إكمال')}
+                      {t('docOpenComplete')}
                     </button>
                   )}
                   {known && (
@@ -300,7 +302,7 @@ export default function Templates() {
                       className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
                     >
                       <Printer className="size-4" />
-                      {t('طباعة / حفظ PDF')}
+                      {t('webPrintSavePdf')}
                     </button>
                   )}
                   {!known && (
@@ -310,7 +312,7 @@ export default function Templates() {
                       className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-ink hover:bg-surface"
                     >
                       <FileText className="size-4" />
-                      {t('مشاركة')}
+                      {t('commonShare')}
                     </button>
                   )}
                   <button
@@ -319,7 +321,7 @@ export default function Templates() {
                     className="flex w-full items-center gap-2 px-3 py-2.5 text-[13px] font-bold text-danger hover:bg-danger-soft"
                   >
                     <Trash2 className="size-4" />
-                    {t('حذف')}
+                    {t('commonDelete')}
                   </button>
                 </div>
               )}
@@ -373,7 +375,7 @@ export default function Templates() {
             notice.tone === 'ok' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger',
           )}
         >
-          {t(notice.text)}
+          {t.stored(notice.text)}
         </p>
       )}
       <div className="mb-5 flex items-center gap-3.5 rounded-card bg-gradient-to-r from-[#022E2A] to-[#0E7161] p-4 rtl:bg-gradient-to-l">
@@ -385,17 +387,13 @@ export default function Templates() {
           )}
         </span>
         <div className="min-w-0">
-          <p className="text-[16px] font-extrabold text-white">{t('نماذج جاهزة باسمك')}</p>
+          <p className="text-[16px] font-extrabold text-white">{t('docReadyMadeFormsName')}</p>
           <p className="mt-1 text-[11.5px] font-semibold leading-relaxed text-white/85">
-            {t(
-              logo
-                ? 'يُطبع كل نموذج بشعارك، ومعه توقيعك وختمك إن اخترت'
-                : 'أضف شعارك من «المزيد» ليظهر أعلى كل نموذج — ومتوفر أيضًا التوقيع والختم',
-            )}
+            {logo ? t('docEveryFormPrintedLogo') : t('docAddLogoMoreShow')}
           </p>
           {!logo && (
             <Link to="/settings/signature" className="mt-1.5 inline-block text-[12px] font-extrabold text-gold">
-              {t('إضافة الشعار والتوقيع')}
+              {t('webAddLogoSignature')}
             </Link>
           )}
         </div>
@@ -406,12 +404,12 @@ export default function Templates() {
       {sectionTitle('العقود والإنذارات')}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">{CONTRACT_TILES.map(tile)}</div>
 
-      <p className="mb-2 mt-6 text-[15px] font-extrabold text-title">{t('النماذج المحفوظة')}</p>
+      <p className="mb-2 mt-6 text-[15px] font-extrabold text-title">{t('docSavedTemplates')}</p>
       {renderList()}
 
       {picking && (
         <Sheet open onClose={() => setPicking(false)}>
-          <p className="text-[16px] font-extrabold text-title">{t('اختر نوع العقد')}</p>
+          <p className="text-[16px] font-extrabold text-title">{t('docChooseContractType')}</p>
           <div className="mt-2 flex flex-col">
             {CONTRACT_TYPES.map((type) => {
               const Icon = ICONS[type] ?? Handshake
@@ -430,8 +428,8 @@ export default function Templates() {
                     <Icon className="size-5" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-extrabold text-title">{t(type)}</span>
-                    <span className="block text-[11.5px] text-sub">{t(CONTRACT_HINTS[type] ?? '')}</span>
+                    <span className="block text-[14px] font-extrabold text-title">{t.stored(type)}</span>
+                    <span className="block text-[11.5px] text-sub">{t.stored(CONTRACT_HINTS[type] ?? '')}</span>
                   </span>
                   <Chevron className="size-4 text-muted" />
                 </button>
@@ -459,7 +457,7 @@ export default function Templates() {
 
       {preview && (
         <HtmlPreview
-          title={t(preview.doc_type)}
+          title={t.stored(preview.doc_type)}
           html={buildTemplateHtml(preview, print)}
           onClose={() => setPreview(null)}
         />
@@ -470,7 +468,7 @@ export default function Templates() {
       <Confirm
         open={!!deleting}
         title="حذف المستند"
-        message={t('سيُحذف المستند نهائيًا ولا يمكن التراجع. هل تريد الحذف؟')}
+        message={t('docDocumentPermanentlyDeletedCant')}
         confirmLabel="حذف"
         danger
         busy={busy}
@@ -482,7 +480,7 @@ export default function Templates() {
             await refresh()
             setNotice({ text: 'تم حذف النموذج', tone: 'ok' })
           } catch (e) {
-            setNotice({ text: `${t('تعذّر حذف النموذج')} ${errorText(e)}`, tone: 'error' })
+            setNotice({ text: `${t('docCouldNotDeleteTemplate')} ${errorText(e)}`, tone: 'error' })
           } finally {
             setBusy(false)
             setDeleting(null)
@@ -572,9 +570,9 @@ function TemplateForm({
       onSaved(record, message, andPrint && !draft)
     } catch (e) {
       setError(
-        e instanceof Error && e.message.startsWith(t('أدخل'))
+        e instanceof Error && e.message.startsWith(t('vocabEnter'))
           ? e.message
-          : `${t('تعذّر حفظ النموذج. حاول مرة أخرى.')} ${errorText(e)}`,
+          : `${t('docCouldNotSaveTemplate')} ${errorText(e)}`,
       )
     } finally {
       setBusy(false)
@@ -583,7 +581,7 @@ function TemplateForm({
 
   const label = (field: string) => (
     <span className="text-[12px] font-bold text-sub">
-      {t(field)}
+      {t.stored(field)}
       {isRequired(type, field) && <span className="text-danger"> *</span>}
     </span>
   )
@@ -615,7 +613,7 @@ function TemplateForm({
           <option value="">—</option>
           {OPTION_FIELDS[field].map((o) => (
             <option key={o} value={o}>
-              {t(o)}
+              {t.stored(o)}
             </option>
           ))}
         </select>
@@ -663,7 +661,7 @@ function TemplateForm({
     <div className="min-h-0 flex-1 overflow-y-auto p-4">
       {groups.map((g, i) => (
         <div key={i} className="mb-3 rounded-card border border-line bg-white p-4">
-          {g.title && <p className="mb-2.5 text-[13px] font-extrabold text-brand">{t(g.title)}</p>}
+          {g.title && <p className="mb-2.5 text-[13px] font-extrabold text-brand">{t.stored(g.title)}</p>}
           <div className="grid gap-2.5 sm:grid-cols-2">
             {g.fields.map((f) =>
               TABLE_FIELDS[f] ? (
@@ -681,27 +679,27 @@ function TemplateForm({
         {!formal && (
           <>
             <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-bold text-sub">{t('تاريخ الإصدار')}</span>
+              <span className="text-[12px] font-bold text-sub">{t('vocabIssueDate')}</span>
               {dateInput('تاريخ الإصدار', values['تاريخ الإصدار'] ?? '', (v) => set('تاريخ الإصدار', v))}
             </label>
             <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-bold text-sub">{t('تاريخ الانتهاء')}</span>
+              <span className="text-[12px] font-bold text-sub">{t('calExpiryDate')}</span>
               {dateInput('تاريخ الانتهاء', values['تاريخ الانتهاء'] ?? '', (v) => set('تاريخ الانتهاء', v))}
             </label>
           </>
         )}
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('التذكير قبل الانتهاء')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabReminderBeforeExpiry')}</span>
           <select value={reminder} onChange={(e) => setReminder(e.target.value)} className={inputClass}>
             {REMINDER_LABELS.map((r) => (
               <option key={r} value={r}>
-                {t(r)}
+                {t.stored(r)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-[12px] font-bold text-sub">{t('ملاحظات')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('calNotes')}</span>
           <textarea
             rows={3}
             dir="auto"
@@ -722,10 +720,8 @@ function TemplateForm({
                 className="mt-1 size-4 accent-[#0A5A50]"
               />
               <span>
-                <span className="block text-[13.5px] font-extrabold text-title">
-                  {t('إضافة توقيعي وختمي إلى النموذج')}
-                </span>
-                <span className="block text-[11.5px] text-sub">{t('اختياري ويمكن تعطيله لكل نموذج')}</span>
+                <span className="block text-[13.5px] font-extrabold text-title">{t('docAddMySignatureStamp')}</span>
+                <span className="block text-[11.5px] text-sub">{t('docOptionalDisabledPerTemplate')}</span>
               </span>
             </label>
             {withSign && (
@@ -753,9 +749,9 @@ function TemplateForm({
         ) : (
           <div className="flex items-center gap-3">
             <PenLine className="size-5 text-sub" />
-            <span className="flex-1 text-[13px] font-bold text-title">{t('لا يوجد توقيع أو ختم محفوظ')}</span>
+            <span className="flex-1 text-[13px] font-bold text-title">{t('docNoSavedSignatureStamp2')}</span>
             <Link to="/settings/signature" className="text-[12.5px] font-extrabold text-brand">
-              {t('إضافة توقيع أو ختم')}
+              {t('docAddSignatureStamp')}
             </Link>
           </div>
         )}
@@ -765,25 +761,25 @@ function TemplateForm({
           <div className="flex items-start gap-3">
             <Link2Off className="mt-0.5 size-5 text-sub" />
             <div>
-              <p className="text-[13px] font-bold text-title">{t('لا توجد سجلات للربط بها بعد')}</p>
-              <p className="text-[11.5px] text-sub">{t('أضف شخصًا أو عقارًا ليمكن ربط المستند به')}</p>
+              <p className="text-[13px] font-bold text-title">{t('docNoRecordsLink')}</p>
+              <p className="text-[11.5px] text-sub">{t('docAddPersonPropertySo')}</p>
             </div>
           </div>
         ) : (
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('ربط المستند بـ (اختياري)')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('docLinkDocumentOptional')}</span>
             <select
               value={link?.id ?? ''}
               onChange={(e) => setLink(targets.find((x) => x.id === e.target.value) ?? null)}
               className={inputClass}
             >
-              <option value="">{t('بدون ربط')}</option>
+              <option value="">{t('docNotLinked')}</option>
               {link && !targets.some((x) => x.id === link.id) && (
-                <option value={link.id}>{`${t(link.kind)}: ${link.label}`}</option>
+                <option value={link.id}>{`${t.stored(link.kind)}: ${link.label}`}</option>
               )}
               {targets.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {`${t(x.kind)}: ${x.label}`}
+                  {`${t.stored(x.kind)}: ${x.label}`}
                 </option>
               ))}
             </select>
@@ -803,13 +799,13 @@ function TemplateForm({
         className="flex h-[96vh] w-full flex-col overflow-hidden rounded-t-card bg-page shadow-2xl sm:h-[92vh] sm:max-w-2xl sm:rounded-card"
       >
         <div className="flex items-center gap-2 border-b border-line bg-white px-4 py-3">
-          <p className="min-w-0 flex-1 text-[17px] font-extrabold text-title">{t(type)}</p>
+          <p className="min-w-0 flex-1 text-[17px] font-extrabold text-title">{t.stored(type)}</p>
           <button
             type="button"
             disabled={busy}
             onClick={() => save(false, true)}
-            aria-label={t('حفظ وطباعة')}
-            title={t('حفظ وطباعة')}
+            aria-label={t('docSavePrint')}
+            title={t('docSavePrint')}
             className="grid size-9 place-items-center rounded-full bg-surface text-brand disabled:opacity-50"
           >
             <Printer className="size-4" />
@@ -817,7 +813,7 @@ function TemplateForm({
           <button
             type="button"
             onClick={onClose}
-            aria-label={t('إغلاق')}
+            aria-label={t('commonClose')}
             className="grid size-9 place-items-center rounded-full bg-surface text-body"
           >
             <X className="size-4" />
@@ -832,7 +828,7 @@ function TemplateForm({
             className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-field border border-brand text-[13.5px] font-extrabold text-brand disabled:opacity-60"
           >
             <PenLine className="size-4" />
-            {t('حفظ كمسودة')}
+            {t('docSaveDraft')}
           </button>
           <button
             type="button"
@@ -841,7 +837,7 @@ function TemplateForm({
             className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('حفظ النموذج')}
+            {t('docSaveForm')}
           </button>
         </div>
       </div>
@@ -866,16 +862,16 @@ function RowsEditor({ field, value, onChange }: { field: string; value: string; 
   const save = (next: Record<string, string>[]) => onChange(JSON.stringify(next))
   return (
     <div className="rounded-[12px] border border-line bg-[#F6FAF9] p-2.5">
-      <p className="text-[12.5px] font-extrabold text-brand">{t(field)}</p>
+      <p className="text-[12.5px] font-extrabold text-brand">{t.stored(field)}</p>
       {rows.map((row, r) => (
         <div key={row.__id ?? r} className="mt-2 rounded-[10px] border border-line bg-white p-2">
           <div className="flex items-center">
             <span className="text-[11.5px] font-extrabold text-muted">
-              {t('سطر')} {r + 1}
+              {t('vocabRow')} {r + 1}
             </span>
             <button
               type="button"
-              aria-label={t('حذف')}
+              aria-label={t('commonDelete')}
               onClick={() => save(rows.filter((_, i) => i !== r))}
               className="ms-auto grid size-8 place-items-center rounded-full text-danger hover:bg-danger-soft"
             >
@@ -885,7 +881,7 @@ function RowsEditor({ field, value, onChange }: { field: string; value: string; 
           <div className={cn('grid gap-2', columns.length > 1 && 'grid-cols-2')}>
             {columns.map((c) => (
               <label key={c} className="flex flex-col gap-0.5">
-                <span className="text-[11px] font-bold text-sub">{t(c)}</span>
+                <span className="text-[11px] font-bold text-sub">{t.stored(c)}</span>
                 {c.includes('تاريخ') ? (
                   <input
                     type="date"
@@ -916,7 +912,7 @@ function RowsEditor({ field, value, onChange }: { field: string; value: string; 
         className="mt-2 flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
       >
         <Plus className="size-4" />
-        {t('إضافة سطر')}
+        {t('docAddRow')}
       </button>
     </div>
   )

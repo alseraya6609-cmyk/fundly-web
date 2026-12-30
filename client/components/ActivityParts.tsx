@@ -36,7 +36,7 @@ function Title({
     <div className="mb-2 flex items-center justify-between gap-2">
       <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
         <span className="h-4 w-1 rounded-full bg-gold" />
-        {t(children)}
+        {t.stored(children)}
         {count !== undefined && <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{count}</span>}
       </p>
       {onAdd && (
@@ -46,7 +46,7 @@ function Title({
           className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
         >
           <Plus className="size-4" />
-          {t(addLabel ?? 'إضافة')}
+          {t.stored(addLabel ?? 'إضافة')}
         </button>
       )}
     </div>
@@ -79,7 +79,7 @@ export function ActivityEditSheet({
   const set = (k: keyof typeof v, value: string) => setV((x) => ({ ...x, [k]: value }))
   const row = (k: keyof typeof v, label: string, area = false) => (
     <label className="flex flex-col gap-1">
-      <span className="text-[12px] font-bold text-sub">{t(label)}</span>
+      <span className="text-[12px] font-bold text-sub">{t.stored(label)}</span>
       {area ? (
         <textarea
           dir="auto"
@@ -109,7 +109,7 @@ export function ActivityEditSheet({
   }
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t('تعديل البيانات')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('astEditDetails')}</p>
       <div className="mt-4 flex flex-col gap-3">
         {row('title', 'اسم النشاط التجاري')}
         {row('location', 'الموقع/النوع')}
@@ -121,12 +121,12 @@ export function ActivityEditSheet({
         onClick={() => (setError(''), setConfirming(true))}
         className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ التعديل')}
+        {t('delFormSaveEdit')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد التعديل"
-        message={t('هل تريد حفظ التعديل؟')}
+        message={t('webSaveChanges')}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -155,9 +155,7 @@ export function ActivityBranches({
         الفروع
       </Title>
       {branches.length === 0 ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">
-          {t('لا توجد فروع بعد — اضغط + المقابل لعنوان «الفروع» لإضافة فرع.')}
-        </p>
+        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t('astNoBranchesTapNext')}</p>
       ) : (
         <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
           {branches.map((b) => (
@@ -173,7 +171,7 @@ export function ActivityBranches({
                   {b.title}
                 </span>
                 <span className="block text-[11px] text-muted">
-                  {[t(b.sub_type), b.location_or_type, t(b.status)].filter(Boolean).join(' · ')}
+                  {[t.stored(b.sub_type), b.location_or_type, t.stored(b.status)].filter(Boolean).join(' · ')}
                 </span>
               </span>
             </button>
@@ -226,7 +224,7 @@ function EmployeeForm({
   const field = (k: string, extra?: { type?: string; area?: boolean }) => (
     <label className={`flex flex-col gap-1 ${k === 'الاسم' || k === 'المستندات' ? 'col-span-2' : ''}`}>
       <span className="text-[12px] font-bold text-sub">
-        {t(EMPLOYEE_LABELS[k])}
+        {t.stored(EMPLOYEE_LABELS[k])}
         {k === 'الاسم' && <span className="text-danger"> *</span>}
       </span>
       {extra?.area ? (
@@ -285,7 +283,9 @@ function EmployeeForm({
   }
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t(editing ? 'تعديل بيانات الموظف' : 'إضافة موظف')}</p>
+      <p className="text-[17px] font-extrabold text-title">
+        {editing ? t('astEditEmployeeDetails') : t('astAddEmployee')}
+      </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {field('الاسم')}
         {field('الوظيفة')}
@@ -295,7 +295,9 @@ function EmployeeForm({
         {field('المستندات', { area: true })}
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -303,7 +305,7 @@ function EmployeeForm({
         onClick={save}
         className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
       >
-        {t(busy ? 'جارٍ الحفظ…' : editing ? 'حفظ التعديلات' : '+ إضافة')}
+        {busy ? t('webSaving') : editing ? t('profSaveChanges') : t('astAdd')}
       </button>
     </Sheet>
   )
@@ -358,9 +360,7 @@ export function ActivityEmployees({
         الموظفون
       </Title>
       {list.length === 0 ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">
-          {t('لا يوجد موظفون بعد — اضغط + المقابل لعنوان القسم لإضافة موظف.')}
-        </p>
+        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t('astNoEmployeesTapNext')}</p>
       ) : (
         <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
           {list.map((e, i) => (
@@ -375,7 +375,7 @@ export function ActivityEmployees({
                     e['الوظيفة'],
                     e['الجنسية'],
                     e['الجوال'],
-                    e['تاريخ التعيين'] && `${t('تاريخ التعيين')}: ${e['تاريخ التعيين']}`,
+                    e['تاريخ التعيين'] && `${t('vocabHireDate')}: ${e['تاريخ التعيين']}`,
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -389,7 +389,7 @@ export function ActivityEmployees({
               {editable && (
                 <button
                   type="button"
-                  aria-label={t('تعديل')}
+                  aria-label={t('commonEdit')}
                   onClick={() => setForm({ existing: e, index: i })}
                   className="grid size-8 place-items-center rounded-full text-sub hover:bg-line hover:text-brand"
                 >
@@ -399,7 +399,7 @@ export function ActivityEmployees({
               {editable && canRemove && (
                 <button
                   type="button"
-                  aria-label={t('حذف')}
+                  aria-label={t('commonDelete')}
                   onClick={() => (setError(''), setRemoving(i))}
                   className="grid size-8 place-items-center rounded-full text-danger hover:bg-danger-soft"
                 >
@@ -425,7 +425,7 @@ export function ActivityEmployees({
       <Confirm
         open={removing !== null}
         title="حذف الموظف"
-        message={`«${removing !== null ? (list[removing]?.['الاسم'] ?? '') : ''}» — ${t('هل تريد الحذف؟')}`}
+        message={`«${removing !== null ? (list[removing]?.['الاسم'] ?? '') : ''}» — ${t('vocabDelete2')}`}
         confirmLabel="حذف"
         danger
         busy={busy}

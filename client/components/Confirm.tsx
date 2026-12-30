@@ -37,12 +37,14 @@ export function Confirm({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
       >
-        <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
+        <p className="text-[17px] font-extrabold text-title">{t.stored(title)}</p>
         <p dir="auto" className="mt-2 text-[13px] leading-relaxed text-sub">
           {message}
         </p>
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <div className="mt-5 flex gap-2">
           <button
@@ -55,7 +57,7 @@ export function Confirm({
             )}
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {t(confirmLabel)}
+            {t.stored(confirmLabel)}
           </button>
           <button
             type="button"
@@ -63,7 +65,7 @@ export function Confirm({
             onClick={onCancel}
             className="h-11 flex-1 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line disabled:opacity-60"
           >
-            {t('إلغاء')}
+            {t('commonCancel')}
           </button>
         </div>
       </div>

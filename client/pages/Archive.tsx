@@ -107,7 +107,7 @@ export default function Archive() {
         key: `p${e.id}`,
         source: 'الالتزامات الشخصية',
         title: e.title,
-        subtitle: join(t(e.entry_type), Number(e.amount) > 0 ? e.amount : '', date(e.due_date)),
+        subtitle: join(t.stored(e.entry_type), Number(e.amount) > 0 ? e.amount : '', date(e.due_date)),
         entry: e,
       })
     }
@@ -126,7 +126,7 @@ export default function Archive() {
         key: `s${e.id}`,
         source: 'الالتزامات المشتركة',
         title: e.title,
-        subtitle: join(t(e.entry_type), Number(e.amount) > 0 ? e.amount : '', date(e.due_date)),
+        subtitle: join(t.stored(e.entry_type), Number(e.amount) > 0 ? e.amount : '', date(e.due_date)),
         shared: restorable ? e : undefined,
         completed: restorable ? undefined : e,
       })
@@ -137,7 +137,7 @@ export default function Archive() {
         key: `h${i}`,
         source: 'الأفراد والجهات',
         title: p.fullName,
-        subtitle: join(t(p.roleTitle ?? ''), t(p.categoryName ?? '')),
+        subtitle: join(t.stored(p.roleTitle ?? ''), t.stored(p.categoryName ?? '')),
         person: p,
       })
     })
@@ -147,18 +147,18 @@ export default function Archive() {
           key: `a${a.id}`,
           source: 'العقارات والأنشطة',
           title: a.title,
-          subtitle: join(t(a.sub_type), a.location_or_type),
+          subtitle: join(t.stored(a.sub_type), a.location_or_type),
           asset: a,
         })
       }
       assetUnits(a).forEach((u, i) => {
         if (u['status'] !== 'مؤرشفة') return
-        const name = String(u['name'] ?? '') || t('وحدة')
+        const name = String(u['name'] ?? '') || t('vocabUnit3')
         out.push({
           key: `u${a.id}-${i}`,
           source: 'العقارات والأنشطة',
           title: name,
-          subtitle: `${t('وحدة في')} «${a.title}»`,
+          subtitle: `${t('vocabUnit4')} «${a.title}»`,
           unit: a.status === 'محذوف' ? undefined : { asset: a, key: rawUnitKey(u), name },
         })
       })
@@ -223,7 +223,7 @@ export default function Archive() {
                     {r.title}
                   </p>
                   <p className="text-[12px] font-bold" style={{ color: s.color }}>
-                    {t(r.source)}
+                    {t.stored(r.source)}
                   </p>
                   {r.subtitle && (
                     <p dir="auto" className="text-[11px] text-muted">
@@ -241,7 +241,7 @@ export default function Archive() {
                     className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
                   >
                     <ArchiveRestore className="size-4" />
-                    <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
+                    <span className="hidden sm:inline">{t('vocabUnarchive')}</span>
                   </button>
                 )}
                 {(r.asset || r.unit || r.completed) && (
@@ -254,14 +254,14 @@ export default function Archive() {
                     className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
                   >
                     <ArchiveRestore className="size-4" />
-                    <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
+                    <span className="hidden sm:inline">{t('vocabUnarchive')}</span>
                   </button>
                 )}
                 {r.unit && (
                   <button
                     type="button"
-                    aria-label={t('حذف')}
-                    title={t('حذف')}
+                    aria-label={t('commonDelete')}
+                    title={t('commonDelete')}
                     onClick={() => {
                       setRestoreError('')
                       setAssetAction({ kind: 'unit-trash', row: r })
@@ -281,7 +281,7 @@ export default function Archive() {
                     className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
                   >
                     <ArchiveRestore className="size-4" />
-                    <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
+                    <span className="hidden sm:inline">{t('vocabUnarchive')}</span>
                   </button>
                 )}
                 {r.entry && canEdit(r.entry, user?.id) && (
@@ -294,7 +294,7 @@ export default function Archive() {
                     className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
                   >
                     <ArchiveRestore className="size-4" />
-                    <span className="hidden sm:inline">{t('إخراج من الأرشيف')}</span>
+                    <span className="hidden sm:inline">{t('vocabUnarchive')}</span>
                   </button>
                 )}
               </div>
@@ -302,7 +302,7 @@ export default function Archive() {
           })}
         </div>
         <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-          {t('الإخراج من الأرشيف يعيد العنصر إلى قسمه، والوحدة المحذوفة تنتقل إلى سلة المهملات.')}
+          {t('webUnarchivingReturnsItemSection')}
         </p>
       </>
     )
@@ -312,15 +312,7 @@ export default function Archive() {
       title={assetAction?.kind === 'unit-trash' ? 'حذف' : 'إخراج من الأرشيف'}
       message={
         assetAction
-          ? `«${assetAction.row.title}» — ${t(
-              assetAction.kind === 'unit-trash'
-                ? 'ستنتقل الوحدة إلى سلة المهملات، ويمكنك استعادتها منها. هل تريد المتابعة؟'
-                : assetAction.kind === 'unit'
-                  ? 'ستعود الوحدة شاغرة إلى وحدات عقارها. هل تريد المتابعة؟'
-                  : assetAction.kind === 'asset'
-                    ? 'سيعود إلى العقارات والأنشطة والمركبات بحالة «نشط». هل تريد المتابعة؟'
-                    : 'سيعود إلى قائمة الالتزامات المشتركة وتبقى حالته «مكتملة». هل تريد المتابعة؟',
-            )}`
+          ? `«${assetAction.row.title}» — ${assetAction.kind === 'unit-trash' ? t('webUnitMoveTrashRestore') : assetAction.kind === 'unit' ? t('webUnitReturnVacantProperty') : assetAction.kind === 'asset' ? t('webReturnPropertiesBusinessesVehicles') : t('webReturnSharedCommitmentsList')}`
           : ''
       }
       confirmLabel={assetAction?.kind === 'unit-trash' ? 'حذف' : 'إخراج من الأرشيف'}
@@ -375,11 +367,11 @@ export default function Archive() {
       {notice && (
         <p className="mt-4 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(notice)}
+          {t.stored(notice)}
         </p>
       )}
       <div className="flex items-end justify-between gap-2">
-        <SectionTitle count={list.length}>{t('العناصر المؤرشفة')}</SectionTitle>
+        <SectionTitle count={list.length}>{t('vocabArchivedItems')}</SectionTitle>
         {!loading && list.length > 0 && (
           <button
             type="button"
@@ -387,7 +379,7 @@ export default function Archive() {
             className="mb-3 flex h-10 items-center gap-2 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
           >
             <FileDown className="size-4" />
-            {t('تصدير المؤرشفات PDF')}
+            {t('repExportArchivedPdf')}
           </button>
         )}
       </div>
@@ -397,7 +389,7 @@ export default function Archive() {
       <Confirm
         open={!!restoring}
         title="إخراج من الأرشيف"
-        message={`«${restoring?.title ?? ''}» — ${t('سيعود إلى الالتزامات النشطة. هل تريد المتابعة؟')}`}
+        message={`«${restoring?.title ?? ''}» — ${t('webReturnActiveCommitmentsContinue')}`}
         confirmLabel="إخراج من الأرشيف"
         busy={busy}
         error={restoreError}
@@ -422,7 +414,7 @@ export default function Archive() {
       <Confirm
         open={!!restoringPerson}
         title="إخراج من الأرشيف"
-        message={`«${restoringPerson?.fullName ?? ''}» — ${t('سيعود إلى الأفراد والجهات. هل تريد المتابعة؟')}`}
+        message={`«${restoringPerson?.fullName ?? ''}» — ${t('webReturnPeopleContinue')}`}
         confirmLabel="إخراج من الأرشيف"
         busy={busy}
         error={restoreError}
@@ -447,7 +439,7 @@ export default function Archive() {
       <Confirm
         open={!!restoringShared}
         title="إخراج من الأرشيف"
-        message={`«${restoringShared?.title ?? ''}» — ${t('سيعود إلى الالتزامات النشطة. هل تريد المتابعة؟')}`}
+        message={`«${restoringShared?.title ?? ''}» — ${t('webReturnActiveCommitmentsContinue')}`}
         confirmLabel="إخراج من الأرشيف"
         busy={busy}
         error={restoreError}

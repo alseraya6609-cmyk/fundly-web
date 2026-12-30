@@ -6,6 +6,7 @@ import { changeReminders, isoOf, reminderDays } from './reminders'
 import { CURRENCIES } from './settingsWrite'
 import { LEASE_CSS, arNum, dmy, esc, imageMime, printMoney, rateLabel, signatureSvg } from './leasePdf'
 import { hijri } from './recordPrint'
+import type { Translate } from '@/lib/i18n'
 
 /*
   «قوالب المستندات والإيصالات» (DocumentTemplatesScreen + buildTemplatePdf
@@ -841,14 +842,14 @@ export async function saveTemplate(o: {
   link: LinkTarget | null
   draft: boolean
   existing?: DocRecord
-  t: (s: string) => string
+  t: Translate
 }): Promise<{ record: DocRecord; message: string }> {
   const { type, t } = o
   if (!o.draft) {
     for (const field of inputsOf(type)) {
       if (!isRequired(type, field)) continue
       if ((o.values[field] ?? '').trim()) continue
-      throw new Error(`${t('أدخل')} ${t(field)}`)
+      throw new Error(`${t('vocabEnter')} ${t.stored(field)}`)
     }
   }
   const values: Record<string, string> = {}
@@ -938,12 +939,13 @@ export function docNoOf(r: DocRecord) {
 }
 
 /** مشاركة نص لنوع غير معروف (ما حُفظ بنسخ قديمة). */
-export function recordText(r: DocRecord, t: (s: string) => string) {
+export function recordText(r: DocRecord, t: Translate) {
   const internal = new Set(['includeSignature', 'reminder', '__v', '__draft', '__lease'])
-  const lines = [t(r.doc_type)]
+  const lines = [t.stored(r.doc_type)]
   for (const [k, v] of Object.entries(r.fields))
-    if (!internal.has(k) && !k.startsWith('__') && v.trim()) lines.push(`${t(k)}: ${v.trim()}`)
-  if ((r.linked_label ?? '').trim()) lines.push(`${t('مرتبط بـ')}: ${t(r.linked_kind ?? '')}: ${r.linked_label}`)
+    if (!internal.has(k) && !k.startsWith('__') && v.trim()) lines.push(`${t.stored(k)}: ${v.trim()}`)
+  if ((r.linked_label ?? '').trim())
+    lines.push(`${t('vocabLinked')}: ${t.stored(r.linked_kind ?? '')}: ${r.linked_label}`)
   return lines.join('\n')
 }
 
@@ -964,7 +966,7 @@ const TITLES: Record<string, [string, string]> = {
 const SLOT = /\{([^}]+)\}/g
 
 export type TemplatePrintOptions = {
-  t: (s: string) => string
+  t: Translate
   lang: string
   dir: 'rtl' | 'ltr'
   origin: string
@@ -1005,10 +1007,10 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
   const type = record.doc_type
   const f = record.fields
   const v = (key: string) => (f[key] ?? '').trim()
-  const T = (s: string) => esc(o.t(s))
+  const T = (s: string) => esc(o.t.stored(s))
   const rtl = o.dir === 'rtl'
-  const currency = esc(o.t(v('العملة') || o.currency))
-  const rawCurrency = o.t(v('العملة') || o.currency)
+  const currency = esc(o.t.stored(v('العملة') || o.currency))
+  const rawCurrency = o.t.stored(v('العملة') || o.currency)
   const seller = o.org.name
   const issued =
     parseDate(v('تاريخ تحرير العقد')) ??
@@ -1098,12 +1100,12 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
     return html
   }
   const fill = (template: string) =>
-    o.t(template).replace(SLOT, (_, key: string) => {
+    o.t.stored(template).replace(SLOT, (_, key: string) => {
       if (key.startsWith('@')) {
         const party = key.slice(1)
         const parts = [
-          v(`رقم هوية ${party}`) && `${o.t('رقم الهوية')}: ${v(`رقم هوية ${party}`)}`,
-          v(`رقم جواز ${party}`) && `${o.t('رقم الجواز')}: ${v(`رقم جواز ${party}`)}`,
+          v(`رقم هوية ${party}`) && `${o.t('vocabIdNumber')}: ${v(`رقم هوية ${party}`)}`,
+          v(`رقم جواز ${party}`) && `${o.t('vocabPassportNumber')}: ${v(`رقم جواز ${party}`)}`,
         ].filter(Boolean)
         return parts.length ? ` (${parts.join(' · ')})` : ''
       }
@@ -1120,8 +1122,8 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
     warn = true
     metaExtra.push(['رقم العقد', v('رقم العقد المرتبط')])
     const extraTo = [
-      v('رقم هوية المرسل إليه') && `${o.t('رقم الهوية')}: ${v('رقم هوية المرسل إليه')}`,
-      v('رقم جواز المرسل إليه') && `${o.t('رقم الجواز')}: ${v('رقم جواز المرسل إليه')}`,
+      v('رقم هوية المرسل إليه') && `${o.t('vocabIdNumber')}: ${v('رقم هوية المرسل إليه')}`,
+      v('رقم جواز المرسل إليه') && `${o.t('vocabPassportNumber')}: ${v('رقم جواز المرسل إليه')}`,
       v('عنوان المرسل إليه'),
     ]
       .filter(Boolean)
@@ -1132,7 +1134,7 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
     if (extraTo) body.push(`<p class="muted">${esc(extraTo)}</p>`)
     if (v('سبب الإنذار'))
       body.push(`<div class="subject"><b class="red">${T('الموضوع:')} </b><b>${esc(v('سبب الإنذار'))}</b></div>`)
-    body.push(para(o.t('السلام عليكم ورحمة الله وبركاته، وبعد:')), para(v('نص الإنذار'), true))
+    body.push(para(o.t('vocabGreetings')), para(v('نص الإنذار'), true))
     const boxes: string[] = []
     const box = (label: string, value: string, sub: string) => {
       if (value)
@@ -1140,23 +1142,16 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
           `<div class="wbox"><span>${T(label)}</span><b>${esc(value)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`,
         )
     }
-    box('المهلة', v('المهلة'), v('تاريخ انتهاء المهلة') ? `${o.t('تنتهي في')} ${v('تاريخ انتهاء المهلة')}` : '')
+    box('المهلة', v('المهلة'), v('تاريخ انتهاء المهلة') ? `${o.t('vocabEnds')} ${v('تاريخ انتهاء المهلة')}` : '')
     box(
       'الإجراء المطلوب',
       v('الإجراء المطلوب'),
       v('المبلغ المطالب به')
-        ? `${o.t('المبلغ المطالب به')}: ${printMoney(printNum(v('المبلغ المطالب به')))} ${rawCurrency}`
+        ? `${o.t('vocabAmountClaimed')}: ${printMoney(printNum(v('المبلغ المطالب به')))} ${rawCurrency}`
         : '',
     )
     if (boxes.length) body.push(`<div class="wboxes">${boxes.join('')}</div>`)
-    body.push(
-      para(
-        o.t(
-          'وفي حال عدم الاستجابة خلال المهلة المحددة سنضطر آسفين لاتخاذ الإجراءات النظامية اللازمة دون الرجوع إليكم.',
-        ),
-      ),
-      note(v('ملاحظات')),
-    )
+    body.push(para(o.t('vocabIfNoResponseWithin')), note(v('ملاحظات')))
     body.push(signatures([['المُنذِر', seller]]), '<div style="height:40px"></div>')
   } else if (type === 'فاتورة') {
     metaExtra.push(['تاريخ الاستحقاق', v('تاريخ الانتهاء')])
@@ -1166,10 +1161,10 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
         .map((l) => `<small>${esc(l)}</small>`)
         .join('')}</div>`
     body.push(
-      `<div class="pcards">${card('من', seller, [v('الرقم الضريبي للمُصدر') && `${o.t('الرقم الضريبي')}: ${v('الرقم الضريبي للمُصدر')}`, v('عنوان المُصدر')])}${card(
+      `<div class="pcards">${card('من', seller, [v('الرقم الضريبي للمُصدر') && `${o.t('vocabTaxNumber')}: ${v('الرقم الضريبي للمُصدر')}`, v('عنوان المُصدر')])}${card(
         'إلى (العميل)',
         v('اسم الجهة'),
-        [v('الرقم الضريبي') && `${o.t('الرقم الضريبي')}: ${v('الرقم الضريبي')}`, v('عنوان العميل')],
+        [v('الرقم الضريبي') && `${o.t('vocabTaxNumber')}: ${v('الرقم الضريبي')}`, v('عنوان العميل')],
       )}</div>`,
     )
     const rate = v('نسبة الضريبة %') ? printNum(v('نسبة الضريبة %')) : 15
@@ -1197,7 +1192,7 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
     body.push(
       `<div style="height:8px"></div>` +
         table(
-          ['#', 'البيان', 'الكمية', 'سعر الوحدة', `${o.t('الضريبة')} ${rateLabel(rate)}%`, 'الإجمالي'],
+          ['#', 'البيان', 'الكمية', 'سعر الوحدة', `${o.t('astTax')} ${rateLabel(rate)}%`, 'الإجمالي'],
           rows,
           new Set([2, 3, 4, 5]),
         ),
@@ -1275,11 +1270,7 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
         ['تاريخ استحقاق السداد', v('تاريخ استحقاق السداد')],
       ]),
     )
-    body.push(
-      note(
-        `${o.t('هذا التقرير للمتابعة الداخلية من بيانات التطبيق، ولا يغني عن الإقرار الرسمي لدى الجهة المختصة.')}${v('ملاحظات') ? `\n${v('ملاحظات')}` : ''}`,
-      ),
-    )
+    body.push(note(`${o.t('vocabReportInternalFollowUp')}${v('ملاحظات') ? `\n${v('ملاحظات')}` : ''}`))
     body.push(
       signatures([
         ['أعدّه', seller],
@@ -1348,7 +1339,7 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
     )
     sec('البنود', clauses(clauseList))
     if ((record.linked_label ?? '').trim())
-      body.push(note(`${o.t('مرتبط بـ')}: ${o.t(record.linked_kind ?? '')}: ${record.linked_label}`))
+      body.push(note(`${o.t('vocabLinked')}: ${o.t.stored(record.linked_kind ?? '')}: ${record.linked_label}`))
     body.push(note(v('ملاحظات')))
     const signers: [string, string][] = signerSpec
       .filter(([role]) => !role.startsWith('الشاهد'))
@@ -1401,8 +1392,8 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
   // ---------- الترويسة ----------
   const meta: [string, string][] = [
     ['رقم المستند', docNo || '—'],
-    ['التاريخ', `${dmy(issued)} ${o.t('م')}`],
-    ...(hijri(issued) ? ([['الموافق', `${hijri(issued)} ${o.t('هـ')}`]] as [string, string][]) : []),
+    ['التاريخ', `${dmy(issued)} ${o.t('vocabPm')}`],
+    ...(hijri(issued) ? ([['الموافق', `${hijri(issued)} ${o.t('vocabAh')}`]] as [string, string][]) : []),
     ...metaExtra.filter((m) => m[1].trim()),
   ]
   const orgLines = [[o.org.city, o.org.phone].filter((x) => x.trim()).join(' · '), o.org.email].filter((x) => x.trim())
@@ -1416,7 +1407,7 @@ export function buildTemplateHtml(record: DocRecord, o: TemplatePrintOptions): s
   const font = (file: string, weight: number) =>
     `@font-face{font-family:'LeaseCairo';font-weight:${weight};src:url(${o.origin}/fonts/${file}) format('woff2');}`
   return [
-    `<!DOCTYPE html><html lang="${o.lang}" dir="${o.dir}"><head><meta charset="utf-8"><title>${esc(o.t(title))}</title><style>`,
+    `<!DOCTYPE html><html lang="${o.lang}" dir="${o.dir}"><head><meta charset="utf-8"><title>${esc(o.t.stored(title))}</title><style>`,
     font('Cairo-Regular.woff2', 400),
     font('Cairo-SemiBold.woff2', 600),
     font('Cairo-Bold.woff2', 700),

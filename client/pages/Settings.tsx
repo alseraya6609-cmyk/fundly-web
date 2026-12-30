@@ -127,9 +127,9 @@ function LinkRow({
       </span>
       <span className="min-w-0 flex-1 text-start">
         <span className={cn('block text-[14px] font-extrabold', danger ? 'text-danger' : 'text-title')}>
-          {t(title)}
+          {t.stored(title)}
         </span>
-        {subtitle && <span className="mt-0.5 block text-[12px] text-sub">{t(subtitle)}</span>}
+        {subtitle && <span className="mt-0.5 block text-[12px] text-sub">{t.stored(subtitle)}</span>}
       </span>
     </>
   )
@@ -197,7 +197,7 @@ function SettingsHub() {
           )}
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[17px] font-extrabold text-title">
-              {name ? capitalize(name) : t('صاحب الحساب')}
+              {name ? capitalize(name) : t('pplAccountOwner')}
             </span>
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
               {profile?.fnd_id && (
@@ -214,7 +214,7 @@ function SettingsHub() {
                   nickname ? 'ltr font-bold text-muted' : 'text-[12px] font-extrabold text-brand-mid underline'
                 }
               >
-                {nickname ? `@${nickname}` : t('اسم المستخدم (اختياري)')}
+                {nickname ? `@${nickname}` : t('setNicknameOptional')}
               </button>
             </span>
           </span>
@@ -227,7 +227,7 @@ function SettingsHub() {
           className="mt-3 flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[12.5px] font-extrabold text-brand hover:bg-brand-soft"
         >
           <Cake className="size-4" />
-          {birthday ? `${t('تاريخ الميلاد')}: ${birthday}` : t('أضف تاريخ ميلادك')}
+          {birthday ? `${t('profBirthday')}: ${birthday}` : t('moreAddBirthday')}
         </button>
         <BirthdaySheet open={showBirthday} onClose={() => setShowBirthday(false)} raw={birthday} name={name} />
       </div>
@@ -242,13 +242,13 @@ function SettingsHub() {
           to="/settings/notifications"
           icon={Bell}
           title="التنبيهات والتذكير"
-          subtitle={`${t('وقت التذكير الافتراضي')}: ${lead ? t(lead) : `${t('قبل')} ${reminderSettings(d).leadDays} ${t('يوم')}`}`}
+          subtitle={`${t('setDefaultLead')}: ${lead ? t.stored(lead) : `${t('vocabBefore')} ${reminderSettings(d).leadDays} ${t('astDay')}`}`}
         />
         <LinkRow
           to="/settings/language"
           icon={Globe}
           title="اللغة والعملة والتقويم"
-          subtitle={[LANGS.find((l) => l.code === lang)?.label, suffix && t(suffix)].filter(Boolean).join(' · ')}
+          subtitle={[LANGS.find((l) => l.code === lang)?.label, suffix && t.stored(suffix)].filter(Boolean).join(' · ')}
         />
         <LinkRow
           to="/settings/pages"
@@ -268,7 +268,12 @@ function SettingsHub() {
           title="قوالب المستندات والايصالات"
           subtitle="العقود والإيصالات والفواتير الجاهزة"
         />
-        <LinkRow to="/settings/about" icon={Info} title="حول التطبيق" subtitle={`${t('الإصدار')} ${WEB_VERSION}`} />
+        <LinkRow
+          to="/settings/about"
+          icon={Info}
+          title="حول التطبيق"
+          subtitle={`${t('vocabVersion')} ${WEB_VERSION}`}
+        />
         <LinkRow
           to="/legal"
           icon={ShieldCheck}
@@ -303,7 +308,7 @@ function SettingsHub() {
       <Confirm
         open={leaving}
         title="تسجيل الخروج"
-        message={t('هل تريد تسجيل الخروج من حسابك؟')}
+        message={t('webSignOutAccount')}
         confirmLabel="تسجيل الخروج"
         danger
         onConfirm={async () => {
@@ -341,12 +346,12 @@ function NotificationSettings() {
       <div className="card mt-3 flex flex-col gap-4 p-4">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-extrabold text-title">{t('تنبيهات انتهاء المستندات والعقود')}</p>
-            <p className="mt-0.5 text-[12px] text-sub">{t('تنبيهات انتهاء الإقامات والرخص والعقود والتأمين')}</p>
+            <p className="text-[14px] font-extrabold text-title">{t('setExpiryNotifications')}</p>
+            <p className="mt-0.5 text-[12px] text-sub">{t('setExpiryNotificationsHelp')}</p>
           </div>
           <Switch
             on={settings.expiry}
-            label={t('تنبيهات انتهاء المستندات والعقود')}
+            label={t('setExpiryNotifications')}
             onChange={(v) => run(() => setExpiryNotices(v))}
           />
         </div>
@@ -357,7 +362,7 @@ function NotificationSettings() {
             onChange={(e) => {
               const v = Number(e.target.value)
               if (v !== -1) return run(() => setLeadDays(v))
-              const typed = window.prompt(t('كم يومًا قبل الموعد؟'), '')
+              const typed = window.prompt(t('setLeadDaysQuestion'), '')
               const days = parseInt(String(typed ?? '').trim(), 10)
               if (Number.isInteger(days) && days >= 0 && days <= 365) run(() => setLeadDays(days))
             }}
@@ -365,19 +370,17 @@ function NotificationSettings() {
           >
             {LEAD_TIMES.map(([label, days]) => (
               <option key={days} value={days}>
-                {t(label)}
+                {t.stored(label)}
               </option>
             ))}
             {!LEAD_TIMES.some(([, n]) => n === settings.leadDays) && (
               <option value={settings.leadDays}>
-                {t('مخصص')}: {t('قبل')} {settings.leadDays} {t('يوم')}
+                {t('calCustom')}: {t('vocabBefore')} {settings.leadDays} {t('astDay')}
               </option>
             )}
-            <option value={-1}>{t('مخصص')}</option>
+            <option value={-1}>{t('calCustom')}</option>
           </select>
-          <span className="ps-1 text-[11.5px] text-muted">
-            {t('يُستخدم للعناصر التي لم تُحدَّد لها مدة تذكير خاصة بها')}
-          </span>
+          <span className="ps-1 text-[11.5px] text-muted">{t('setDefaultLeadHelp')}</span>
         </Field>
         <AlarmSettingsBox />
       </div>
@@ -418,9 +421,7 @@ function LanguageSettings() {
               </option>
             ))}
           </select>
-          <span className="ps-1 text-[11.5px] text-muted">
-            {t('لغة الموقع في هذا المتصفح، وللتطبيق لغته في كل جوال.')}
-          </span>
+          <span className="ps-1 text-[11.5px] text-muted">{t('webWebsiteLanguageAppliesBrowser')}</span>
         </Field>
         <Field label="العملة الافتراضية">
           <select
@@ -431,29 +432,27 @@ function LanguageSettings() {
             {!currency && <option value="">—</option>}
             {CURRENCIES.map(([label]) => (
               <option key={label} value={label}>
-                {t(label)}
+                {t.stored(label)}
               </option>
             ))}
           </select>
-          <span className="ps-1 text-[11.5px] text-muted">{t('تظهر بجانب كل مبلغ في التطبيق')}</span>
+          <span className="ps-1 text-[11.5px] text-muted">{t('setCurrencyHelp')}</span>
         </Field>
         <div className="flex items-center gap-2 rounded-field bg-surface px-4 py-3">
-          <span className="text-[12px] text-sub">{t('معاينة المبلغ:')}</span>
-          <span className="text-[13px] font-extrabold text-title">1,250 {suffix ? t(suffix) : ''}</span>
+          <span className="text-[12px] text-sub">{t('setAmountPreview')}</span>
+          <span className="text-[13px] font-extrabold text-title">1,250 {suffix ? t.stored(suffix) : ''}</span>
         </div>
         <Field label="نوع التقويم الافتراضي">
           <select value={calendar} onChange={(e) => run(() => setCalendar(e.target.value))} className={inputClass}>
             {CALENDARS.map((c) => (
               <option key={c} value={c}>
-                {t(c)}
+                {t.stored(c)}
               </option>
             ))}
           </select>
         </Field>
         {calendar === 'هجري' && (
-          <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-sub">
-            {t('التواريخ المدخلة والمخزّنة تبقى ميلادية؛ التقويم الهجري خيار عرض سيُطبَّق تدريجيًا على الشاشات.')}
-          </p>
+          <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-sub">{t('setHijriNote')}</p>
         )}
       </div>
     </div>
@@ -476,9 +475,7 @@ function PagesSettings() {
   return (
     <div>
       <PageHeader icon={SlidersHorizontal} color="#0A5A50" title="تخصيص الصفحات" />
-      <p className="mb-3 text-[12px] text-muted">
-        {t('اختر الصفحة التي تريد تخصيصها: أخفِ ما لا تستخدمه من فئات، ويعود كل شيء متى أظهرته.')}
-      </p>
+      <p className="mb-3 text-[12px] text-muted">{t('pagesIntro')}</p>
       <div className="flex flex-col gap-2">
         <LinkRow
           to="/settings/pages/home"
@@ -499,10 +496,10 @@ function PagesSettings() {
                   color={PAGE_LOOK[page][1]}
                   title={
                     page === 'personal'
-                      ? `${t('تخصيص «أنا» (داخل الأشخاص)')}`
-                      : `${t('تخصيص صفحة')} ${t(PAGE_TITLES[page])}`
+                      ? `${t('pagesMe')}`
+                      : `${t('vocabCustomizePage')} ${t.stored(PAGE_TITLES[page])}`
                   }
-                  subtitle={count === 0 ? 'كل الفئات والعناصر ظاهرة' : `${t('المخفي:')} ${count}`}
+                  subtitle={count === 0 ? 'كل الفئات والعناصر ظاهرة' : `${t('webHidden')} ${count}`}
                 />
               </div>
             )
@@ -542,9 +539,7 @@ function HomeLayoutSettings() {
   return (
     <div>
       <PageHeader icon={HomeIcon} color="#0A5A50" title="تخصيص الصفحة الرئيسية" />
-      <p className="mb-3 text-[12px] text-muted">
-        {t('أخفِ الأقسام التي لا تستخدمها، ورتّبها بالأسهم؛ يظهر الترتيب نفسه في الصفحة الرئيسية.')}
-      </p>
+      <p className="mb-3 text-[12px] text-muted">{t('webHideSectionsDontUse')}</p>
       <Notice text={error} tone="error" />
       <div className="flex flex-col gap-2">
         {order.map((id, i) => {
@@ -555,7 +550,7 @@ function HomeLayoutSettings() {
               <Switch
                 on={shown}
                 disabled={busy || admin}
-                label={t(HOME_TITLES[id])}
+                label={t.stored(HOME_TITLES[id])}
                 onChange={(v) => {
                   if (!v && visibleCount <= 1) return setError('يجب أن يبقى قسم واحد على الأقل ظاهرًا')
                   const next = new Set(off)
@@ -565,14 +560,14 @@ function HomeLayoutSettings() {
                 }}
               />
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-extrabold text-title">{t(HOME_TITLES[id])}</p>
+                <p className="text-[14px] font-extrabold text-title">{t.stored(HOME_TITLES[id])}</p>
                 <p className="text-[11.5px] text-sub">
-                  {t(admin ? 'غير متاح حاليًا' : shown ? 'ظاهر في الرئيسية' : 'مخفي من الرئيسية')}
+                  {admin ? t('setUnavailableNow') : shown ? t('setShownOnHome') : t('setHiddenFromHome')}
                 </p>
               </div>
               <button
                 type="button"
-                aria-label={t('أعلى')}
+                aria-label={t('setMoveUp')}
                 disabled={busy || i === 0}
                 onClick={() =>
                   save(
@@ -586,7 +581,7 @@ function HomeLayoutSettings() {
               </button>
               <button
                 type="button"
-                aria-label={t('أسفل')}
+                aria-label={t('setMoveDown')}
                 disabled={busy || i === order.length - 1}
                 onClick={() =>
                   save(
@@ -603,12 +598,12 @@ function HomeLayoutSettings() {
         })}
       </div>
       <button type="button" onClick={() => setReset(true)} className="mt-4 text-[13px] font-bold text-brand">
-        {t('استعادة الترتيب الافتراضي')}
+        {t('setRestoreOrder')}
       </button>
       <Confirm
         open={reset}
         title="استعادة الترتيب الافتراضي"
-        message={t('ستظهر كل الأقسام بترتيبها الأصلي.')}
+        message={t('setRestoreOrderMessage')}
         confirmLabel="استعادة"
         busy={busy}
         onConfirm={async () => {
@@ -654,7 +649,7 @@ function PageCategoriesSettings({ page }: { page: string }) {
       <PageHeader
         icon={PAGE_LOOK[page][0]}
         color={PAGE_LOOK[page][1]}
-        title={`${t('تخصيص صفحة')} ${t(PAGE_TITLES[page])}`}
+        title={`${t('vocabCustomizePage')} ${t.stored(PAGE_TITLES[page])}`}
       />
       <Notice text={error} tone="error" />
       <div className="flex flex-col gap-2">
@@ -668,7 +663,7 @@ function PageCategoriesSettings({ page }: { page: string }) {
                 <Switch
                   on={visible}
                   disabled={busy}
-                  label={t(c.title)}
+                  label={t.stored(c.title)}
                   onChange={(v) => {
                     if (!v && visibleCount <= 1) return setError('يجب أن تبقى فئة واحدة على الأقل ظاهرة')
                     void change((list) =>
@@ -684,16 +679,16 @@ function PageCategoriesSettings({ page }: { page: string }) {
                 >
                   <span className="min-w-0 flex-1">
                     <span className={cn('block text-[13.5px] font-extrabold', visible ? 'text-title' : 'text-muted')}>
-                      {t(c.title)}
+                      {t.stored(c.title)}
                     </span>
                     <span className="block text-[11px] text-muted">
                       {!visible
-                        ? t('الفئة كلها مخفية')
+                        ? t('pagesCategoryHidden')
                         : !c.items.length
-                          ? t('ظاهرة في الصفحة')
+                          ? t('pagesCategoryShown')
                           : hiddenItems === 0
-                            ? `${t('كل العناصر ظاهرة')} (${c.items.length})`
-                            : `${t('مخفي')} ${hiddenItems} ${t('من')} ${c.items.length}`}
+                            ? `${t('vocabAllItemsVisible')} (${c.items.length})`
+                            : `${t('vocabHidden2')} ${hiddenItems} ${t('reqFrom')} ${c.items.length}`}
                     </span>
                   </span>
                   {visible &&
@@ -715,14 +710,14 @@ function PageCategoriesSettings({ page }: { page: string }) {
                         <Switch
                           on={on}
                           disabled={busy}
-                          label={t(item)}
+                          label={t.stored(item)}
                           onChange={(v) =>
                             change((list) =>
                               v ? list.filter((k) => k !== key) : [...list.filter((k) => k !== key), key],
                             )
                           }
                         />
-                        <span className="text-[12.5px] font-bold text-title">{t(item)}</span>
+                        <span className="text-[12.5px] font-bold text-title">{t.stored(item)}</span>
                       </div>
                     )
                   })}
@@ -733,12 +728,12 @@ function PageCategoriesSettings({ page }: { page: string }) {
         })}
       </div>
       <button type="button" onClick={() => setReset(true)} className="mt-4 text-[13px] font-bold text-brand">
-        {t('إظهار الكل')}
+        {t('pagesShowAll')}
       </button>
       <Confirm
         open={reset}
         title="إظهار الكل"
-        message={t('ستظهر كل الفئات والعناصر في هذه الصفحة.')}
+        message={t('pagesShowAllMessage')}
         confirmLabel="إظهار الكل"
         busy={busy}
         onConfirm={async () => {
@@ -762,11 +757,9 @@ function AboutSettings() {
         <img src="/img/logo.png" alt="" className="h-16 w-auto" />
         <p className="text-[20px] font-extrabold text-title">Fundly</p>
         <p className="text-[13px] font-bold text-sub">
-          {t('الموقع')} {WEB_VERSION}
+          {t('vocabLocation')} {WEB_VERSION}
         </p>
-        <p className="mt-2 rounded-inner bg-surface px-4 py-3 text-[13px] text-sub">
-          {t('تطبيق عربي لإدارة الأموال والأصول والالتزامات والعلاقات في مكان واحد.')}
-        </p>
+        <p className="mt-2 rounded-inner bg-surface px-4 py-3 text-[13px] text-sub">{t('setAboutBody')}</p>
         <p className="mt-2 text-[12px] text-muted" dir="ltr">
           FUNDLY E TRANSACTION COMPLEX · support@fundlyglobal.com
         </p>
@@ -819,9 +812,9 @@ function FaqSettings() {
         </div>
       )}
       <p className="mt-3 text-[12px] text-muted">
-        {t('لم تجد إجابتك؟')}{' '}
+        {t('webDidntFindAnswer')}{' '}
         <Link to="/support" className="font-bold text-brand">
-          {t('تواصل معنا')}
+          {t('hubContact')}
         </Link>
       </p>
     </div>
@@ -841,9 +834,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
       <Confirm
         open
         title="حذف الحساب نهائيًا"
-        message={t(
-          'سيُحذف حسابك وكل بياناته نهائيًا من خوادمنا: التزاماتك، والأفراد والجهات، والعقارات والمركبات والأنشطة، والمستندات والملفات، والتفويضات، والالتزامات المشتركة التي أنشأتها (تُحذف عند كل أعضائها). لا يمكن التراجع عن الحذف ولا استرجاع البيانات.',
-        )}
+        message={t('accDeleteMessage')}
         confirmLabel="حذف الحساب"
         danger
         onConfirm={() => setStep(2)}
@@ -856,7 +847,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
         <span className="grid size-14 place-items-center rounded-full bg-danger-soft text-danger">
           <Trash2 className="size-7" />
         </span>
-        <p className="mt-3 text-[18px] font-extrabold text-title">{t('حذف الحساب نهائيًا')}</p>
+        <p className="mt-3 text-[18px] font-extrabold text-title">{t('accDeleteTitle')}</p>
       </div>
       <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-inner bg-surface p-3 text-[13px] font-extrabold text-title">
         <input
@@ -866,12 +857,12 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
           onChange={(e) => (setUnderstood(e.target.checked), setError(''))}
           className="mt-0.5 size-4 accent-[#C4392E]"
         />
-        {t('أفهم أن الحذف نهائي ولا يمكن التراجع عنه')}
+        {t('accDeleteUnderstand')}
       </label>
-      {busy && <p className="mt-3 text-center text-[12.5px] font-bold text-muted">{t('جارٍ حذف الحساب...')}</p>}
+      {busy && <p className="mt-3 text-center text-[12.5px] font-bold text-muted">{t('accDeleting')}</p>}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-center text-[12.5px] font-bold text-danger">
-          {t(error)}
+          {t.stored(error)}
         </p>
       )}
       <div className="mt-4 flex gap-2">
@@ -881,7 +872,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
           onClick={onClose}
           className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-body disabled:opacity-60"
         >
-          {t('إلغاء')}
+          {t('commonCancel')}
         </button>
         <button
           type="button"
@@ -901,7 +892,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
           className="flex h-12 flex-1 items-center justify-center gap-2 rounded-field bg-danger text-[14px] font-extrabold text-white disabled:opacity-50"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {t('حذف الحساب')}
+          {t('accDeleteConfirm')}
         </button>
       </div>
     </Sheet>

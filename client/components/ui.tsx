@@ -59,15 +59,15 @@ export function PageHeader({
     <div className="flex items-center gap-3 px-1 pb-4 pt-2">
       <IconBadge icon={icon} color={color} size={52} />
       <div className="min-w-0 flex-1">
-        <h1 className="text-[20px] font-extrabold leading-tight text-title">{t(title)}</h1>
-        {subtitle && <p className="mt-0.5 text-[12px] text-muted">{t(subtitle)}</p>}
+        <h1 className="text-[20px] font-extrabold leading-tight text-title">{t.stored(title)}</h1>
+        {subtitle && <p className="mt-0.5 text-[12px] text-muted">{t.stored(subtitle)}</p>}
       </div>
       {back && (
         <button
           type="button"
           onClick={() => navigate(-1)}
           className="grid size-11 place-items-center rounded-full bg-surface text-body hover:bg-line"
-          aria-label={t('رجوع')}
+          aria-label={t('commonBack')}
         >
           <Back className="size-5" />
         </button>
@@ -96,11 +96,11 @@ export function SearchField({
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={t(placeholder)}
+        placeholder={t.stored(placeholder)}
         className="min-w-0 flex-1 bg-transparent text-[14px] text-title outline-none placeholder:text-muted"
       />
       {value && (
-        <button type="button" onClick={() => onChange('')} aria-label={t('مسح')} className="text-muted">
+        <button type="button" onClick={() => onChange('')} aria-label={t('commonClear')} className="text-muted">
           <X className="size-4" />
         </button>
       )}
@@ -135,7 +135,7 @@ export function Chip({
       )}
     >
       {Icon && <Icon className="size-4" />}
-      <span>{t(label)}</span>
+      <span>{t.stored(label)}</span>
       {count !== undefined && (
         <span
           className={cn(
@@ -149,7 +149,7 @@ export function Chip({
       {dot && (
         <span
           data-dot=""
-          aria-label={t('يحتاج متابعة')}
+          aria-label={t('notifFilterFollowUp')}
           className="absolute -top-1 end-1 size-2.5 rounded-full border-2 border-white bg-danger"
         />
       )}
@@ -177,7 +177,7 @@ export function Loading() {
   return (
     <div className="flex items-center justify-center gap-2 py-16 text-muted">
       <Loader2 className="size-5 animate-spin" />
-      <span className="text-[13px]">{t('جارٍ تحميل السجلات من الخادم...')}</span>
+      <span className="text-[13px]">{t('astLoadingRecordsServer')}</span>
     </div>
   )
 }
@@ -187,7 +187,7 @@ export function ErrorBox({ error }: { error: unknown }) {
   const message = String((error as { message?: string })?.message ?? error ?? '')
   return (
     <div className="rounded-inner bg-danger-soft px-4 py-3 text-[13px] text-danger">
-      {t('تعذّر تحميل البيانات')}
+      {t('vocabCouldntLoadData')}
       {message ? <span className="ltr block text-[11px] opacity-80">{message}</span> : null}
     </div>
   )
@@ -198,7 +198,7 @@ export function Empty({ icon: Icon, text }: { icon: LucideIcon; text: string }) 
   return (
     <div className="flex flex-col items-center gap-3 rounded-card bg-surface px-6 py-12 text-center">
       <Icon className="size-9 text-muted" strokeWidth={1.6} />
-      <p className="text-[14px] text-sub">{t(text)}</p>
+      <p className="text-[14px] text-sub">{t.stored(text)}</p>
     </div>
   )
 }
@@ -246,7 +246,7 @@ export function Sheet({
             type="button"
             onClick={onClose}
             className="grid size-9 place-items-center rounded-full bg-surface text-body"
-            aria-label={t('إغلاق')}
+            aria-label={t('commonClose')}
           >
             <X className="size-4" />
           </button>
@@ -263,7 +263,7 @@ export function InfoRow({ label, value, ltr = false }: { label: string; value: R
   if (value === null || value === undefined || value === '') return null
   return (
     <div className="flex items-start justify-between gap-4 border-b border-line py-3 last:border-0">
-      <span className="shrink-0 text-[13px] text-muted">{t(label)}</span>
+      <span className="shrink-0 text-[13px] text-muted">{t.stored(label)}</span>
       <span className={cn('whitespace-pre-line text-end text-[14px] font-semibold text-ink', ltr && 'ltr')}>
         {value}
       </span>

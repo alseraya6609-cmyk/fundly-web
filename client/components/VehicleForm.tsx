@@ -56,8 +56,10 @@ export function VehicleTypePicker({
   const shown = (item: string) => !hidden.has(`item:assets:${VEHICLES_TITLE}:${item}`)
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[19px] font-extrabold text-title">{t(group ?? 'المركبات ووسائل النقل')}</p>
-      <p className="mt-1 text-[12.5px] font-semibold text-sub">{t(group ? 'اختر نوع المركبة' : 'اختر التصنيف')}</p>
+      <p className="text-[19px] font-extrabold text-title">{t.stored(group ?? 'المركبات ووسائل النقل')}</p>
+      <p className="mt-1 text-[12.5px] font-semibold text-sub">
+        {group ? t('vocabChooseVehicleType') : t('webChooseCategory')}
+      </p>
       <div className="mt-4 flex flex-col gap-2">
         {group === null ? (
           [VEHICLE_LAND, VEHICLE_MARINE].filter(shown).map((g) => (
@@ -67,7 +69,7 @@ export function VehicleTypePicker({
               onClick={() => setGroup(g)}
               className="flex h-13 items-center justify-between rounded-inner border border-line bg-white px-4 py-3.5 text-[14px] font-extrabold text-title hover:border-brand"
             >
-              {t(g)}
+              {t.stored(g)}
               <ChevronLeft className="size-4 text-muted rtl:rotate-0 ltr:rotate-180" />
             </button>
           ))
@@ -81,7 +83,7 @@ export function VehicleTypePicker({
                   onClick={() => (type === 'أخرى' ? setOther('') : onPick(group, type))}
                   className="flex h-12 items-center justify-center rounded-inner border border-line bg-white px-2 text-[13px] font-bold text-ink hover:border-brand hover:text-brand"
                 >
-                  {t(type)}
+                  {t.stored(type)}
                 </button>
               ))}
             </div>
@@ -92,7 +94,7 @@ export function VehicleTypePicker({
                   autoFocus
                   data-testid="vehicle-other-type"
                   value={other}
-                  placeholder={`${t('اكتب')} ${t('نوع المركبة')}`}
+                  placeholder={`${t('vocabEnter2')} ${t('astVehicleType')}`}
                   onChange={(e) => setOther(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && onPick(group, other.trim() || 'أخرى')}
                   className={inputClass}
@@ -102,7 +104,7 @@ export function VehicleTypePicker({
                   onClick={() => onPick(group, other.trim() || 'أخرى')}
                   className="h-12 shrink-0 rounded-field bg-brand px-4 text-[13px] font-extrabold text-white"
                 >
-                  {t('تم')}
+                  {t('commonDone')}
                 </button>
               </div>
             )}
@@ -111,7 +113,7 @@ export function VehicleTypePicker({
               onClick={() => (setOther(null), setGroup(null))}
               className="mt-1 text-[12.5px] font-bold text-brand"
             >
-              {t('رجوع')}
+              {t('commonBack')}
             </button>
           </>
         )}
@@ -165,12 +167,12 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
   // «أكمل: رقم التواصل، البريد الإلكتروني» تُترجم أجزاؤها.
   const tr = (m: string) =>
     m.startsWith('أكمل: ')
-      ? `${t('أكمل:')} ${m
+      ? `${t('webComplete')} ${m
           .slice(6)
           .split('، ')
-          .map((x) => t(x))
+          .map((x) => t.stored(x))
           .join('، ')}`
-      : t(m)
+      : t.stored(m)
   const pick = (key: string) => choices[key] ?? ((initialMeta[key] ?? '') === '' ? 'قبل شهر' : initialMeta[key])
 
   function submit() {
@@ -215,7 +217,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
 
   const label = (text: string, required = false) => (
     <span className="text-[12px] font-bold text-sub">
-      {t(text)}
+      {t.stored(text)}
       {required && <span className="text-danger"> *</span>}
     </span>
   )
@@ -231,7 +233,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
         dir="auto"
         inputMode={opts.numeric ? 'decimal' : undefined}
         value={value}
-        placeholder={opts.hint ? t(opts.hint) : undefined}
+        placeholder={opts.hint ? t.stored(opts.hint) : undefined}
         onChange={(e) => onChange(e.target.value)}
         className={inputClass}
       />
@@ -250,7 +252,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
         {values[key] && (
           <button
             type="button"
-            aria-label={t('مسح')}
+            aria-label={t('commonClear')}
             onClick={() => set(key, '')}
             className="absolute top-1/2 left-9 -translate-y-1/2 text-muted hover:text-danger"
           >
@@ -272,7 +274,9 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
         >
           {EQUIP_LEADS.map((o) => (
             <option key={o} value={o}>
-              {o === 'مخصص' && values[customKey] ? `${t('مخصص')} (${values[customKey]} ${t('يوم')})` : t(o)}
+              {o === 'مخصص' && values[customKey]
+                ? `${t('calCustom')} (${values[customKey]} ${t('astDay')})`
+                : t.stored(o)}
             </option>
           ))}
         </select>
@@ -281,7 +285,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
             inputMode="numeric"
             dir="ltr"
             value={values[customKey] ?? ''}
-            placeholder={t('عدد الأيام قبل الانتهاء')}
+            placeholder={t('astDaysBeforeExpiry')}
             onChange={(e) => set(customKey, e.target.value.replace(/[^0-9]/g, ''))}
             className={inputClass}
           />
@@ -329,7 +333,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
           </span>
           <button
             type="button"
-            aria-label={t('إزالة')}
+            aria-label={t('homeRemove')}
             onClick={() => setOtherDocs((x) => x.filter((_, j) => j !== i))}
             className="text-danger"
           >
@@ -339,7 +343,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
       ))}
       <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
         {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
-        {t('إرفاق مستندات أخرى')}
+        {t('astAttachOtherDocuments')}
         <input
           type="file"
           className="hidden"
@@ -406,7 +410,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
 
       <p className="mt-5 mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
         <span className="h-4 w-1 rounded-full bg-gold" />
-        {t('إكسسوارات المركبة')}
+        {t('vocabVehicleAccessories2')}
       </p>
       <div className="flex flex-col gap-2">
         {accessories.map((row, i) => (
@@ -435,7 +439,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
             {accessories.length > 1 && (
               <button
                 type="button"
-                aria-label={t('حذف')}
+                aria-label={t('commonDelete')}
                 onClick={() => setAccessories((x) => x.filter((_, j) => j !== i))}
                 className="mb-3 text-danger"
               >
@@ -450,7 +454,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
           className="flex items-center gap-1 self-start text-[12.5px] font-extrabold text-brand"
         >
           <Plus className="size-4" />
-          {t('إضافة إكسسوار آخر')}
+          {t('astAddAnotherAccessory')}
         </button>
       </div>
 
@@ -492,35 +496,35 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
         onClick={submit}
         className="mt-5 flex w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
       >
-        {t(editing ? 'حفظ التعديل' : 'إضافة المركبة')}
+        {editing ? t('delFormSaveEdit') : t('astAddVehicle')}
       </button>
     </>
   )
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t(title)}</p>
+      <p className="text-[18px] font-extrabold text-title">{t.stored(title)}</p>
       <p className="mt-1 rounded-inner bg-surface px-3 py-2 text-[12.5px] font-bold text-sub">
-        {t(vehicleClass)}
-        {vehicleType ? ` › ${t(vehicleType)}` : ''}
+        {t.stored(vehicleClass)}
+        {vehicleType ? ` › ${t.stored(vehicleType)}` : ''}
       </p>
 
       {review ? (
         <div className="mt-4">
           <p className="text-[14px] font-extrabold text-title">
-            {t(editing ? 'مراجعة تعديل المركبة' : 'مراجعة المركبة قبل الإضافة')}
+            {editing ? t('astReviewVehicleChanges') : t('astReviewVehicleBeforeAdding')}
           </p>
           <div className="mt-2 flex flex-col gap-1 rounded-inner bg-surface p-3">
             {reviewRows(review).map(([k, v], i) => (
               <div key={`${k}-${i}`} className="flex justify-between gap-3 text-[12.5px]">
-                <span className="text-sub">{t(k)}</span>
+                <span className="text-sub">{t.stored(k)}</span>
                 <span dir="auto" className="text-end font-bold text-ink">
-                  {t(v)}
+                  {t.stored(v)}
                 </span>
               </div>
             ))}
           </div>
           <p className="mt-3 text-[13px] font-bold text-title">
-            {t(editing ? 'هل أنت متأكد من حفظ التعديل بهذه البيانات؟' : 'هل أنت متأكد من إضافة المركبة بهذه البيانات؟')}
+            {editing ? t('astSureSaveChangesThese') : t('astSureAddVehicleThese')}
           </p>
           {error && (
             <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{tr(error)}</p>
@@ -532,7 +536,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
               onClick={() => setReview(null)}
               className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-ink"
             >
-              {t('رجوع')}
+              {t('commonBack')}
             </button>
             <button
               type="button"
@@ -541,7 +545,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
               className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
             >
               {busy && <Loader2 className="size-4 animate-spin" />}
-              {t(editing ? 'نعم، احفظ التعديل' : 'نعم، أضف المركبة')}
+              {editing ? t('astYesSaveChanges') : t('astYesAddVehicle')}
             </button>
           </div>
         </div>

@@ -120,8 +120,8 @@ export function UnitLeaseBox({
     Promise.all(['assets', 'unit-contracts', 'unit-payments'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
   const tile = (label: string, value: number, sub: string) => (
     <div className="rounded-inner bg-surface px-3 py-2">
-      <p className="text-[11px] font-bold text-muted">{t(label)}</p>
-      <p className="text-[14px] font-extrabold text-title">{money(value, t(currency))}</p>
+      <p className="text-[11px] font-bold text-muted">{t.stored(label)}</p>
+      <p className="text-[14px] font-extrabold text-title">{money(value, t.stored(currency))}</p>
       <p className="text-[10.5px] text-sub">{sub}</p>
     </div>
   )
@@ -133,7 +133,7 @@ export function UnitLeaseBox({
   const renderContract = () =>
     !contract ? (
       <p className="rounded-inner bg-surface px-3 py-3 text-[12.5px] text-sub">
-        {t(editable ? 'اضغط + لبدء عملية التأجير وإنشاء عقد.' : 'لا توجد بيانات حالياً')}
+        {editable ? t('astTapStartRentingCreate') : t('commonNoDataNow')}
       </p>
     ) : (
       <>
@@ -142,13 +142,13 @@ export function UnitLeaseBox({
           <InfoRow label="المستأجر" value={contract.tenant_name} />
           <InfoRow
             label="قيمة العقد"
-            value={Number(contract.annual_rent) > 0 ? money(contract.annual_rent, t(currency)) : ''}
+            value={Number(contract.annual_rent) > 0 ? money(contract.annual_rent, t.stored(currency)) : ''}
           />
-          <InfoRow label="الحالة" value={t(CONTRACT_STATUS[contract.status] ?? contract.status)} />
+          <InfoRow label="الحالة" value={t.stored(CONTRACT_STATUS[contract.status] ?? contract.status)} />
           {draft && editable && (
             <>
               <p className="mt-2 rounded-inner bg-gold/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-gold-dark">
-                {t('هذا العقد محفوظ كمسودة لنقص بعض بياناته — أكمل المعلومات لتفعيل باقي الأقسام.')}
+                {t('astContractSavedDraftBecause2')}
               </p>
               {/* زر واضح لإكمال المسودة — باقي الأقسام تحته رمادية معطّلة. */}
               <button
@@ -157,7 +157,7 @@ export function UnitLeaseBox({
                 onClick={() => onLease(contract)}
                 className="mt-2 h-11 w-full rounded-field bg-gold-dark text-[13px] font-extrabold text-white"
               >
-                {t('إكمال المعلومات')}
+                {t('astCompleteDetails')}
               </button>
             </>
           )}
@@ -170,7 +170,7 @@ export function UnitLeaseBox({
               className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
             >
               <Printer className="size-4" />
-              {t('طباعة عقد الإيجار')}
+              {t('astPrintLeaseContract')}
             </button>
           )}
           {editable && (
@@ -179,7 +179,7 @@ export function UnitLeaseBox({
               onClick={() => onLease(contract)}
               className="mt-2 h-11 w-full rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
             >
-              {t(draft ? 'العقد كامل / مسودة' : 'العقد كامل')}
+              {draft ? t('astFullContractDraft') : t('astFullContract')}
             </button>
           )}
         </div>
@@ -191,16 +191,16 @@ export function UnitLeaseBox({
           data-testid={draft ? 'unit-draft-locked' : undefined}
         >
           <div className="mt-3 rounded-inner border border-line p-3">
-            <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
+            <p className="mb-2 text-[13px] font-extrabold text-title">{t('vocabContractTerm')}</p>
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-inner bg-surface px-3 py-2">
-                <p className="text-[11px] font-bold text-muted">{t('بداية العقد')}</p>
+                <p className="text-[11px] font-bold text-muted">{t('vocabContractStart')}</p>
                 <p className="text-[13.5px] font-extrabold text-title">
                   {contract.start_date ? pretty(contract.start_date) : '—'}
                 </p>
               </div>
               <div className="rounded-inner bg-surface px-3 py-2">
-                <p className="text-[11px] font-bold text-muted">{t('نهاية العقد')}</p>
+                <p className="text-[11px] font-bold text-muted">{t('vocabContractEnd')}</p>
                 <p className="text-[13.5px] font-extrabold text-title">
                   {contract.end_date ? pretty(contract.end_date) : '—'}
                 </p>
@@ -208,7 +208,7 @@ export function UnitLeaseBox({
             </div>
             {ended && contract.status !== 'cancelled' && (
               <p className="mt-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
-                {t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح الوحدة شاغرة، أو تجديده.')}
+                {t('vocabContractTermEndedCancel3')}
               </p>
             )}
             {editable && (
@@ -265,11 +265,11 @@ export function UnitLeaseBox({
       <div>
         <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
           <span className="h-4 w-1 rounded-full bg-gold" />
-          {t('إدارة الإيجار')}
+          {t('astLeaseManagement')}
         </p>
         {/* العقد محفوظ مسودة: «مسودة» تحت «إدارة الإيجار». */}
         {contract?.status === 'pending' && (
-          <p className="ms-3 text-[11.5px] font-extrabold text-gold-dark">{t('مسودة')}</p>
+          <p className="ms-3 text-[11.5px] font-extrabold text-gold-dark">{t('astDraft')}</p>
         )}
       </div>
       {editable && !contract && (
@@ -279,7 +279,7 @@ export function UnitLeaseBox({
           className="flex items-center gap-1 rounded-full bg-brand px-3 py-1.5 text-[12px] font-extrabold text-white"
         >
           <Plus className="size-4" />
-          {t('تأجير الوحدة')}
+          {t('astLeaseUnit')}
         </button>
       )}
     </div>
@@ -288,32 +288,36 @@ export function UnitLeaseBox({
     <div className="mt-5">
       {renderHeader()}
       {notice && (
-        <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{t(notice)}</p>
+        <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
+          {t.stored(notice)}
+        </p>
       )}
       {error && (
-        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       {renderContract()}
 
       {choosing && (
         <Sheet open onClose={() => setChoosing(false)}>
-          <p className="text-[17px] font-extrabold text-title">{t('نوع العقد')}</p>
+          <p className="text-[17px] font-extrabold text-title">{t('astContractType')}</p>
           <div className="mt-3 flex flex-col gap-2">
             <button
               type="button"
               onClick={() => (setChoosing(false), onLease())}
               className="rounded-inner border border-line px-4 py-3 text-start hover:border-brand"
             >
-              <p className="text-[14px] font-extrabold text-title">{t('عقد إيجار لهذه الوحدة')}</p>
-              <p className="text-[11.5px] text-sub">{t('بيانات العقد والعقار والمؤجر والمستأجر والدفعات')}</p>
+              <p className="text-[14px] font-extrabold text-title">{t('astLeaseContractUnit')}</p>
+              <p className="text-[11.5px] text-sub">{t('astContractPropertyLessorTenant')}</p>
             </button>
             <button
               type="button"
               onClick={() => (setChoosing(false), onMulti?.())}
               className="rounded-inner border border-line px-4 py-3 text-start hover:border-brand"
             >
-              <p className="text-[14px] font-extrabold text-title">{t('عقد متعدد الوحدات')}</p>
-              <p className="text-[11.5px] text-sub">{t('عقد واحد يشمل هذه الوحدة ووحدات أخرى من العقار')}</p>
+              <p className="text-[14px] font-extrabold text-title">{t('astMultiUnitContract')}</p>
+              <p className="text-[11.5px] text-sub">{t('astOneContractCoveringUnit')}</p>
             </button>
           </div>
         </Sheet>
@@ -324,7 +328,7 @@ export function UnitLeaseBox({
         ('pick' in receipt ? (
           <ReceiptPicker
             payments={payments}
-            currency={t(currency)}
+            currency={t.stored(currency)}
             onClose={() => setReceipt(null)}
             onPick={(p) => setReceipt({ payment: p })}
           />
@@ -356,7 +360,7 @@ export function UnitLeaseBox({
             await setUnitStatus(asset.id, unitKey(unit), 'مؤجرة').catch(() => {})
             await refresh()
             flash(
-              `${t('مُدِّد العقد حتى')} ${pretty(`${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`)}`,
+              `${t('vocabContractExtendedUntil')} ${pretty(`${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, '0')}-${String(end.getDate()).padStart(2, '0')}`)}`,
             )
           }}
         />
@@ -364,7 +368,7 @@ export function UnitLeaseBox({
       {renewing && contract && (
         <MonthsSheet
           title="تجديد العقد"
-          hint={`${t('يبدأ العقد الجديد من')} ${pretty(isoOf(renewalRange(contract, 12).start))} ${t('بالمدة المختارة، ثم تُفتح صفحة العقد كاملًا لمراجعتها قبل التجديد.')}`}
+          hint={`${t('vocabNewContractStarts')} ${pretty(isoOf(renewalRange(contract, 12).start))} ${t('webChosenTermThenFull')}`}
           confirmLabel="متابعة"
           onClose={() => setRenewing(false)}
           onPick={(months) => {
@@ -450,7 +454,7 @@ export function ActionTile({
       )}
     >
       <Icon className="size-5" />
-      {t(label)}
+      {t.stored(label)}
     </button>
   )
 }
@@ -481,7 +485,7 @@ export function MonthsSheet({
   const [months, setMonths] = useState(12)
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
+      <p className="text-[17px] font-extrabold text-title">{t.stored(title)}</p>
       <p className="mt-1 text-[12.5px] leading-relaxed text-sub">{hint}</p>
       <div className={cn('mt-4 grid gap-2', options.length > 3 ? 'grid-cols-5' : 'grid-cols-3')}>
         {options.map(([label, n]) => (
@@ -494,7 +498,7 @@ export function MonthsSheet({
               months === n ? 'border-brand bg-brand text-white' : 'border-line bg-field text-title',
             )}
           >
-            {t(label)}
+            {t.stored(label)}
           </button>
         ))}
       </div>
@@ -503,7 +507,7 @@ export function MonthsSheet({
         onClick={() => onPick(months)}
         className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t(confirmLabel)}
+        {t.stored(confirmLabel)}
       </button>
     </Sheet>
   )
@@ -544,20 +548,16 @@ export function ExtendFlow({
       <Sheet open onClose={() => finish(false)}>
         <p className="flex items-center gap-2 text-[17px] font-extrabold text-title">
           <CalendarCheck2 className="size-5 text-brand" />
-          {t('مُدِّد العقد حتى')} {extFmt(extended, false)}
+          {t('vocabContractExtendedUntil')} {extFmt(extended, false)}
         </p>
-        <p className="mt-2 text-[13px] leading-relaxed text-body">
-          {t(
-            'سُجِّل التمديد في «السجل». إن كان للتمديد مبالغ إضافية (إيجار المدة الجديدة، رسوم…) فأضفها في «الحركات المالية».',
-          )}
-        </p>
+        <p className="mt-2 text-[13px] leading-relaxed text-body">{t('astExtensionRecordedLogIf')}</p>
         <div className={cn('mt-4 grid gap-2', onAddAmount ? 'grid-cols-2' : 'grid-cols-1')}>
           <button
             type="button"
             onClick={() => finish(false)}
             className="h-11 rounded-field border border-line text-[13.5px] font-extrabold text-sub hover:bg-surface"
           >
-            {t(onAddAmount ? 'لاحقًا' : 'حسنًا')}
+            {onAddAmount ? t('setLater') : t('commonOk')}
           </button>
           {onAddAmount && (
             <button
@@ -566,7 +566,7 @@ export function ExtendFlow({
               className="flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
             >
               <Plus className="size-4" />
-              {t('إضافة مبلغ الآن')}
+              {t('astAddAmountNow')}
             </button>
           )}
         </div>
@@ -579,7 +579,7 @@ export function ExtendFlow({
       <Confirm
         open
         title="تأكيد تمديد العقد"
-        message={`${t('سيُمدَّد العقد مدة')} ${t(by.label)} ${t('إضافية على المدة السابقة.')}\n\n${t('كان من:')} ${extFmt(plan.start, plan.withTime)} ${t('إلى')} ${extFmt(plan.from, plan.withTime)}\n${t('ليصبح من:')} ${extFmt(plan.start, plan.withTime)} ${t('إلى')} ${extFmt(plan.newEnd, plan.withTime)}`}
+        message={`${t('vocabContractExtended2')} ${t.stored(by.label)} ${t('webBeyondPreviousTerm')}\n\n${t('webWasFrom')} ${extFmt(plan.start, plan.withTime)} ${t('reqTo')} ${extFmt(plan.from, plan.withTime)}\n${t('webBecomes')} ${extFmt(plan.start, plan.withTime)} ${t('reqTo')} ${extFmt(plan.newEnd, plan.withTime)}`}
         confirmLabel="تأكيد التمديد"
         busy={busy}
         error={error}
@@ -600,7 +600,7 @@ export function ExtendFlow({
             await qc.invalidateQueries({ queryKey: ['assets'] })
             setExtended(end)
           } catch (e) {
-            setError(e instanceof AssetError ? e.message : `${t('تعذر تمديد العقد')}: ${errorText(e)}`)
+            setError(e instanceof AssetError ? e.message : `${t('astCouldNotExtendContract')}: ${errorText(e)}`)
           } finally {
             setBusy(false)
           }
@@ -611,18 +611,18 @@ export function ExtendFlow({
   const unitLabel = custom === 'h' ? 'ساعة' : custom === 'd' ? 'يوم' : 'شهر'
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('تمديد العقد')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('astExtendContract')}</p>
       {custom ? (
         <div className="mt-3">
           <label className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-sub">
-              {t('عدد')} {t(unitLabel)}
+              {t('vocabCount2')} {t.stored(unitLabel)}
             </span>
             <input
               inputMode="numeric"
               autoFocus
               value={count}
-              placeholder={t('مثال: 5')}
+              placeholder={t('vocabN5')}
               onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, ''))}
               className={inputClass}
             />
@@ -633,7 +633,7 @@ export function ExtendFlow({
               onClick={() => setCustom(null)}
               className="h-12 flex-1 rounded-field border border-line text-[13.5px] font-extrabold text-ink"
             >
-              {t('رجوع')}
+              {t('commonBack')}
             </button>
             <button
               type="button"
@@ -641,7 +641,7 @@ export function ExtendFlow({
               onClick={() => setBy(customExtend(custom, parseInt(count, 10)))}
               className="h-12 flex-1 rounded-field bg-brand text-[13.5px] font-extrabold text-white disabled:opacity-50"
             >
-              {t('متابعة')}
+              {t('authContinue')}
             </button>
           </div>
         </div>
@@ -654,7 +654,7 @@ export function ExtendFlow({
               onClick={() => setBy(p)}
               className="py-3 text-start text-[13.5px] font-bold text-title hover:text-brand"
             >
-              {t(p.label)}
+              {t.stored(p.label)}
             </button>
           ))}
           {(
@@ -670,7 +670,7 @@ export function ExtendFlow({
               onClick={() => (setCount(''), setCustom(k))}
               className="py-3 text-start text-[13.5px] font-bold text-sub hover:text-brand"
             >
-              {t(label)}
+              {t.stored(label)}
             </button>
           ))}
         </div>
@@ -714,7 +714,7 @@ export function CancelContractFlow({
   const [needNotes, setNeedNotes] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const m = (v: number) => money(v, t(currency))
+  const m = (v: number) => money(v, t.stored(currency))
 
   async function run(without: boolean) {
     setBusy(true)
@@ -739,7 +739,7 @@ export function CancelContractFlow({
             : 'أُلغي العقد وأصبحت الوحدة شاغرة',
       )
     } catch (e) {
-      setError(`${t('تعذر إلغاء العقد:')} ${errorText(e)}`)
+      setError(`${t('webCouldNotCancelContract')} ${errorText(e)}`)
       setChoice(null)
     } finally {
       setBusy(false)
@@ -756,7 +756,7 @@ export function CancelContractFlow({
       <Confirm
         open
         title="إلغاء العقد"
-        message={`${t('سيصبح العقد «ملغي» وتتحول الوحدة إلى شاغرة. هل تريد المتابعة؟')}\n\n${t('العقد الملغى لا يُحذف: ينتقل إلى «السجل التاريخي» وتبقى مستحقاته غير المسوّاة للمتابعة.')}`}
+        message={`${t('webContractBecomeCancelledUnit')}\n\n${t('webCancelledContractNotDeleted')}`}
         confirmLabel="إلغاء العقد"
         danger
         busy={busy}
@@ -769,25 +769,25 @@ export function CancelContractFlow({
 
   return (
     <Sheet open onClose={() => (busy ? undefined : onClose())}>
-      <p className="text-[17px] font-extrabold text-title">{t('إلغاء العقد — التسوية')}</p>
-      <p className="mt-3 text-[13px] font-extrabold text-brand">{t('لك')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('astCancelContractSettlement')}</p>
+      <p className="mt-3 text-[13px] font-extrabold text-brand">{t('vocabToYou')}</p>
       <p className="text-[12.5px] text-ink">
-        • {sum.owed > 0 ? `${t('على المستأجر مبلغ:')} ${m(sum.owed)}` : t('لا مبالغ مستحقة على المستأجر.')}
+        • {sum.owed > 0 ? `${t('webTenantOwes')} ${m(sum.owed)}` : t('vocabNoAmountsOwedTenant')}
       </p>
-      <p className="mt-2 text-[13px] font-extrabold text-danger">{t('عليك')}</p>
+      <p className="mt-2 text-[13px] font-extrabold text-danger">{t('vocabOwe')}</p>
       <p className="text-[12.5px] text-ink">
         •{' '}
         {sum.deposit > 0
-          ? `${t('ردّ التأمين للمستأجر:')} ${m(sum.deposit)}`
+          ? `${t('webRefundDepositTenant')} ${m(sum.deposit)}`
           : sum.depositRecorded > 0
-            ? `${t('تأمين مسجّل في العقد:')} ${m(sum.depositRecorded)} — ${t('بلا تاريخ تحصيل، ردّه للمستأجر إن كان دفعه.')}`
-            : t('لا يوجد تأمين مستلم.')}
+            ? `${t('webDepositRecordedContract')} ${m(sum.depositRecorded)} — ${t('webNoCollectionDateRefund')}`
+            : t('vocabNoDepositReceived')}
       </p>
       <p className="text-[12.5px] text-ink">
         •{' '}
         {sum.cheques.length
-          ? `${t('إرجاع الشيكات')} (${sum.cheques.length}): ${sum.cheques.join('، ')}`
-          : t('لا توجد شيكات لإرجاعها.')}
+          ? `${t('vocabReturnedCheques')} (${sum.cheques.length}): ${sum.cheques.join('، ')}`
+          : t('vocabNoChequesReturn')}
       </p>
       {sum.owed > 0 && (
         <label className="mt-3 flex items-center gap-2 text-[12.5px] font-bold text-ink">
@@ -797,30 +797,26 @@ export function CancelContractFlow({
             onChange={(e) => setSettledMoney(e.target.checked)}
             className="size-4 accent-[var(--color-brand)]"
           />
-          {t('حُصّلت المبالغ أو تمت تسويتها (بلا متابعة بعدها)')}
+          {t('astAmountsCollectedSettledNo')}
         </label>
       )}
       <label className="mt-3 flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('ملاحظات التسوية')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('astSettlementNotes2')}</span>
         <textarea
           dir="auto"
           rows={3}
           value={notes}
-          placeholder={t('اكتب ما تم الاتفاق عليه في التسوية')}
+          placeholder={t('astWriteWhatAgreedSettlement')}
           onChange={(e) => (setNotes(e.target.value), setNeedNotes(false))}
           className={cn(inputClass, 'h-auto min-h-20 py-2.5')}
         />
       </label>
       <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-        {t(
-          sum.owed > 0
-            ? 'إن لم تتم التسوية (مثل قضية لدى المحكمة) اختر «إلغاء بدون تسوية»: يُلغى العقد وتبقى المستحقات في «السجل التاريخي» بعلامة حمراء للمتابعة.'
-            : 'يرجى الإلغاء بعد عمل التسوية.',
-        )}
+        {sum.owed > 0 ? t('astIfSettlementDidntHappen') : t('astCancelOnlyAfterSettlement')}
       </p>
       {needNotes && (
         <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t('اكتب ملاحظات التسوية أولًا — ماذا تم الاتفاق عليه.')}
+          {t('astWriteSettlementNotesFirst')}
         </p>
       )}
       {error && (
@@ -833,7 +829,7 @@ export function CancelContractFlow({
           onClick={onClose}
           className="h-12 flex-1 rounded-field border border-line text-[13px] font-extrabold text-ink"
         >
-          {t('رجوع')}
+          {t('commonBack')}
         </button>
         {sum.owed > 0 && (
           <button
@@ -842,7 +838,7 @@ export function CancelContractFlow({
             onClick={() => pick(true)}
             className="h-12 flex-1 rounded-field border border-danger text-[13px] font-extrabold text-danger"
           >
-            {t('إلغاء بدون تسوية')}
+            {t('astCancelWithoutSettlement')}
           </button>
         )}
         <button
@@ -852,7 +848,7 @@ export function CancelContractFlow({
           className="flex h-12 flex-1 items-center justify-center gap-1 rounded-field bg-danger text-[13px] font-extrabold text-white disabled:opacity-60"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {t('تم عمل تسوية')}
+          {t('astSettlementDone')}
         </button>
       </div>
     </Sheet>
@@ -897,7 +893,7 @@ export function LeaseRowAdd({
   if (!list)
     return (
       <Sheet open onClose={onClose}>
-        <p className="text-[17px] font-extrabold text-title">{t('إضافة دفعة')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('persAddPayment')}</p>
         <div className="mt-3 flex flex-col gap-2">
           {LEASE_KINDS.map(([label, key]) => (
             <button
@@ -906,7 +902,7 @@ export function LeaseRowAdd({
               onClick={() => setList(key)}
               className="flex h-12 items-center justify-between rounded-field border border-line bg-white px-4 text-[14px] font-extrabold text-ink hover:border-brand hover:text-brand"
             >
-              {t(label)}
+              {t.stored(label)}
               <Plus className="size-4" />
             </button>
           ))}
@@ -932,7 +928,7 @@ export function LeaseRowAdd({
             if (another) setRound((r) => r + 1)
             else onDone()
           } catch (e) {
-            setError(`${t('تعذّر حفظ الدفعة:')} ${errorText(e)}`)
+            setError(`${t('webCouldNotSavePayment')} ${errorText(e)}`)
           } finally {
             setBusy(false)
           }
@@ -976,7 +972,7 @@ export function PaymentForm({
   const [error, setError] = useState('')
   const field = (label: string, value: string, set: (v: string) => void, numeric = false) => (
     <label className="flex flex-col gap-1">
-      <span className="text-[12px] font-bold text-sub">{t(label)}</span>
+      <span className="text-[12px] font-bold text-sub">{t.stored(label)}</span>
       <input
         dir="auto"
         inputMode={numeric ? 'decimal' : undefined}
@@ -988,7 +984,7 @@ export function PaymentForm({
   )
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t(existing ? 'تعديل الدفعة' : 'إضافة دفعة')}</p>
+      <p className="text-[17px] font-extrabold text-title">{existing ? t('astEditPayment') : t('persAddPayment')}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {PAY_KINDS.map((k) => (
           <button
@@ -1000,14 +996,14 @@ export function PaymentForm({
               kind === k ? 'border-brand bg-brand text-white' : 'border-line text-ink',
             )}
           >
-            {t(k)}
+            {t.stored(k)}
           </button>
         ))}
       </div>
       <div className="mt-3 flex flex-col gap-2.5">
         {field('اسم البند (مثال: دفعة مارس، رسوم التسجيل)', name, setName)}
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('تاريخ الاستحقاق')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('delInDueDate')}</span>
           <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className={inputClass} />
         </label>
         {field('المبلغ المستحق', due, setDue, true)}
@@ -1015,7 +1011,9 @@ export function PaymentForm({
         {field('رقم المرجع / السند', ref, setRef)}
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -1027,7 +1025,7 @@ export function PaymentForm({
             await savePayment(contractId, existing, { kind, name, dueDate, due, paid, ref })
             onDone()
           } catch (e) {
-            setError(e instanceof AssetError ? e.message : `${t('تعذّر حفظ الدفعة:')} ${errorText(e)}`)
+            setError(e instanceof AssetError ? e.message : `${t('webCouldNotSavePayment')} ${errorText(e)}`)
           } finally {
             setBusy(false)
           }
@@ -1035,7 +1033,7 @@ export function PaymentForm({
         className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
       >
         {busy && <Loader2 className="size-4 animate-spin" />}
-        {t(existing ? 'حفظ التعديل' : 'حفظ الدفعة')}
+        {existing ? t('delFormSaveEdit') : t('persSavePayment')}
       </button>
     </Sheet>
   )
@@ -1062,40 +1060,32 @@ export function DuesBox({
   const totals = dueTotals(payments)
   const tile = (label: string, value: number, sub: string) => (
     <div className="rounded-inner bg-surface px-3 py-2">
-      <p className="text-[11px] font-bold text-muted">{t(label)}</p>
-      <p className="text-[14px] font-extrabold text-title">{money(value, t(currency))}</p>
+      <p className="text-[11px] font-bold text-muted">{t.stored(label)}</p>
+      <p className="text-[14px] font-extrabold text-title">{money(value, t.stored(currency))}</p>
       <p className="text-[10.5px] text-sub">{sub}</p>
     </div>
   )
   return (
     <div className="mt-3 rounded-inner border border-line p-3">
-      <p className="mb-2 text-[13px] font-extrabold text-title">
-        {t('الدفعات الإيجارية + الدفعات الإدارية + التأمين')}
-      </p>
+      <p className="mb-2 text-[13px] font-extrabold text-title">{t('vocabRentAdminPaymentsDeposit')}</p>
       {payments.length === 0 ? (
-        <p className="text-[12px] leading-relaxed text-sub">
-          {t(
-            canAdd
-              ? 'لا توجد دفعات بعد — تُولَّد من دفعات عقد الإيجار ورسومه وتأمينه عند حفظه، أو أضفها يدويًا.'
-              : 'لا توجد دفعات بعد.',
-          )}
-        </p>
+        <p className="text-[12px] leading-relaxed text-sub">{canAdd ? t('astNoPaymentsTheyRe') : t('webNoPayments')}</p>
       ) : (
         <>
           <p className="mb-2 flex items-center justify-between rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand">
             <span>
-              {t('إجمالي الدفعات')} {money(totals.grand, t(currency))}
+              {t('vocabTotalPayments')} {money(totals.grand, t.stored(currency))}
             </span>
             <span className="rounded-full bg-white px-2 text-[11px] text-sub">{payments.length}</span>
           </p>
           <div className="grid grid-cols-2 gap-2">
-            {tile('الدفعات المستحقة', totals.dueToday, `${totals.dueTodayCount} ${t('بند')}`)}
-            {tile('الدفعات المتأخرة', totals.overdue, `${totals.overdueCount} ${t('بند')}`)}
-            {tile('الدفعات القادمة', totals.upcoming, `${totals.upcomingCount} ${t('بند')}`)}
-            {tile('الدفعات المستلمة', totals.received, `${totals.receivedCount} ${t('بند')}`)}
+            {tile('الدفعات المستحقة', totals.dueToday, `${totals.dueTodayCount} ${t('vocabItem3')}`)}
+            {tile('الدفعات المتأخرة', totals.overdue, `${totals.overdueCount} ${t('vocabItem3')}`)}
+            {tile('الدفعات القادمة', totals.upcoming, `${totals.upcomingCount} ${t('vocabItem3')}`)}
+            {tile('الدفعات المستلمة', totals.received, `${totals.receivedCount} ${t('vocabItem3')}`)}
           </div>
           <p className="mt-2 text-[12px] font-bold text-sub">
-            {totals.nextDue ? `${t('أقرب استحقاق:')} ${pretty(totals.nextDue)}` : t('أقرب استحقاق: لا يوجد')}
+            {totals.nextDue ? `${t('webNextDue')} ${pretty(totals.nextDue)}` : t('astNextDueNone')}
           </p>
           <div className="mt-2 flex flex-col divide-y divide-line">
             {payments.map((p) => {
@@ -1104,14 +1094,14 @@ export function DuesBox({
                 <div key={p.id} className="flex flex-wrap items-center gap-2 py-2 text-[12px]">
                   <div className="min-w-0 flex-1">
                     <p dir="auto" className="font-extrabold text-title">
-                      {t(payNameOf(p))}
+                      {t.stored(payNameOf(p))}
                     </p>
                     <p className="text-[11px] text-muted">
-                      {p.due_date ? pretty(p.due_date) : t('بلا تاريخ')} · {money(p.amount_due, t(currency))}
+                      {p.due_date ? pretty(p.due_date) : t('docNoDate')} · {money(p.amount_due, t.stored(currency))}
                     </p>
                   </div>
                   <span className={cn('font-bold', left > 0.009 ? 'text-gold-dark' : 'text-brand')}>
-                    {left > 0.009 ? `${t('المتبقي')}: ${money(left)}` : t('مسددة')}
+                    {left > 0.009 ? `${t('astRemaining')}: ${money(left)}` : t('vocabPaid10')}
                   </span>
                   {editable && left > 0.009 && open && (
                     <button
@@ -1119,11 +1109,11 @@ export function DuesBox({
                       onClick={() => onPay(p)}
                       className="h-7 rounded-inner bg-brand px-2.5 text-[11.5px] font-extrabold text-white hover:bg-brand-dark"
                     >
-                      {t('تسجيل السداد')}
+                      {t('vocabRecordPayment2')}
                     </button>
                   )}
                   {editable && onEdit && (
-                    <button type="button" aria-label={t('تعديل')} onClick={() => onEdit(p)} className="text-brand">
+                    <button type="button" aria-label={t('commonEdit')} onClick={() => onEdit(p)} className="text-brand">
                       <Pencil className="size-4" />
                     </button>
                   )}
@@ -1140,7 +1130,7 @@ export function DuesBox({
           className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-dashed border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
         >
           <Plus className="size-4" />
-          {t('إضافة دفعة')}
+          {t('persAddPayment')}
         </button>
       )}
     </div>

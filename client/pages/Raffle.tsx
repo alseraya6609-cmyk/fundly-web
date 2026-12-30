@@ -73,7 +73,7 @@ export default function Raffle() {
   const spin = () => {
     if (spinning) return
     if (entered.length < 2) {
-      setNotice({ text: t('أدخل اسمين على الأقل لتنفيذ القرعة'), error: true })
+      setNotice({ text: t('shrEnterLeastTwoNames'), error: true })
       return
     }
     setNotice(null)
@@ -112,9 +112,9 @@ export default function Raffle() {
     try {
       await writeSaved([{ at: localIso(), names: [...result] }, ...saved].slice(0, MAX_SAVED))
       setCurrentSaved(true)
-      setNotice({ text: t('تم حفظ نتيجة القرعة') })
+      setNotice({ text: t('shrDrawResultSaved') })
     } catch (e) {
-      setNotice({ text: t(String((e as Error)?.message ?? e)), error: true })
+      setNotice({ text: t.stored(String((e as Error)?.message ?? e)), error: true })
     }
   }
 
@@ -123,7 +123,7 @@ export default function Raffle() {
     try {
       await writeSaved(saved.filter((_, i) => i !== index))
     } catch (e) {
-      setNotice({ text: t(String((e as Error)?.message ?? e)), error: true })
+      setNotice({ text: t.stored(String((e as Error)?.message ?? e)), error: true })
     }
   }
 
@@ -141,8 +141,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 td{border:1px solid #E4EAE8;padding:9px 12px}
 td:first-child{width:48px;text-align:center;color:#5C6B68}
 tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
-</style></head><body><h1>${esc(t('نتيجة القرعة'))}</h1><p>${esc(stamp(at))}</p><table>${rows}</table></body></html>`
-    setPreview({ title: t('نتيجة القرعة'), html })
+</style></head><body><h1>${esc(t('raffleResult'))}</h1><p>${esc(stamp(at))}</p><table>${rows}</table></body></html>`
+    setPreview({ title: t('raffleResult'), html })
   }
 
   const n = wheelNames.length
@@ -152,7 +152,7 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
   const renderBody = () => (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="card p-4">
-        <p className="text-[13px] font-bold text-sub">{t('أدخل الأسماء ثم نفّذ القرعة')}</p>
+        <p className="text-[13px] font-bold text-sub">{t('raffleHint')}</p>
         <div className="mt-3 flex flex-col gap-2">
           {names.map((value, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -163,12 +163,12 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                 value={value}
                 disabled={spinning}
                 onChange={(e) => setNames((list) => list.map((x, j) => (j === i ? e.target.value : x)))}
-                placeholder={t('الاسم')}
+                placeholder={t('uiName')}
                 className="h-11 min-w-0 flex-1 rounded-field bg-field px-3 text-[14px] ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-gold"
               />
               <button
                 type="button"
-                aria-label={t('حذف')}
+                aria-label={t('commonDelete')}
                 disabled={names.length <= 1 || spinning}
                 onClick={() => setNames((list) => list.filter((_, j) => j !== i))}
                 className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger disabled:opacity-30"
@@ -186,7 +186,7 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
           className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-brand hover:underline"
         >
           <Plus className="size-4" />
-          {t('إضافة اسم')}
+          {t('raffleAddName')}
         </button>
         <button
           type="button"
@@ -195,7 +195,7 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
           onClick={spin}
           className="mt-4 h-12 w-full rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
         >
-          {t('تنفيذ القرعة')}
+          {t('raffleDraw')}
         </button>
       </div>
 
@@ -254,7 +254,7 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                 className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
               >
                 <Save className="size-4" />
-                {t(currentSaved ? 'تم الحفظ' : 'حفظ النتيجة')}
+                {currentSaved ? t('vocabSaved') : t('raffleSave')}
               </button>
               <button
                 type="button"
@@ -263,7 +263,7 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                 className="inline-flex h-11 items-center justify-center gap-1.5 rounded-field bg-white text-[13px] font-extrabold text-brand ring-1 ring-line hover:bg-surface"
               >
                 <FileDown className="size-4" />
-                {t('مشاركة PDF')}
+                {t('salarySharePdf')}
               </button>
             </div>
           </div>
@@ -287,9 +287,9 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
 
       {renderBody()}
 
-      <SectionTitle count={saved.length}>{t('النتائج المحفوظة')}</SectionTitle>
+      <SectionTitle count={saved.length}>{t('vocabSavedResults')}</SectionTitle>
       {saved.length === 0 ? (
-        <p className="text-[13px] text-muted">{t('لا توجد نتائج محفوظة بعد')}</p>
+        <p className="text-[13px] text-muted">{t('webNoSavedResults')}</p>
       ) : (
         <div className="grid gap-2 lg:grid-cols-2" data-testid="raffle-saved">
           {saved.map((item, i) => (
@@ -310,8 +310,8 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
-                    aria-label={t('مشاركة PDF')}
-                    title={t('مشاركة PDF')}
+                    aria-label={t('salarySharePdf')}
+                    title={t('salarySharePdf')}
                     onClick={() => pdf(item.names, item.at)}
                     className="grid size-9 place-items-center rounded-full text-brand hover:bg-surface"
                   >
@@ -320,8 +320,8 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                   <button
                     type="button"
                     data-testid="raffle-saved-delete"
-                    aria-label={t('حذف')}
-                    title={t('حذف')}
+                    aria-label={t('commonDelete')}
+                    title={t('commonDelete')}
                     onClick={() => setConfirmDelete(i)}
                     className="grid size-9 place-items-center rounded-full text-muted hover:bg-danger-soft hover:text-danger"
                   >
@@ -331,14 +331,14 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
               </div>
               {confirmDelete === i && (
                 <div className="mt-3 flex items-center justify-between gap-2 rounded-inner bg-danger-soft px-3 py-2">
-                  <span className="text-[12.5px] font-bold text-danger">{t('هل تريد حذف هذه النتيجة المحفوظة؟')}</span>
+                  <span className="text-[12.5px] font-bold text-danger">{t('shrDeleteSavedResult')}</span>
                   <span className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(null)}
                       className="text-[12.5px] font-bold text-body"
                     >
-                      {t('إلغاء')}
+                      {t('commonCancel')}
                     </button>
                     <button
                       type="button"
@@ -346,7 +346,7 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
                       onClick={() => remove(i)}
                       className="text-[12.5px] font-extrabold text-danger"
                     >
-                      {t('حذف')}
+                      {t('commonDelete')}
                     </button>
                   </span>
                 </div>

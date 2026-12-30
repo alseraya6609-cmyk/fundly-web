@@ -69,7 +69,7 @@ export function AppShell() {
       <aside className="sticky top-0 hidden print:!hidden h-screen w-64 shrink-0 flex-col border-e border-line bg-white px-4 py-6 lg:flex">
         <div className="mb-8 flex items-center gap-3 px-2">
           <img src="/img/logo.png" alt="" className="h-10 w-auto" />
-          <span className="text-[22px] font-extrabold text-brand">{t('فوندلي')}</span>
+          <span className="text-[22px] font-extrabold text-brand">{t('authAppName')}</span>
         </div>
         {canAdd && (
           <button
@@ -79,7 +79,7 @@ export function AppShell() {
             className="mb-3 flex h-12 items-center justify-center gap-2 rounded-inner bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
           >
             <Plus className="size-5" />
-            {t('إضافة جديدة')}
+            {t('commonAddNew')}
           </button>
         )}
         <nav className="flex flex-col gap-1">
@@ -96,7 +96,7 @@ export function AppShell() {
               }
             >
               <item.icon className="size-5" />
-              <span className="flex-1">{t(item.label)}</span>
+              <span className="flex-1">{t.stored(item.label)}</span>
               {!!item.badge && (
                 <span className="grid min-w-6 place-items-center rounded-full bg-gold px-1.5 text-[11px] text-white">
                   {item.badge}
@@ -110,7 +110,7 @@ export function AppShell() {
       <div className="min-w-0 flex-1">
         {account?.frozen && (
           <div className="bg-gold-soft px-4 py-2 text-center text-[13px] font-bold text-gold-dark">
-            {t('حسابك مجمّد')}
+            {t('notifFrozenTitle')}
             {account.reason ? ` — ${account.reason}` : ''}
           </div>
         )}
@@ -154,7 +154,7 @@ export function AppShell() {
                       isActive ? 'font-extrabold text-brand-dark' : 'text-muted',
                     )}
                   >
-                    {t(item.label)}
+                    {t.stored(item.label)}
                   </span>
                   <span className={cn('mt-0.5 h-[3px] w-8 rounded-full', isActive ? 'bg-brand' : 'bg-transparent')} />
                 </>
@@ -177,7 +177,7 @@ export function AppShell() {
               >
                 <Plus className="size-7" strokeWidth={2.6} />
               </span>
-              <span className="text-[11px] font-extrabold leading-tight text-brand-dark">{t('إضافة جديدة')}</span>
+              <span className="text-[11px] font-extrabold leading-tight text-brand-dark">{t('commonAddNew')}</span>
             </button>
           )}
         </div>

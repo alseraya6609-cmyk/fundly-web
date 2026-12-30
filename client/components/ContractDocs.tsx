@@ -41,12 +41,12 @@ export function ContractDocsBox({
         className="flex h-11 w-full items-center justify-center gap-2 rounded-inner border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft"
       >
         <FolderOpen className="size-4" />
-        {t(label)}
+        {t.stored(label)}
         {attached.length > 0 && ` (${attached.length})`}
       </button>
       <p className="mt-1.5 text-center text-[11px] font-bold text-muted">
-        {t('أرفق مستند شروطك من')} {t(label)}
-        {t('، أو من ملف')}
+        {t('vocabAttachTermsDocument')} {t.stored(label)}
+        {t('webFile')}
       </p>
       {attached.length > 0 && (
         <div className="mt-2 flex flex-col gap-1">
@@ -126,22 +126,20 @@ function Picker({
 
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[16px] font-extrabold text-title">{t(label)}</p>
-      <p className="mt-0.5 text-[11.5px] font-bold text-muted">
-        {t('اختر من مستندات العقار، أو أضف مستندًا جديدًا من الملفات أو الاستوديو أو التصوير')}
-      </p>
+      <p className="text-[16px] font-extrabold text-title">{t.stored(label)}</p>
+      <p className="mt-0.5 text-[11.5px] font-bold text-muted">{t('astChoosePropertyDocumentsAdd')}</p>
       {file ? (
         <div className="mt-3 flex flex-col gap-2 rounded-inner border border-line p-3">
           <p dir="auto" className="truncate text-[12px] font-bold text-sub">
             {file.name}
           </p>
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('اسم المستند')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('astDocumentName')}</span>
             <input
               dir="auto"
               autoFocus
               value={name}
-              placeholder={t('مثال: شروط العقد')}
+              placeholder={t('vocabContractTerms2')}
               onChange={(e) => setName(e.target.value)}
               className="h-11 rounded-field border border-line bg-field px-3 text-[13.5px] font-bold text-title outline-none focus:border-gold"
             />
@@ -152,7 +150,7 @@ function Picker({
               onClick={() => setFile(null)}
               className="h-10 rounded-inner border border-line text-[12.5px] font-extrabold text-ink"
             >
-              {t('إلغاء')}
+              {t('commonCancel')}
             </button>
             <button
               type="button"
@@ -160,14 +158,14 @@ function Picker({
               onClick={addNew}
               className="h-10 rounded-inner bg-brand text-[12.5px] font-extrabold text-white disabled:opacity-50"
             >
-              {t(busy ? 'جارٍ الحفظ…' : 'حفظ')}
+              {busy ? t('webSaving') : t('commonSave')}
             </button>
           </div>
         </div>
       ) : (
         <label className="mt-3 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-inner border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
           <FilePlus2 className="size-4" />
-          {t('إضافة مستند (ملف / استوديو / تصوير)')}
+          {t('astAddDocumentFileGallery')}
           <input
             type="file"
             className="hidden"
@@ -183,13 +181,13 @@ function Picker({
         </label>
       )}
       {error && (
-        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <div className="mt-3 flex max-h-[40vh] flex-col gap-1 overflow-y-auto">
         {names.length === 0 ? (
-          <p className="py-6 text-center text-[12px] font-bold text-muted">
-            {t('لا توجد مستندات بعد — أضف مستند شروطك في «المستندات» ثم ارفقه هنا')}
-          </p>
+          <p className="py-6 text-center text-[12px] font-bold text-muted">{t('astNoDocumentsAddTerms')}</p>
         ) : (
           names.map((n) => {
             const on = selected.includes(n)
@@ -215,7 +213,7 @@ function Picker({
         onClick={() => onPick(selected)}
         className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('إرفاق بالعقد')} ({selected.length})
+        {t('astAttachContract')} ({selected.length})
       </button>
     </Sheet>
   )

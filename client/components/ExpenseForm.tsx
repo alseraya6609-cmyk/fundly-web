@@ -120,24 +120,29 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
 
   // _splitStatus
   const split = useMemo<[string, boolean]>(() => {
-    if (!list.length) return [t('اختر مشاركًا واحدًا على الأقل'), false]
+    if (!list.length) return [t('vocabChooseLeastOneParticipant'), false]
     const sum = list.reduce((s, n) => s + input(n), 0)
     if (method === 'بالنسبة') {
       const ok = Math.abs(sum - 100) < 0.1
-      return [ok ? `${t('مجموع النِّسب')} 100% ✓` : `${t('مجموع النِّسب')} ${fmt(sum)}% — ${t('يجب أن يكون 100%')}`, ok]
+      return [
+        ok ? `${t('vocabPercentagesTotal')} 100% ✓` : `${t('vocabPercentagesTotal')} ${fmt(sum)}% — ${t('webMust100')}`,
+        ok,
+      ]
     }
     if (method === 'بالمبلغ المحدد') {
       const ok = amount > 0 && Math.abs(sum - amount) < 0.01
       return [
-        ok ? `${t('المبالغ تساوي إجمالي المصروف')} ✓` : `${t('مجموع المبالغ')} ${fmt(sum)} / ${fmt(amount)} ${t(cur)}`,
+        ok
+          ? `${t('vocabAmountsEqualExpenseTotal')} ✓`
+          : `${t('vocabAmountsTotal')} ${fmt(sum)} / ${fmt(amount)} ${t.stored(cur)}`,
         ok,
       ]
     }
     if (method === 'بالحصص') {
       const ok = list.every((n) => input(n) > 0)
-      return [ok ? `${t('مجموع الحصص')} ${fmt(sum)}` : t('اكتب عدد الحصص لكل مشارك'), ok]
+      return [ok ? `${t('vocabSharesTotal')} ${fmt(sum)}` : t('vocabEnterSharesEachParticipant'), ok]
     }
-    return [`${t('نصيب كل مشارك')} ${fmt(amount / list.length)} ${t(cur)}`, true]
+    return [`${t('vocabEachParticipantShare')} ${fmt(amount / list.length)} ${t.stored(cur)}`, true]
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [list.join('|'), method, amount, inputs, cur, t])
 
@@ -171,7 +176,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
             : foreign && rate <= 0
               ? 'اكتب سعر الصرف'
               : payer === POT && (foreign ? amount * rate : amount) > remaining(details) + 0.01
-                ? `${t('المتبقي في الميزانية')} ${fmt(remaining(details))} ${t(currency)} — ${t('اختر من دفع الفرق أو أضف ميزانية إضافية')}`
+                ? `${t('vocabRemainingBudget')} ${fmt(remaining(details))} ${t.stored(currency)} — ${t('vocabChooseWhoPaidDifference')}`
                 : ''
     setError(problem)
     if (!problem) {
@@ -221,7 +226,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
   const renderParticipants = () => (
     <div className="col-span-2">
       <p className="mb-1.5 text-[12px] font-bold text-sub">
-        {t('المشاركون')} ({list.length} / {members.length})
+        {t('shrParticipants')} ({list.length} / {members.length})
       </p>
       <div className="flex flex-col gap-1.5 rounded-inner bg-surface p-2">
         {members.map((n) => (
@@ -240,7 +245,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
             <span dir="auto" className="min-w-0 flex-1 text-[13px] font-bold text-ink">
               {withoutFnd(n) || n}
               <span className="block text-[11px] font-semibold text-muted">
-                {t('نصيبه')} {fmt(moneyFor(n))} {t(cur)}
+                {t('vocabHisShare')} {fmt(moneyFor(n))} {t.stored(cur)}
               </span>
             </span>
             {method !== 'بالتساوي' && included.has(n) && (
@@ -249,7 +254,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
                 inputMode="decimal"
                 value={inputs[n] ?? ''}
                 onChange={(e) => setInputs((x) => ({ ...x, [n]: e.target.value }))}
-                placeholder={method === 'بالنسبة' ? '%' : method === 'بالحصص' ? t('الحصص') : t('المبلغ')}
+                placeholder={method === 'بالنسبة' ? '%' : method === 'بالحصص' ? t('shrShares') : t('commonAmount')}
                 className="h-9 w-24 rounded-inner border border-line bg-field px-2 text-[13px] font-bold outline-none focus:border-gold"
               />
             )}
@@ -262,11 +267,11 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
   const renderFields = () => (
     <div className="mt-4 grid grid-cols-2 gap-3">
       <label className="col-span-2 flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('اسم المصروف')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('shrExpenseName')}</span>
         <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('فئة المصروف')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('shrExpenseCategory')}</span>
         <select
           value={category}
           onChange={(e) => {
@@ -275,42 +280,42 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
           }}
           className={inputClass}
         >
-          <option value="">{t('اختر')}</option>
+          <option value="">{t('astChoose')}</option>
           {Object.keys(EXPENSE_CATEGORIES).map((c) => (
             <option key={c} value={c}>
-              {t(c)}
+              {t.stored(c)}
             </option>
           ))}
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('التصنيف الفرعي')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('vocabSubcategory')}</span>
         <select
           value={sub}
           onChange={(e) => setSub(e.target.value)}
           disabled={!EXPENSE_CATEGORIES[category]?.length}
           className={cn(inputClass, 'disabled:opacity-50')}
         >
-          <option value="">{t('بدون')}</option>
+          <option value="">{t('alarmNone')}</option>
           {(EXPENSE_CATEGORIES[category] ?? []).map((c) => (
             <option key={c} value={c}>
-              {t(c)}
+              {t.stored(c)}
             </option>
           ))}
         </select>
       </label>
       <label className="col-span-2 flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('من دفع المصروف')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('shrWhoPaidExpense')}</span>
         <select value={payer} onChange={(e) => setPayer(e.target.value)} className={inputClass}>
           {payers.map((p) => (
             <option key={p} value={p}>
-              {p === POT ? t(POT) : withoutFnd(p) || p}
+              {p === POT ? t.stored(POT) : withoutFnd(p) || p}
             </option>
           ))}
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('المبلغ')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('commonAmount')}</span>
         <input
           dir="ltr"
           inputMode="decimal"
@@ -320,7 +325,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
         />
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('عملة المصروف')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('shrExpenseCurrency')}</span>
         <select
           value={cur}
           onChange={(e) => {
@@ -340,7 +345,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
         >
           {[currency, ...CURRENCIES.filter((c) => c !== currency)].map((c) => (
             <option key={c} value={c}>
-              {t(c)}
+              {t.stored(c)}
             </option>
           ))}
         </select>
@@ -348,7 +353,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
       {foreign && (
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            1 {t(cur)} = ? {t(currency)}
+            1 {t.stored(cur)} = ? {t.stored(currency)}
           </span>
           <input
             dir="ltr"
@@ -359,25 +364,25 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
           />
           <span className="text-[11px] text-muted">
             {rateLoading
-              ? t('جارٍ جلب سعر الصرف…')
+              ? t('webFetchingExchangeRate')
               : rate > 0
-                ? `${t('يعادل')} ${fmt(amount * rate)} ${t(currency)}`
-                : t('اكتب سعر الصرف ليُحسب ما يعادله بعملة الالتزام')}
+                ? `${t('vocabEquals')} ${fmt(amount * rate)} ${t.stored(currency)}`
+                : t('shrEnterExchangeRateCalculate')}
           </span>
         </label>
       )}
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('التقسيم')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('shrSplit')}</span>
         <select value={method} onChange={(e) => changeMethod(e.target.value)} className={inputClass}>
           {EXPENSE_METHODS.map((m) => (
             <option key={m} value={m}>
-              {t(m)}
+              {t.stored(m)}
             </option>
           ))}
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('commonDate')}</span>
         <input type="date" value={toInput(date)} onChange={(e) => pickDate(e.target.value)} className={inputClass} />
       </label>
       {renderParticipants()}
@@ -385,29 +390,31 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
   )
   return (
     <div>
-      <p className="text-[18px] font-extrabold text-title">{t('مصروف جديد')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('shrNewExpense')}</p>
       <p dir="auto" className="mt-0.5 text-[12px] text-muted">
         {entry.title}
-        {!manager && needsApproval(details) ? ` · ${t('يُرسل لموافقة المسؤول')}` : ''}
+        {!manager && needsApproval(details) ? ` · ${t('webSentManagerApproval')}` : ''}
       </p>
       {renderFields()}
       <div className="mt-3">
         <ReceiptPicker file={file} onChange={setFile} label="إرفاق فاتورة / إيصال" />
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
         onClick={ask}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ المصروف')}
+        {t('shrSaveExpense')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد الحفظ"
-        message={`${t('هل تريد حفظ المصروف')} «${name.trim()}»؟`}
+        message={`${t('vocabSaveExpense')} «${name.trim()}»؟`}
         busy={busy}
         error={saveError}
         onConfirm={save}

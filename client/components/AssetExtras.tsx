@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Building, CheckCircle2, Copy, FileDown, MessageCircle, Plus, Share2, UserRound } from 'lucide-react'
-import { useI18n } from '@/lib/i18n'
+import { useI18n, type Translate } from '@/lib/i18n'
 import { money } from '@/lib/format'
 import { errorText } from '@/lib/supabase'
 import { AssetError } from '@/lib/assetWrite'
@@ -37,7 +37,7 @@ function Title({
     <div className="mb-2 flex items-center justify-between gap-2">
       <p className="flex items-center gap-2 text-[14px] font-extrabold text-title">
         <span className="h-4 w-1 rounded-full bg-gold" />
-        {t(text)}
+        {t.stored(text)}
         {count !== undefined && <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{count}</span>}
       </p>
       {onAdd && (
@@ -47,7 +47,7 @@ function Title({
           className="flex items-center gap-1 text-[12.5px] font-extrabold text-brand"
         >
           <Plus className="size-4" />
-          {t(addLabel ?? 'إضافة')}
+          {t.stored(addLabel ?? 'إضافة')}
         </button>
       )}
     </div>
@@ -105,9 +105,7 @@ export function AnnexesBox({
       />
       {list.length === 0 ? (
         <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">
-          {t(
-            vehicle ? 'لا توجد إكسسوارات بعد — اضغط + لإضافة إكسسوار.' : 'لا توجد أصول أو معدات مسجّلة لهذا النشاط بعد.',
-          )}
+          {vehicle ? t('astNoAccessoriesTapAdd') : t('astNoAssetsEquipmentRecorded')}
         </p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
@@ -117,23 +115,23 @@ export function AnnexesBox({
               className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-[12px] font-bold text-ink"
             >
               <CheckCircle2 className="size-3.5 text-brand" />
-              <span dir="auto">{t(k)}</span>
+              <span dir="auto">{t.stored(k)}</span>
               <span className="text-muted">
-                — {t('العدد:')} {String(v)}
+                — {t('webCount')} {String(v)}
               </span>
             </span>
           ))}
         </div>
       )}
       <Sheet open={adding} onClose={() => setAdding(false)}>
-        <p className="text-[17px] font-extrabold text-title">{t(addTitle)}</p>
+        <p className="text-[17px] font-extrabold text-title">{t.stored(addTitle)}</p>
         <div className="mt-4 flex flex-col gap-3">
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('الاسم')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('uiName')}</span>
             <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} className={input} />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('العدد')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('astCount')}</span>
             <input
               dir="ltr"
               inputMode="numeric"
@@ -144,7 +142,9 @@ export function AnnexesBox({
           </label>
         </div>
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <button
           type="button"
@@ -152,7 +152,7 @@ export function AnnexesBox({
           onClick={save}
           className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
         >
-          {t(busy ? 'جارٍ الحفظ…' : 'حفظ')}
+          {busy ? t('webSaving') : t('commonSave')}
         </button>
       </Sheet>
     </div>
@@ -222,20 +222,18 @@ export function AssetPeopleBox({
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}
-          aria-label={t('النوع')}
+          aria-label={t('calType')}
           className="mb-2 h-9 rounded-full border border-line bg-white px-3 text-[12px] font-bold text-ink outline-none"
         >
           {['الكل', ...PERSON_TYPES.map((x) => x[0])].map((o) => (
             <option key={o} value={o}>
-              {t(o)}
+              {t.stored(o)}
             </option>
           ))}
         </select>
       )}
       {linked.length === 0 ? (
-        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">
-          {t('لا يوجد أفراد مرتبطون بعد — كل من يُضاف هنا يُحفظ في «الأفراد والجهات» تلقائيًا.')}
-        </p>
+        <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t('astNoLinkedPeopleAnyone')}</p>
       ) : (
         <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
           {shown.map((p) => (
@@ -252,10 +250,10 @@ export function AssetPeopleBox({
                 <UserRound className="size-4 shrink-0 text-brand" />
               )}
               <span dir="auto" className="min-w-0 flex-1 truncate text-[13px] font-extrabold text-title">
-                {t(String(p.categoryName ?? ''))} — {p.fullName}
+                {t.stored(String(p.categoryName ?? ''))} — {p.fullName}
               </span>
               <span dir="ltr" className="shrink-0 text-[12px] font-bold text-sub">
-                {phoneOf(p) || t('بلا هاتف')}
+                {phoneOf(p) || t('astNoPhone')}
               </span>
             </Link>
           ))}
@@ -281,15 +279,15 @@ export function vehicleDocumentText(
   payments: UnitPayment[],
   receipt: boolean,
   currency: string,
-  t: (s: string) => string,
+  t: Translate,
 ): string | null {
   const now = new Date()
   const d = (date: Date) => `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`
   const lines = [
-    t(receipt ? 'سند قبض' : 'مطالبة مالية'),
-    `${t('المركبة')}: ${asset.title}`,
-    `${t('المستأجر')}: ${contract.tenant_name || '—'}`,
-    `${t('التاريخ')}: ${d(now)}`,
+    receipt ? t('salaryReceiptGeneral') : t('astFinancialClaim'),
+    `${t('docVehicle')}: ${asset.title}`,
+    `${t('vocabTenant2')}: ${contract.tenant_name || '—'}`,
+    `${t('commonDate')}: ${d(now)}`,
     '',
   ]
   let total = 0
@@ -302,13 +300,13 @@ export function vehicleDocumentText(
     const dueDate = p.due_date
       ? (() => {
           const [y, m, dd] = p.due_date.slice(0, 10).split('-').map(Number)
-          return ` — ${t('استحقاق')} ${dd}/${m}/${y}`
+          return ` — ${t('vocabDue')} ${dd}/${m}/${y}`
         })()
       : ''
-    lines.push(`- ${t(payNameOf(p))}: ${money(amount, currency)}${dueDate}`)
+    lines.push(`- ${t.stored(payNameOf(p))}: ${money(amount, currency)}${dueDate}`)
   }
   if (total <= 0) return null
-  lines.push('', `${t(receipt ? 'إجمالي المسدد' : 'إجمالي المستحق')}: ${money(total, currency)}`)
+  lines.push('', `${receipt ? t('vocabTotalPaid') : t('vocabTotalDue')}: ${money(total, currency)}`)
   return lines.join('\n')
 }
 
@@ -351,17 +349,23 @@ export function TextShareSheet({
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   // كل ما يُشارك يصدر PDF أيضًا (طلب المالك): معاينة ثم «طباعة / حفظ PDF».
   if (pdf)
-    return <HtmlPreview title={t(title)} html={textDocumentHtml(t(title), text, dir)} onClose={() => setPdf(false)} />
+    return (
+      <HtmlPreview
+        title={t.stored(title)}
+        html={textDocumentHtml(t.stored(title), text, dir)}
+        onClose={() => setPdf(false)}
+      />
+    )
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t(title)}</p>
+      <p className="text-[17px] font-extrabold text-title">{t.stored(title)}</p>
       <pre
         dir="auto"
         className="mt-3 max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-inner bg-surface p-3 font-[inherit] text-[13px] leading-[1.9] text-ink"
       >
         {text}
       </pre>
-      {copied && <p className="mt-2 text-[12px] font-bold text-brand">{t('تم النسخ')}</p>}
+      {copied && <p className="mt-2 text-[12px] font-bold text-brand">{t('fndCopied')}</p>}
       <button
         type="button"
         data-testid="share-pdf"
@@ -369,17 +373,17 @@ export function TextShareSheet({
         className="mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white"
       >
         <FileDown className="size-4" />
-        {t('PDF')}
+        {t.stored('PDF')}
       </button>
       <div className="mt-2 grid grid-cols-3 gap-2">
         {canShare && (
           <button
             type="button"
-            onClick={() => void navigator.share({ title: t(title), text }).catch(() => {})}
+            onClick={() => void navigator.share({ title: t.stored(title), text }).catch(() => {})}
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand"
           >
             <Share2 className="size-4" />
-            {t('مشاركة')}
+            {t('commonShare')}
           </button>
         )}
         <button
@@ -393,7 +397,7 @@ export function TextShareSheet({
           className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand"
         >
           <Copy className="size-4" />
-          {t('نسخ')}
+          {t('moreCopy')}
         </button>
         <a
           data-testid="share-whatsapp"
@@ -403,7 +407,7 @@ export function TextShareSheet({
           className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand"
         >
           <MessageCircle className="size-4" />
-          {t('واتساب')}
+          {t('astWhatsapp')}
         </a>
       </div>
     </Sheet>
@@ -412,5 +416,5 @@ export function TextShareSheet({
 
 export function useCurrencyLabel() {
   const { t } = useI18n()
-  return t(useCurrency())
+  return t.stored(useCurrency())
 }
