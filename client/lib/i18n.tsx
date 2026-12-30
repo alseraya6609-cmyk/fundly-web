@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { MessageKey } from '@/i18n/keys.gen'
 import arMessages from '@/i18n/messages/ar.json'
-import storedKeys from '@/i18n/stored-keys.json'
+import storedKeys from '@/i18n/stored.gen.json'
+import storedPatterns from '@/i18n/stored-patterns.json'
 
 /*
   الترجمة بمفاتيح دلالية كما في التطبيق: t('commonSave'). النصوص في
@@ -9,8 +10,10 @@ import storedKeys from '@/i18n/stored-keys.json'
   التطبيق ومن مفاتيح الموقع الخاصة في i18n/site/.
 
   القيم العربية المخزّنة في قاعدة البيانات (حالة، نوع، اسم حقل) لا تتغير:
-  تُعرض بـ t.stored(value) من جدول i18n/stored-keys.json، وما ليس فيه (نص
-  كتبه المستخدم) يُعرض كما هو.
+  تُعرض بـ t.stored(value) من جدول i18n/stored.gen.json، وما ليس فيه (نص
+  كتبه المستخدم) يُعرض كما هو. والجملة التي فيها قيمة عربية متغيرة (سطر
+  سجل، رسالة خطأ) تُطابَق بقوالب i18n/stored-patterns.json: «ينتهي تفويض
+  {name}» ← مفتاحها، والقيمة نفسها تُعرض بـ t.stored.
 */
 
 export type { MessageKey }
@@ -18,6 +21,8 @@ export type Params = Record<string, string | number>
 export type Translate = ((key: MessageKey, params?: Params) => string) & {
   /** اسم قيمة عربية مخزّنة بلغة الواجهة. */
   stored: (value: string) => string
+  /** رسالة مقسّمة بـ | (ثابت|قيمة|ثابت): كل جزء بـ stored ثم تُضم. */
+  message: (text: string) => string
 }
 
 const ar = arMessages as Record<string, string>
@@ -64,83 +69,121 @@ function fill(text: string, params?: Params) {
 }
 
 /** الترجمة بلغة [lang] من [dict]؛ ما لم يُحمَّل بعد يُعرض بالعربية. */
-function makeTranslate(lang: Lang, dict: Record<string, string>): Translate {
+export function makeTranslate(lang: Lang, dict: Record<string, string>): Translate {
   const t = ((key: MessageKey, params?: Params) => fill(dict[key] ?? ar[key] ?? key, params)) as Translate
+  const shown = (value: string) => {
+    const key = stored[value]
+    return key === undefined ? undefined : t(key as MessageKey)
+  }
+  const one = (value: string): string => {
+    const whole = shown(value)
+    if (whole !== undefined) return whole
+    const trimmed = value.trim()
+    if (!trimmed) return value
+    const inner = shown(trimmed) ?? matched(trimmed)
+    if (inner !== undefined) return value.replace(trimmed, inner)
+    return value.replace(ARABIC_RUN, (run, offset: number) => {
+      if (lang === 'ar' && WHOLE_ONLY_AR.has(run)) return run
+      // اسم خانة في قالب مستند («{سبب الدين}») يُملأ بعد الترجمة فلا يُمس.
+      if (value[offset - 1] === '{' && value[offset + run.length] === '}') return run
+      return shown(run) ?? composed(run, shown, RTL.includes(lang)) ?? run
+    })
+  }
   t.stored = (value: string) => {
     if (!value || typeof value !== 'string') return value
-    const key = stored[value]
-    return key ? t(key as MessageKey) : renamed(value, lang)
+    if (!value.includes('\n') || shown(value) !== undefined) return one(value)
+    return value.split('\n').map(one).join('\n')
+  }
+  t.message = (text: string) => {
+    if (!text || typeof text !== 'string') return text
+    return text.split('|').map(t.stored).join('')
+  }
+  const matched = (value: string) => {
+    for (const p of PATTERNS) {
+      if (!value.startsWith(p.head)) continue
+      const m = p.re.exec(value)
+      if (!m) continue
+      const params: Params = {}
+      p.names.forEach((name, i) => (params[name] = t.stored(m[i + 1])))
+      return t(p.key as MessageKey, params)
+    }
+    return undefined
   }
   return t
 }
 
-/*
-  أسماء الأقسام الجديدة كما في التطبيق (AppTr._renamed) — العرض وحده؛ القيم
-  المخزّنة والمقارنات كما هي: «الأفراد والجهات» ← «الأشخاص»،
-  «المركبات ووسائل النقل» ← «المركبات»، «الرحلة / السفر» ← «الرحلة»، وترجماتها.
-  لا تُمس فقرات السياسة الطويلة ولا عناوينها المرقّمة.
-*/
-const RENAMES: Record<Lang, [string, string][]> = {
-  ar: [
-    ['الأفراد والجهات', 'الأشخاص'],
-    ['المركبات ووسائل النقل', 'المركبات'],
-    ['الرحلة / السفر', 'رحلة'],
-    ['الرحلة والسفر', 'رحلة'],
-    ['المتابعة والتخطيط', 'المتابعة والتذكير'],
-    ['المتابعة\nوالتخطيط', 'المتابعة\nوالتذكير'],
-    ['متابعة وتخطيط', 'متابعة وتذكير'],
-    ['دين / قرض / سلفة', 'دين'],
-  ],
-  en: [
-    ['People & Entities', 'People'],
-    ['People & entities', 'People'],
-    ['people & entities', 'people'],
-    ['people and entities', 'people'],
-    ['Vehicles & Transport', 'Vehicles'],
-    ['Vehicles & transport', 'Vehicles'],
-    ['vehicles & transport', 'vehicles'],
-    ['Trip / Travel', 'Trip'],
-    ['Follow-up & Planning', 'Follow-up & Reminders'],
-    ['Follow-up\n& Planning', 'Follow-up\n& Reminders'],
-    ['Debt / Loan / Advance', 'Debt'],
-  ],
-  fr: [
-    ['Personnes et entités', 'Personnes'],
-    ['personnes et entités', 'personnes'],
-    ['Véhicules et moyens de transport', 'Véhicules'],
-    ['véhicules et moyens de transport', 'véhicules'],
-    ['Véhicules et transport', 'Véhicules'],
-    ['Voyage / Déplacement', 'Voyage'],
-    ['Suivi et planification', 'Suivi et rappels'],
-    ['Suivi\net planification', 'Suivi\net rappels'],
-    ['Dette / Prêt / Avance', 'Dette'],
-  ],
-  ur: [
-    ['افراد و ادارے', 'افراد'],
-    ['افراد و اداروں', 'افراد'],
-    ['افراد اور اداروں', 'افراد'],
-    ['گاڑیاں اور نقل و حمل', 'گاڑیاں'],
-    ['گاڑیوں اور نقل و حمل', 'گاڑیوں'],
-    ['پیروی اور منصوبہ بندی', 'پیروی اور یاد دہانی'],
-    ['پیروی\nاور منصوبہ بندی', 'پیروی\nاور یاد دہانی'],
-    ['فالو اپ اور منصوبہ بندی', 'فالو اپ اور یاد دہانی'],
-    ['قرض / ادھار / پیشگی', 'قرض'],
-  ],
-  zh: [
-    ['人员与机构', '人员'],
-    ['车辆与交通工具', '车辆'],
-    ['行程 / 旅行', '行程'],
-    ['跟进与计划', '跟进与提醒'],
-    ['跟进\n与计划', '跟进\n与提醒'],
-    ['债务 / 贷款 / 预支', '债务'],
-  ],
-}
-const NUMBERED_HEADING = /^\s*\d+(\.\d+)*\.?\s/
+/** قوالب الجمل، الأطول نصًا ثابتًا أولًا حتى لا يسبق القصيرُ الأطولَ منه. */
+const PATTERNS = Object.entries(storedPatterns as Record<string, string>)
+  .map(([text, key]) => {
+    const parts = text.split(/\{([A-Za-z][A-Za-z0-9_]*)\}/)
+    const fixed = parts.filter((_, i) => i % 2 === 0)
+    const source = fixed.map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]*?)')
+    return {
+      key,
+      names: parts.filter((_, i) => i % 2 === 1),
+      re: new RegExp(`^${source}$`),
+      head: fixed[0],
+      size: fixed.join('').length,
+    }
+  })
+  .sort((a, b) => b.size - a.size)
 
-export function renamed(text: string, lang: Lang): string {
-  if (text.length > 150 || NUMBERED_HEADING.test(text)) return text
-  let out = text
-  for (const [from, to] of RENAMES[lang]) if (out.includes(from)) out = out.split(from).join(to)
+/*
+  t.stored كما في التطبيق (l10n.stored): القيمة كاملةً، ثم كل مقطع عربي فيها
+  وحده («المالك: سالم»)، ثم المقطع المركّب من قيم معروفة كلها («إضافة الرحلة /
+  السفر»). وغير ذلك نص كتبه المستخدم يُعرض كما هو.
+*/
+const ARABIC_RUN =
+  /[\u0600-\u06FF\u0750-\u077F][\u0600-\u06FF\u0750-\u077F\s\u060C\u061B\u0640/\u064B-\u0652]*[\u0600-\u06FF\u0750-\u077F]|[\u0600-\u06FF\u0750-\u077F]/g
+
+/** العملة القصيرة («درهم») تُعرض وحدها في العربية باسم دولتها، وداخل المبلغ كما هي. */
+const WHOLE_ONLY_AR = new Set(['درهم', 'ريال', 'دينار', 'دولار'])
+const ARABIC_LETTER = /[\u0621-\u064A]/
+
+const MAX_COMPOSED = 12
+
+/** مقطع يُقسَّم إلى قيم معروفة متتالية؛ يُترجم فقط إن غطّته كله. */
+function composed(run: string, shown: (value: string) => string | undefined, rtl: boolean): string | undefined {
+  const words: string[] = []
+  const gaps: string[] = []
+  for (const m of run.matchAll(/([^\s\u060C\u061B]+)([\s\u060C\u061B]*)/g)) {
+    words.push(m[1])
+    gaps.push(m[2])
+  }
+  // جملة طويلة كتبها المستخدم لا تُركَّب كلمةً كلمة.
+  if (words.length < 2 || words.length > MAX_COMPOSED) return undefined
+  const span = (i: number, j: number) => {
+    let out = words[i]
+    for (let k = i + 1; k < j; k++) out += gaps[k - 1] + words[k]
+    return out
+  }
+  const n = words.length
+  const best: (number | undefined)[] = Array(n + 1).fill(undefined)
+  const next: number[] = Array(n).fill(0)
+  best[n] = 0
+  for (let i = n - 1; i >= 0; i--) {
+    if (!ARABIC_LETTER.test(words[i]) && best[i + 1] !== undefined) {
+      best[i] = best[i + 1]
+      next[i] = i + 1
+      continue
+    }
+    for (let j = Math.min(n, i + MAX_COMPOSED); j > i; j--) {
+      const rest = best[j]
+      if (rest === undefined || shown(span(i, j)) === undefined) continue
+      if (best[i] === undefined || rest + 1 < best[i]!) {
+        best[i] = rest + 1
+        next[i] = j
+      }
+    }
+  }
+  if (best[0] === undefined || best[0] === 0) return undefined
+  let out = ''
+  for (let i = 0; i < n; i = next[i]) {
+    const value = span(i, next[i])
+    const gap = gaps[next[i] - 1]
+    // الفاصلة العربية بين قيمتين مترجمتين تصير «,» في اللغات اللاتينية والصينية.
+    out += (shown(value) ?? value) + (rtl ? gap : gap.replace('\u060C', ',').replace('\u061B', ';'))
+  }
   return out
 }
 

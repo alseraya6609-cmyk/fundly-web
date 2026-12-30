@@ -65,7 +65,9 @@ export function ContractTermsPage() {
     <div>
       <PageHeader icon={Gavel} color="#0A5A50" title={t('astTermsConditions')} />
       {notice && (
-        <p className="mb-3 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">{notice}</p>
+        <p className="mb-3 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
+          {t.message(notice)}
+        </p>
       )}
       <div className="flex flex-wrap gap-2">
         {TERMS_KINDS.map(([k, label]) => (
@@ -310,7 +312,7 @@ function TermsEditor({
       )}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button

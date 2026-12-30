@@ -269,7 +269,7 @@ export default function Delegations() {
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       <button
@@ -639,7 +639,7 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
       </div>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <div className="mt-4 flex flex-col gap-2">
@@ -787,7 +787,7 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
       </p>
       {notice && (
         <p className="mt-2 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       <div className="mt-3 flex flex-col gap-2">

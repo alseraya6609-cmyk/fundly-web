@@ -154,7 +154,7 @@ export function SharedActions({
       </label>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <div className="mt-5 grid grid-cols-2 gap-2">
@@ -205,7 +205,7 @@ export function SharedActions({
       </p>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <div className="mt-5 flex flex-col gap-2">
@@ -564,7 +564,7 @@ export function SharedListFooter({
         <p className="mt-0.5 text-[12px] text-muted">{t('webDeletedButNotSettled')}</p>
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="mt-4 flex flex-col gap-2">
@@ -845,7 +845,7 @@ export function MemberDatesActions({
         )}
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <button

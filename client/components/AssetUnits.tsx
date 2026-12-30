@@ -612,7 +612,7 @@ export function UnitSheet({
       )}
       {error && !archiving && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <UnitLeaseBox
@@ -886,7 +886,7 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
       {done && (
         <p className="mb-2 flex items-center gap-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t.stored(done)}
+          {t.message(done)}
         </p>
       )}
       {/* ١) «التفاصيل المالية للوحدات» جدولًا. */}

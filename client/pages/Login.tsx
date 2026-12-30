@@ -161,7 +161,7 @@ function EyeToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) 
 function ErrorLine({ text }: { text: string }) {
   const { t } = useI18n()
   if (!text) return null
-  return <p className="rounded-inner bg-danger-soft px-4 py-3 text-[13px] text-danger">{t.stored(text)}</p>
+  return <p className="rounded-inner bg-danger-soft px-4 py-3 text-[13px] text-danger">{t.message(text)}</p>
 }
 
 function Primary({ busy, label, onClick }: { busy: boolean; label: string; onClick?: () => void }) {
@@ -606,12 +606,12 @@ function OtpDialog({
         />
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         {notice && (
           <p className="mt-3 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">
-            {t.stored(notice)}
+            {t.message(notice)}
           </p>
         )}
         <div className="mt-5 flex items-end gap-2">

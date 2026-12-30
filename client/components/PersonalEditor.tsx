@@ -799,10 +799,7 @@ function FormBody({
       </div>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {error
-            .split('|')
-            .map((part) => t.stored(part))
-            .join(' ')}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -953,7 +950,7 @@ function LegacyForm({ entry, onDone }: { entry: Entry; onDone: (message: string)
       </div>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button

@@ -1,0 +1,15 @@
+{
+  "{name} موجود في الأعضاء": "webAlreadyAMember",
+  "{who} عدّل من «تعديل البيانات»: {fields}": "webEditedByVia",
+  "اكتب اسم {type} — الاسم إلزامي": "webEnterTypeName",
+  "تم التعديل من «تعديل البيانات»: {fields}": "webEditedVia",
+  "تمت إضافة {count} × {entry} من نموذج إدخال الوحدات": "webUnitsAddedFromForm",
+  "تمت إضافة العقار بـ {units}": "webPropertyAddedWith",
+  "تمت إضافة العقار بـ {units} ومرافق: {facilities}": "webPropertyAddedWithFacilities",
+  "قم بتسوية عقد الإيجار الساري وإلغائه أولًا من {where}، ثم ألغِ.": "webSettleLeaseThenCancel",
+  "لا يمكن إلغاء «{title}» الآن: عليه عقد إيجار ساري{tenants}.": "webCantCancelActiveLease",
+  "ملاحظة مرفق {name}: {note}": "webFacilityNote",
+  "وحدة داخل {title}": "webUnitInsideOf",
+  "ينتهي تفويض {name}": "webDelegationEnds",
+  "ينتهي تفويض {name} لك": "webDelegationToYouEnds"
+}

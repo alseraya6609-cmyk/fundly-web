@@ -375,7 +375,7 @@ export default function Templates() {
             notice.tone === 'ok' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger',
           )}
         >
-          {t.stored(notice.text)}
+          {t.message(notice.text)}
         </p>
       )}
       <div className="mb-5 flex items-center gap-3.5 rounded-card bg-gradient-to-r from-[#022E2A] to-[#0E7161] p-4 rtl:bg-gradient-to-l">
@@ -787,7 +787,9 @@ function TemplateForm({
         )}
       </div>
       {error && (
-        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{error}</p>
+        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
+          {t.message(error)}
+        </p>
       )}
     </div>
   )

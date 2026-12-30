@@ -112,7 +112,7 @@ export default function Assets() {
     const d = delegatedOf(params.get('open'))
     setNotice(
       d && message
-        ? `${t.stored(message)} — ${t('vocabSavedNotified')} ${d.ownerName.trim() || d.ownerFnd} ${t('vocabWhatDid')}`
+        ? `${t.message(message)} — ${t('vocabSavedNotified')} ${d.ownerName.trim() || d.ownerFnd} ${t('vocabWhatDid')}`
         : message,
     )
     window.setTimeout(() => setNotice(''), 4000)
@@ -487,7 +487,7 @@ export default function Assets() {
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
 

@@ -189,14 +189,16 @@ export function UnitsAdder({
     <>
       <Panel title={title} onClose={onClose} side={side}>
         {notice && (
-          <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{notice}</p>
+          <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
+            {t.message(notice)}
+          </p>
         )}
         {facility ? (
           <FacilityForm
             facility={facility}
             count={fac[facility]?.count ?? ''}
             notes={fac[facility]?.notes ?? ''}
-            error={error ? t.stored(error) : undefined}
+            error={error ? t.message(error) : undefined}
             onChange={(count, notes) => setFac((x) => ({ ...x, [facility]: { count, notes } }))}
             onCommit={commit}
           />
@@ -209,7 +211,7 @@ export function UnitsAdder({
             wizard={false}
             singleUnit={false}
             areaFeet={false}
-            error={error ? t.stored(error) : undefined}
+            error={error ? t.message(error) : undefined}
             onCommit={commit}
           />
         )}
@@ -520,7 +522,7 @@ export function PropertyEditor({
           <div>
             {error && (
               <p className="mb-2 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-                {t.stored(error)}
+                {t.message(error)}
               </p>
             )}
             <button

@@ -335,7 +335,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
                 .filter((u) => u.type === type)
                 .map((u, i) => (
                   <p key={i} dir="auto" className="text-[12px] leading-relaxed text-ink">
-                    • {unitLine(u)}
+                    • {t.stored(unitLine(u))}
                   </p>
                 ))}
             </div>
@@ -353,7 +353,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         </p>
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="mt-4 flex gap-2">
@@ -483,7 +483,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         <Field label={t('astNotes')} value={description} onChange={setDescription} multiline />
         {error && (
           <p className="mb-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <button
@@ -504,7 +504,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
             ? `${t('webCurrentlyAdded')} ${facilityCounts[facilityKey]}${facilityNotes[facilityKey] ? ` — ${facilityNotes[facilityKey]}` : ''}`
             : undefined
         }
-        error={error ? t.stored(error) : undefined}
+        error={error ? t.message(error) : undefined}
         onChange={(count, notes) => setFacForms((x) => ({ ...x, [facilityKey]: { count, notes } }))}
         onCommit={() => commitFacility(facilityKey)}
       />
@@ -517,7 +517,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         wizard
         singleUnit={single}
         areaFeet={areaFeet}
-        error={error ? t.stored(error) : undefined}
+        error={error ? t.message(error) : undefined}
         onCommit={() => commitUnit()}
       />
     )
@@ -555,7 +555,9 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         }
       >
         {notice && (
-          <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{notice}</p>
+          <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
+            {t.message(notice)}
+          </p>
         )}
         {renderStep()}
       </Panel>

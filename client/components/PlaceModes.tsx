@@ -43,10 +43,7 @@ function Note({ text, error }: { text: string; error: boolean }) {
         error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand',
       )}
     >
-      {text
-        .split('|')
-        .map((p) => t.stored(p))
-        .join('')}
+      {t.message(text)}
     </p>
   )
 }

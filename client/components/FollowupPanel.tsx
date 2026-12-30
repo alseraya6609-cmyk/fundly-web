@@ -109,7 +109,7 @@ function FollowupForm({
       </div>
       {error && !confirming && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button

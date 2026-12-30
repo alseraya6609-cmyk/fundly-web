@@ -177,7 +177,9 @@ export function MemberPicker({
         {found && !isSelf && (
           <>
             {foundDup && stress && (
-              <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{stress}</p>
+              <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+                {t.message(stress)}
+              </p>
             )}
             <button
               type="button"
@@ -395,11 +397,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   }
 
   const total = parseMoney(v.text['إجمالي المساهمة'] ?? '')
-  const tr = (msg: string) =>
-    msg
-      .split('|')
-      .map((p) => t.stored(p))
-      .join('')
+  const tr = (msg: string) => t.message(msg)
 
   function field(f: SharedField) {
     if (f.hidden || f.kind === 'person' || f.kind === 'order') return null

@@ -179,7 +179,7 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
         <p className="text-[20px] font-extrabold text-title">{t('homeQuickAccess')}</p>
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         {/* المثبّتات في أعلى النافذة بسطر واحد يُسحب يمينًا ويسارًا، وتحتها خيارات التثبيت. */}

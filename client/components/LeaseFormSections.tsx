@@ -689,7 +689,9 @@ export function renderReviewSheet(ctx: LeaseFormCtx) {
             )}
         </div>
         {error && (
-          <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>
+          <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.message(error)}
+          </p>
         )}
         <div className="mt-3 flex gap-2">
           <button

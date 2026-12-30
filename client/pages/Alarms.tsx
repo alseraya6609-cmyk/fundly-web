@@ -234,7 +234,7 @@ function AlarmForm({
         </label>
       )}
       {error && (
-        <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t.stored(error)}</p>
+        <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t.message(error)}</p>
       )}
       <div className="mt-1 flex gap-2">
         <button
@@ -295,7 +295,7 @@ export default function Alarms() {
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       <button

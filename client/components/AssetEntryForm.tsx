@@ -61,11 +61,7 @@ export function AssetEntryForm({
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const set = (k: string, v: string) => setValues((x) => ({ ...x, [k]: v }))
-  const tr = (m: string) =>
-    m
-      .split('|')
-      .map((p) => t.stored(p))
-      .join('')
+  const tr = (m: string) => t.message(m)
 
   async function save() {
     setBusy(true)

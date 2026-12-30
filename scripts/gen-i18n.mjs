@@ -10,12 +10,15 @@
 // - ملفات ARB في التطبيق (lib/core/l10n/arb/app_{ar,en,fr,ur,zh}.arb).
 // - مفاتيح الموقع الخاصة: client/i18n/site/{ar,en,fr,ur,zh}.json (بلا تكرار
 //   لمفتاح موجود في التطبيق).
-// - جدول القيم المخزّنة: client/i18n/stored-keys.json (النص العربي المخزّن ←
-//   مفتاحه)، يقرؤه t.stored().
+// - جدول القيم المخزّنة: القيم في وصف مفاتيح ARB العربية («stored: ...»، وهو
+//   جدول التطبيق نفسه)، وفوقها client/i18n/stored-keys.json (النص العربي
+//   المخزّن ← مفتاحه) لما يخص الموقع. وقوالب الجمل ذات القيمة المتغيرة:
+//   client/i18n/stored-patterns.json («ينتهي تفويض {name}» ← مفتاحها).
 // المخرجات (تُرفع مع الكود، فالموقع يُبنى دون مستودع التطبيق):
 // - client/i18n/messages/{ar,en,fr,ur,zh}.json: كل مفتاح يستعمله الموقع فقط.
 // - client/i18n/keys.gen.ts: نوع MessageKey بكل المفاتيح، فمفتاح غير موجود
 //   خطأ في tsc.
+// - client/i18n/stored.gen.json: جدول القيم المخزّنة كاملًا، يقرؤه t.stored().
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,7 +42,15 @@ const unescapeArb = (text) => text.replace(/'([{}]+)'/g, '$1').replaceAll("''", 
 
 const arb = Object.fromEntries(LANGS.map((l) => [l, readJson(path.join(arbDir, `app_${l}.arb`))]))
 const site = Object.fromEntries(LANGS.map((l) => [l, readJson(path.join(i18nDir, 'site', `${l}.json`))]))
-const storedKeys = readJson(path.join(i18nDir, 'stored-keys.json'))
+// جدول التطبيق أولًا ثم ما يخص الموقع (يغلب عند الاختلاف).
+const storedKeys = {}
+for (const [meta, info] of Object.entries(arb.ar)) {
+  const description = meta.startsWith('@') && !meta.startsWith('@@') ? info?.description : undefined
+  if (typeof description !== 'string' || !description.startsWith('stored: ')) continue
+  for (const value of description.slice('stored: '.length).split(' | ')) storedKeys[value] ??= meta.slice(1)
+}
+Object.assign(storedKeys, readJson(path.join(i18nDir, 'stored-keys.json')))
+const storedPatterns = readJson(path.join(i18nDir, 'stored-patterns.json'))
 
 function walk(dir, out = []) {
   for (const name of fs.readdirSync(dir)) {
@@ -52,7 +63,7 @@ function walk(dir, out = []) {
 }
 
 // المفاتيح المستعملة: t('key') في الكود، ومفاتيح جدول القيم المخزّنة.
-const used = new Set(Object.values(storedKeys))
+const used = new Set([...Object.values(storedKeys), ...Object.values(storedPatterns)])
 const call = /\bt\(\s*'([A-Za-z][A-Za-z0-9]*)'/g
 for (const file of walk(path.join(root, 'client'))) {
   const source = fs.readFileSync(file, 'utf8')
@@ -88,6 +99,8 @@ fs.mkdirSync(path.join(i18nDir, 'messages'), { recursive: true })
 for (const l of LANGS) {
   fs.writeFileSync(path.join(i18nDir, 'messages', `${l}.json`), JSON.stringify(messages[l], null, 0) + '\n')
 }
+const stored = Object.fromEntries(Object.entries(storedKeys).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+fs.writeFileSync(path.join(i18nDir, 'stored.gen.json'), JSON.stringify(stored, null, 0) + '\n')
 const keys = Object.keys(messages.ar)
 fs.writeFileSync(
   path.join(i18nDir, 'keys.gen.ts'),

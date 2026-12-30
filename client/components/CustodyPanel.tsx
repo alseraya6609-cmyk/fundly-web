@@ -97,7 +97,7 @@ export function SettleDialog({
         </label>
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="mt-5 flex flex-col gap-2">
@@ -205,7 +205,7 @@ function SpendForm({
       </div>
       {error && !confirming && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -289,7 +289,7 @@ function TopUpForm({
       </div>
       {error && !confirming && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button

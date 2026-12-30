@@ -141,7 +141,9 @@ export function PolicyConsent() {
           {t('setTerms')}
         </a>
       </div>
-      {error && <p className="mt-4 rounded-inner bg-danger-soft px-3 py-2 text-[13px] text-danger">{error}</p>}
+      {error && (
+        <p className="mt-4 rounded-inner bg-danger-soft px-3 py-2 text-[13px] text-danger">{t.message(error)}</p>
+      )}
       <button
         type="button"
         onClick={accept}

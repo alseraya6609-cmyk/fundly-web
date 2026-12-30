@@ -278,7 +278,7 @@ export default function Notifications() {
       />
       {error && (
         <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       {!settings.enabled && (

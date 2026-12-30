@@ -286,7 +286,7 @@ function DocsAddButton({
 
   const done = async (message: string) => {
     await qc.invalidateQueries({ queryKey: ['store'] })
-    onNotice({ text: t.stored(message) })
+    onNotice({ text: t.message(message) })
   }
   const fail = (e: unknown) =>
     onNotice({ text: e instanceof FileError ? t.stored(e.message) : t.stored(errorText(e)), error: true })

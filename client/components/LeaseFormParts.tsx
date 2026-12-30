@@ -186,7 +186,7 @@ export function RowEditor({
       </div>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       {list === 'payments' && !initial && (
@@ -310,7 +310,7 @@ export function DistributeSheet({
           </p>
         )}
         {error && (
-          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t.stored(error)}</p>
+          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t.message(error)}</p>
         )}
         <button
           type="button"

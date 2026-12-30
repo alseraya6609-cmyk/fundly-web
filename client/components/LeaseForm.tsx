@@ -544,7 +544,7 @@ export function LeaseForm({
       <div className="border-t border-line bg-white px-4 py-3">
         {error && (
           <p className="mb-2 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="flex gap-2">
@@ -704,7 +704,7 @@ export function LeaseForm({
 }
 
 /** طباعة نص العقد على A4 (أو حفظه PDF من المتصفح). */
-export function printText(title: string, text: string) {
+export function printText(title: string, text: string, dir: 'rtl' | 'ltr' = 'rtl') {
   const frame = document.createElement('iframe')
   frame.style.position = 'fixed'
   frame.style.width = '0'
@@ -715,7 +715,7 @@ export function printText(title: string, text: string) {
   const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   doc.open()
   doc.write(
-    `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:16mm}body{font-family:Cairo,Tahoma,sans-serif;font-size:12.5px;line-height:1.9;color:#0F1F1C;white-space:pre-wrap}</style></head><body>${esc(text)}</body></html>`,
+    `<!doctype html><html dir="${dir}"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:16mm}body{font-family:Cairo,Tahoma,sans-serif;font-size:12.5px;line-height:1.9;color:#0F1F1C;white-space:pre-wrap}</style></head><body>${esc(text)}</body></html>`,
   )
   doc.close()
   window.setTimeout(() => {

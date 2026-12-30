@@ -428,7 +428,7 @@ function NewReport({
         {archive && <TextInput label={t('repSearchWordField')} value={query} onChange={setQuery} />}
         {archive && <TextInput label={t('repArchiveReasonField')} value={reason} onChange={setReason} />}
         {error && (
-          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t.stored(error)}</p>
+          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t.message(error)}</p>
         )}
         <button
           type="button"
@@ -570,7 +570,7 @@ function ArchiveReason({ busy, error, onDone }: { busy: boolean; error: string; 
         />
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="mt-5 flex gap-2">
@@ -830,12 +830,12 @@ export default function Reports() {
 
       {notice && (
         <p className="mt-4 rounded-inner bg-gold-soft px-4 py-3 text-[12px] font-bold text-gold-dark">
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       {error && !creating && !archiving && !deleting && (
         <p className="mt-4 rounded-inner bg-danger-soft px-4 py-3 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
 

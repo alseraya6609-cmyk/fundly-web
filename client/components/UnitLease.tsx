@@ -293,12 +293,12 @@ export function UnitLeaseBox({
       {renderHeader()}
       {notice && (
         <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       {error && (
         <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       {renderContract()}
@@ -824,7 +824,9 @@ export function CancelContractFlow({
         </p>
       )}
       {error && (
-        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>
+        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.message(error)}
+        </p>
       )}
       <div className="mt-4 flex flex-wrap gap-2">
         <button
@@ -943,7 +945,7 @@ export function LeaseRowAdd({
           className="fixed inset-x-0 bottom-4 z-[80] mx-auto w-fit max-w-[90vw] rounded-inner bg-danger px-4 py-2 text-[12.5px] font-bold text-white shadow-lg"
           role="alert"
         >
-          {error}
+          {t.message(error)}
         </div>
       )}
     </>
@@ -1016,7 +1018,7 @@ export function PaymentForm({
       </div>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button

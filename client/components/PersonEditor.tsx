@@ -130,7 +130,7 @@ function FilePick({ file, onChange, label }: { file: string; onChange: (name: st
           }}
         />
       </label>
-      {error && <p className="mt-1 text-[11px] font-bold text-danger">{t.stored(error)}</p>}
+      {error && <p className="mt-1 text-[11px] font-bold text-danger">{t.message(error)}</p>}
     </div>
   )
 }
@@ -805,10 +805,7 @@ function Body({
       {renderDocuments()}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {error
-            .split('|')
-            .map((part) => t.stored(part))
-            .join('')}
+          {t.message(error)}
         </p>
       )}
       <button
