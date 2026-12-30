@@ -76,9 +76,7 @@ export function PaymentForm({
       )
     } catch (e) {
       setError(
-        e instanceof EntryError || e instanceof FileError
-          ? e.message
-          : errorText(e) || 'تعذر حفظ الدفعة. حاول مرة أخرى.',
+        e instanceof EntryError || e instanceof FileError ? e.message : errorText(e) || t('persCouldNotSavePayment'),
       )
     } finally {
       setBusy(false)
@@ -139,7 +137,7 @@ export function PaymentForm({
           <ReceiptPicker
             file={invoice}
             onChange={setInvoice}
-            label={isDebt ? 'إضافة صورة من الفاتورة (اختياري)' : 'إضافة صورة من الفاتورة'}
+            label={isDebt ? t('persAddInvoicePhotoOptional') : t('persAddPhotoInvoice')}
           />
         </div>
       </div>
@@ -161,7 +159,7 @@ export function PaymentForm({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد"
+        title={t('commonConfirm')}
         message={`${money(parseFloat(amount) || 0, t.stored(currency))} · ${toDmy(dateValue)} — ${t('webSavePayment')}`}
         busy={busy}
         error={error}
@@ -202,7 +200,7 @@ export function IncreaseForm({
       setConfirming(false)
       onDone(`${t('webIncreaseSavedTotalNow')} ${total} ${t.stored(currency)}`)
     } catch (e) {
-      setError(e instanceof EntryError ? e.message : errorText(e) || 'تعذر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof EntryError ? e.message : errorText(e) || t('persCouldNotSaveTry'))
     } finally {
       setBusy(false)
     }
@@ -239,7 +237,7 @@ export function IncreaseForm({
         onClick={() => {
           const v = parseFloat(amount.trim())
           if (!/^\d+(\.\d+)?$/.test(amount.trim()) || !(v > 0)) {
-            setError('أدخل مبلغ زيادة صحيحًا')
+            setError(t('persEnterValidIncreaseAmount'))
             return
           }
           setError('')
@@ -251,7 +249,7 @@ export function IncreaseForm({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد"
+        title={t('commonConfirm')}
         message={`${t('persIncreaseAmount')}: ${money(parseFloat(amount) || 0, t.stored(currency))} — ${t('webSaveIncrease')}`}
         busy={busy}
         error={error}

@@ -35,7 +35,7 @@ export function SettleRent({
       await qc.invalidateQueries({ queryKey: ['unit-payments'] })
       onDone(settled ? 'تم تسجيل السداد الكامل' : 'تم تسجيل سداد جزئي')
     } catch (e) {
-      setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذر تسجيل السداد')
+      setError(e instanceof AssetError ? e.message : errorText(e) || t('vocabCouldNotRecordPayment'))
     } finally {
       setBusy(false)
     }

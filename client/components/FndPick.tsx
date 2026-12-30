@@ -99,8 +99,8 @@ export function FndPickSheet({
   const valid = isValidFnd(fnd)
   const isSelf = valid && !!me && fnd === me
   const confirm = () => {
-    if (isSelf) return setError('هذا رقمك التعريفي — اكتب رقم الشخص الآخر')
-    if (!valid) return setError('اكتب الرقم التعريفي أو اسم المستخدم — واحدًا منهما — ويظهر صاحبه')
+    if (isSelf) return setError(t('fndSelfNote'))
+    if (!valid) return setError(t('fndTypeOne'))
     onPick(fnd, name || fnd)
     onClose()
   }
@@ -118,8 +118,8 @@ export function FndPickSheet({
             setError('')
           }}
           onName={setName}
-          fndLabel="الرقم التعريفي"
-          nickLabel="اسم المستخدم"
+          fndLabel={t('syncFnd')}
+          nickLabel={t('fndUsername')}
         />
       </div>
       {error && (

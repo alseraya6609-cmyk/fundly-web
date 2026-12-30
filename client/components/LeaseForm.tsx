@@ -321,10 +321,9 @@ export function LeaseForm({
     setError('')
     const start = parseDay(lease.contract[K.startDate])
     const end = parseDay(lease.contract[K.endDate])
-    if (start && end && end.getTime() < start.getTime())
-      return setError('تاريخ نهاية العقد قبل تاريخ بدايته — صحّحه أولًا')
-    if (isMulti && chosen.length < 2) return setError('اختر وحدتين على الأقل في «اختر الوحدات المشمولة»')
-    if (activity && !asset && !doc && !tradeName) return setError('اكتب الاسم التجاري في «بيانات الرخصة»')
+    if (start && end && end.getTime() < start.getTime()) return setError(t('astContractEndDateBefore'))
+    if (isMulti && chosen.length < 2) return setError(t('astChooseLeastTwoUnits2'))
+    if (activity && !asset && !doc && !tradeName) return setError(t('astEnterTradeNameLicense'))
     const probe = cloneLease(lease)
     if (activity) {
       probe.license[K.activities] = lines
@@ -656,9 +655,9 @@ export function LeaseForm({
       )}
       <Confirm
         open={discarding}
-        title="إلغاء المسودة"
+        title={t('astDiscardDraft')}
         message={t('astDraftPaymentsDeletedUnit')}
-        confirmLabel="إلغاء المسودة"
+        confirmLabel={t('astDiscardDraft')}
         danger
         busy={busy}
         error={discardError}
@@ -668,7 +667,7 @@ export function LeaseForm({
       {taxAsk && (
         <Confirm
           open
-          title="تأكيد الضريبة"
+          title={t('astConfirmTax')}
           message={
             (taxAsk.fees ? adminFeesTaxable(lease) : rentTaxable(lease))
               ? `${t('vocabItemRecordedTax')} ${(() => {
@@ -677,7 +676,7 @@ export function LeaseForm({
                 })()}%. ${t('vocabContinue')}`
               : t('astTaxNotEnabledSo')
           }
-          confirmLabel="متابعة"
+          confirmLabel={t('authContinue')}
           onCancel={() => setTaxAsk(null)}
           onConfirm={() => {
             const then = taxAsk.then

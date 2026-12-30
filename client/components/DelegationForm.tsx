@@ -715,7 +715,7 @@ export function DelegationForm({
       </button>
       <Confirm
         open={confirming}
-        title={existing ? 'حفظ التعديل' : 'حفظ التفويض'}
+        title={existing ? t('delFormSaveEdit') : t('delFormSave')}
         message={`«${name.trim()}» — ${existing ? t('webSaveChangesDelegation') : t('webSaveDelegation')}`}
         busy={busy}
         error={error}
@@ -724,7 +724,7 @@ export function DelegationForm({
       />
       <FndPickSheet
         open={askingFnd}
-        title="شخص جديد — بالرقم التعريفي أو اسم المستخدم"
+        title={t('delPickNewPersonTitle')}
         onClose={() => setAskingFnd(false)}
         onPick={(id, owner) => {
           setFnd(id)
@@ -783,7 +783,7 @@ export function TargetsPicker({
       </p>
       <p className="mt-0.5 text-[11.5px] text-muted">{t('webLeaveEmptyCoverWhole')}</p>
       <div className="mt-3">
-        <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+        <SearchField value={search} onChange={setSearch} placeholder={t('commonSearch')} />
       </div>
       <div className="mt-2 flex max-h-96 flex-col gap-1 overflow-y-auto">
         {q.isLoading ? (

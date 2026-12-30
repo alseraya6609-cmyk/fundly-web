@@ -97,14 +97,15 @@ function isSalaryExpense(e: Entry) {
 }
 
 export function Personal() {
+  const { t } = useI18n()
   const q = usePersonal()
   return (
     <EntriesPage
       page="personal"
       icon={UserRound}
       color={MODULE_COLORS.personal}
-      title="أنا — صاحب الحساب"
-      subtitle="صفحة الالتزامات الشخصية"
+      title={t('pplMeAccountOwner')}
+      subtitle={t('webPersonalCommitmentsPage')}
       query={q}
       groups={PERSONAL_GROUPS}
       groupOf={(e) => personalGroup(e.entry_type, e.category)}
@@ -116,14 +117,15 @@ export function Personal() {
 
 /** الالتزامات المشتركة (shared_entries). */
 export function Shared() {
+  const { t } = useI18n()
   const q = useShared()
   return (
     <EntriesPage
       page="shared"
       icon={UsersRound}
       color={MODULE_COLORS.shared}
-      title="الالتزامات المشتركة"
-      subtitle="إدارة ومتابعة الالتزامات المالية مع الآخرين"
+      title={t('planModuleShared')}
+      subtitle={t('webManageTrackFinancialCommitments')}
       query={q}
       groups={SHARED_GROUPS}
       groupOf={(e) => e.entry_type}
@@ -267,7 +269,7 @@ function EntriesPage({
     return (
       <>
         <PageHeader icon={icon} color={color} title={title} subtitle={subtitle} />
-        <Empty icon={icon} text="غير متاح حاليًا" />
+        <Empty icon={icon} text={t('setUnavailableNow')} />
       </>
     )
   }
@@ -293,7 +295,7 @@ function EntriesPage({
           onAddExpense={() =>
             // لا يُستعمل الالتزام حتى يوافق كل الأعضاء.
             awaitingCount(open.details ?? {}, open.created_at, fnd) > 0
-              ? flash('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء')
+              ? flash(t('shrCommitmentCannotUsedUntil'))
               : setExpenseFor(open)
           }
           onEditShared={() => setSharedEditing(open)}
@@ -343,7 +345,7 @@ function EntriesPage({
     ) : query.error ? (
       <ErrorBox error={query.error} />
     ) : list.length === 0 ? (
-      <Empty icon={ClipboardList} text={search ? 'لا توجد نتائج مطابقة' : 'لا توجد بيانات حالياً'} />
+      <Empty icon={ClipboardList} text={search ? t('vocabNoMatchingResults') : t('commonNoDataNow')} />
     ) : (
       <div className="grid gap-2 lg:grid-cols-2">
         {list.map((e) => {
@@ -441,7 +443,7 @@ function EntriesPage({
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         <Chip
           active={filter === 'all'}
-          label="الكل"
+          label={t('commonAll')}
           icon={LayoutGrid}
           count={shownAll.length}
           onClick={() => setFilter('all')}
@@ -463,7 +465,7 @@ function EntriesPage({
       </div>
       {/* البحث تحت الفئات (كالتطبيق). */}
       <div className="mt-3">
-        <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+        <SearchField value={search} onChange={setSearch} placeholder={t('commonSearch')} />
       </div>
       {/* العهدة: خياران في سطر واحد، والأدوية: «الأدوية / كلمات السر» (الضغط مرة أخرى يعيد الكل). */}
       {renderCustodyFilters()}
@@ -673,7 +675,7 @@ function renderPayments(ctx: EntryRecordsCtx) {
   return (
     x &&
     x.payments.length > 0 && (
-      <DetailBlock title="الدفعات" count={x.payments.length}>
+      <DetailBlock title={t('astPayments')} count={x.payments.length}>
         {x.payments.map((p) => (
           <div key={p.id} className="card-inner flex flex-wrap justify-between gap-2 px-3 py-2 text-[12px]">
             <span className="font-bold text-ink">{money(p.amount, t.stored(currencyOf(entry.details, currency)))}</span>
@@ -694,7 +696,7 @@ function renderAppointments(ctx: EntryRecordsCtx) {
   return (
     x &&
     x.appointments.length > 0 && (
-      <DetailBlock title="المواعيد" count={x.appointments.length}>
+      <DetailBlock title={t('vocabAppointments2')} count={x.appointments.length}>
         {x.appointments.map((a) => (
           <div key={a.id} className="card-inner px-3 py-2 text-[12px]">
             <p className="font-bold text-ink">{a.title}</p>
@@ -714,7 +716,7 @@ function renderPeople(ctx: EntryRecordsCtx) {
   return (
     x &&
     x.people.length > 0 && (
-      <DetailBlock title="الأشخاص" count={x.people.length}>
+      <DetailBlock title={t('commonPeople')} count={x.people.length}>
         {x.people.map((p) => (
           <div key={p.id} className="card-inner px-3 py-2 text-[12px]">
             <p className="font-bold text-ink">{p.person_name}</p>
@@ -900,12 +902,12 @@ function EntryDetails({
         )}
       </div>
       {Number(entry.amount) > 0 && (
-        <InfoRow label="المبلغ" value={money(entry.amount, t.stored(currencyOf(entry.details, currency)))} />
+        <InfoRow label={t('commonAmount')} value={money(entry.amount, t.stored(currencyOf(entry.details, currency)))} />
       )}
       {(money$.pay || money$.increase) && (
-        <InfoRow label="المتبقي" value={money(remainingOf(entry), t.stored(ownCurrency))} />
+        <InfoRow label={t('astRemaining')} value={money(remainingOf(entry), t.stored(ownCurrency))} />
       )}
-      <InfoRow label="التاريخ" value={date(entry.due_date)} />
+      <InfoRow label={t('commonDate')} value={date(entry.due_date)} />
       {(() => {
         // المصروف والإيراد والغرامة والدين والقسط: الحالة من التاريخ، وبلا تاريخ بلا حالة.
         const pending = page === 'personal' ? assignmentPendingLabel(entry, me.fnd, t) : ''
@@ -920,7 +922,7 @@ function EntryDetails({
               )
             : null
         if (dated === '') return null
-        return <InfoRow label="الحالة" value={pending || t.stored(dated ?? entry.status)} />
+        return <InfoRow label={t('commonStatus')} value={pending || t.stored(dated ?? entry.status)} />
       })()}
       {fields.map(([key, value]) => (
         <InfoRow
@@ -951,8 +953,8 @@ function EntryDetails({
           </span>
         </button>
       ))}
-      <InfoRow label="تاريخ الإضافة" value={date(entry.created_at)} />
-      <InfoRow label="آخر تحديث" value={date(entry.updated_at)} />
+      <InfoRow label={t('webDateAdded')} value={date(entry.created_at)} />
+      <InfoRow label={t('persLastUpdated')} value={date(entry.updated_at)} />
     </div>
   )
   const renderActions = () =>
@@ -1008,9 +1010,9 @@ function EntryDetails({
     closing === 'debt-cancel' &&
     (needsSettlement(entry) ? (
       <SettleDialog
-        title="يحتاج تسوية قبل الإلغاء"
+        title={t('persNeedsSettlementBeforeCancelling')}
         intro={`${t('vocabCannotCancel2')} «${entry.title}» ${t('vocabBeforeSettlementRemaining')}: ${money(remainingOf(entry), t.stored(ownCurrency))}`}
-        noteLabel="ماذا تم في التسوية؟ (وملاحظاتك) *"
+        noteLabel={t('persWhatDoneSettlementNotes')}
         options={[{ mode: 'ok', label: 'تمت التسوية' }]}
         busy={busy}
         error={closeError}
@@ -1025,9 +1027,9 @@ function EntryDetails({
     ) : (
       <Confirm
         open
-        title="إلغاء الدين"
+        title={t('persCancelDebt')}
         message={t('persDebtCancelledKeptReference')}
-        confirmLabel="إلغاء الدين"
+        confirmLabel={t('persCancelDebt')}
         danger
         busy={busy}
         error={closeError}
@@ -1063,9 +1065,9 @@ function EntryDetails({
   const renderCustodyCancel = () =>
     closing === 'custody-cancel' && (
       <SettleDialog
-        title="تسوية العهدة قبل الإلغاء"
+        title={t('persSettleCustodyBeforeCancelling')}
         intro={t('vocabCustodyCannotCancelledWithout')}
-        noteLabel="سبب التسوية *"
+        noteLabel={t('persSettlementReason')}
         options={[
           { mode: 'cancel', label: 'إلغاء العهدة', danger: true },
           { mode: 'archive', label: 'تسوية وأرشفة' },
@@ -1084,9 +1086,9 @@ function EntryDetails({
   const renderConfirm = () => (
     <Confirm
       open={!!action}
-      title={action === 'delete' ? 'حذف الالتزام' : 'أرشفة الالتزام'}
+      title={action === 'delete' ? t('shrDeleteCommitment') : t('vocabArchiveCommitment')}
       message={`«${entry.title}» — ${action === 'archive' ? t('webMoveArchiveRestoreLater') : t('webMoveTrashWhereRestore')}`}
-      confirmLabel={action === 'delete' ? 'حذف' : 'أرشفة'}
+      confirmLabel={action === 'delete' ? t('commonDelete') : t('noticeArchive')}
       danger={action === 'delete'}
       busy={busy}
       error={actionError}
@@ -1118,9 +1120,9 @@ function EntryDetails({
   const renderSettleDelete = () =>
     closing === 'settle-delete' && (
       <SettleDialog
-        title="يحتاج تسوية قبل الحذف"
+        title={t('persNeedsSettlementBeforeDeleting')}
         intro={`${t('vocabCannotDelete')} «${entry.title}» ${t('vocabBeforeSettlementRemaining')}: ${money(isCustody ? custodyRemaining(entry) : remainingOf(entry), t.stored(ownCurrency))}`}
-        noteLabel="ماذا تم في التسوية؟ (وملاحظاتك) *"
+        noteLabel={t('persWhatDoneSettlementNotes')}
         options={[{ mode: 'ok', label: 'تمت التسوية' }]}
         busy={busy}
         error={closeError}
@@ -1172,7 +1174,7 @@ function EntryDetails({
   const renderNewCourseConfirm = () => (
     <Confirm
       open={askNewCourse}
-      title={newCourseKind === 'custody' ? 'بدء عهدة جديدة' : 'بدء كورس جديد'}
+      title={newCourseKind === 'custody' ? t('persStartNewCustody') : t('persStartNewCourse')}
       message={
         newCourseKind === 'custody'
           ? `${t('vocabDetailsOpen')} «${entry.title}» ${t('webOpenTodayDateChange')} ${custodyNumber(entry.details)} ${t('vocabAllInformationExpenses')}`
@@ -1203,7 +1205,7 @@ function EntryDetails({
       {/* بانتظار قبول الطرف الآخر وفيه سداد سابق: من أين جاء الفرق (كالتطبيق). */}
       {renderPendingNote(ctx)}
       {entry.attachment_url && (
-        <FileButton className="mt-3" file={{ bucket, path: entry.attachment_url }} label="فتح المرفق" />
+        <FileButton className="mt-3" file={{ bucket, path: entry.attachment_url }} label={t('shrOpenAttachment')} />
       )}
       {renderActions()}
       {/* «تفويض آخرين» على هذا البند نفسه (قسمه والبند مختاران مسبقًا). */}
@@ -1310,7 +1312,7 @@ function EntryDetails({
       {renderPayments(ctx)}
       {renderAppointments(ctx)}
       {x && x.notes.length > 0 && (
-        <DetailBlock title="الملاحظات" count={x.notes.length}>
+        <DetailBlock title={t('astNotes')} count={x.notes.length}>
           {x.notes.map((n) => (
             <div key={n.id} className="card-inner px-3 py-2 text-[12px]">
               <p className="font-bold text-ink">{n.title}</p>

@@ -124,7 +124,7 @@ export default function People() {
       await qc.invalidateQueries({ queryKey: ['store'] })
       setAction(null)
       setParams({})
-      flash(action === 'archive' ? 'تمت أرشفة الشخص' : 'تم حذف السجل')
+      flash(action === 'archive' ? t('pplPersonArchived') : t('webRecordDeleted'))
     } catch (e) {
       setActionError(e instanceof PeopleError ? e.message : errorText(e) || 'تعذّر حفظ التعديل. حاول مرة أخرى.')
     } finally {
@@ -135,8 +135,8 @@ export default function People() {
   if (moduleHidden(hidden, 'people')) {
     return (
       <>
-        <PageHeader icon={Users} color={MODULE_COLORS.people} title="الأفراد والجهات" />
-        <Empty icon={Users} text="غير متاح حاليًا" />
+        <PageHeader icon={Users} color={MODULE_COLORS.people} title={t('commonPeople')} />
+        <Empty icon={Users} text={t('setUnavailableNow')} />
       </>
     )
   }
@@ -202,9 +202,7 @@ export default function People() {
           <div className="mt-4 grid grid-cols-3 gap-2">
             <button
               type="button"
-              onClick={() =>
-                isFrozen(open) ? flash('لا يمكن التعديل لأن السجل مجمّد. ألغِ التجميد أولاً.') : setEditing(open)
-              }
+              onClick={() => (isFrozen(open) ? flash(t('pplCannotEditBecauseRecord')) : setEditing(open))}
               className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
             >
               <Pencil className="size-4" />
@@ -234,15 +232,21 @@ export default function People() {
             </button>
           </div>
           <div className="mt-4">
-            <InfoRow label="اللقب" value={open.nickName} />
-            <InfoRow label="الصفة" value={open.roleTitle ? t.stored(open.roleTitle) : ''} />
-            <InfoRow label="مستحق لك" value={num(open.dueToYou) > 0 ? money(open.dueToYou, t.stored(currency)) : ''} />
+            <InfoRow label={t('vocabTitle2')} value={open.nickName} />
+            <InfoRow label={t('vocabCapacity2')} value={open.roleTitle ? t.stored(open.roleTitle) : ''} />
             <InfoRow
-              label="مستحق عليك"
+              label={t('webOwed')}
+              value={num(open.dueToYou) > 0 ? money(open.dueToYou, t.stored(currency)) : ''}
+            />
+            <InfoRow
+              label={t('webOwe')}
               value={num(open.dueOnYou) > 0 ? money(open.dueOnYou, t.stored(currency)) : ''}
             />
-            <InfoRow label="مهام مفتوحة" value={num(open.openTasks) > 0 ? String(open.openTasks) : ''} />
-            <InfoRow label="المستندات" value={num(open.documentsCount) > 0 ? String(open.documentsCount) : ''} />
+            <InfoRow label={t('vocabOpenTasks2')} value={num(open.openTasks) > 0 ? String(open.openTasks) : ''} />
+            <InfoRow
+              label={t('navDocuments')}
+              value={num(open.documentsCount) > 0 ? String(open.documentsCount) : ''}
+            />
             {Object.entries(open.details ?? {})
               .filter(
                 ([k, v]) =>
@@ -275,8 +279,8 @@ export default function People() {
                 </div>
               ) : null
             })()}
-            <InfoRow label="ملاحظة" value={open.statusNote} />
-            <InfoRow label="آخر تحديث" value={date(open.lastUpdate)} />
+            <InfoRow label={t('astNote')} value={open.statusNote} />
+            <InfoRow label={t('persLastUpdated')} value={date(open.lastUpdate)} />
           </div>
           {renderLinkedItems()}
           {!String(open.typeKey ?? '').startsWith('entity_') && (
@@ -298,13 +302,13 @@ export default function People() {
 
           <Confirm
             open={!!action}
-            title={action === 'archive' ? 'أرشفة' : 'حذف الشخص'}
+            title={action === 'archive' ? t('noticeArchive') : t('pplDeletePerson')}
             message={
               action === 'archive'
                 ? `«${open.fullName}» — ${t('webMoveArchiveRestoreLater')}`
                 : `${t('vocabDelete3')} «${open.fullName}»؟ ${t('webDeletionPermanentCannotUndone')}`
             }
-            confirmLabel={action === 'archive' ? 'أرشفة' : 'حذف'}
+            confirmLabel={action === 'archive' ? t('noticeArchive') : t('commonDelete')}
             danger={action === 'delete'}
             busy={busy}
             error={actionError}
@@ -320,8 +324,8 @@ export default function People() {
       <PageHeader
         icon={Users}
         color={MODULE_COLORS.people}
-        title="الأفراد والجهات"
-        subtitle="سجل الأفراد والجهات ومستنداتهم والتزاماتهم"
+        title={t('commonPeople')}
+        subtitle={t('webRegisterPeopleTheirDocuments')}
       />
       <ModuleLinks modules={['الأفراد والجهات', 'الالتزامات الشخصية']} />
 
@@ -337,17 +341,17 @@ export default function People() {
       <div className="flex flex-wrap gap-2">
         <Chip
           active={filter === 'all'}
-          label="الكل"
+          label={t('commonAll')}
           icon={LayoutGrid}
           count={all.filter(shownPerson).length}
           onClick={() => setFilter('all')}
         />
         {/* «أنا» (صفحة «أنا») ثم «الأشخاص» — بلا «الجهات» (تبقى الجهات القديمة في «الكل»). */}
-        <Chip active={false} label="أنا" icon={UserRound} onClick={() => navigate('/me')} />
+        <Chip active={false} label={t('commonMe')} icon={UserRound} onClick={() => navigate('/me')} />
         {!peopleOff && (
           <Chip
             active={filter === 'people'}
-            label="الأشخاص"
+            label={t('commonPeople')}
             icon={UsersRound}
             count={all.filter((p) => !isEntity(p)).length}
             onClick={() => setFilter('people')}
@@ -356,7 +360,7 @@ export default function People() {
       </div>
       {/* البحث تحت الفئات (كالتطبيق). */}
       <div className="mt-3">
-        <SearchField value={search} onChange={setSearch} placeholder="ابحث عن الأشخاص" />
+        <SearchField value={search} onChange={setSearch} placeholder={t('pplSearchPeople')} />
       </div>
 
       <SectionTitle count={list.length}>{t('commonPeople')}</SectionTitle>
@@ -365,7 +369,7 @@ export default function People() {
       ) : people.error ? (
         <ErrorBox error={people.error} />
       ) : list.length === 0 ? (
-        <Empty icon={Users} text={search ? 'لا توجد نتائج مطابقة' : 'لا توجد بيانات حالياً'} />
+        <Empty icon={Users} text={search ? t('vocabNoMatchingResults') : t('commonNoDataNow')} />
       ) : (
         <div className="grid gap-2 lg:grid-cols-2">
           {list.map(({ p, index }) => (

@@ -138,13 +138,13 @@ export function UnitLeaseBox({
     ) : (
       <>
         <div className="rounded-inner border border-line p-3">
-          <InfoRow label="رقم العقد" value={contractNumber(contract)} />
-          <InfoRow label="المستأجر" value={contract.tenant_name} />
+          <InfoRow label={t('vocabContractNumber')} value={contractNumber(contract)} />
+          <InfoRow label={t('vocabTenant2')} value={contract.tenant_name} />
           <InfoRow
-            label="قيمة العقد"
+            label={t('astContractValue')}
             value={Number(contract.annual_rent) > 0 ? money(contract.annual_rent, t.stored(currency)) : ''}
           />
-          <InfoRow label="الحالة" value={t.stored(CONTRACT_STATUS[contract.status] ?? contract.status)} />
+          <InfoRow label={t('commonStatus')} value={t.stored(CONTRACT_STATUS[contract.status] ?? contract.status)} />
           {draft && editable && (
             <>
               <p className="mt-2 rounded-inner bg-gold/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-gold-dark">
@@ -216,19 +216,19 @@ export function UnitLeaseBox({
                 {ended ? (
                   <ActionTile
                     icon={RefreshCw}
-                    label="تجديد العقد"
+                    label={t('astRenewContract')}
                     onClick={() => (setError(''), blocked() ? setError(blockedMessage) : setRenewing(true))}
                   />
                 ) : (
                   <ActionTile
                     icon={CalendarClock}
-                    label="تمديد العقد"
+                    label={t('astExtendContract')}
                     onClick={() => (setError(''), setExtending(true))}
                   />
                 )}
                 <ActionTile
                   icon={XCircle}
-                  label="إلغاء العقد"
+                  label={t('astCancelContract')}
                   danger
                   onClick={() => (setError(''), setCancelling(true))}
                 />
@@ -249,12 +249,16 @@ export function UnitLeaseBox({
             <div className="mt-2 grid grid-cols-2 gap-2">
               <ActionTile
                 icon={ReceiptText}
-                label="سند قبض"
+                label={t('salaryReceiptGeneral')}
                 onClick={() =>
-                  payments.length ? (setError(''), setReceipt({ pick: true })) : setError('لا توجد دفعات بعد.')
+                  payments.length ? (setError(''), setReceipt({ pick: true })) : setError(t('webNoPayments'))
                 }
               />
-              <ActionTile icon={FileSpreadsheet} label="مطالبة مالية" onClick={() => (setError(''), setClaim(true))} />
+              <ActionTile
+                icon={FileSpreadsheet}
+                label={t('astFinancialClaim')}
+                onClick={() => (setError(''), setClaim(true))}
+              />
             </div>
           )}
         </div>
@@ -344,7 +348,7 @@ export function UnitLeaseBox({
         ))}
       {claim && contract && (
         <TextShareSheet
-          title="مطالبة مالية"
+          title={t('astFinancialClaim')}
           text={financialClaimText(asset.title, unit.name, contract, payments, t)}
           onClose={() => setClaim(false)}
         />
@@ -367,9 +371,9 @@ export function UnitLeaseBox({
       )}
       {renewing && contract && (
         <MonthsSheet
-          title="تجديد العقد"
+          title={t('astRenewContract')}
           hint={`${t('vocabNewContractStarts')} ${pretty(isoOf(renewalRange(contract, 12).start))} ${t('webChosenTermThenFull')}`}
-          confirmLabel="متابعة"
+          confirmLabel={t('authContinue')}
           onClose={() => setRenewing(false)}
           onPick={(months) => {
             setRenewing(false)
@@ -409,7 +413,7 @@ export function UnitLeaseBox({
           onSaved={() => refresh()}
           onDone={() => {
             setEditingPay(null)
-            flash('تم حفظ الدفعة بنجاح')
+            flash(t('persPaymentSavedSuccessfully'))
           }}
         />
       )}
@@ -421,7 +425,7 @@ export function UnitLeaseBox({
           onDone={async () => {
             setEditingPay(null)
             await refresh()
-            flash('تم الحفظ')
+            flash(t('vocabSaved'))
           }}
         />
       )}
@@ -578,9 +582,9 @@ export function ExtendFlow({
     return (
       <Confirm
         open
-        title="تأكيد تمديد العقد"
+        title={t('astConfirmContractExtension')}
         message={`${t('vocabContractExtended2')} ${t.stored(by.label)} ${t('webBeyondPreviousTerm')}\n\n${t('webWasFrom')} ${extFmt(plan.start, plan.withTime)} ${t('reqTo')} ${extFmt(plan.from, plan.withTime)}\n${t('webBecomes')} ${extFmt(plan.start, plan.withTime)} ${t('reqTo')} ${extFmt(plan.newEnd, plan.withTime)}`}
-        confirmLabel="تأكيد التمديد"
+        confirmLabel={t('astConfirmExtension')}
         busy={busy}
         error={error}
         onCancel={onClose}
@@ -755,9 +759,9 @@ export function CancelContractFlow({
     return (
       <Confirm
         open
-        title="إلغاء العقد"
+        title={t('astCancelContract')}
         message={`${t('webContractBecomeCancelledUnit')}\n\n${t('webCancelledContractNotDeleted')}`}
-        confirmLabel="إلغاء العقد"
+        confirmLabel={t('astCancelContract')}
         danger
         busy={busy}
         error={error}

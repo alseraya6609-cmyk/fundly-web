@@ -63,7 +63,7 @@ export function ContractTermsPage() {
   const title = TERMS_KINDS.find(([k]) => k === kind)![1]
   return (
     <div>
-      <PageHeader icon={Gavel} color="#0A5A50" title="الشروط والأحكام" />
+      <PageHeader icon={Gavel} color="#0A5A50" title={t('astTermsConditions')} />
       {notice && (
         <p className="mb-3 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">{notice}</p>
       )}
@@ -240,7 +240,7 @@ function TermsEditor({
     try {
       setFile(await uploadDeviceFile(named))
     } catch (e) {
-      setError(errorText(e) || 'تعذّر رفع الملف')
+      setError(errorText(e) || t('webFileUploadFailed'))
     } finally {
       setUploading(false)
     }
@@ -255,7 +255,7 @@ function TermsEditor({
       setConfirming(false)
       onSaved(v)
     } catch (e) {
-      setError(errorText(e) || 'تعذّر الحفظ. تحقّق من الإنترنت ثم حاول مجددًا.')
+      setError(errorText(e) || t('vocabCouldntSaveCheckInternet'))
     } finally {
       setBusy(false)
     }
@@ -318,7 +318,7 @@ function TermsEditor({
         data-testid="terms-save"
         disabled={uploading}
         onClick={() => {
-          if (!text.trim() && !file) return setError('اكتب الشروط والأحكام أو أرفق ملفًا')
+          if (!text.trim() && !file) return setError(t('astWriteTermsConditionsAttach'))
           setError('')
           setConfirming(true)
         }}
@@ -328,9 +328,9 @@ function TermsEditor({
       </button>
       <Confirm
         open={confirming}
-        title="حفظ التعديلات"
+        title={t('profSaveChanges')}
         message={`${t('vocabVersion2')} ${next} ${t('vocabSavedBecomeCurrentlyApproved')}`}
-        confirmLabel="حفظ التعديلات"
+        confirmLabel={t('profSaveChanges')}
         busy={busy}
         error={error}
         onConfirm={save}

@@ -122,7 +122,7 @@ export function CircleView({
       )
       setTask(null)
     } catch (e) {
-      setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof SharedError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -156,7 +156,7 @@ export function CircleView({
               <span className="font-bold text-ink">{shown(p.member)}</span>
               <span className="text-muted">{p.date}</span>
               <span className="font-bold text-brand">{money(p.amount, cur)}</span>
-              {p.receipt && <FileButton file={{ localPath: p.receipt }} label="الإيصال" />}
+              {p.receipt && <FileButton file={{ localPath: p.receipt }} label={t('shrReceipt')} />}
               {rosca?.manager && (
                 <button
                   type="button"
@@ -294,7 +294,7 @@ export function CircleView({
                 {shown(p.member)} — {money(p.amount, cur)} — {t('vocabRound')} {c.index}
                 {p.date ? ` · ${p.date}` : ''}
               </span>
-              {p.receipt && <FileButton file={{ localPath: p.receipt }} label="المرفق" />}
+              {p.receipt && <FileButton file={{ localPath: p.receipt }} label={t('shrAttachment')} />}
               {rosca.manager && (
                 <>
                   <button
@@ -308,7 +308,7 @@ export function CircleView({
                         await qc.invalidateQueries({ queryKey: ['shared'] })
                         rosca.onChanged('تم اعتماد المساهمة')
                       } catch (e) {
-                        setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+                        setError(e instanceof SharedError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
                       } finally {
                         setBusy(false)
                       }
@@ -328,7 +328,7 @@ export function CircleView({
                         await qc.invalidateQueries({ queryKey: ['shared'] })
                         rosca.onChanged('تم رفض المساهمة')
                       } catch (e) {
-                        setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+                        setError(e instanceof SharedError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
                       } finally {
                         setBusy(false)
                       }
@@ -347,13 +347,13 @@ export function CircleView({
   return (
     <>
       <div className="mt-5 grid grid-cols-2 gap-2">
-        <Stat label="المساهمة على الشخص" value={money(plan.share, cur)} />
-        <Stat label="تكرار المساهمة" value={t.stored(plan.frequency)} />
+        <Stat label={t('vocabContributionPerPerson')} value={money(plan.share, cur)} />
+        <Stat label={t('vocabContributionFrequency')} value={t.stored(plan.frequency)} />
         <Stat
-          label="الدورة الجارية"
+          label={t('vocabCurrentRound')}
           value={plan.current ? `${plan.current.index} / ${plan.cycles.length}` : t('shrCompleted')}
         />
-        <Stat label="المستلم الحالي" value={plan.current ? shown(plan.current.receiver) || '—' : '—'} />
+        <Stat label={t('webCurrentReceiver')} value={plan.current ? shown(plan.current.receiver) || '—' : '—'} />
       </div>
       {rosca && (
         <button
@@ -367,7 +367,7 @@ export function CircleView({
       )}
       {/* مساهمات الأعضاء بانتظار موافقة المسؤول (ملف المالك). */}
       {renderPendingContributions()}
-      <Block title="الدورات" count={plan.cycles.length}>
+      <Block title={t('vocabCycles')} count={plan.cycles.length}>
         {plan.cycles.map((c) => {
           const status = cycleStatus(plan, c, today)
           return renderCycle(c, status)
@@ -446,12 +446,12 @@ export function CircleView({
         open={!!task}
         title={
           task?.kind === 'markAll'
-            ? 'تسجيل سداد الجميع'
+            ? t('shrRecordPaymentEveryone')
             : task?.kind === 'delete'
-              ? 'حذف المساهمة'
+              ? t('shrDeleteContribution')
               : task?.kind === 'receiver'
-                ? 'تغيير الدور'
-                : 'إلغاء التسليم'
+                ? t('shrChangeTurn')
+                : t('shrCancelHandover')
         }
         message={
           task?.kind === 'markAll'
@@ -466,12 +466,12 @@ export function CircleView({
         }
         confirmLabel={
           task?.kind === 'markAll'
-            ? 'تسجيل'
+            ? t('moreRegister')
             : task?.kind === 'delete'
-              ? 'حذف'
+              ? t('commonDelete')
               : task?.kind === 'receiver'
-                ? 'تأكيد'
-                : 'إلغاء التسليم'
+                ? t('commonConfirm')
+                : t('shrCancelHandover')
         }
         danger={task?.kind === 'delete' || task?.kind === 'cancelPayout'}
         busy={busy}
@@ -556,7 +556,7 @@ export function RoscaPaymentForm({
       onDone(pendingApproval ? 'أُرسلت المساهمة إلى المسؤول — تُحسب بعد موافقته' : 'تم تسجيل المساهمة بنجاح')
     } catch (e) {
       setError(
-        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'),
       )
     } finally {
       setBusy(false)
@@ -635,7 +635,7 @@ export function RoscaPaymentForm({
           />
         </label>
         <div className="col-span-2">
-          <ReceiptPicker file={file} onChange={setFile} label="إرفاق مستند" />
+          <ReceiptPicker file={file} onChange={setFile} label={t('shrAttachDocument')} />
         </div>
       </div>
       {error && !confirming && (
@@ -647,7 +647,7 @@ export function RoscaPaymentForm({
         type="button"
         onClick={() => {
           if (amount <= 0) {
-            setError('اكتب مبلغ المساهمة')
+            setError(t('shrEnterContributionAmount'))
             return
           }
           setError('')
@@ -659,7 +659,7 @@ export function RoscaPaymentForm({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد"
+        title={t('commonConfirm')}
         message={`${shown(payer)} · ${money(amount, cur)} · ${t('vocabRound')} ${index} — ${t('vocabRecordContribution2')}`}
         busy={busy}
         error={error}
@@ -724,7 +724,7 @@ export function PayoutDialog({
       await qc.invalidateQueries({ queryKey: ['shared'] })
       onDone('تم تحديث تسليم الدورة بنجاح')
     } catch (e) {
-      setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof SharedError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }

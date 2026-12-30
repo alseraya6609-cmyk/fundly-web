@@ -73,8 +73,8 @@ export default function Contracts() {
 
   return (
     <div>
-      <PageHeader icon={FileSearch} color="#0A5A50" title="البحث في العقود" />
-      <SearchField value={query} onChange={setQuery} placeholder="رقم العقد أو المستأجر أو العقار" />
+      <PageHeader icon={FileSearch} color="#0A5A50" title={t('astSearchContracts')} />
+      <SearchField value={query} onChange={setQuery} placeholder={t('astContractNumberTenantProperty')} />
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1 text-[11.5px] font-bold text-sub">
           {t('reqFrom')}
@@ -119,7 +119,7 @@ export default function Contracts() {
         ) : contracts.error ? (
           <ErrorBox error={contracts.error} />
         ) : shown.length === 0 ? (
-          <Empty icon={FileSearch} text="لا توجد عقود مطابقة" />
+          <Empty icon={FileSearch} text={t('astNoMatchingContracts')} />
         ) : (
           <div className="grid gap-2 lg:grid-cols-2">
             {shown.map((r) => (

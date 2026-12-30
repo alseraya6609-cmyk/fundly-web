@@ -150,7 +150,7 @@ export function SignatureSettings() {
     )
   return (
     <div>
-      <PageHeader icon={PenLine} color="#0A5A50" title="التوقيع الإلكتروني والختم الإلكتروني" />
+      <PageHeader icon={PenLine} color="#0A5A50" title={t('moreSignature')} />
       {notice && <Notice text={notice.text} tone={notice.tone} />}
       {renderSignatureBox()}
       {box(
@@ -235,9 +235,9 @@ export function SignatureSettings() {
       </button>
       <Confirm
         open={confirm}
-        title="حفظ التوقيع والختم"
+        title={t('docSaveSignatureStamp')}
         message={t('docSignatureStampSavedUsed')}
-        confirmLabel="تأكيد"
+        confirmLabel={t('commonConfirm')}
         busy={busy}
         onConfirm={async () => {
           await run(async () => {

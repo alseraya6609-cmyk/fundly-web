@@ -232,7 +232,7 @@ export default function Templates() {
     ) : records.error ? (
       <ErrorBox error={records.error} />
     ) : !list.length ? (
-      <Empty icon={FileText} text="لا توجد نماذج محفوظة بعد" />
+      <Empty icon={FileText} text={t('webNoSavedTemplates')} />
     ) : (
       <div className="flex flex-col gap-2">
         {list.map((r) => {
@@ -367,7 +367,7 @@ export default function Templates() {
     )
   return (
     <div>
-      <PageHeader icon={FileText} color="#0A5A50" title="نماذج المستندات والإيصالات" />
+      <PageHeader icon={FileText} color="#0A5A50" title={t('docDocumentReceiptTemplates')} />
       {notice && (
         <p
           className={cn(
@@ -467,9 +467,9 @@ export default function Templates() {
       )}
       <Confirm
         open={!!deleting}
-        title="حذف المستند"
+        title={t('attachmentDelete')}
         message={t('docDocumentPermanentlyDeletedCant')}
-        confirmLabel="حذف"
+        confirmLabel={t('commonDelete')}
         danger
         busy={busy}
         onConfirm={async () => {

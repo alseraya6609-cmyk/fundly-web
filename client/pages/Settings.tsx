@@ -182,7 +182,7 @@ function SettingsHub() {
       .join(' ')
   return (
     <div>
-      <PageHeader icon={SettingsIcon} color="#0A5A50" title="الإعدادات" />
+      <PageHeader icon={SettingsIcon} color="#0A5A50" title={t('hubTitle')} />
       {/* الاسم، وتحته الرقم التعريفي وبجانبه اسم المستخدم (تلقائيًا)، وتحتهما
           تاريخ الميلاد زرًّا يفتح معلوماته. البريد في «البيانات الشخصية» وحدها. */}
       <div className="card mb-3 p-4">
@@ -235,81 +235,61 @@ function SettingsHub() {
         <LinkRow
           to="/settings/profile"
           icon={UserRound}
-          title="البيانات الشخصية"
-          subtitle="الاسم والصورة ووسائل التواصل"
+          title={t('hubPersonalData')}
+          subtitle={t('hubPersonalDataHelp')}
         />
         <LinkRow
           to="/settings/notifications"
           icon={Bell}
-          title="التنبيهات والتذكير"
+          title={t('setNotifications')}
           subtitle={`${t('setDefaultLead')}: ${lead ? t.stored(lead) : `${t('vocabBefore')} ${reminderSettings(d).leadDays} ${t('astDay')}`}`}
         />
         <LinkRow
           to="/settings/language"
           icon={Globe}
-          title="اللغة والعملة والتقويم"
+          title={t('hubLanguage')}
           subtitle={[LANGS.find((l) => l.code === lang)?.label, suffix && t.stored(suffix)].filter(Boolean).join(' · ')}
         />
         <LinkRow
           to="/settings/pages"
           icon={SlidersHorizontal}
-          title="تخصيص الصفحات"
-          subtitle="الصفحة الرئيسية وإخفاء الفئات والعناصر في كل صفحة"
+          title={t('pagesCustomize')}
+          subtitle={t('moreCustomizePagesHelp')}
         />
-        <LinkRow
-          to="/settings/signature"
-          icon={PenLine}
-          title="التوقيع الإلكتروني والختم الإلكتروني"
-          subtitle="إدارة التوقيع والختم المستخدمَين في المستندات"
-        />
-        <LinkRow
-          to="/templates"
-          icon={FileText}
-          title="قوالب المستندات والايصالات"
-          subtitle="العقود والإيصالات والفواتير الجاهزة"
-        />
+        <LinkRow to="/settings/signature" icon={PenLine} title={t('moreSignature')} subtitle={t('moreSignatureHelp')} />
+        <LinkRow to="/templates" icon={FileText} title={t('moreTemplates')} subtitle={t('moreTemplatesHelp')} />
         <LinkRow
           to="/settings/about"
           icon={Info}
-          title="حول التطبيق"
+          title={t('setAbout')}
           subtitle={`${t('vocabVersion')} ${WEB_VERSION}`}
         />
-        <LinkRow
-          to="/legal"
-          icon={ShieldCheck}
-          title="سياسة الخصوصية وشروط الاستخدام"
-          subtitle="بياناتك وحقوقك وشروط الخدمة"
-        />
-        <LinkRow to="/support" icon={LifeBuoy} title="تواصل معنا" subtitle="إرسال ملاحظة أو طلب دعم" />
+        <LinkRow to="/legal" icon={ShieldCheck} title={t('hubPolicy')} subtitle={t('hubPolicyHelp')} />
+        <LinkRow to="/support" icon={LifeBuoy} title={t('hubContact')} subtitle={t('hubContactHelp')} />
         {(faq.data?.length ?? 0) > 0 && (
-          <LinkRow
-            to="/settings/faq"
-            icon={CircleHelp}
-            title="الأسئلة الشائعة"
-            subtitle="إجابات سريعة عن استخدام فَندلي"
-          />
+          <LinkRow to="/settings/faq" icon={CircleHelp} title={t('hubFaq')} subtitle={t('hubFaqHelp')} />
         )}
         <LinkRow
           icon={Trash2}
           danger
-          title="حذف الحساب"
-          subtitle="حذف حسابك وكل بياناته نهائيًا"
+          title={t('accDeleteConfirm')}
+          subtitle={t('hubDeleteAccountHelp')}
           onClick={() => setDeleting(true)}
         />
         <LinkRow
           icon={LogOut}
           danger
-          title="تسجيل الخروج"
-          subtitle="الخروج من الحساب على هذا الجهاز"
+          title={t('accSignOut')}
+          subtitle={t('hubSignOutHelp')}
           onClick={() => setLeaving(true)}
         />
       </div>
       {deleting && <DeleteAccount onClose={() => setDeleting(false)} />}
       <Confirm
         open={leaving}
-        title="تسجيل الخروج"
+        title={t('accSignOut')}
         message={t('webSignOutAccount')}
-        confirmLabel="تسجيل الخروج"
+        confirmLabel={t('accSignOut')}
         danger
         onConfirm={async () => {
           await signOut()
@@ -340,7 +320,7 @@ function NotificationSettings() {
   }
   return (
     <div>
-      <PageHeader icon={Bell} color="#0A5A50" title="التنبيهات والتذكير" />
+      <PageHeader icon={Bell} color="#0A5A50" title={t('setNotifications')} />
       <Notice text={error} tone="error" />
       <NotificationsCard />
       <div className="card mt-3 flex flex-col gap-4 p-4">
@@ -355,7 +335,7 @@ function NotificationSettings() {
             onChange={(v) => run(() => setExpiryNotices(v))}
           />
         </div>
-        <Field label="وقت التذكير الافتراضي">
+        <Field label={t('setDefaultLead')}>
           {/* الخيارات الجاهزة و«مخصص» بعدد أيام يكتبه المستخدم (كالتطبيق). */}
           <select
             value={settings.leadDays}
@@ -410,10 +390,10 @@ function LanguageSettings() {
   }
   return (
     <div>
-      <PageHeader icon={Globe} color="#0A5A50" title="اللغة والعملة والتقويم" />
+      <PageHeader icon={Globe} color="#0A5A50" title={t('hubLanguage')} />
       <Notice text={error} tone="error" />
       <div className="card flex flex-col gap-4 p-4">
-        <Field label="لغة التطبيق">
+        <Field label={t('setAppLanguage')}>
           <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className={inputClass}>
             {LANGS.map((l) => (
               <option key={l.code} value={l.code}>
@@ -423,7 +403,7 @@ function LanguageSettings() {
           </select>
           <span className="ps-1 text-[11.5px] text-muted">{t('webWebsiteLanguageAppliesBrowser')}</span>
         </Field>
-        <Field label="العملة الافتراضية">
+        <Field label={t('setDefaultCurrency')}>
           <select
             value={currency}
             onChange={(e) => e.target.value && run(() => setCurrency(e.target.value))}
@@ -442,7 +422,7 @@ function LanguageSettings() {
           <span className="text-[12px] text-sub">{t('setAmountPreview')}</span>
           <span className="text-[13px] font-extrabold text-title">1,250 {suffix ? t.stored(suffix) : ''}</span>
         </div>
-        <Field label="نوع التقويم الافتراضي">
+        <Field label={t('setCalendarType')}>
           <select value={calendar} onChange={(e) => run(() => setCalendar(e.target.value))} className={inputClass}>
             {CALENDARS.map((c) => (
               <option key={c} value={c}>
@@ -474,15 +454,10 @@ function PagesSettings() {
   const store = useStore()
   return (
     <div>
-      <PageHeader icon={SlidersHorizontal} color="#0A5A50" title="تخصيص الصفحات" />
+      <PageHeader icon={SlidersHorizontal} color="#0A5A50" title={t('pagesCustomize')} />
       <p className="mb-3 text-[12px] text-muted">{t('pagesIntro')}</p>
       <div className="flex flex-col gap-2">
-        <LinkRow
-          to="/settings/pages/home"
-          icon={HomeIcon}
-          title="تخصيص الصفحة الرئيسية"
-          subtitle="إخفاء الأقسام التي لا تستخدمها وترتيبها"
-        />
+        <LinkRow to="/settings/pages/home" icon={HomeIcon} title={t('pagesHome')} subtitle={t('pagesHomeHelp')} />
         {/* «أنا» داخل «الأشخاص»: بعدها مباشرة بإزاحة (كالتطبيق). */}
         {['people', 'personal', 'shared', 'assets']
           .filter((page) => page in PAGE_CATALOG && !moduleHidden(adminHidden, page))
@@ -499,7 +474,7 @@ function PagesSettings() {
                       ? `${t('pagesMe')}`
                       : `${t('vocabCustomizePage')} ${t.stored(PAGE_TITLES[page])}`
                   }
-                  subtitle={count === 0 ? 'كل الفئات والعناصر ظاهرة' : `${t('webHidden')} ${count}`}
+                  subtitle={count === 0 ? t('pagesAllShown') : `${t('webHidden')} ${count}`}
                 />
               </div>
             )
@@ -538,7 +513,7 @@ function HomeLayoutSettings() {
   const visibleCount = order.filter((id) => !off.has(id) && !moduleHidden(adminHidden, id)).length
   return (
     <div>
-      <PageHeader icon={HomeIcon} color="#0A5A50" title="تخصيص الصفحة الرئيسية" />
+      <PageHeader icon={HomeIcon} color="#0A5A50" title={t('pagesHome')} />
       <p className="mb-3 text-[12px] text-muted">{t('webHideSectionsDontUse')}</p>
       <Notice text={error} tone="error" />
       <div className="flex flex-col gap-2">
@@ -552,7 +527,7 @@ function HomeLayoutSettings() {
                 disabled={busy || admin}
                 label={t.stored(HOME_TITLES[id])}
                 onChange={(v) => {
-                  if (!v && visibleCount <= 1) return setError('يجب أن يبقى قسم واحد على الأقل ظاهرًا')
+                  if (!v && visibleCount <= 1) return setError(t('setKeepOneSection'))
                   const next = new Set(off)
                   if (v) next.delete(id)
                   else next.add(id)
@@ -602,9 +577,9 @@ function HomeLayoutSettings() {
       </button>
       <Confirm
         open={reset}
-        title="استعادة الترتيب الافتراضي"
+        title={t('setRestoreOrder')}
         message={t('setRestoreOrderMessage')}
-        confirmLabel="استعادة"
+        confirmLabel={t('setRestore')}
         busy={busy}
         onConfirm={async () => {
           await save(['people', 'shared', 'assets'], new Set())
@@ -642,7 +617,7 @@ function PageCategoriesSettings({ page }: { page: string }) {
       setBusy(false)
     }
   }
-  if (!PAGE_CATALOG[page]) return <Empty icon={SlidersHorizontal} text="لا توجد بيانات حالياً" />
+  if (!PAGE_CATALOG[page]) return <Empty icon={SlidersHorizontal} text={t('commonNoDataNow')} />
   const visibleCount = categories.filter((c) => !hidden.has(c.title)).length
   return (
     <div>
@@ -665,7 +640,7 @@ function PageCategoriesSettings({ page }: { page: string }) {
                   disabled={busy}
                   label={t.stored(c.title)}
                   onChange={(v) => {
-                    if (!v && visibleCount <= 1) return setError('يجب أن تبقى فئة واحدة على الأقل ظاهرة')
+                    if (!v && visibleCount <= 1) return setError(t('pagesKeepOne'))
                     void change((list) =>
                       v ? list.filter((k) => k !== c.title) : [...list.filter((k) => k !== c.title), c.title],
                     )
@@ -732,9 +707,9 @@ function PageCategoriesSettings({ page }: { page: string }) {
       </button>
       <Confirm
         open={reset}
-        title="إظهار الكل"
+        title={t('pagesShowAll')}
         message={t('pagesShowAllMessage')}
-        confirmLabel="إظهار الكل"
+        confirmLabel={t('pagesShowAll')}
         busy={busy}
         onConfirm={async () => {
           await change(() => [])
@@ -752,7 +727,7 @@ function AboutSettings() {
   const { t } = useI18n()
   return (
     <div>
-      <PageHeader icon={Info} color="#0A5A50" title="حول التطبيق" />
+      <PageHeader icon={Info} color="#0A5A50" title={t('setAbout')} />
       <div className="card flex flex-col items-center gap-2 p-6 text-center">
         <img src="/img/logo.png" alt="" className="h-16 w-auto" />
         <p className="text-[20px] font-extrabold text-title">Fundly</p>
@@ -774,13 +749,13 @@ function FaqSettings() {
   const [open, setOpen] = useState<number | null>(null)
   return (
     <div>
-      <PageHeader icon={CircleHelp} color="#0A5A50" title="الأسئلة الشائعة" />
+      <PageHeader icon={CircleHelp} color="#0A5A50" title={t('hubFaq')} />
       {faq.isLoading ? (
         <Loading />
       ) : faq.error ? (
         <ErrorBox error={faq.error} />
       ) : !faq.data?.length ? (
-        <Empty icon={CircleHelp} text="لا توجد أسئلة بعد" />
+        <Empty icon={CircleHelp} text={t('faqEmpty')} />
       ) : (
         <div className="flex flex-col gap-2">
           {faq.data.map((f, i) => (
@@ -833,9 +808,9 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
     return (
       <Confirm
         open
-        title="حذف الحساب نهائيًا"
+        title={t('accDeleteTitle')}
         message={t('accDeleteMessage')}
-        confirmLabel="حذف الحساب"
+        confirmLabel={t('accDeleteConfirm')}
         danger
         onConfirm={() => setStep(2)}
         onCancel={onClose}

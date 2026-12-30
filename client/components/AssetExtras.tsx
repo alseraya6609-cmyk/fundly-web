@@ -79,7 +79,7 @@ export function AnnexesBox({
   const [error, setError] = useState('')
   const addTitle = vehicle ? 'إضافة إكسسوار' : 'إضافة أصل أو معدة'
   async function save() {
-    if (!name.trim()) return setError('اكتب الاسم')
+    if (!name.trim()) return setError(t('otherWriteName'))
     setBusy(true)
     setError('')
     try {
@@ -90,7 +90,7 @@ export function AnnexesBox({
       setCount('1')
       onDone('تم الحفظ')
     } catch (e) {
-      setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -98,7 +98,7 @@ export function AnnexesBox({
   return (
     <div className="mt-5">
       <Title
-        text={vehicle ? 'إكسسوارات المركبات' : 'الأصول والمرافق'}
+        text={vehicle ? t('astVehicleAccessories') : t('astAssetsFacilities')}
         count={list.length}
         onAdd={editable ? () => (setError(''), setAdding(true)) : undefined}
         addLabel={addTitle}
@@ -213,10 +213,10 @@ export function AssetPeopleBox({
   return (
     <div className="mt-5">
       <Title
-        text="الأفراد والجهات"
+        text={t('commonPeople')}
         count={linked.length}
         onAdd={editable ? () => setAdding(true) : undefined}
-        addLabel="إضافة فرد أو جهة"
+        addLabel={t('astAddPersonEntity')}
       />
       {linked.length > 0 && (
         <select

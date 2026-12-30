@@ -42,7 +42,7 @@ export function DelegationCard({
       setAsking(false)
       onWithdrawn(`${t('vocabDelegationCancelledNotified')} ${owner}`)
     } catch {
-      setError('تعذّر إلغاء التفويض. حاول مرة أخرى.')
+      setError(t('astCouldNotCancelDelegation'))
     } finally {
       setBusy(false)
     }
@@ -89,9 +89,9 @@ export function DelegationCard({
       )}
       <Confirm
         open={asking}
-        title="إلغاء التفويض"
+        title={t('delRevoke')}
         message={`${t('vocabStopManaging')} «${asset.title}» ${t('vocabImmediatelyOwnerNotifiedReturn')}`}
-        confirmLabel="إلغاء التفويض"
+        confirmLabel={t('delRevoke')}
         danger
         busy={busy}
         error={error}

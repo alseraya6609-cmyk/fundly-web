@@ -69,7 +69,7 @@ function FollowupForm({
       setConfirming(false)
       onDone(`${t('shrSaved2')} ${t.stored(saved(type))} ${t('vocabSuccessfully')}`)
     } catch (e) {
-      setError(e instanceof EntryError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof EntryError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -116,7 +116,7 @@ function FollowupForm({
         type="button"
         onClick={() => {
           if (!title.trim()) {
-            setError('اكتب العنوان أولًا')
+            setError(t('persEnterAddressFirst'))
             return
           }
           setError('')
@@ -128,9 +128,9 @@ function FollowupForm({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد الحفظ"
+        title={t('pplConfirmSave')}
         message={`${t('vocabSave3')} ${t.stored(saved(type))}؟`}
-        confirmLabel="تأكيد"
+        confirmLabel={t('commonConfirm')}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -167,7 +167,7 @@ export function FollowupPanel({
       setDoc(null)
       onChanged(message)
     } catch (e) {
-      setError(e instanceof EntryError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof EntryError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -254,9 +254,9 @@ export function FollowupPanel({
       )}
       <Confirm
         open={!!removing}
-        title="حذف من المتابعة"
+        title={t('persRemoveFollowUp')}
         message={`${t('vocabDeleted3')} «${removing?.['العنوان'] ?? ''}» ${t('webPermanentlyDelete')}`}
-        confirmLabel="حذف"
+        confirmLabel={t('commonDelete')}
         danger
         busy={busy}
         error={error}
@@ -265,9 +265,9 @@ export function FollowupPanel({
       />
       <Confirm
         open={!!doc}
-        title="تأكيد الحفظ"
+        title={t('pplConfirmSave')}
         message={`«${doc?.name ?? ''}» — ${t('vocabSave3')} ${t('filterDocument')}؟`}
-        confirmLabel="تأكيد"
+        confirmLabel={t('commonConfirm')}
         busy={busy}
         error={error}
         onConfirm={() =>

@@ -212,7 +212,7 @@ export function ReceiptForm({
   if (sharing)
     return (
       <TextShareSheet
-        title="سند قبض"
+        title={t('salaryReceiptGeneral')}
         text={text}
         phone={contract.tenant_phone ?? ''}
         onClose={() => setSharing(false)}

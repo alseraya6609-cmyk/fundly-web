@@ -125,7 +125,7 @@ export function ActivityEditSheet({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد التعديل"
+        title={t('shrConfirmChanges')}
         message={t('webSaveChanges')}
         busy={busy}
         error={error}
@@ -151,8 +151,8 @@ export function ActivityBranches({
   const { t } = useI18n()
   return (
     <div className="mt-5">
-      <Title count={branches.length} onAdd={editable ? onAdd : undefined} addLabel="إضافة فرع">
-        الفروع
+      <Title count={branches.length} onAdd={editable ? onAdd : undefined} addLabel={t('vocabAddBranch')}>
+        {t('vocabBranches')}
       </Title>
       {branches.length === 0 ? (
         <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t('astNoBranchesTapNext')}</p>
@@ -256,7 +256,7 @@ function EmployeeForm({
   async function save() {
     const name = v['الاسم'].trim()
     if (!name) {
-      setError('اسم الموظف مطلوب')
+      setError(t('webEmployeeNameRequired'))
       return
     }
     setBusy(true)
@@ -356,8 +356,8 @@ export function ActivityEmployees({
   }
   return (
     <div className="mt-5">
-      <Title count={list.length} onAdd={editable ? () => setForm({}) : undefined} addLabel="إضافة موظف">
-        الموظفون
+      <Title count={list.length} onAdd={editable ? () => setForm({}) : undefined} addLabel={t('astAddEmployee')}>
+        {t('astEmployees')}
       </Title>
       {list.length === 0 ? (
         <p className="rounded-inner bg-surface px-3 py-3 text-[12px] text-muted">{t('astNoEmployeesTapNext')}</p>
@@ -424,9 +424,9 @@ export function ActivityEmployees({
       )}
       <Confirm
         open={removing !== null}
-        title="حذف الموظف"
+        title={t('webDeleteEmployee')}
         message={`«${removing !== null ? (list[removing]?.['الاسم'] ?? '') : ''}» — ${t('vocabDelete2')}`}
-        confirmLabel="حذف"
+        confirmLabel={t('commonDelete')}
         danger
         busy={busy}
         error={error}

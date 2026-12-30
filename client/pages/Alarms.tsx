@@ -87,24 +87,24 @@ function AlarmForm({
   const set = (patch: Partial<Draft>) => setD((v) => ({ ...v, ...patch }))
 
   const save = async () => {
-    if (!d.title.trim()) return setError('اكتب الموضوع')
+    if (!d.title.trim()) return setError(t('alarmErrSubject'))
     const [hh, mm] = d.time.split(':').map(Number)
     let at = new Date(`${d.date}T${d.time}:00`)
     const weekly = d.repeat !== '' && d.repeat !== 'daily'
     if (d.repeat) {
       const now = new Date()
       at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm)
-    } else if (Number.isNaN(at.getTime()) || at <= new Date()) return setError('اختر وقتًا قادمًا للتنبيه')
+    } else if (Number.isNaN(at.getTime()) || at <= new Date()) return setError(t('alarmErrFutureTime'))
     let lead = 0
     if (d.leadUnit) {
       const n = Number(latin(d.leadValue)) || 0
-      if (n <= 0) return setError('اكتب مدة التذكير')
+      if (n <= 0) return setError(t('alarmErrLead'))
       lead = d.leadUnit === 'd' ? n * 1440 : d.leadUnit === 'h' ? n * 60 : n
     }
     let snooze = 0
     if (d.snooze) {
       snooze = Number(latin(d.snoozeValue)) || 0
-      if (snooze <= 0) return setError('اكتب كل كم دقيقة للغفوة')
+      if (snooze <= 0) return setError(t('alarmErrSnooze'))
     }
     setBusy(true)
     setError('')
@@ -122,7 +122,7 @@ function AlarmForm({
       await qc.invalidateQueries({ queryKey: ['store'] })
       onDone(existing ? 'تم تعديل التنبيه' : 'تمت إضافة التنبيه')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'تعذّر الحفظ — حاول مرة أخرى')
+      setError(e instanceof Error ? e.message : t('webCouldntSaveTryAgain'))
       setBusy(false)
     }
   }
@@ -291,7 +291,7 @@ export default function Alarms() {
 
   return (
     <div>
-      <PageHeader icon={AlarmClock} color="#0A5A50" title="المنبّه" subtitle="تنبيهاتك هنا وحدها" />
+      <PageHeader icon={AlarmClock} color="#0A5A50" title={t('homeAlarm')} subtitle={t('webAlarmsLiveOnly')} />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
@@ -410,9 +410,9 @@ export default function Alarms() {
       </Sheet>
       <Confirm
         open={!!deleting}
-        title="حذف التنبيه"
+        title={t('alarmDeleteTitle')}
         message={deleting ? `«${deleting.title}» — ${t('vocabDeleteAlarm')}` : ''}
-        confirmLabel="حذف"
+        confirmLabel={t('commonDelete')}
         danger
         busy={busy}
         onCancel={() => setDeleting(null)}
@@ -422,7 +422,7 @@ export default function Alarms() {
           try {
             await removeAlarm(deleting.id)
             await qc.invalidateQueries({ queryKey: ['store'] })
-            flash('تم حذف التنبيه')
+            flash(t('alarmDeleted'))
           } finally {
             setBusy(false)
             setDeleting(null)

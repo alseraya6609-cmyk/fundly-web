@@ -315,10 +315,10 @@ export function DistributeSheet({
         <button
           type="button"
           onClick={() => {
-            if (sum <= 0) return setError('اكتب إجمالي المبلغ.')
-            if (n < 1 || n > 120) return setError('عدد الدفعات من 1 إلى 120.')
+            if (sum <= 0) return setError(t('vocabEnterTotalAmount2'))
+            if (n < 1 || n > 120) return setError(t('vocabNumberPayments1120'))
             const y = parseInt(years.trim(), 10) || 0
-            if (DISTRIBUTE_PERIODS[period] === 0 && (y < 1 || y > 30)) return setError('عدد السنوات من 1 إلى 30.')
+            if (DISTRIBUTE_PERIODS[period] === 0 && (y < 1 || y > 30)) return setError(t('vocabNumberYearsMust1'))
             onDone(distribute(sum, n, period, parseDay(first) ?? new Date(), method, y || 1))
           }}
           className="h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"

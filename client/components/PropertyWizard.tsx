@@ -116,7 +116,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
   function validateData(): boolean {
     if (!name.trim()) {
       setEntry(DATA)
-      setError('أدخل بيانات العقار')
+      setError(t('astEnterPropertyDetails'))
       return false
     }
     const missing = REQUIRED_META.filter((k) => !(meta[k] ?? '').trim())
@@ -155,7 +155,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
     setError('')
     const form = facForms[facility] ?? { count: '', notes: '' }
     const count = parseInt(form.count.trim(), 10) || 0
-    if (count <= 0) return setError('أدخل العدد أولًا')
+    if (count <= 0) return setError(t('astEnterCountFirst'))
     setFacilityCounts((x) => ({ ...x, [facility]: (x[facility] ?? 0) + count }))
     if (form.notes.trim()) setFacilityNotes((x) => ({ ...x, [facility]: form.notes.trim() }))
     setFacForms((x) => {
@@ -209,7 +209,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
       setError(
         unitTypes.length
           ? `${t('webAddLeastOneUnit')} «${t.stored(unitTypes[0])}» ${t('vocabToYou')}`
-          : 'لا توجد أنواع وحدات لهذا النوع من العقارات',
+          : t('astNoUnitTypesProperty'),
       )
       return
     }
@@ -235,7 +235,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
       await qc.invalidateQueries({ queryKey: ['assets'] })
       onDone('تمت إضافة العقار')
     } catch (e) {
-      setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -308,7 +308,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
       </div>
     )
     return (
-      <Panel title="مراجعة البيانات" onClose={() => setStep('main')}>
+      <Panel title={t('astReviewData')} onClose={() => setStep('main')}>
         <p className="mb-3 text-[13px] font-bold text-sub">{t('astReviewPropertyDetailsBefore')}</p>
         <div className="flex flex-col gap-1.5 rounded-inner border border-line p-4">
           <p className="mb-1 flex items-center gap-2 text-[16px] font-extrabold text-title">
@@ -524,7 +524,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
   return (
     <>
       <Panel
-        title="إضافة عقار"
+        title={t('astAddProperty')}
         onClose={onClose}
         top={
           <div className="border-b border-line bg-surface/60 px-4 py-2 text-center">

@@ -7,7 +7,7 @@ export default function NotFound() {
   const { t } = useI18n()
   return (
     <div className="pt-10">
-      <Empty icon={SearchX} text="الصفحة غير موجودة" />
+      <Empty icon={SearchX} text={t('webPageNotFound')} />
       <div className="mt-4 text-center">
         <Link to="/" className="text-[14px] font-bold text-brand underline">
           {t('navHome')}

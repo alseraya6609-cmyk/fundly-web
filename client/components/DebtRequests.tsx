@@ -59,7 +59,7 @@ export function DebtRequests({
       setDeciding(null)
       onChanged(ok ? 'تمت الموافقة وخُصم المبلغ من الدين' : 'رُفض السداد ولم يُخصم من الدين')
     } catch (e) {
-      setError(e instanceof EntryError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof EntryError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -110,7 +110,7 @@ export function DebtRequests({
                 <FileButton
                   className="mt-2"
                   file={{ bucket: 'personal-entry-attachments', path: r['مرفق الفاتورة'] }}
-                  label="عرض الفاتورة"
+                  label={t('persViewInvoice')}
                 />
               )}
               {isPending && creditor && (
@@ -139,7 +139,7 @@ export function DebtRequests({
       </div>
       <Confirm
         open={!!deciding}
-        title={deciding?.approve ? 'الموافقة على السداد' : 'رفض السداد'}
+        title={deciding?.approve ? t('persApprovePayment') : t('persRejectPayment')}
         message={
           deciding
             ? deciding.approve
@@ -147,7 +147,7 @@ export function DebtRequests({
               : `${t('vocabAmountNotDeducted')} ${deciding.row['الدافع'] ?? ''} ${t('vocabRejected')}`
             : ''
         }
-        confirmLabel={deciding?.approve ? 'موافق' : 'رفض'}
+        confirmLabel={deciding?.approve ? t('shrOk') : t('delInReject')}
         danger={deciding?.approve === false}
         busy={busy}
         error={error}

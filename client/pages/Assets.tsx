@@ -179,12 +179,8 @@ export default function Assets() {
   if (moduleHidden(hidden, 'assets')) {
     return (
       <>
-        <PageHeader
-          icon={Building2}
-          color={MODULE_COLORS.assets}
-          title="العقارات / الأنشطة التجارية / المركبات ووسائل النقل"
-        />
-        <Empty icon={Building2} text="غير متاح حاليًا" />
+        <PageHeader icon={Building2} color={MODULE_COLORS.assets} title={t('astRealEstateBusinessesVehicles')} />
+        <Empty icon={Building2} text={t('setUnavailableNow')} />
       </>
     )
   }
@@ -195,7 +191,7 @@ export default function Assets() {
     ) : assets.error ? (
       <ErrorBox error={assets.error} />
     ) : list.length === 0 ? (
-      <Empty icon={Building2} text={search ? 'لا توجد نتائج مطابقة' : 'لا توجد بيانات حالياً'} />
+      <Empty icon={Building2} text={search ? t('vocabNoMatchingResults') : t('commonNoDataNow')} />
     ) : (
       <div className="grid gap-2 lg:grid-cols-2">
         {list.map((a) => {
@@ -237,7 +233,7 @@ export default function Assets() {
     <div className="flex flex-wrap gap-2">
       <Chip
         active={filter === 'all'}
-        label="الكل"
+        label={t('commonAll')}
         icon={LayoutGrid}
         count={all.length}
         onClick={() => setFilter('all')}
@@ -319,17 +315,17 @@ export default function Assets() {
           </p>
           {renderSheetTitle()}
           <div className="mt-4">
-            <InfoRow label="النوع" value={t.stored(open.sub_type)} />
-            <InfoRow label="الموقع" value={open.location_or_type} />
-            <InfoRow label="الحالة" value={t.stored(open.status)} />
-            <InfoRow label="المالك" value={open.owner} />
-            <InfoRow label="المستأجر" value={open.tenant} />
-            <InfoRow label="قيمة الإيجار" value={open.rent_value} />
-            <InfoRow label="المبلغ" value={open.amount_label} />
-            <InfoRow label="تاريخ الانتهاء" value={date(open.end_date)} />
-            <InfoRow label="ملاحظة المتابعة" value={open.followup_note} />
-            <InfoRow label="الوصف العام" value={open.description} />
-            <InfoRow label="تاريخ الإضافة" value={date(open.created_at)} />
+            <InfoRow label={t('calType')} value={t.stored(open.sub_type)} />
+            <InfoRow label={t('vocabLocation')} value={open.location_or_type} />
+            <InfoRow label={t('commonStatus')} value={t.stored(open.status)} />
+            <InfoRow label={t('astOwner')} value={open.owner} />
+            <InfoRow label={t('vocabTenant2')} value={open.tenant} />
+            <InfoRow label={t('vocabRentAmount')} value={open.rent_value} />
+            <InfoRow label={t('commonAmount')} value={open.amount_label} />
+            <InfoRow label={t('calExpiryDate')} value={date(open.end_date)} />
+            <InfoRow label={t('astFollowUpNote')} value={open.followup_note} />
+            <InfoRow label={t('astGeneralDescription')} value={open.description} />
+            <InfoRow label={t('webDateAdded')} value={date(open.created_at)} />
             {Object.entries(assetMeta(open))
               .filter(([k, v]) => v && !/[\\/]/.test(v) && !SENSITIVE.test(k))
               .slice(0, 30)
@@ -475,8 +471,8 @@ export default function Assets() {
       <PageHeader
         icon={Building2}
         color={MODULE_COLORS.assets}
-        title="العقارات / الأنشطة التجارية / المركبات ووسائل النقل"
-        subtitle="إدارة ومتابعة كل ما يتعلق بالأصول والاستثمار"
+        title={t('astRealEstateBusinessesVehicles')}
+        subtitle={t('astManageFollowUpEverything')}
       />
       <ModuleLinks modules={['العقارات', 'الأنشطة التجارية', 'المركبات ووسائل النقل']} />
       {/* البحث في العقود: برقم العقد الفريد، وبالفترة، وبالحالة. */}
@@ -499,7 +495,7 @@ export default function Assets() {
       {renderFilters()}
       {/* البحث تحت الفئات (كالتطبيق). */}
       <div className="mt-3">
-        <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+        <SearchField value={search} onChange={setSearch} placeholder={t('commonSearch')} />
       </div>
 
       {/* تفويض وصلني على عقار/نشاط/مركبة ولم أقبله بعد — يظهر ولو لم يكن عندي أصول. */}
@@ -697,9 +693,9 @@ function AssetMenu({
       </Sheet>
       <Confirm
         open={!!action}
-        title={action === 'cancel' ? 'إلغاء' : 'أرشفة'}
+        title={action === 'cancel' ? t('commonCancel') : t('noticeArchive')}
         message={action === 'cancel' ? `«${asset.title}» — ${t('webIfCancelCannotRestore')}` : t('menuArchiveConfirm')}
-        confirmLabel={action === 'cancel' ? 'إلغاء العنصر' : 'تأكيد'}
+        confirmLabel={action === 'cancel' ? t('vocabCancelItem') : t('commonConfirm')}
         danger={action === 'cancel'}
         busy={busy}
         error={error}
@@ -715,7 +711,7 @@ function AssetMenu({
             setAction(null)
             onDone(done === 'cancel' ? 'تم إلغاء العنصر — يبقى في «السجل التاريخي»' : 'تمت أرشفة الأصل', true)
           } catch (e) {
-            setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+            setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
           } finally {
             setBusy(false)
           }
@@ -934,9 +930,9 @@ function AssetRecords({
       )}
       <Confirm
         open={!!removing}
-        title="حذف"
+        title={t('commonDelete')}
         message={`«${String(removing?.data?.[groupOf(removing!)?.fields[0].label ?? ''] ?? '')}» — ${t('vocabDelete2')}`}
-        confirmLabel="حذف"
+        confirmLabel={t('commonDelete')}
         danger
         busy={busy}
         error={error}
@@ -950,7 +946,7 @@ function AssetRecords({
             setRemoving(null)
             onChanged('تم الحذف')
           } catch (e) {
-            setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+            setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
           } finally {
             setBusy(false)
           }

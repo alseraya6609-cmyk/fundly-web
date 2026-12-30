@@ -429,8 +429,8 @@ function CustodyRecipient({
         value={id}
         onChange={(fnd) => set(CUSTODY_ID_LABEL, fnd)}
         onName={(name) => set('اسم المستلم', name)}
-        fndLabel="الرقم التعريفي"
-        nickLabel="اسم المستخدم"
+        fndLabel={t('syncFnd')}
+        nickLabel={t('fndUsername')}
       />
       {/* اسم صاحب الرقم يظهر تحت الخانتين؛ رقم جديد بلا اسم: يُكتب مرة. */}
       {found
@@ -817,11 +817,11 @@ function FormBody({
         title={
           entry && newCourse
             ? isCustody
-              ? 'بدء عهدة جديدة'
-              : 'بدء كورس جديد'
+              ? t('persStartNewCustody')
+              : t('persStartNewCourse')
             : entry
-              ? 'تأكيد التعديل'
-              : 'تأكيد الحفظ'
+              ? t('shrConfirmChanges')
+              : t('pplConfirmSave')
         }
         message={
           entry && newCourse
@@ -973,7 +973,7 @@ function LegacyForm({ entry, onDone }: { entry: Entry; onDone: (message: string)
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد التعديل"
+        title={t('shrConfirmChanges')}
         message={t('webSaveChanges')}
         busy={busy}
         error={saveError}

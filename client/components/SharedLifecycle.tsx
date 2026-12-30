@@ -267,9 +267,9 @@ export function SharedActions({
 
       <Confirm
         open={step === 'leave'}
-        title="مغادرة المشاركة"
+        title={t('shrLeave')}
         message={`${t('vocabLeave')} «${title}»؟ ${t('webManagerOtherMembersNotified')}`}
-        confirmLabel="مغادرة"
+        confirmLabel={t('shrDeparture')}
         danger
         busy={busy}
         error={error}
@@ -278,9 +278,9 @@ export function SharedActions({
       />
       <Confirm
         open={step === 'roscaLeave'}
-        title="مغادرة المشاركة"
+        title={t('shrLeave')}
         message={`${t('vocabLeave')} «${title}»؟ ${t('vocabLlRemovedMembersCycles')}`}
-        confirmLabel="مغادرة"
+        confirmLabel={t('shrDeparture')}
         danger
         busy={busy}
         error={error}
@@ -295,9 +295,9 @@ export function SharedActions({
       />
       <Confirm
         open={step === 'roscaBlocked'}
-        title="مغادرة المشاركة"
+        title={t('shrLeave')}
         message={`${t('vocabRecordedPaymentsReceivedTurn')} «${title}»، ${t('vocabSoCantLeaveBefore')}.`}
-        confirmLabel="حسنًا"
+        confirmLabel={t('commonOk')}
         busy={false}
         error=""
         onConfirm={() => setStep(null)}
@@ -305,9 +305,9 @@ export function SharedActions({
       />
       <Confirm
         open={step === 'approve'}
-        title="موافق على الحذف"
+        title={t('noticeAgreeDelete')}
         message={`«${title}» — ${t('webDeletedArchivingKeepsReports')}`}
-        confirmLabel="موافق"
+        confirmLabel={t('shrOk')}
         danger
         busy={busy}
         error={error}
@@ -318,9 +318,9 @@ export function SharedActions({
       />
       <Confirm
         open={step === 'archive'}
-        title={mineArchived ? 'إلغاء الأرشفة' : 'أرشفة الالتزام'}
+        title={mineArchived ? t('repUnarchive') : t('vocabArchiveCommitment')}
         message={archiveMessage}
-        confirmLabel="تأكيد"
+        confirmLabel={t('commonConfirm')}
         busy={busy}
         error={error}
         onConfirm={() =>
@@ -458,9 +458,9 @@ export function SharedBanners({ entry, onChanged }: { entry: Entry; onChanged: (
       )}
       <Confirm
         open={step === 'approve'}
-        title="موافق على الحذف"
+        title={t('noticeAgreeDelete')}
         message={`«${entry.title}» — ${t('webDeletedArchivingKeepsReports')}`}
-        confirmLabel="موافق"
+        confirmLabel={t('shrOk')}
         danger
         busy={busy}
         error={error}
@@ -469,9 +469,9 @@ export function SharedBanners({ entry, onChanged }: { entry: Entry; onChanged: (
       />
       <Confirm
         open={step === 'history'}
-        title="لم تتم تسوية الحساب"
+        title={t('shrAccountIsntSettled')}
         message={`⚠️ ${t('vocabWhatIsntSettledNever')}. ${t('vocabMove2')} «${entry.title}» ${t('vocabHistoricalRecordLaterFollow')}.`}
-        confirmLabel="نقله للسجل التاريخي"
+        confirmLabel={t('shrMoveHistoricalRecord')}
         busy={busy}
         error={error}
         onConfirm={() =>
@@ -626,9 +626,9 @@ export function SharedListFooter({
       </Sheet>
       <Confirm
         open={!!restoring}
-        title="استعادة"
+        title={t('setRestore')}
         message={`«${restoring?.title ?? ''}» — ${t('webReturnListContinue')}`}
-        confirmLabel="استعادة"
+        confirmLabel={t('setRestore')}
         busy={!!busyId}
         error={error}
         onConfirm={async () => {

@@ -118,7 +118,7 @@ function Picker({
       setFile(null)
       setName('')
     } catch (e) {
-      setError(e instanceof FileError ? e.message : errorText(e) || 'تعذّر حفظ المستند. تحقّق من الاتصال وحاول مرة أخرى.')
+      setError(e instanceof FileError ? e.message : errorText(e) || t('astCouldntSaveDocumentCheck'))
     } finally {
       setBusy(false)
     }

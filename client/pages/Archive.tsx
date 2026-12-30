@@ -209,7 +209,7 @@ export default function Archive() {
     loading ? (
       <Loading />
     ) : list.length === 0 ? (
-      <Empty icon={ArchiveIcon} text="لا توجد عناصر في الأرشيف" />
+      <Empty icon={ArchiveIcon} text={t('webNoItemsArchive')} />
     ) : (
       <>
         <div className="grid gap-2 lg:grid-cols-2">
@@ -309,13 +309,13 @@ export default function Archive() {
   const renderAssetConfirm = () => (
     <Confirm
       open={!!assetAction}
-      title={assetAction?.kind === 'unit-trash' ? 'حذف' : 'إخراج من الأرشيف'}
+      title={assetAction?.kind === 'unit-trash' ? t('commonDelete') : t('vocabUnarchive')}
       message={
         assetAction
           ? `«${assetAction.row.title}» — ${assetAction.kind === 'unit-trash' ? t('webUnitMoveTrashRestore') : assetAction.kind === 'unit' ? t('webUnitReturnVacantProperty') : assetAction.kind === 'asset' ? t('webReturnPropertiesBusinessesVehicles') : t('webReturnSharedCommitmentsList')}`
           : ''
       }
-      confirmLabel={assetAction?.kind === 'unit-trash' ? 'حذف' : 'إخراج من الأرشيف'}
+      confirmLabel={assetAction?.kind === 'unit-trash' ? t('commonDelete') : t('vocabUnarchive')}
       danger={assetAction?.kind === 'unit-trash'}
       busy={busy}
       error={restoreError}
@@ -332,7 +332,7 @@ export default function Archive() {
           else await showCompletedShared(row.completed!.id)
           await Promise.all(['assets', 'store', 'shared'].map((k) => qc.invalidateQueries({ queryKey: [k] })))
           setAssetAction(null)
-          setNotice(kind === 'unit-trash' ? 'نُقلت الوحدة إلى سلة المهملات' : 'تم الإخراج من الأرشيف بنجاح')
+          setNotice(kind === 'unit-trash' ? t('webUnitMovedTrash') : t('webUnarchivedSuccessfully'))
           window.setTimeout(() => setNotice(''), 4000)
         } catch (e) {
           setRestoreError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
@@ -345,10 +345,22 @@ export default function Archive() {
   )
   return (
     <div>
-      <PageHeader icon={ArchiveIcon} color="#0A5A50" title="الأرشيف" subtitle="ما أرشفته من كل الأقسام" back={false} />
-      <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+      <PageHeader
+        icon={ArchiveIcon}
+        color="#0A5A50"
+        title={t('repArchive')}
+        subtitle={t('webWhatArchivedAcrossAll')}
+        back={false}
+      />
+      <SearchField value={search} onChange={setSearch} placeholder={t('commonSearch')} />
       <div className="mt-4 flex flex-wrap gap-2">
-        <Chip active={!source} label="الكل" icon={LayoutGrid} count={rows.length} onClick={() => setSource(null)} />
+        <Chip
+          active={!source}
+          label={t('commonAll')}
+          icon={LayoutGrid}
+          count={rows.length}
+          onClick={() => setSource(null)}
+        />
         {SOURCES.map((s) => {
           const n = rows.filter((r) => r.source === s.key).length
           if (!n) return null
@@ -388,9 +400,9 @@ export default function Archive() {
       {renderAssetConfirm()}
       <Confirm
         open={!!restoring}
-        title="إخراج من الأرشيف"
+        title={t('vocabUnarchive')}
         message={`«${restoring?.title ?? ''}» — ${t('webReturnActiveCommitmentsContinue')}`}
-        confirmLabel="إخراج من الأرشيف"
+        confirmLabel={t('vocabUnarchive')}
         busy={busy}
         error={restoreError}
         onConfirm={async () => {
@@ -401,7 +413,7 @@ export default function Archive() {
             await unarchiveEntry(restoring)
             await qc.invalidateQueries({ queryKey: ['personal'] })
             setRestoring(null)
-            setNotice('تم إخراج الالتزام من الأرشيف بنجاح')
+            setNotice(t('persCommitmentRestoredArchiveSuccessfully'))
             window.setTimeout(() => setNotice(''), 4000)
           } catch (e) {
             setRestoreError(errorText(e) || 'تعذّر الحفظ. تحقّق من الإنترنت ثم حاول مجددًا.')
@@ -413,9 +425,9 @@ export default function Archive() {
       />
       <Confirm
         open={!!restoringPerson}
-        title="إخراج من الأرشيف"
+        title={t('vocabUnarchive')}
         message={`«${restoringPerson?.fullName ?? ''}» — ${t('webReturnPeopleContinue')}`}
-        confirmLabel="إخراج من الأرشيف"
+        confirmLabel={t('vocabUnarchive')}
         busy={busy}
         error={restoreError}
         onConfirm={async () => {
@@ -426,7 +438,7 @@ export default function Archive() {
             await setPersonArchived(restoringPerson, false)
             await qc.invalidateQueries({ queryKey: ['store'] })
             setRestoringPerson(null)
-            setNotice('تم إخراج الشخص من الأرشيف')
+            setNotice(t('pplPersonRemovedArchive'))
             window.setTimeout(() => setNotice(''), 4000)
           } catch (e) {
             setRestoreError(e instanceof PeopleError ? e.message : errorText(e) || 'تعذّر حفظ التعديل. حاول مرة أخرى.')
@@ -438,9 +450,9 @@ export default function Archive() {
       />
       <Confirm
         open={!!restoringShared}
-        title="إخراج من الأرشيف"
+        title={t('vocabUnarchive')}
         message={`«${restoringShared?.title ?? ''}» — ${t('webReturnActiveCommitmentsContinue')}`}
-        confirmLabel="إخراج من الأرشيف"
+        confirmLabel={t('vocabUnarchive')}
         busy={busy}
         error={restoreError}
         onConfirm={async () => {
@@ -451,7 +463,7 @@ export default function Archive() {
             await setSharedArchived(restoringShared, fnd, false)
             await qc.invalidateQueries({ queryKey: ['shared'] })
             setRestoringShared(null)
-            setNotice('تم إخراج الالتزام من الأرشيف بنجاح')
+            setNotice(t('persCommitmentRestoredArchiveSuccessfully'))
             window.setTimeout(() => setNotice(''), 4000)
           } catch (e) {
             setRestoreError(e instanceof SharedError ? e.message : errorText(e) || 'تعذر تنفيذ العملية. حاول مرة أخرى.')

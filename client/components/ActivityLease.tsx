@@ -193,13 +193,22 @@ export function ActivityLeaseBox({
           {ended ? (
             <ActionTile
               icon={RefreshCw}
-              label="تجديد العقد"
+              label={t('astRenewContract')}
               onClick={() => (blocked ? setError(blockedMessage) : (setError(''), setRenewing(true)))}
             />
           ) : (
-            <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
+            <ActionTile
+              icon={CalendarClock}
+              label={t('astExtendContract')}
+              onClick={() => (setError(''), setExtending(true))}
+            />
           )}
-          <ActionTile icon={XCircle} label="إلغاء العقد" danger onClick={() => (setError(''), setCancelling(true))} />
+          <ActionTile
+            icon={XCircle}
+            label={t('astCancelContract')}
+            danger
+            onClick={() => (setError(''), setCancelling(true))}
+          />
         </div>
       )}
     </div>
@@ -258,9 +267,9 @@ export function ActivityLeaseBox({
       )}
       {renewing && (
         <MonthsSheet
-          title="تجديد العقد"
+          title={t('astRenewContract')}
           hint=""
-          confirmLabel="متابعة"
+          confirmLabel={t('authContinue')}
           options={MONTHS}
           onClose={() => setRenewing(false)}
           onPick={(months) => {
@@ -289,9 +298,9 @@ export function ActivityLeaseBox({
       )}
       <Confirm
         open={cancelling}
-        title="إلغاء العقد"
+        title={t('astCancelContract')}
         message={t('astActivityLeaseBecomeCancelled')}
-        confirmLabel="إلغاء العقد"
+        confirmLabel={t('astCancelContract')}
         danger
         busy={busy}
         error={error}

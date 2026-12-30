@@ -76,7 +76,7 @@ export function AssetEntryForm({
       setConfirming(false)
       onDone(entry ? 'تم حفظ التعديل بنجاح' : 'تم الحفظ بنجاح')
     } catch (e) {
-      setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -87,7 +87,9 @@ export function AssetEntryForm({
       <p className="text-[18px] font-extrabold text-title">
         {entry
           ? `${t('commonEdit')} — ${t.stored(group.title)}`
-          : t.stored(group.addTitle ?? `إضافة إلى ${group.title}`)}
+          : group.addTitle
+            ? t.stored(group.addTitle)
+            : t('webAddTo', { title: t.stored(group.title) })}
       </p>
       <p className="mt-0.5 text-[12px] text-muted" dir="auto">
         {assetTitle}
@@ -139,7 +141,7 @@ export function AssetEntryForm({
                         try {
                           set(f.label, await uploadDeviceFile(file))
                         } catch (err) {
-                          setError(err instanceof FileError ? err.message : 'تعذّر رفع الملف. حاول مرة أخرى.')
+                          setError(err instanceof FileError ? err.message : t('webCouldNotUploadFile'))
                         } finally {
                           setUploading(false)
                         }
@@ -216,7 +218,7 @@ export function AssetEntryForm({
       </button>
       <Confirm
         open={confirming}
-        title={entry ? 'تأكيد التعديل' : 'تأكيد الحفظ'}
+        title={entry ? t('shrConfirmChanges') : t('pplConfirmSave')}
         message={`«${values[group.fields[0].label] ?? ''}» — ${entry ? t('webSaveChanges') : t('webSaveData')}`}
         busy={busy}
         error={error ? tr(error) : ''}

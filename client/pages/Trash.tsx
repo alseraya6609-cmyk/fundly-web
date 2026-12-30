@@ -201,7 +201,7 @@ export default function Trash() {
     await refresh()
     setBusy(false)
     setEmptying(false)
-    flash('تم إفراغ السلة')
+    flash(t('webTrashEmptied'))
   }
 
   const message = (item: Item, restore: boolean) => {
@@ -222,7 +222,7 @@ export default function Trash() {
 
   return (
     <div>
-      <PageHeader icon={Trash2} color="#C4392E" title="سلة المهملات" subtitle="ما حذفته: استعادة أو حذف نهائي" />
+      <PageHeader icon={Trash2} color="#C4392E" title={t('moreTrash')} subtitle={t('webWhatDeletedRestoreDelete')} />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
@@ -247,7 +247,7 @@ export default function Trash() {
       ) : trashed.error ? (
         <p className="py-6 text-center text-[12.5px] text-muted">{t('webCouldNotLoadData')}</p>
       ) : items.length === 0 ? (
-        <Empty icon={Trash2} text="السلة فارغة" />
+        <Empty icon={Trash2} text={t('repTrashEmpty')} />
       ) : (
         <div className="grid gap-2 lg:grid-cols-2">
           {items.map((item) => {
@@ -298,9 +298,9 @@ export default function Trash() {
       </p>
       <Confirm
         open={!!ask}
-        title={ask?.restore ? 'استعادة' : 'حذف نهائي'}
+        title={ask?.restore ? t('setRestore') : t('repDeleteForever')}
         message={ask ? message(ask.item, ask.restore) : ''}
-        confirmLabel={ask?.restore ? 'استعادة' : 'حذف نهائي'}
+        confirmLabel={ask?.restore ? t('setRestore') : t('repDeleteForever')}
         danger={!ask?.restore}
         busy={busy}
         error={error}
@@ -309,9 +309,9 @@ export default function Trash() {
       />
       <Confirm
         open={emptying}
-        title="إفراغ السلة"
+        title={t('repEmptyTrash')}
         message={`${t('vocabDeleted3')} ${items.length} ${t('webItemsPermanentlyTheyCannot')}`}
-        confirmLabel="إفراغ"
+        confirmLabel={t('repEmpty')}
         danger
         busy={busy}
         error={error}

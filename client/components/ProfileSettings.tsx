@@ -101,7 +101,7 @@ export function ProfileSettings() {
   }
   const renderNameFields = () => (
     <div className="flex flex-col gap-3">
-      <Field label="اسمك الثلاثي *">
+      <Field label={t('profFullName')}>
         <input
           dir="auto"
           value={form.given}
@@ -110,7 +110,7 @@ export function ProfileSettings() {
           className={inputClass}
         />
       </Field>
-      <Field label="القبيلة / العائلة (اختياري)">
+      <Field label={t('authFamilyOptional')}>
         <input
           dir="auto"
           value={form.family}
@@ -120,7 +120,7 @@ export function ProfileSettings() {
         />
       </Field>
       {/* الاسم المختصر (Nickname) — مثل سناب شات: يضيفك به الآخرون بدل الرقم التعريفي. */}
-      <Field label="اسم المستخدم (اختياري)">
+      <Field label={t('setNicknameOptional')}>
         <div className="relative">
           <AtSign className="pointer-events-none absolute inset-y-0 end-3 my-auto size-4 text-muted" />
           <input
@@ -138,7 +138,7 @@ export function ProfileSettings() {
         <span className="text-[11px] leading-relaxed text-muted">{t('setNicknameHelp')}</span>
       </Field>
       {/* «اسمي الظاهر للآخرين» حُذف كما في التطبيق: مرسل الطلب يحدد الاسم. */}
-      <Field label="البريد الإلكتروني">
+      <Field label={t('authEmail')}>
         <input
           dir="ltr"
           type="email"
@@ -148,7 +148,7 @@ export function ProfileSettings() {
           className={inputClass}
         />
       </Field>
-      <Field label="تاريخ الميلاد *">
+      <Field label={t('setBirthdayField')}>
         <div className="flex gap-2">
           <input
             dir="ltr"
@@ -169,7 +169,7 @@ export function ProfileSettings() {
           />
         </div>
       </Field>
-      <Field label="رقم الهاتف *">
+      <Field label={t('vocabPhone2')}>
         <input
           dir="ltr"
           type="tel"
@@ -179,7 +179,7 @@ export function ProfileSettings() {
           className={inputClass}
         />
       </Field>
-      <Field label="المدينة *">
+      <Field label={t('profCityRequired')}>
         <input
           dir="auto"
           value={form.city}
@@ -188,7 +188,7 @@ export function ProfileSettings() {
           className={inputClass}
         />
       </Field>
-      <Field label="حسابات السوشيال ميديا">
+      <Field label={t('profSocial')}>
         <input
           dir="auto"
           value={form.social}
@@ -201,7 +201,7 @@ export function ProfileSettings() {
   )
   return (
     <div>
-      <PageHeader icon={UserRound} color="#0A5A50" title="تعديل الملف الشخصي" />
+      <PageHeader icon={UserRound} color="#0A5A50" title={t('profEditTitle')} />
       {codeAsk && (
         <div
           className="fixed inset-0 z-[60] grid place-items-center bg-brand-deep/40 p-4"
@@ -339,7 +339,7 @@ export function ChangePassword({ onClose, onDone }: { onClose: () => void; onDon
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">{t('accChangePassword')}</p>
       <div className="mt-3 flex flex-col gap-3">
-        <Field label="كلمة المرور الحالية">
+        <Field label={t('accCurrentPassword')}>
           <input
             type="password"
             autoComplete="current-password"
@@ -348,7 +348,7 @@ export function ChangePassword({ onClose, onDone }: { onClose: () => void; onDon
             className={inputClass}
           />
         </Field>
-        <Field label="كلمة المرور الجديدة">
+        <Field label={t('accNewPassword')}>
           <input
             type="password"
             autoComplete="new-password"
@@ -357,7 +357,7 @@ export function ChangePassword({ onClose, onDone }: { onClose: () => void; onDon
             className={inputClass}
           />
         </Field>
-        <Field label="تأكيد كلمة المرور الجديدة">
+        <Field label={t('accConfirmNewPassword')}>
           <input
             type="password"
             autoComplete="new-password"
@@ -377,8 +377,8 @@ export function ChangePassword({ onClose, onDone }: { onClose: () => void; onDon
         disabled={busy}
         onClick={async () => {
           setError('')
-          if (!current || !next) return setError('أكمل الحقول')
-          if (next !== again) return setError('كلمتا المرور غير متطابقتين')
+          if (!current || !next) return setError(t('webCompleteFields'))
+          if (next !== again) return setError(t('authPasswordsMismatch'))
           setBusy(true)
           try {
             await changePassword(current, next)

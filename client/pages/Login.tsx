@@ -217,7 +217,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
   return (
     <form onSubmit={submit} className="mt-8 flex flex-col gap-4">
       <Field
-        label="البريد الإلكتروني أو الرقم التعريفي أو رقم الهاتف"
+        label={t('webEmailIdNumberPhone')}
         icon={<UserRound className={iconCls} />}
         value={identifier}
         onChange={setIdentifier}
@@ -226,7 +226,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
         placeholder="name@example.com · FND…"
       />
       <Field
-        label="كلمة المرور"
+        label={t('secPassword')}
         icon={<Lock className={iconCls} />}
         value={password}
         onChange={setPassword}
@@ -246,7 +246,7 @@ function LoginForm({ onMode }: { onMode: (m: Mode) => void }) {
       </div>
 
       <ErrorLine text={error} />
-      <Primary busy={busy} label="تسجيل الدخول" />
+      <Primary busy={busy} label={t('authSignIn')} />
 
       <button
         type="button"
@@ -356,6 +356,7 @@ function SocialMethods({ onError }: { onError: (text: string) => void }) {
 // ---------------- إنشاء الحساب ----------------
 
 function SignUpForm() {
+  const { t } = useI18n()
   const { adopt } = useSession()
   const [form, setForm] = useState<SignUpInput & { confirm: string }>({
     given: '',
@@ -381,12 +382,12 @@ function SignUpForm() {
 
   async function create(withAgreement = agreed) {
     setError('')
-    if (!isValidNameParts(form.given)) return setError('اكتب اسمك')
-    if (form.password !== form.confirm) return setError('كلمتا المرور غير متطابقتين')
+    if (!isValidNameParts(form.given)) return setError(t('authEnterName'))
+    if (form.password !== form.confirm) return setError(t('authPasswordsMismatch'))
     // البريد وكلمة المرور قبل طلب الرمز، فلا يُطلب رمز لبيانات مرفوضة.
     const mail = form.email.trim().toLowerCase()
-    if (!mail.includes('@') || !mail.includes('.')) return setError('صيغة البريد الإلكتروني غير صحيحة')
-    if (form.password.length < 6) return setError('كلمة المرور قصيرة — 6 أحرف على الأقل')
+    if (!mail.includes('@') || !mail.includes('.')) return setError(t('authBadEmail'))
+    if (form.password.length < 6) return setError(t('authShortPassword'))
     if (!withAgreement) return setAskPolicy(true)
     setBusy(true)
     try {
@@ -410,21 +411,21 @@ function SignUpForm() {
         className="mt-8 flex flex-col gap-4"
       >
         <Field
-          label="اسمك الثلاثي"
+          label={t('authFullName')}
           icon={<UserRound className={iconCls} />}
           value={form.given}
           onChange={set('given')}
           autoComplete="name"
         />
         <Field
-          label="القبيلة / العائلة (اختياري)"
+          label={t('authFamilyOptional')}
           icon={<Users className={iconCls} />}
           value={form.family}
           onChange={set('family')}
           autoComplete="family-name"
         />
         <Field
-          label="البريد الإلكتروني"
+          label={t('authEmail')}
           icon={<Mail className={iconCls} />}
           value={form.email}
           onChange={set('email')}
@@ -433,7 +434,7 @@ function SignUpForm() {
           ltr
         />
         <Field
-          label="رقم الهاتف (اختياري — للدخول به)"
+          label={t('authPhoneOptional')}
           icon={<Phone className={iconCls} />}
           value={form.phone}
           onChange={set('phone')}
@@ -442,7 +443,7 @@ function SignUpForm() {
           ltr
         />
         <Field
-          label="كلمة المرور"
+          label={t('secPassword')}
           icon={<Lock className={iconCls} />}
           value={form.password}
           onChange={set('password')}
@@ -452,7 +453,7 @@ function SignUpForm() {
           trailing={<EyeToggle show={show} onToggle={() => setShow((v) => !v)} />}
         />
         <Field
-          label="تأكيد كلمة المرور"
+          label={t('secConfirmPassword')}
           icon={<Lock className={iconCls} />}
           value={form.confirm}
           onChange={set('confirm')}
@@ -461,7 +462,7 @@ function SignUpForm() {
           ltr
         />
         <ErrorLine text={error} />
-        <Primary busy={busy} label="إنشاء الحساب" />
+        <Primary busy={busy} label={t('authCreateAccountButton')} />
         <SocialMethods onError={setError} />
       </form>
 
@@ -474,7 +475,7 @@ function SignUpForm() {
           }}
           onCancel={() => {
             setAskPolicy(false)
-            setError('وافق على شروط الاستخدام وسياسة الخصوصية للمتابعة')
+            setError(t('authAcceptTermsFirst'))
           }}
         />
       )}
@@ -485,7 +486,7 @@ function SignUpForm() {
           onVerified={enter}
           onCancel={() => {
             setOtpFor('')
-            setError('لم يُفعَّل الحساب بعد — اضغط «إنشاء الحساب» مرة أخرى بنفس البريد لإرسال رمز جديد')
+            setError(t('authNotActivated'))
           }}
         />
       )}
@@ -576,7 +577,7 @@ function OtpDialog({
     setNotice('')
     try {
       await resendSignupCode(email)
-      setNotice('أرسلنا رمزًا جديدًا إلى بريدك')
+      setNotice(t('authNewCodeSent'))
     } catch (err) {
       setError(messageOf(err))
     } finally {
@@ -676,7 +677,7 @@ function ResetForm() {
   async function reset(e: FormEvent) {
     e.preventDefault()
     if (busy) return
-    if (password !== confirm) return setError('كلمتا المرور غير متطابقتين')
+    if (password !== confirm) return setError(t('authPasswordsMismatch'))
     setBusy(true)
     setError('')
     try {
@@ -699,7 +700,7 @@ function ResetForm() {
       >
         <p className="text-[14px] leading-relaxed text-sub">{t('authResetSubtitle')}</p>
         <Field
-          label="البريد أو الهاتف أو الرقم التعريفي"
+          label={t('authResetIdentifier')}
           icon={<UserRound className={iconCls} />}
           value={identifier}
           onChange={setIdentifier}
@@ -707,7 +708,7 @@ function ResetForm() {
           ltr
         />
         <ErrorLine text={error} />
-        <Primary busy={busy} label="إرسال الرمز" />
+        <Primary busy={busy} label={t('authSendCode')} />
       </form>
     )
   }
@@ -724,7 +725,7 @@ function ResetForm() {
         {t('authCodeByEmailNote')}
       </p>
       <Field
-        label="الرمز"
+        label={t('secPin')}
         icon={<KeyRound className={iconCls} />}
         value={code}
         onChange={(v) => setCode(v.replace(/[^\d٠-٩]/g, '').slice(0, 8))}
@@ -734,7 +735,7 @@ function ResetForm() {
         placeholder="------"
       />
       <Field
-        label="كلمة المرور الجديدة"
+        label={t('accNewPassword')}
         icon={<Lock className={iconCls} />}
         value={password}
         onChange={setPassword}
@@ -744,7 +745,7 @@ function ResetForm() {
         trailing={<EyeToggle show={show} onToggle={() => setShow((v) => !v)} />}
       />
       <Field
-        label="تأكيد كلمة المرور الجديدة"
+        label={t('accConfirmNewPassword')}
         icon={<Lock className={iconCls} />}
         value={confirm}
         onChange={setConfirm}
@@ -753,7 +754,7 @@ function ResetForm() {
         ltr
       />
       <ErrorLine text={error} />
-      <Primary busy={busy} label="تغيير كلمة المرور والدخول" />
+      <Primary busy={busy} label={t('authResetAndSignIn')} />
       <button
         type="button"
         disabled={busy}

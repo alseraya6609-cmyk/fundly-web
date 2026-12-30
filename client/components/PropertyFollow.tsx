@@ -215,15 +215,24 @@ export function MultiUnitSheet({
         </h2>
         {head('بيانات العقد')}
         <div className="rounded-inner border border-line px-3">
-          <InfoRow label="رقم العقد" value={contractNumberOf(mainContract) || contractNumber(mainContract)} />
-          <InfoRow label="المستأجر" value={mainContract.tenant_name} />
-          <InfoRow label="رقم المستأجر" value={mainContract.tenant_phone} ltr />
-          <InfoRow label="بداية العقد" value={date(mainContract.start_date)} />
-          <InfoRow label="نهاية العقد" value={date(mainContract.end_date)} />
-          <InfoRow label="دورة الدفع" value={mainContract.payment_cycle ? t.stored(mainContract.payment_cycle) : ''} />
-          <InfoRow label="الحالة" value={t.stored(STATUS_TEXT[mainContract.status] ?? mainContract.status)} />
-          <InfoRow label="عدد الوحدات" value={String(group.units.length)} />
-          <InfoRow label="الإيجار السنوي (كل الوحدات)" value={yearly > 0 ? money(yearly, t.stored(currency)) : ''} />
+          <InfoRow
+            label={t('vocabContractNumber')}
+            value={contractNumberOf(mainContract) || contractNumber(mainContract)}
+          />
+          <InfoRow label={t('vocabTenant2')} value={mainContract.tenant_name} />
+          <InfoRow label={t('vocabTenantPhone')} value={mainContract.tenant_phone} ltr />
+          <InfoRow label={t('vocabContractStart')} value={date(mainContract.start_date)} />
+          <InfoRow label={t('vocabContractEnd')} value={date(mainContract.end_date)} />
+          <InfoRow
+            label={t('vocabPaymentCycle')}
+            value={mainContract.payment_cycle ? t.stored(mainContract.payment_cycle) : ''}
+          />
+          <InfoRow
+            label={t('commonStatus')}
+            value={t.stored(STATUS_TEXT[mainContract.status] ?? mainContract.status)}
+          />
+          <InfoRow label={t('astNumberUnits')} value={String(group.units.length)} />
+          <InfoRow label={t('vocabAnnualRentAllUnits')} value={yearly > 0 ? money(yearly, t.stored(currency)) : ''} />
         </div>
         {head('الوحدات')}
         <div className="flex flex-col gap-2">

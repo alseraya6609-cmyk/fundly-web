@@ -1050,9 +1050,9 @@ export function renderBody(ctx: LeaseFormCtx) {
           label={
             vehicle
               ? vehicle.vehicleClass === 'مركبات بحرية'
-                ? 'مستندات المركبة البحرية'
-                : 'مستندات المركبة البرية'
-              : 'مستندات العقار'
+                ? t('vocabMarineVehicleDocuments')
+                : t('vocabLandVehicleDocuments')
+              : t('vocabPropertyDocuments')
           }
           value={lease.contract[K.attachedDocs] ?? ''}
           onChange={(v) =>

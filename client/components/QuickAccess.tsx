@@ -245,7 +245,7 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
           })}
         </div>
         <div className="mt-3">
-          <SearchField value={search} onChange={setSearch} placeholder="ابحث عن عنصر لتثبيته" />
+          <SearchField value={search} onChange={setSearch} placeholder={t('vocabSearchItemPin')} />
         </div>
         <div className="mt-2 flex flex-col gap-2">{results.map((p) => row(p, false))}</div>
       </div>

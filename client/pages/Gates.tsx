@@ -79,7 +79,7 @@ export function Maintenance() {
   const { t } = useI18n()
   const { config, user } = useSession()
   return (
-    <GateLayout icon={<Wrench className="size-8" />} color="#CE8422" title="التطبيق تحت الصيانة">
+    <GateLayout icon={<Wrench className="size-8" />} color="#CE8422" title={t('setMaintenanceTitle')}>
       <p>{config?.maintenance_message || t('webWeImprovingServiceBack')}</p>
       {!user && (
         <Link to="/login" className="mt-6 inline-block text-[13px] font-bold text-brand underline">
@@ -94,7 +94,7 @@ export function Suspended() {
   const { t } = useI18n()
   const { account, signOut } = useSession()
   return (
-    <GateLayout icon={<Ban className="size-8" />} color="#C4392E" title="حسابك موقوف">
+    <GateLayout icon={<Ban className="size-8" />} color="#C4392E" title={t('webAccountSuspended')}>
       {account?.reason && <p>{account.reason}</p>}
       <p className="mt-2">{t('webInquiriesContactSupport')}</p>
       <a href="mailto:support@fundlyglobal.com" className="ltr mt-1 block font-bold text-brand">
@@ -130,7 +130,7 @@ export function PolicyConsent() {
     }
   }
   return (
-    <GateLayout icon={<FileCheck2 className="size-8" />} color="#0A5A50" title="تحديث سياسة الخصوصية وشروط الاستخدام">
+    <GateLayout icon={<FileCheck2 className="size-8" />} color="#0A5A50" title={t('webPrivacyPolicyTermsUse')}>
       {config?.policy_note && <p className="mb-3">{config.policy_note}</p>}
       <p>{t('webContinueReadAcceptPolicy')}</p>
       <div className="mt-4 flex justify-center gap-4 text-[13px] font-bold">

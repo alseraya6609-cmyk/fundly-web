@@ -33,7 +33,7 @@ export function NicknameEditor({
       onSaved?.(saved)
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'تعذّر حفظ اسم المستخدم — حاول مرة أخرى')
+      setError(e instanceof Error ? e.message : t('vocabCouldntSaveUsernameTry'))
     } finally {
       setBusy(false)
     }
