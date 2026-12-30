@@ -273,7 +273,7 @@ tr.win td{background:#E2F2EE;font-weight:bold;color:#0A5A50}
   )
   return (
     <div>
-      <PageHeader icon={Dices} color="#A6691A" title="القرعة" subtitle="اختيار عشوائي بين الأسماء" />
+      <PageHeader icon={Dices} color="#A6691A" title={t('moreDraw')} subtitle={t('moreDrawHelp')} />
 
       {notice && (
         <div

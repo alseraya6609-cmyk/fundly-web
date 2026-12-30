@@ -197,6 +197,12 @@ function NewReport({
 }) {
   const { t } = useI18n()
   const [module, setModule] = useState(modules[0] ?? 'الكل')
+  const allAssetsLabel =
+    module === 'العقارات'
+      ? t('repPropertyAll')
+      : module === 'الأنشطة التجارية'
+        ? t('repActivityAll')
+        : t('repVehicleAll')
   const [period, setPeriod] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -265,18 +271,36 @@ function NewReport({
         <Select
           label={
             module === 'العقارات'
-              ? 'اختر العقار أو الوحدة'
+              ? t('repPropertyPick')
               : module === 'الأنشطة التجارية'
-                ? 'اختر النشاط'
-                : 'اختر المركبة'
+                ? t('repActivityPick')
+                : t('repVehiclePick')
           }
           value={item}
           options={assetOptions[module] ?? []}
           onChange={setItem}
-          empty={module === 'العقارات' ? 'كل العقارات' : module === 'الأنشطة التجارية' ? 'كل الأنشطة' : 'كل المركبات'}
+          empty={allAssetsLabel}
         />
       </div>
     )
+  const statusAndOrder = (
+    <div className="grid grid-cols-2 gap-3">
+      <Select
+        label={t('commonStatus')}
+        value={status}
+        options={statusesFor(module)}
+        onChange={setStatus}
+        empty={t('filterAllStatuses')}
+      />
+      <Select
+        label={t('commonAmount')}
+        value={order}
+        options={AMOUNT_ORDERS}
+        onChange={setOrder}
+        empty={t('commonAll')}
+      />
+    </div>
+  )
   return (
     <Sheet open onClose={busy ? () => {} : onClose}>
       <div className="flex items-center gap-3">
@@ -293,12 +317,12 @@ function NewReport({
       <div className="mt-4 grid gap-3">
         {/* عنوان التقرير في أول الصفحة (ملف المالك). */}
         <TextInput
-          label={archive ? 'عنوان الأرشيف (اختياري)' : 'عنوان التقرير (اختياري)'}
+          label={archive ? t('repArchiveTitleField') : t('repReportTitleField')}
           value={title}
           onChange={setTitle}
         />
         <Select
-          label="القسم"
+          label={t('calSection')}
           value={module}
           options={modules.length ? modules : REPORT_FILTER_MODULES}
           onChange={(v) => {
@@ -313,7 +337,7 @@ function NewReport({
         {peopleModule && (
           <div className="grid grid-cols-2 gap-3">
             <Select
-              label="الفئة"
+              label={t('vocabCategory3')}
               value={mainCat}
               options={['أنا', 'أشخاص']}
               onChange={(v) => {
@@ -321,23 +345,23 @@ function NewReport({
                 setSub('')
                 setItem('')
               }}
-              empty="الكل"
+              empty={t('commonAll')}
             />
             {mainCat && (
               <Select
-                label="التصنيف"
+                label={t('commonCategory')}
                 value={sub}
                 options={mainCat === 'أنا' ? meCategories : personTypes}
                 onChange={setSub}
-                empty="الكل"
+                empty={t('commonAll')}
               />
             )}
           </div>
         )}
-        <Select label="الفترة" value={period} options={PERIODS} onChange={pickPeriod} empty="الكل" />
+        <Select label={t('repPeriod')} value={period} options={PERIODS} onChange={pickPeriod} empty={t('commonAll')} />
         <div className="grid grid-cols-2 gap-3">
           <TextInput
-            label="من تاريخ"
+            label={t('pplDate')}
             type="date"
             value={from}
             onChange={(v) => {
@@ -346,7 +370,7 @@ function NewReport({
             }}
           />
           <TextInput
-            label="إلى تاريخ"
+            label={t('pplDate2')}
             type="date"
             value={to}
             onChange={(v) => {
@@ -355,18 +379,21 @@ function NewReport({
             }}
           />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Select label="الحالة" value={status} options={statusesFor(module)} onChange={setStatus} empty="كل الحالات" />
-          <Select label="المبلغ" value={order} options={AMOUNT_ORDERS} onChange={setOrder} empty="الكل" />
-        </div>
+        {statusAndOrder}
         {withPayment && (
-          <Select label="طريقة الدفع" value={payment} options={PAYMENT_METHODS} onChange={setPayment} empty="الكل" />
+          <Select
+            label={t('commonPaymentMethod')}
+            value={payment}
+            options={PAYMENT_METHODS}
+            onChange={setPayment}
+            empty={t('commonAll')}
+          />
         )}
         {!allModules && (
           <div className="grid grid-cols-2 gap-3">
-            <TextInput label="أشخاص" value={person} onChange={setPerson} />
+            <TextInput label={t('filterPersons')} value={person} onChange={setPerson} />
             <TextInput
-              label={ASSET_MODULES.includes(module) ? 'مواقع وأماكن' : 'المكان'}
+              label={ASSET_MODULES.includes(module) ? t('catLocation') : t('filterPlace')}
               value={place}
               onChange={setPlace}
             />
@@ -396,12 +423,12 @@ function NewReport({
         {/* اختيار عقار/نشاط/مركبة بعينه — بعنوان واضح فوق القائمة. */}
         {renderAssetItem()}
         {peopleModule && mainCat !== 'أنا' && (
-          <Select label="نوع التقرير" value={kind} options={meCategories} onChange={setKind} empty="الكل" />
+          <Select label={t('repKind')} value={kind} options={meCategories} onChange={setKind} empty={t('commonAll')} />
         )}
-        {archive && <TextInput label="كلمة بحث داخل البيانات (اختياري)" value={query} onChange={setQuery} />}
-        {archive && <TextInput label="سبب الأرشفة (اختياري)" value={reason} onChange={setReason} />}
+        {archive && <TextInput label={t('repSearchWordField')} value={query} onChange={setQuery} />}
+        {archive && <TextInput label={t('repArchiveReasonField')} value={reason} onChange={setReason} />}
         {error && (
-          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t.stored(error)}</p>
+          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t.message(error)}</p>
         )}
         <button
           type="button"
@@ -543,7 +570,7 @@ function ArchiveReason({ busy, error, onDone }: { busy: boolean; error: string; 
         />
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="mt-5 flex gap-2">
@@ -626,15 +653,11 @@ export default function Reports() {
 
   function open(report: SavedReport) {
     if (loading) {
-      setNotice('جارٍ تحميل البيانات...')
+      setNotice(t('repLoadingData'))
       return
     }
     if (!report.filter) {
-      setNotice(
-        report.legacy
-          ? 'هذا التقرير أُنشئ بنسخة سابقة من التطبيق — افتحه من التطبيق أو أنشئ تقريرًا جديدًا.'
-          : 'هذا التقرير أُنشئ بنسخة سابقة بلا معايير محفوظة — أنشئ تقريرًا جديدًا.',
-      )
+      setNotice(report.legacy ? t('webReportCreatedEarlierVersion') : t('repLegacyReport'))
       return
     }
     setNotice('')
@@ -700,11 +723,7 @@ export default function Reports() {
       <Empty
         icon={Inbox}
         text={
-          source.length
-            ? 'لا توجد تقارير تطابق البحث أو الفترة.'
-            : tab === 'recent'
-              ? 'لا توجد تقارير منشأة بعد.'
-              : 'لا يوجد شيء مؤرشف في هذا القسم بعد.'
+          source.length ? t('repNoReportsMatch') : tab === 'recent' ? t('webNoReportsCreated') : t('repNothingArchived')
         }
       />
     ) : (
@@ -731,24 +750,19 @@ export default function Reports() {
     )
   return (
     <div>
-      <PageHeader
-        icon={FileText}
-        color="#0A5A50"
-        title="التقارير / الأرشيف"
-        subtitle="اختر القسم وفلتره ثم «إنشاء تقرير» لتحصل على ملف PDF جاهز للمشاركة والطباعة."
-      />
+      <PageHeader icon={FileText} color="#0A5A50" title={t('moreReports')} subtitle={t('webChooseSectionFilterThen')} />
 
       <div className="flex flex-wrap items-center gap-2">
         <Chip
           active={tab === 'recent'}
-          label="التقارير"
+          label={t('repReports')}
           icon={FileText}
           count={recent.length}
           onClick={() => setTab('recent')}
         />
         <Chip
           active={tab === 'archived'}
-          label="ملفات الأرشيف"
+          label={t('repArchiveFiles')}
           icon={Package}
           count={archived.length}
           onClick={() => setTab('archived')}
@@ -774,7 +788,7 @@ export default function Reports() {
         <SearchField
           value={search}
           onChange={setSearch}
-          placeholder={tab === 'recent' ? 'ابحث في التقارير' : 'ابحث في الأرشيف'}
+          placeholder={tab === 'recent' ? t('repSearchReports') : t('repSearchArchiveHint')}
         />
       </div>
 
@@ -816,12 +830,12 @@ export default function Reports() {
 
       {notice && (
         <p className="mt-4 rounded-inner bg-gold-soft px-4 py-3 text-[12px] font-bold text-gold-dark">
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       {error && !creating && !archiving && !deleting && (
         <p className="mt-4 rounded-inner bg-danger-soft px-4 py-3 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
 
@@ -858,9 +872,9 @@ export default function Reports() {
       )}
       <Confirm
         open={!!deleting}
-        title="حذف التقرير"
+        title={t('repDeleteReport')}
         message={`${t('vocabDeleted3')} "${deleting?.title ?? ''}" ${t('webPermanentlyContinue')}`}
-        confirmLabel="حذف"
+        confirmLabel={t('commonDelete')}
         danger
         busy={busy}
         error={error}
@@ -876,6 +890,7 @@ export default function Reports() {
 
 /** _ReportPieCharts: الدخل مقابل المصروف، والمستندات بحسب انتهائها. */
 function ReportPieCharts({ items }: { items: SummaryItem[] }) {
+  const { t } = useI18n()
   const closed = new Set(['ملغاة', 'ملغى', 'محذوف', 'مؤرشف'])
   let income = 0
   let expense = 0
@@ -898,7 +913,7 @@ function ReportPieCharts({ items }: { items: SummaryItem[] }) {
   return (
     <div data-testid="report-pie-charts" className="mt-4 grid grid-cols-2 gap-2.5">
       <PieCard
-        title="الدخل مقابل المصروف"
+        title={t('repIncomeVsExpense')}
         money
         slices={[
           ['الدخل', income, '#0E7161'],
@@ -906,7 +921,7 @@ function ReportPieCharts({ items }: { items: SummaryItem[] }) {
         ]}
       />
       <PieCard
-        title="المستندات"
+        title={t('navDocuments')}
         slices={[
           ['نشطة', active, '#0E7161'],
           ['قاربت على الانتهاء', soon, '#F2A93F'],

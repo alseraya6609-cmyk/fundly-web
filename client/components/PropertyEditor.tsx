@@ -102,7 +102,7 @@ export function UnitsAdder({
     if (facility) {
       const form = fac[facility] ?? { count: '', notes: '' }
       const count = parseInt(form.count.trim(), 10) || 0
-      if (count <= 0) return setError('أدخل العدد أولًا')
+      if (count <= 0) return setError(t('astEnterCountFirst'))
       const note = form.notes.trim()
       setPending({
         type: facility,
@@ -189,14 +189,16 @@ export function UnitsAdder({
     <>
       <Panel title={title} onClose={onClose} side={side}>
         {notice && (
-          <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{notice}</p>
+          <p className="mb-3 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
+            {t.message(notice)}
+          </p>
         )}
         {facility ? (
           <FacilityForm
             facility={facility}
             count={fac[facility]?.count ?? ''}
             notes={fac[facility]?.notes ?? ''}
-            error={error ? t.stored(error) : undefined}
+            error={error ? t.message(error) : undefined}
             onChange={(count, notes) => setFac((x) => ({ ...x, [facility]: { count, notes } }))}
             onCommit={commit}
           />
@@ -209,7 +211,7 @@ export function UnitsAdder({
             wizard={false}
             singleUnit={false}
             areaFeet={false}
-            error={error ? t.stored(error) : undefined}
+            error={error ? t.message(error) : undefined}
             onCommit={commit}
           />
         )}
@@ -311,7 +313,7 @@ export function PropertyEditor({
       await qc.invalidateQueries({ queryKey: ['unit-contracts'] })
       onDone(result.contractsError ? `${t('webEditSavedButUnit')} ${result.contractsError}` : 'تم حفظ تعديل العقار')
     } catch (e) {
-      setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -500,7 +502,7 @@ export function PropertyEditor({
     body = (
       <div>
         <div className="mb-3">
-          <SearchField value={query} onChange={setQuery} placeholder="ابحث باسم الوحدة أو رقمها" />
+          <SearchField value={query} onChange={setQuery} placeholder={t('vocabSearchUnitNameNumber')} />
         </div>
         {indexes.length === 0 && (
           <p className="py-5 text-center text-[12px] font-bold text-muted">{t('astNoMatchingUnit')}</p>
@@ -513,14 +515,14 @@ export function PropertyEditor({
   return (
     <>
       <Panel
-        title={unitsOnly ? 'تعديل وحدات' : 'تعديل عقار'}
+        title={unitsOnly ? t('astEditUnits') : t('astEditProperty')}
         onClose={onClose}
         side={side}
         footer={
           <div>
             {error && (
               <p className="mb-2 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-                {t.stored(error)}
+                {t.message(error)}
               </p>
             )}
             <button
@@ -541,7 +543,7 @@ export function PropertyEditor({
         <UnitsAdder
           propertyType={propertyType}
           existing={s.units}
-          title="إضافة وحدة جديدة"
+          title={t('astAddNewUnit')}
           onClose={() => setAdding(false)}
           onCommit={(units, annexes) => {
             setS((x) => {

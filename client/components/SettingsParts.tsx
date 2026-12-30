@@ -49,7 +49,7 @@ export function Notice({ text, tone = 'ok' }: { text: string; tone?: 'ok' | 'err
         tone === 'ok' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger',
       )}
     >
-      {t.stored(text)}
+      {t.message(text)}
     </p>
   )
 }

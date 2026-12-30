@@ -540,7 +540,7 @@ export function UnitForm({
       <Field label={t('astNotes')} value={form.notes} onChange={(v) => set({ notes: v })} multiline />
       {error && (
         <p className="mb-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {error}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -582,7 +582,9 @@ export function FacilityForm({
       <Field label={t('astNotes')} value={notes} onChange={(v) => onChange(count, v)} multiline />
       {added && <p className="mb-3 text-[12px] font-bold text-brand">{added}</p>}
       {error && (
-        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>
+        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.message(error)}
+        </p>
       )}
       <button
         type="button"
@@ -628,7 +630,9 @@ export function UnitReviewSheet({
         ))}
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{error}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.message(error)}
+        </p>
       )}
       <div className="mt-4 flex gap-2">
         <button

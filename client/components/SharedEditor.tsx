@@ -177,7 +177,9 @@ export function MemberPicker({
         {found && !isSelf && (
           <>
             {foundDup && stress && (
-              <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{stress}</p>
+              <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+                {t.message(stress)}
+              </p>
             )}
             <button
               type="button"
@@ -191,7 +193,7 @@ export function MemberPicker({
         )}
       </div>
       <div className="mt-3">
-        <SearchField value={search} onChange={setSearch} placeholder="ابحث في الأفراد" />
+        <SearchField value={search} onChange={setSearch} placeholder={t('shrSearchPeople')} />
       </div>
       <div className="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto">
         {q && !names.includes(q) && !exclude.includes(q) && (
@@ -317,11 +319,11 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   function addInline() {
     const name = newName.trim()
     const id = normalizeFnd(newFnd)
-    if (!name) return setError('اكتب اسم الطرف الآخر أو اختره من الأفراد')
-    if (newFnd.trim() && !isValidFnd(id)) return setError('الرقم التعريفي غير صحيح')
+    if (!name) return setError(t('vocabEnterOtherPartyName'))
+    if (newFnd.trim() && !isValidFnd(id)) return setError(t('vocabInvalidId'))
     const entry = isValidFnd(id) ? `${name} (${id})` : name
-    if ((fnd && id === fnd) || entry === meEntry) return setError('اسمك في «مقدم الطلب» أو مُضاف مسبقًا في القائمة')
-    if (peopleOf(v).includes(entry)) return setError('مُضاف مسبقًا في القائمة')
+    if ((fnd && id === fnd) || entry === meEntry) return setError(t('vocabNameRequesterAlreadyList'))
+    if (peopleOf(v).includes(entry)) return setError(t('vocabAlreadyList'))
     setError('')
     setV((x) => {
       const base = x.manager ? x : { ...x, manager: meEntry, order: x.order.length ? [meEntry, ...x.order] : x.order }
@@ -395,11 +397,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
   }
 
   const total = parseMoney(v.text['إجمالي المساهمة'] ?? '')
-  const tr = (msg: string) =>
-    msg
-      .split('|')
-      .map((p) => t.stored(p))
-      .join('')
+  const tr = (msg: string) => t.message(msg)
 
   function field(f: SharedField) {
     if (f.hidden || f.kind === 'person' || f.kind === 'order') return null
@@ -623,8 +621,8 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
             aria-label={t('shrPeople')}
             title={t('shrPeople')}
             onClick={() => {
-              if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
-              if (needsTotal) return setError('أدخل المساهمة أولًا')
+              if (needsCollect) return setError(t('vocabChooseCollectionMethodFirst'))
+              if (needsTotal) return setError(t('vocabEnterContributionFirst'))
               setError('')
               setPicking(true)
             }}
@@ -640,8 +638,8 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           value={newFnd}
           onChange={setNewFnd}
           onName={(name) => setNewName((cur) => (cur.trim() ? cur : name))}
-          fndLabel="الرقم التعريفي"
-          nickLabel="اسم المستخدم"
+          fndLabel={t('syncFnd')}
+          nickLabel={t('fndUsername')}
         />
         {/* المساهمة مع العضو نفسه، قبل إضافته. */}
         {lump && (
@@ -670,8 +668,8 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
           type="button"
           data-testid="team-add-button"
           onClick={() => {
-            if (needsCollect) return setError('اختر طريقة تحصيل المبلغ أولًا')
-            if (needsTotal) return setError('أدخل المساهمة أولًا')
+            if (needsCollect) return setError(t('vocabChooseCollectionMethodFirst'))
+            if (needsTotal) return setError(t('vocabEnterContributionFirst'))
             addInline()
           }}
           className="flex h-11 w-full items-center justify-center gap-1.5 rounded-field bg-[#E3E7E6] text-[13.5px] font-extrabold text-title hover:bg-[#D8DDDC]"
@@ -822,7 +820,7 @@ function Body({ form, entry, onDone }: { form: SharedFormDef; entry?: Entry; onD
       />
       <Confirm
         open={confirming}
-        title={entry ? 'تأكيد التعديل' : 'تأكيد الحفظ'}
+        title={entry ? t('shrConfirmChanges') : t('pplConfirmSave')}
         message={`«${(v.text[form.fields.find((x) => x.isTitle)!.label] ?? '').trim()}» — ${entry ? t('webSaveChanges') : t('webSaveData')}`}
         busy={busy}
         error={saveError ? tr(saveError) : ''}

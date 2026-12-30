@@ -21,7 +21,7 @@ async function articleOf(file: string, lang: string): Promise<string> {
 }
 
 export default function Legal() {
-  const { lang } = useI18n()
+  const { t, lang } = useI18n()
   const q = useQuery({
     queryKey: ['legal', lang],
     staleTime: 600_000,
@@ -29,7 +29,7 @@ export default function Legal() {
   })
   return (
     <div>
-      <PageHeader icon={ShieldCheck} color="#0A5A50" title="سياسة الخصوصية وشروط الاستخدام" />
+      <PageHeader icon={ShieldCheck} color="#0A5A50" title={t('hubPolicy')} />
       {q.isLoading ? (
         <Loading />
       ) : q.error ? (

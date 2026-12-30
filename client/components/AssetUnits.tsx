@@ -443,7 +443,7 @@ export function AssetUnits({
       {units.length > 1 && (
         <div className="mb-2 flex items-center gap-2">
           <div className="min-w-0 flex-1">
-            <SearchField value={unitQuery} onChange={setUnitQuery} placeholder="ابحث عن وحدة" />
+            <SearchField value={unitQuery} onChange={setUnitQuery} placeholder={t('astSearchUnit')} />
           </div>
           <select
             data-testid="units-state"
@@ -559,7 +559,7 @@ export function UnitSheet({
       setArchiving(false)
       onDone(message)
     } catch (e) {
-      setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -586,9 +586,9 @@ export function UnitSheet({
       <div className="mt-3">
         {/* المسودة حالة الإيجار لا حالة الوحدة: «حالة الإيجار: مسودة». */}
         {contract?.status === 'pending' && !contractClosed(contract) ? (
-          <InfoRow label="حالة الإيجار" value={t('astDraft')} />
+          <InfoRow label={t('vocabLeaseStatus')} value={t('astDraft')} />
         ) : (
-          <InfoRow label="الحالة" value={t.stored(unit.status)} />
+          <InfoRow label={t('commonStatus')} value={t.stored(unit.status)} />
         )}
         {unitInfoRows(unit).map(([k, v]) => (
           <InfoRow key={k} label={k} value={v} />
@@ -612,7 +612,7 @@ export function UnitSheet({
       )}
       {error && !archiving && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <UnitLeaseBox
@@ -649,7 +649,7 @@ export function UnitSheet({
       )}
       <Confirm
         open={archiving}
-        title="أرشفة"
+        title={t('noticeArchive')}
         message={`«${unit.name}» — ${t('webUnitMoveArchiveAppear')}`}
         busy={busy}
         error={error}
@@ -794,7 +794,7 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
   const live = mine.filter((c) => c.status !== 'cancelled')
   const writable = asset.status !== ARCHIVED && !isCancelledAsset(asset) && canPay(delegation)
   const startAdd = () => {
-    if (!live.length) return flash('لا يوجد عقد بعد — أنشئ العقد أولًا ثم أضف الدفعة.')
+    if (!live.length) return flash(t('astNoContractCreateContract'))
     if (live.length === 1) return setAdding(live[0])
     setChoosing(true)
   }
@@ -886,7 +886,7 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
       {done && (
         <p className="mb-2 flex items-center gap-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t.stored(done)}
+          {t.message(done)}
         </p>
       )}
       {/* ١) «التفاصيل المالية للوحدات» جدولًا. */}
@@ -940,7 +940,7 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
           onSaved={() => refresh()}
           onDone={() => {
             setAdding(null)
-            flash('تم حفظ الدفعة بنجاح')
+            flash(t('persPaymentSavedSuccessfully'))
           }}
         />
       )}
@@ -952,7 +952,7 @@ export function AssetContracts({ asset, delegation }: { asset: Asset; delegation
           onDone={async () => {
             setAdding(null)
             await refresh()
-            flash('تم حفظ الدفعة بنجاح')
+            flash(t('persPaymentSavedSuccessfully'))
           }}
         />
       )}

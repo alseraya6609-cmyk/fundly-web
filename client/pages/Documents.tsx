@@ -131,8 +131,8 @@ export default function Documents() {
       <PageHeader
         icon={FileText}
         color="#0A5A50"
-        title="المستندات"
-        subtitle="كل المستندات منظّمة ومرتّبة حسب القسم"
+        title={t('navDocuments')}
+        subtitle={t('docAllDocumentsOrganizedSection')}
         back={false}
       />
 
@@ -158,19 +158,19 @@ export default function Documents() {
           {notice.text}
         </div>
       )}
-      <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+      <SearchField value={search} onChange={setSearch} placeholder={t('commonSearch')} />
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Chip
           active={!onlyFollowup}
-          label="الكل"
+          label={t('commonAll')}
           icon={LayoutGrid}
           count={visibleDocs.length}
           onClick={() => setOnlyFollowup(false)}
         />
         <Chip
           active={onlyFollowup}
-          label="مستندات تحتاج متابعة"
+          label={t('homeFollowDocs')}
           icon={FileText}
           count={followups}
           onClick={() => setOnlyFollowup(true)}
@@ -229,7 +229,7 @@ export default function Documents() {
           )}
           {sections.length === 0 ? (
             <div className="mt-6">
-              <Empty icon={FileText} text={search ? 'لا توجد نتائج مطابقة' : 'لا توجد مستندات'} />
+              <Empty icon={FileText} text={search ? t('vocabNoMatchingResults') : t('docNoDocuments')} />
             </div>
           ) : (
             sections.map(([section, items]) => (
@@ -286,7 +286,7 @@ function DocsAddButton({
 
   const done = async (message: string) => {
     await qc.invalidateQueries({ queryKey: ['store'] })
-    onNotice({ text: t.stored(message) })
+    onNotice({ text: t.message(message) })
   }
   const fail = (e: unknown) =>
     onNotice({ text: e instanceof FileError ? t.stored(e.message) : t.stored(errorText(e)), error: true })
@@ -459,7 +459,7 @@ function DocsAddButton({
       <Sheet open={picking} onClose={() => setPicking(false)}>
         <p className="text-[17px] font-extrabold text-title">{t('docWhereAddDocument')}</p>
         <div className="mt-3">
-          <SearchField value={search} onChange={setSearch} placeholder="بحث" />
+          <SearchField value={search} onChange={setSearch} placeholder={t('commonSearch')} />
         </div>
         <div className="mt-2 max-h-[50vh] overflow-y-auto">
           {shownTargets.length === 0 ? (
@@ -563,7 +563,7 @@ function DocCard({
       </div>
       <FolderPicker
         open={picking}
-        title="حفظ في مجلد"
+        title={t('docSaveFolder')}
         action="حفظ هنا"
         items={general}
         exclude={new Set()}
@@ -804,7 +804,7 @@ function GeneralDocs({
         </div>
       )}
       {current.length === 0 ? (
-        <Empty icon={Folder} text="المجلد فارغ" />
+        <Empty icon={Folder} text={t('webFolderEmpty')} />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {current.map((item) => {
@@ -872,7 +872,9 @@ function GeneralDocs({
                     {t('calExpiryDate')}: {date(expiry)}
                   </p>
                 )}
-                {!isFolder && !isNote && item.path && <FileButton file={{ localPath: item.path }} label="فتح" />}
+                {!isFolder && !isNote && item.path && (
+                  <FileButton file={{ localPath: item.path }} label={t('commonOpen')} />
+                )}
                 {/* «•••» تحت كل صورة وملف: نقل إلى مجلد أو نسخ. */}
                 {options(item)}
               </div>
@@ -910,7 +912,7 @@ function GeneralDocs({
       </Sheet>
       <FolderPicker
         open={!!mode && !!target}
-        title={mode === 'move' ? 'نقل إلى' : 'نسخ إلى'}
+        title={mode === 'move' ? t('docMove2') : t('docCopy2')}
         action={mode === 'move' ? 'نقل إلى هنا' : 'نسخ إلى هنا'}
         items={items}
         exclude={target && target.type === 'folder' ? descendantsOf(items, target.id) : new Set()}

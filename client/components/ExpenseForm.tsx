@@ -397,11 +397,11 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
       </p>
       {renderFields()}
       <div className="mt-3">
-        <ReceiptPicker file={file} onChange={setFile} label="إرفاق فاتورة / إيصال" />
+        <ReceiptPicker file={file} onChange={setFile} label={t('shrAttachInvoiceReceipt')} />
       </div>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -413,7 +413,7 @@ function Body({ entry, currency, onDone }: { entry: Entry; currency: string; onD
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد الحفظ"
+        title={t('pplConfirmSave')}
         message={`${t('vocabSaveExpense')} «${name.trim()}»؟`}
         busy={busy}
         error={saveError}

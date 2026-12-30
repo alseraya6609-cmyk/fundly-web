@@ -131,7 +131,7 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
       )}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
 
@@ -202,9 +202,9 @@ function RequestCard({ item, onDone }: { item: InboxItem; onDone: (message: stri
 
       <Confirm
         open={asking !== null}
-        title={asking ? 'قبول' : 'رفض'}
+        title={asking ? t('delInAccept') : t('delInReject')}
         message={`${inboxText(item, t)} — ${asking ? t('webAccept') : t('webDecline')}`}
-        confirmLabel={asking ? 'قبول' : 'رفض'}
+        confirmLabel={asking ? t('delInAccept') : t('delInReject')}
         danger={asking === false}
         busy={busy}
         error={error}
@@ -276,26 +276,38 @@ export default function Requests() {
 
   return (
     <div>
-      <PageHeader icon={Inbox} color="#CE8422" title="الطلبات" subtitle="الطلبات والردود" back={false} />
+      <PageHeader
+        icon={Inbox}
+        color="#CE8422"
+        title={t('reqTitle')}
+        subtitle={t('vocabRequestsReplies')}
+        back={false}
+      />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       {/* التصنيفات الثلاثة ظاهرة كاملة: تلتف إلى سطر ثانٍ في الشاشة الضيقة. */}
       <div className="mb-3 flex flex-wrap gap-2">
-        <Chip active={filter === 'all'} label="الكل" icon={Inbox} count={allCount} onClick={() => setFilter('all')} />
+        <Chip
+          active={filter === 'all'}
+          label={t('commonAll')}
+          icon={Inbox}
+          count={allCount}
+          onClick={() => setFilter('all')}
+        />
         <Chip
           active={filter === 'mine'}
-          label="طلبات واردة"
+          label={t('reqIncoming')}
           icon={FileCheck2}
           count={mineCount}
           onClick={() => setFilter('mine')}
         />
         <Chip
           active={filter === 'others'}
-          label="طلبات مرسلة"
+          label={t('reqOutgoing')}
           icon={Send}
           count={othersCount}
           onClick={() => setFilter('others')}
@@ -337,7 +349,7 @@ export default function Requests() {
           ? lists.sent.length === 0
           : filter === 'mine'
             ? lists.approvals.length === 0
-            : lists.approvals.length + lists.sent.length === 0) && <Empty icon={Inbox} text="لا توجد طلبات الآن" />
+            : lists.approvals.length + lists.sent.length === 0) && <Empty icon={Inbox} text={t('reqNone')} />
       ) : (
         <div className="flex flex-col gap-2">
           {shownInbox.map((item) => (

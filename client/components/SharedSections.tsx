@@ -200,13 +200,13 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
       </Sheet>
       <Confirm
         open={!!ask}
-        title={ask?.mode === 'add' ? 'إضافة عضو جديد' : 'إلغاء عضو'}
+        title={ask?.mode === 'add' ? t('shrAddNewMember') : t('shrRemoveMember')}
         message={
           ask?.mode === 'add'
             ? `${t('vocabAdd5')} ${shown(ask?.name ?? '')} ${t('vocabMembers3')}`
             : `${t('vocabCancel3')} ${shown(ask?.name ?? '')} ${t('webMembersCyclesRebuiltRemaining')}`
         }
-        confirmLabel="تأكيد"
+        confirmLabel={t('commonConfirm')}
         danger={ask?.mode === 'remove'}
         busy={busy}
         error={error}
@@ -446,10 +446,18 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
               ))}
             </div>
             {viewing.extra['المرفق'] && (
-              <FileButton className="mt-3" file={{ localPath: viewing.extra['المرفق'] }} label="فتح المرفق" />
+              <FileButton
+                className="mt-3"
+                file={{ localPath: viewing.extra['المرفق'] }}
+                label={t('shrOpenAttachment')}
+              />
             )}
             {viewing.extra['صورة المكان'] && (
-              <FileButton className="mt-2" file={{ localPath: viewing.extra['صورة المكان'] }} label="صورة المكان" />
+              <FileButton
+                className="mt-2"
+                file={{ localPath: viewing.extra['صورة المكان'] }}
+                label={t('vocabPlacePhoto')}
+              />
             )}
           </>
         )}
@@ -457,7 +465,7 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
 
       <Confirm
         open={!!task}
-        title={task?.mode === 'delete' ? 'حذف' : 'تأكيد'}
+        title={task?.mode === 'delete' ? t('commonDelete') : t('commonConfirm')}
         message={
           task?.mode === 'delete'
             ? `«${task?.e.title ?? ''}» — ${t('webDeletedPermanentlyDelete')}`
@@ -465,7 +473,7 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
               ? `«${task?.e.title ?? ''}» — ${t('webMarkNotCompleted')}`
               : `«${task?.e.title ?? ''}» — ${t('webMarkCompleted')}`
         }
-        confirmLabel={task?.mode === 'delete' ? 'حذف' : 'تأكيد'}
+        confirmLabel={task?.mode === 'delete' ? t('commonDelete') : t('commonConfirm')}
         danger={task?.mode === 'delete'}
         busy={busy}
         error={error}
@@ -810,7 +818,7 @@ function SimpleForm({
                 try {
                   setFile(await uploadDeviceFile(f))
                 } catch (err) {
-                  setError(err instanceof FileError ? err.message : 'تعذّر رفع الملف. حاول مرة أخرى.')
+                  setError(err instanceof FileError ? err.message : t('webCouldNotUploadFile'))
                 } finally {
                   setUploading(false)
                 }
@@ -836,7 +844,7 @@ function SimpleForm({
       {renderFormFields()}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -854,7 +862,7 @@ function SimpleForm({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد الحفظ"
+        title={t('pplConfirmSave')}
         message={`«${typeof built === 'string' ? '' : built.title}» — ${t('webSave')}`}
         busy={busy}
         error={error}

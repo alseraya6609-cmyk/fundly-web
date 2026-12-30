@@ -166,7 +166,7 @@ export default function More() {
   )
   return (
     <div>
-      <PageHeader icon={Ellipsis} color="#0A5A50" title="المزيد" back={false} />
+      <PageHeader icon={Ellipsis} color="#0A5A50" title={t('commonMore')} back={false} />
 
       <div className="card p-5">
         <div className="flex items-center gap-3">

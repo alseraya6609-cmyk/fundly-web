@@ -175,7 +175,7 @@ export default function Delegations() {
       ) : q.error ? (
         <ErrorBox error={q.error} />
       ) : shown.length === 0 ? (
-        <Empty icon={ShieldCheck} text="لا توجد تفويضات" />
+        <Empty icon={ShieldCheck} text={t('webNoDelegations')} />
       ) : (
         <div className="grid gap-2 lg:grid-cols-2">
           {shown.map((d) => {
@@ -265,16 +265,11 @@ export default function Delegations() {
   )
   return (
     <div>
-      <PageHeader
-        icon={ShieldCheck}
-        color="#0A5A50"
-        title="التفويضات"
-        subtitle="امنح وصولًا محددًا ولمدة واضحة. يمكنك إيقاف التفويض في أي وقت."
-      />
+      <PageHeader icon={ShieldCheck} color="#0A5A50" title={t('delTitle')} subtitle={t('delFormIntro')} />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       <button
@@ -340,7 +335,9 @@ export default function Delegations() {
                 ? t('delExtendMessage')
                 : t('delActionMessage')
         }
-        confirmLabel={ask?.action === 'delete' ? 'حذف' : ask?.action === 'revoke' ? 'إلغاء التفويض' : 'تأكيد'}
+        confirmLabel={
+          ask?.action === 'delete' ? t('commonDelete') : ask?.action === 'revoke' ? t('delRevoke') : t('commonConfirm')
+        }
         danger={ask?.action === 'delete' || ask?.action === 'revoke'}
         busy={busy}
         error={error}
@@ -513,20 +510,20 @@ function DelegationDetails({ d }: { d: Delegation }) {
       <p className="text-[18px] font-extrabold text-title">{d.delegate_name}</p>
       {fndOf(d.permissions) && <p className="ltr text-[12px] font-bold text-gold-dark">{fndOf(d.permissions)}</p>}
       <div className="mt-3">
-        <Row label="الحالة" value={t.stored(statusOf(d, user?.id ?? '').label)} />
-        <Row label="النطاق" value={t.stored(mainScopeOf(d.scope))} />
+        <Row label={t('commonStatus')} value={t.stored(statusOf(d, user?.id ?? '').label)} />
+        <Row label={t('pplScope')} value={t.stored(mainScopeOf(d.scope))} />
         {subScopesOf(d.scope).length > 0 && (
-          <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t.stored).join('، ')} />
+          <Row label={t('delInSubSections')} value={subScopesOf(d.scope).map(t.stored).join('، ')} />
         )}
-        <Row label="المستوى" value={t.stored(levelOf(plainPermissions(d.permissions)))} />
-        <Row label="الصلاحيات" value={perms.map(t.stored).join('، ')} />
+        <Row label={t('webAccessLevel')} value={t.stored(levelOf(plainPermissions(d.permissions)))} />
+        <Row label={t('delPermissions')} value={perms.map(t.stored).join('، ')} />
         <Row
-          label="موافقة المالك"
+          label={t('delInOwnerApproval')}
           value={d.permissions.includes(NEEDS_APPROVAL) ? t('webWhatTheyEnterNeeds') : t('delInNoApproval')}
         />
-        <Row label="المدة" value={`${fmtDay(startOf(d))} — ${fmtDay(endOf(d))}`} />
-        {limit !== null && <Row label="سقف المبلغ للعملية الواحدة" value={String(limit)} />}
-        {(d.notes ?? '').trim() && <Row label="الغرض من التفويض" value={d.notes!.trim()} />}
+        <Row label={t('subsDuration')} value={`${fmtDay(startOf(d))} — ${fmtDay(endOf(d))}`} />
+        {limit !== null && <Row label={t('delLimitPerOperation')} value={String(limit)} />}
+        {(d.notes ?? '').trim() && <Row label={t('delPurpose')} value={d.notes!.trim()} />}
       </div>
       {targetsOf(d.permissions).length > 0 && (
         <>
@@ -596,9 +593,7 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
         }[ask],
       )
     } catch (e) {
-      setError(
-        ask === 'rejoin' ? 'تعذّرت العودة — ربما أنهى صاحبه التفويض.' : fail(e, 'تعذّر إرسال الرد. حاول مرة أخرى.'),
-      )
+      setError(ask === 'rejoin' ? t('delInRejoinFailed') : fail(e, 'تعذّر إرسال الرد. حاول مرة أخرى.'))
     } finally {
       setBusy(false)
     }
@@ -621,30 +616,30 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
         </span>
       </div>
       <div className="mt-4">
-        <Row label="النطاق" value={t.stored(mainScopeOf(d.scope))} />
+        <Row label={t('pplScope')} value={t.stored(mainScopeOf(d.scope))} />
         {subScopesOf(d.scope).length > 0 && (
-          <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t.stored).join('، ')} />
+          <Row label={t('delInSubSections')} value={subScopesOf(d.scope).map(t.stored).join('، ')} />
         )}
         {targetsOf(d.permissions).length > 0 && (
           <Row
-            label="عناصر محددة"
+            label={t('delInSelectedItems')}
             value={targetsOf(d.permissions)
               .map((x) => x.label)
               .join('، ')}
           />
         )}
-        <Row label="الصلاحيات" value={perms.map(t.stored).join('، ')} />
-        {limit !== null && <Row label="سقف المبلغ" value={String(limit)} />}
+        <Row label={t('delPermissions')} value={perms.map(t.stored).join('، ')} />
+        {limit !== null && <Row label={t('delInLimit')} value={String(limit)} />}
         <Row
-          label="موافقة المالك"
+          label={t('delInOwnerApproval')}
           value={d.permissions.includes(NEEDS_APPROVAL) ? t('delInNeedsApproval') : t('delInNoApproval')}
         />
-        <Row label="المدة" value={`${fmtDay(startOf(d))} — ${fmtDay(endOf(d))}`} />
-        {(d.notes ?? '').trim() && <Row label="الغرض" value={d.notes!.trim()} />}
+        <Row label={t('subsDuration')} value={`${fmtDay(startOf(d))} — ${fmtDay(endOf(d))}`} />
+        {(d.notes ?? '').trim() && <Row label={t('delInPurpose')} value={d.notes!.trim()} />}
       </div>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <div className="mt-4 flex flex-col gap-2">
@@ -707,12 +702,12 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
         open={!!ask}
         title={
           ask === 'accepted'
-            ? 'قبول التفويض'
+            ? t('delInAcceptTitle')
             : ask === 'rejected'
-              ? 'رفض التفويض'
+              ? t('delInRejectTitle')
               : ask === 'rejoin'
-                ? 'العودة للتفويض'
-                : 'إلغاء التفويض'
+                ? t('delInRejoin')
+                : t('delRevoke')
         }
         message={
           ask === 'accepted'
@@ -724,7 +719,13 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
                 : t('webStopManagingWhatWere')
         }
         confirmLabel={
-          ask === 'accepted' ? 'قبول' : ask === 'rejected' ? 'رفض' : ask === 'rejoin' ? 'عودة' : 'إلغاء التفويض'
+          ask === 'accepted'
+            ? t('delInAccept')
+            : ask === 'rejected'
+              ? t('delInReject')
+              : ask === 'rejoin'
+                ? t('delInRejoinConfirm')
+                : t('delRevoke')
         }
         danger={ask === 'rejected' || ask === 'withdrawn'}
         busy={busy}
@@ -786,7 +787,7 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
       </p>
       {notice && (
         <p className="mt-2 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       <div className="mt-3 flex flex-col gap-2">
@@ -892,11 +893,7 @@ function DelegatedEntry({
       setAsk(null)
       onDone()
     } catch {
-      setError(
-        ask === 'trash'
-          ? 'تعذّر النقل — قد تكون الصلاحية أو مدة التفويض انتهت.'
-          : 'تعذّر الحفظ — قد تكون الصلاحية أو مدة التفويض انتهت.',
-      )
+      setError(ask === 'trash' ? t('delInTrashFailed') : t('delInSaveFailed'))
     } finally {
       setBusy(false)
     }
@@ -980,9 +977,9 @@ function DelegatedEntry({
       )}
       <Confirm
         open={!!ask}
-        title={ask === 'trash' ? 'نقل إلى سلة المالك' : 'حفظ التغيير'}
+        title={ask === 'trash' ? t('delInTrash') : t('delInSaveChange')}
         message={ask === 'trash' ? t('delInTrashMessage') : t('delInSaveChangeMessage')}
-        confirmLabel={ask === 'trash' ? 'نقل' : 'تأكيد'}
+        confirmLabel={ask === 'trash' ? t('delInMove') : t('commonConfirm')}
         danger={ask === 'trash'}
         busy={busy}
         error={error}

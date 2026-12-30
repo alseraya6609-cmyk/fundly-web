@@ -179,7 +179,7 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
         <p className="text-[20px] font-extrabold text-title">{t('homeQuickAccess')}</p>
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         {/* المثبّتات في أعلى النافذة بسطر واحد يُسحب يمينًا ويسارًا، وتحتها خيارات التثبيت. */}
@@ -245,7 +245,7 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
           })}
         </div>
         <div className="mt-3">
-          <SearchField value={search} onChange={setSearch} placeholder="ابحث عن عنصر لتثبيته" />
+          <SearchField value={search} onChange={setSearch} placeholder={t('vocabSearchItemPin')} />
         </div>
         <div className="mt-2 flex flex-col gap-2">{results.map((p) => row(p, false))}</div>
       </div>

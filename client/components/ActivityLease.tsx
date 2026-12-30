@@ -123,7 +123,7 @@ export function ActivityLeaseBox({
         </p>
         {error && (
           <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="flex items-center gap-2 rounded-inner bg-surface px-3 py-3">
@@ -193,13 +193,22 @@ export function ActivityLeaseBox({
           {ended ? (
             <ActionTile
               icon={RefreshCw}
-              label="تجديد العقد"
+              label={t('astRenewContract')}
               onClick={() => (blocked ? setError(blockedMessage) : (setError(''), setRenewing(true)))}
             />
           ) : (
-            <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
+            <ActionTile
+              icon={CalendarClock}
+              label={t('astExtendContract')}
+              onClick={() => (setError(''), setExtending(true))}
+            />
           )}
-          <ActionTile icon={XCircle} label="إلغاء العقد" danger onClick={() => (setError(''), setCancelling(true))} />
+          <ActionTile
+            icon={XCircle}
+            label={t('astCancelContract')}
+            danger
+            onClick={() => (setError(''), setCancelling(true))}
+          />
         </div>
       )}
     </div>
@@ -212,12 +221,12 @@ export function ActivityLeaseBox({
       </p>
       {notice && (
         <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       {error && (
         <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <div className="flex items-center gap-2">
@@ -258,9 +267,9 @@ export function ActivityLeaseBox({
       )}
       {renewing && (
         <MonthsSheet
-          title="تجديد العقد"
+          title={t('astRenewContract')}
           hint=""
-          confirmLabel="متابعة"
+          confirmLabel={t('authContinue')}
           options={MONTHS}
           onClose={() => setRenewing(false)}
           onPick={(months) => {
@@ -289,9 +298,9 @@ export function ActivityLeaseBox({
       )}
       <Confirm
         open={cancelling}
-        title="إلغاء العقد"
+        title={t('astCancelContract')}
         message={t('astActivityLeaseBecomeCancelled')}
-        confirmLabel="إلغاء العقد"
+        confirmLabel={t('astCancelContract')}
         danger
         busy={busy}
         error={error}
@@ -349,7 +358,7 @@ function ActivityContractSheet({
   currency: string
   onClose: () => void
 }) {
-  const { t } = useI18n()
+  const { t, dir } = useI18n()
   const lease = decodeLease(contract.notes)
   const m = (v: number) => money(v, currency)
   const fmtPay = (d: string | null) => (d ? `${d.slice(0, 4)}/${d.slice(5, 7)}/${d.slice(8, 10)}` : 'غير محدد')
@@ -408,7 +417,7 @@ function ActivityContractSheet({
   const leasePrint = useLeasePrint()
   const print = () =>
     isEmpty
-      ? printText(`عقد-${asset.title}`, text)
+      ? printText(t.stored(`عقد-${asset.title}`), t.stored(text), dir)
       : leasePrint.open({ lease, title: 'عقد إيجار النشاط التجاري', activity: true, assetId: asset.id })
   return (
     <div
@@ -436,7 +445,7 @@ function ActivityContractSheet({
           dir="auto"
           className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap p-4 font-[inherit] text-[12.5px] leading-[1.9] text-ink"
         >
-          {text}
+          {t.stored(text)}
         </pre>
         <div className="border-t border-line px-4 py-3">
           <button

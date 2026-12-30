@@ -209,7 +209,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
       onDone(editing ? 'تم حفظ التعديل بنجاح' : 'تمت إضافة المركبة')
     } catch (e) {
       setReview(null)
-      setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -359,7 +359,7 @@ export function VehicleForm({ vehicleClass, vehicleType, initial, assetId, onClo
               const stored = await uploadDeviceFile(file)
               setOtherDocs((x) => [...x, stored])
             } catch (err) {
-              setError(err instanceof FileError ? err.message : 'تعذّر رفع الملف. حاول مرة أخرى.')
+              setError(err instanceof FileError ? err.message : t('webCouldNotUploadFile'))
             } finally {
               setUploading(false)
             }

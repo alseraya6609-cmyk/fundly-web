@@ -137,19 +137,19 @@ export default function Salary() {
       <PageHeader
         icon={ReceiptText}
         color="#0A5A50"
-        title="سندات القبض والرواتب"
-        subtitle={forEmployee ? employeeName || employeeFnd : 'ما أصدرته، وما وصلك للاعتماد والتوقيع'}
+        title={t('salaryReceiptsTitle')}
+        subtitle={forEmployee ? employeeName || employeeFnd : t('webWhatIssuedWhatReached')}
       />
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <Chip active={tab === 0} label="سنداتي" count={q.data?.mine.length} onClick={() => setTab(0)} />
+        <Chip active={tab === 0} label={t('webMyReceipts')} count={q.data?.mine.length} onClick={() => setTab(0)} />
         {!forEmployee && (
-          <Chip active={tab === 1} label="وصلتني" count={q.data?.toMe.length} onClick={() => setTab(1)} />
+          <Chip active={tab === 1} label={t('vocabReceived9')} count={q.data?.toMe.length} onClick={() => setTab(1)} />
         )}
         <button
           type="button"
@@ -182,7 +182,7 @@ export default function Salary() {
         ) : q.error ? (
           <ErrorBox error={q.error} />
         ) : shown.length === 0 ? (
-          <Empty icon={ReceiptText} text={tab === 0 ? 'لا توجد سندات في هذه السنة' : 'لم يصلك سند في هذه السنة'} />
+          <Empty icon={ReceiptText} text={tab === 0 ? t('salaryNoneThisYear') : t('webNoReceiptReachedYear')} />
         ) : (
           <div className="grid gap-2 lg:grid-cols-2">
             {shown.map((r) => (
@@ -336,7 +336,7 @@ function ReceiptDetails({
       </label>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -353,9 +353,9 @@ function ReceiptDetails({
   const renderDeleteConfirm = () => (
     <Confirm
       open={step === 'delete'}
-      title="حذف السند"
+      title={t('salaryDeleteTitle')}
       message={`«${titleOf(r, t)}» — ${t('webExpensePersonalCommitmentsDeleted')}`}
-      confirmLabel="حذف"
+      confirmLabel={t('commonDelete')}
       danger
       busy={busy}
       error={error}
@@ -369,7 +369,7 @@ function ReceiptDetails({
           setStep(null)
           onDone('تم حذف السند')
         } catch (e) {
-          setError(errorText(e) || 'تعذّر الحذف. حاول مرة أخرى.')
+          setError(errorText(e) || t('salaryDeleteFailed'))
         } finally {
           setBusy(false)
         }
@@ -446,7 +446,7 @@ function ReceiptDetails({
       )}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
 
@@ -737,7 +737,7 @@ function ReceiptForm({
       )
     } catch (e) {
       setSigning(false)
-      setError(e instanceof SalaryError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof SalaryError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -786,8 +786,8 @@ function ReceiptForm({
           testId="salary-fnd"
           value={fnd}
           onChange={setFnd}
-          fndLabel={signMode === SIGN_REMOTE ? 'الرقم التعريفي (إلزامي للإرسال)' : 'الرقم التعريفي (غير إلزامي)'}
-          nickLabel="اسم المستخدم"
+          fndLabel={signMode === SIGN_REMOTE ? t('salaryFndRequired') : t('salaryFndOptional')}
+          nickLabel={t('fndUsername')}
         />
         <button
           type="button"
@@ -924,7 +924,7 @@ function ReceiptForm({
       {renderFields()}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -943,9 +943,9 @@ function ReceiptForm({
 
       <Confirm
         open={dupAsk}
-        title="راتب مسجَّل"
+        title={t('salaryDupTitle')}
         message={`${t('vocabAlreadySalaryReceipt')} ${finalPreviewName} ${t('vocabFor2')} ${t.stored(MONTHS[month - 1])} ${year}. ${t('vocabAddAnotherReceiptSame')}`}
-        confirmLabel="متابعة"
+        confirmLabel={t('authContinue')}
         onConfirm={proceed}
         onCancel={() => setDupAsk(false)}
       />
@@ -959,7 +959,7 @@ function ReceiptForm({
       <Sheet open={picking} onClose={() => setPicking(false)}>
         <p className="text-[17px] font-extrabold text-title">{t('astChoosePeople')}</p>
         <div className="mt-3">
-          <SearchField value={search} onChange={setSearch} placeholder="ابحث بالاسم أو التصنيف" />
+          <SearchField value={search} onChange={setSearch} placeholder={t('salarySearchPeople')} />
         </div>
         <div className="mt-2 flex max-h-80 flex-col gap-1 overflow-y-auto">
           {peopleList.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('salaryNoPeople')}</p>}

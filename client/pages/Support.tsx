@@ -103,7 +103,7 @@ export default function Support() {
   async function send() {
     const s = subject.trim()
     const b = body.trim()
-    if (!s || !b) return setError('اكتب عنوان البلاغ وتفاصيله.')
+    if (!s || !b) return setError(t('supportFormError'))
     setBusy(true)
     setError('')
     try {
@@ -122,7 +122,7 @@ export default function Support() {
       setSent(s)
     } catch (e) {
       const text = errorText(e)
-      setError(text.includes('تعذّر الاتصال') ? text : 'تعذّر الإرسال — تحقق من الاتصال')
+      setError(text.includes('تعذّر الاتصال') ? text : t('supportSendFailed'))
     } finally {
       setBusy(false)
     }
@@ -133,7 +133,7 @@ export default function Support() {
 
   return (
     <div>
-      <PageHeader icon={LifeBuoy} color="#0A5A50" title="إرسال بلاغ أو اقتراح" />
+      <PageHeader icon={LifeBuoy} color="#0A5A50" title={t('supportTitle')} />
       <div className="card p-4">
         <p className="text-[12.5px] font-bold leading-relaxed text-body">{t('webDescribeIssueSuggestionSupport')}</p>
         <label className="mt-3 block">
@@ -174,7 +174,7 @@ export default function Support() {
         </label>
         {error && (
           <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <button
@@ -194,7 +194,7 @@ export default function Support() {
       ) : tickets.isLoading ? (
         <Loading />
       ) : !tickets.data?.length ? (
-        <Empty icon={Inbox} text="لم ترسل أي بلاغ بعد." />
+        <Empty icon={Inbox} text={t('supportNoTickets')} />
       ) : (
         <div className="grid gap-2">
           {tickets.data.map((k) => {

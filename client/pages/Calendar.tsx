@@ -285,8 +285,8 @@ export default function Calendar() {
       <PageHeader
         icon={CalendarDays}
         color="#0A5A50"
-        title="الكلندر الذكي"
-        subtitle="المهام والتذكيرات في تقويم واحد"
+        title={t('calTitle')}
+        subtitle={t('vocabTasksRemindersOneCalendar')}
         back={false}
       />
       {/* «+» واحد في أعلى المنتصف: مهمة أو تذكير فقط. */}
@@ -347,22 +347,22 @@ export default function Calendar() {
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              <Chip active={!group} label="الكل" count={inMonth.length} onClick={() => setGroup(null)} />
+              <Chip active={!group} label={t('commonAll')} count={inMonth.length} onClick={() => setGroup(null)} />
               <Chip
                 active={group === 'مهمة'}
-                label="مهمة"
+                label={t('vocabTask')}
                 count={inMonth.filter((i) => kindGroup(i) === 'مهمة').length}
                 onClick={() => setGroup('مهمة')}
               />
               <Chip
                 active={group === 'تذكير'}
-                label="تذكير"
+                label={t('vocabReminder')}
                 count={inMonth.filter((i) => kindGroup(i) === 'تذكير').length}
                 onClick={() => setGroup('تذكير')}
               />
               <Chip
                 active={group === 'متأخر'}
-                label="متأخر"
+                label={t('vocabOverdue')}
                 count={items.filter(isOverdue).length}
                 onClick={() => setGroup('متأخر')}
               />
@@ -375,7 +375,7 @@ export default function Calendar() {
                   : `${t.stored(MONTHS[month.getMonth()])} ${month.getFullYear()}`}
             </SectionTitle>
             {dayItems.length === 0 ? (
-              <Empty icon={CalendarDays} text="لا توجد عناصر في هذا اليوم" />
+              <Empty icon={CalendarDays} text={t('webNoItemsDay')} />
             ) : (
               <div className="flex flex-col gap-2">
                 {dayItems.map((i, n) => (

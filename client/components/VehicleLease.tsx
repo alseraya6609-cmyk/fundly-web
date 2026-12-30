@@ -204,7 +204,7 @@ export function VehicleLeaseBox({
         {heading}
         {error && (
           <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="flex items-center gap-2 rounded-inner bg-surface px-3 py-3">
@@ -296,15 +296,24 @@ export function VehicleLeaseBox({
           {pastEnd ? (
             <ActionTile
               icon={RefreshCw}
-              label="تجديد العقد"
+              label={t('astRenewContract')}
               onClick={() =>
                 blocked ? setError(blockedMessage) : (setError(''), onRenew(contract, vehicleRenewal(contract)))
               }
             />
           ) : (
-            <ActionTile icon={CalendarClock} label="تمديد العقد" onClick={() => (setError(''), setExtending(true))} />
+            <ActionTile
+              icon={CalendarClock}
+              label={t('astExtendContract')}
+              onClick={() => (setError(''), setExtending(true))}
+            />
           )}
-          <ActionTile icon={XCircle} label="إلغاء العقد" danger onClick={() => (setError(''), setCancelling(true))} />
+          <ActionTile
+            icon={XCircle}
+            label={t('astCancelContract')}
+            danger
+            onClick={() => (setError(''), setCancelling(true))}
+          />
         </div>
       )}
     </div>
@@ -359,12 +368,12 @@ export function VehicleLeaseBox({
       {heading}
       {notice && (
         <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
-          {t.stored(notice)}
+          {t.message(notice)}
         </p>
       )}
       {error && (
         <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       {renderStatusRow()}
@@ -393,7 +402,7 @@ export function VehicleLeaseBox({
             label={label}
             onClick={() => {
               const text = vehicleDocumentText(asset, contract, payments, receipt, t.stored(currency), t)
-              if (!text) return setError(receipt ? 'لا توجد مبالغ مسددة بعد' : 'لا توجد مبالغ مستحقة')
+              if (!text) return setError(receipt ? t('astNoAmountsPaid') : t('astNoAmountsDue'))
               setError('')
               setDoc({ title: label, text })
             }}
@@ -422,7 +431,7 @@ export function VehicleLeaseBox({
           onDone={async () => {
             setLegacy(false)
             await refresh()
-            flash('تم تعديل عقد التأجير')
+            flash(t('astRentalContractEdited'))
           }}
         />
       )}
@@ -469,7 +478,7 @@ export function VehicleLeaseBox({
           onDone={async () => {
             setEditingPay(null)
             await refresh()
-            flash('تم الحفظ')
+            flash(t('vocabSaved'))
           }}
         />
       )}
@@ -515,7 +524,7 @@ function LegacyVehicleForm({
   }
   async function save() {
     const s = day(start)
-    if (!s) return setError('اختر التاريخ')
+    if (!s) return setError(t('astChooseDate'))
     setBusy(true)
     setError('')
     try {
@@ -629,7 +638,7 @@ function LegacyVehicleForm({
       </div>
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button

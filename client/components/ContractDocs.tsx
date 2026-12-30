@@ -118,7 +118,7 @@ function Picker({
       setFile(null)
       setName('')
     } catch (e) {
-      setError(e instanceof FileError ? e.message : errorText(e) || 'تعذّر حفظ المستند. تحقّق من الاتصال وحاول مرة أخرى.')
+      setError(e instanceof FileError ? e.message : errorText(e) || t('astCouldntSaveDocumentCheck'))
     } finally {
       setBusy(false)
     }
@@ -182,7 +182,7 @@ function Picker({
       )}
       {error && (
         <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <div className="mt-3 flex max-h-[40vh] flex-col gap-1 overflow-y-auto">

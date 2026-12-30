@@ -106,8 +106,8 @@ export default function Summary() {
       <PageHeader
         icon={LayoutDashboard}
         color="#0A5A50"
-        title="الملخص الشامل"
-        subtitle="عرض جميع بياناتك هنا"
+        title={t('repSummaryAll')}
+        subtitle={t('vocabViewAllData')}
         back={false}
       />
       {/* تصدير الملخص PDF: نافذة الطباعة في المتصفح («حفظ بصيغة PDF»). */}

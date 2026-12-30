@@ -123,14 +123,14 @@ function FilePick({ file, onChange, label }: { file: string; onChange: (name: st
             try {
               onChange(await uploadDeviceFile(picked))
             } catch (err) {
-              setError(err instanceof FileError ? err.message : 'تعذّر رفع الملف. حاول مرة أخرى.')
+              setError(err instanceof FileError ? err.message : t('webCouldNotUploadFile'))
             } finally {
               setBusy(false)
             }
           }}
         />
       </label>
-      {error && <p className="mt-1 text-[11px] font-bold text-danger">{t.stored(error)}</p>}
+      {error && <p className="mt-1 text-[11px] font-bold text-danger">{t.message(error)}</p>}
     </div>
   )
 }
@@ -272,7 +272,11 @@ function DocBlock({
           <ReminderSelect value={doc.reminder || 'بلا تذكير'} onChange={(v) => set('reminder', v)} />
         </label>
       </div>
-      <FilePick file={doc.file} onChange={(name) => set('file', name)} label={entity ? 'إضافة مرفق' : 'إضافة مستند'} />
+      <FilePick
+        file={doc.file}
+        onChange={(name) => set('file', name)}
+        label={entity ? t('pplAddFacility') : t('docAddDocument')}
+      />
     </div>
   )
 }
@@ -393,7 +397,7 @@ function Body({
               ))}
               <FilePick
                 file=""
-                label="إضافة مرفق"
+                label={t('pplAddFacility')}
                 onChange={(name) => name && set('otherFiles', [...f.otherFiles, name])}
               />
             </div>
@@ -404,7 +408,7 @@ function Body({
       /* «إرفاق مستندات»: لكل مستند الاسم والرقم والتاريخ والتذكير والمرفق، و«إرفاق مستند آخر». */
       <div className="mt-3 grid grid-cols-2 gap-3">
         <FoldButton
-          title="إرفاق مستندات"
+          title={t('vocabAttachDocuments')}
           count={f.docs.filter((d) => d.name.trim() || d.file).length}
           open={docsOpen}
           onClick={() => setDocsOpen(!docsOpen)}
@@ -467,10 +471,10 @@ function Body({
     )
   const renderExtraFields = () => (
     <>
-      <FoldButton title="حقول إضافية" open={extraOpen} onClick={() => setExtraOpen(!extraOpen)} />
+      <FoldButton title={t('vocabAdditionalFields2')} open={extraOpen} onClick={() => setExtraOpen(!extraOpen)} />
       {extraOpen && (
         <>
-          <Field label="البريد الإلكتروني" wide={false}>
+          <Field label={t('authEmail')} wide={false}>
             <input
               dir="ltr"
               type="email"
@@ -480,7 +484,7 @@ function Body({
               className={inputClass}
             />
           </Field>
-          <Field label="الجنسية" wide={false}>
+          <Field label={t('vocabNationality')} wide={false}>
             <input
               dir="auto"
               value={f.nationality}
@@ -488,7 +492,7 @@ function Body({
               className={inputClass}
             />
           </Field>
-          <Field label={entity ? 'نوع الجهة' : 'النوع'}>
+          <Field label={entity ? t('vocabEntityType') : t('calType')}>
             <select
               value={f.typeKey}
               onChange={(e) => {
@@ -507,7 +511,7 @@ function Body({
             </select>
           </Field>
           {f.typeKey.endsWith('_other') && (
-            <Field label={entity ? 'اكتب نوع الجهة' : 'اكتب النوع'}>
+            <Field label={entity ? t('vocabEnterOrganizationType') : t('pplEnterType')}>
               <input
                 dir="auto"
                 data-testid="person-custom-type"
@@ -517,7 +521,11 @@ function Body({
               />
             </Field>
           )}
-          <Field label={entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'} required={!person && entity} wide={entity}>
+          <Field
+            label={entity ? t('vocabEstablishmentDate') : t('profBirthday')}
+            required={!person && entity}
+            wide={entity}
+          >
             <input
               type="date"
               value={toInputDate(f.birthday)}
@@ -525,7 +533,7 @@ function Body({
               className={inputClass}
             />
           </Field>
-          <Field label="الموقع">
+          <Field label={t('vocabLocation')}>
             <span className="relative block">
               <input
                 dir="auto"
@@ -564,7 +572,7 @@ function Body({
                 })}
             </div>
           </div>
-          <Field label="ملاحظات">
+          <Field label={t('calNotes')}>
             <textarea
               rows={2}
               dir="auto"
@@ -581,7 +589,11 @@ function Body({
   const renderEntityFields = () =>
     entity ? (
       <>
-        <Field label={entity ? 'تاريخ التأسيس' : 'تاريخ الميلاد'} required={!person && entity} wide={entity}>
+        <Field
+          label={entity ? t('vocabEstablishmentDate') : t('profBirthday')}
+          required={!person && entity}
+          wide={entity}
+        >
           <input
             type="date"
             value={toInputDate(f.birthday)}
@@ -589,7 +601,7 @@ function Body({
             className={inputClass}
           />
         </Field>
-        <Field label="الموقع">
+        <Field label={t('vocabLocation')}>
           <span className="relative block">
             <input
               dir="auto"
@@ -628,7 +640,7 @@ function Body({
               })}
           </div>
         </div>
-        <Field label="ملاحظات">
+        <Field label={t('calNotes')}>
           <textarea
             rows={2}
             dir="auto"
@@ -647,7 +659,7 @@ function Body({
       {/* الجهة: النوع أولًا؛ والشخص: النوع داخل «حقول إضافية» (اختياري). */}
       {entity && (
         <>
-          <Field label={entity ? 'نوع الجهة' : 'النوع'} required>
+          <Field label={entity ? t('vocabEntityType') : t('calType')} required>
             <select
               value={f.typeKey}
               onChange={(e) => {
@@ -666,7 +678,7 @@ function Body({
             </select>
           </Field>
           {f.typeKey.endsWith('_other') && (
-            <Field label={entity ? 'اكتب نوع الجهة' : 'اكتب النوع'}>
+            <Field label={entity ? t('vocabEnterOrganizationType') : t('pplEnterType')}>
               <input
                 dir="auto"
                 data-testid="person-custom-type"
@@ -678,10 +690,10 @@ function Body({
           )}
         </>
       )}
-      <Field label={entity ? 'اسم الجهة' : 'الاسم'} required>
+      <Field label={entity ? t('vocabEntityName') : t('uiName')} required>
         <input dir="auto" value={f.name} onChange={(e) => set('name', e.target.value)} className={inputClass} />
       </Field>
-      <Field label="رقم الهاتف" required={!person} wide={entity ? false : true}>
+      <Field label={t('authPhone')} required={!person} wide={entity ? false : true}>
         <input
           dir="ltr"
           inputMode="tel"
@@ -737,8 +749,8 @@ function Body({
           </button>
           <FndPickSheet
             open={pickingFnd}
-            title="الرقم التعريفي أو الاسم المختصر"
-            confirmLabel="ربط"
+            title={t('vocabIdNickname')}
+            confirmLabel={t('pplLink')}
             onPick={(id, owner) => {
               setF((x) => ({ ...x, fnd: id, name: x.name.trim() ? x.name : owner }))
               setFndOwner(owner)
@@ -748,7 +760,7 @@ function Body({
         </div>
       )}
       {!entity && (
-        <Field label="اسم المستخدم (اختياري)" wide={false}>
+        <Field label={t('setNicknameOptional')} wide={false}>
           <input
             dir="ltr"
             data-testid="person-nick"
@@ -764,7 +776,7 @@ function Body({
       )}
       {/* البريد للجهة هنا؛ وللشخص مع الجنسية داخل «حقول إضافية» (ملف المالك). */}
       {entity && (
-        <Field label="البريد الإلكتروني" wide={false}>
+        <Field label={t('authEmail')} wide={false}>
           <input
             dir="ltr"
             type="email"
@@ -793,10 +805,7 @@ function Body({
       {renderDocuments()}
       {error && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {error
-            .split('|')
-            .map((part) => t.stored(part))
-            .join('')}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -808,9 +817,9 @@ function Body({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد الحفظ"
+        title={t('pplConfirmSave')}
         message={`«${name}» — ${person ? t('webSaveChanges') : t('webSaveData')}`}
-        confirmLabel="حفظ"
+        confirmLabel={t('commonSave')}
         busy={busy}
         error={saveError}
         onConfirm={save}

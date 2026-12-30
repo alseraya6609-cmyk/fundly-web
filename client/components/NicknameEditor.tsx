@@ -33,7 +33,7 @@ export function NicknameEditor({
       onSaved?.(saved)
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'تعذّر حفظ اسم المستخدم — حاول مرة أخرى')
+      setError(e instanceof Error ? e.message : t('vocabCouldntSaveUsernameTry'))
     } finally {
       setBusy(false)
     }
@@ -62,7 +62,7 @@ export function NicknameEditor({
       <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{t.stored(NICK_RULES)}</p>
       {error && (
         <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <div className="mt-4 flex gap-2">

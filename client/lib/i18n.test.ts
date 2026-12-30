@@ -46,7 +46,15 @@ describe('ملفات الترجمة', () => {
   })
 
   it('كل مفتاح في جدول القيم المخزّنة موجود', () => {
-    const stored = read('stored-keys.json')
+    const stored = read('stored.gen.json')
     expect(Object.values(stored).filter((k) => !(k in messages.ar))).toEqual([])
+  })
+
+  it('قوالب الجمل: مفتاحها موجود وبالمتغيرات نفسها', () => {
+    const names = (text: string) => [...text.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].map((m) => m[1]).sort()
+    for (const [text, key] of Object.entries(read('stored-patterns.json'))) {
+      expect(key in messages.ar, key).toBe(true)
+      expect(names(messages.ar[key] ?? ''), key).toEqual(names(text))
+    }
   })
 })

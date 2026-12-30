@@ -97,7 +97,7 @@ export function SettleDialog({
         </label>
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <div className="mt-5 flex flex-col gap-2">
@@ -200,12 +200,12 @@ function SpendForm({
           <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={fieldClass} />
         </label>
         <div className="col-span-2">
-          <ReceiptPicker file={invoice} onChange={setInvoice} label="إرفاق فاتورة الصرف (اختياري)" />
+          <ReceiptPicker file={invoice} onChange={setInvoice} label={t('persAttachSpendingInvoiceOptional')} />
         </div>
       </div>
       {error && !confirming && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button
@@ -221,7 +221,7 @@ function SpendForm({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد"
+        title={t('commonConfirm')}
         message={`${money(parseFloat(amount) || 0, t.stored(currency))} · ${purpose} — ${t('webSaveSpending')}`}
         busy={busy}
         error={error}
@@ -289,14 +289,14 @@ function TopUpForm({
       </div>
       {error && !confirming && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button
         type="button"
         onClick={() => {
           if (!(parseFloat(amount) > 0)) {
-            setError('أدخل مبلغًا صحيحًا أكبر من صفر')
+            setError(t('persEnterValidAmountGreater'))
             return
           }
           setError('')
@@ -308,7 +308,7 @@ function TopUpForm({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد"
+        title={t('commonConfirm')}
         message={`${t('vocabAmountAdded')}: ${money(parseFloat(amount) || 0, t.stored(currency))} — ${t('webAddAmount')}`}
         busy={busy}
         error={error}
@@ -424,13 +424,13 @@ export function CustodyPanel({
       title={
         task?.kind === 'decide'
           ? task.approve
-            ? 'اعتماد'
-            : 'رفض'
+            ? t('persApprove')
+            : t('delInReject')
           : task?.kind === 'freeze'
             ? a.frozen
-              ? 'إلغاء التجميد'
-              : 'تجميد العهدة'
-            : 'إعادة فتح العهدة'
+              ? t('persUnfreeze')
+              : t('persFreezeCustody')
+            : t('persReopenCustody')
       }
       message={
         task?.kind === 'decide'
@@ -444,13 +444,13 @@ export function CustodyPanel({
       confirmLabel={
         task?.kind === 'decide'
           ? task.approve
-            ? 'اعتماد'
-            : 'رفض'
+            ? t('persApprove')
+            : t('delInReject')
           : task?.kind === 'freeze'
             ? a.frozen
-              ? 'إلغاء التجميد'
-              : 'تجميد'
-            : 'إعادة الفتح'
+              ? t('persUnfreeze')
+              : t('persFreeze')
+            : t('persReopen')
       }
       danger={task?.kind === 'decide' && !task.approve}
       busy={busy}
@@ -545,9 +545,9 @@ export function CustodyPanel({
       )}
       {form === 'settle' && (
         <SettleDialog
-          title="تسوية العهدة"
+          title={t('persSettleCustody')}
           intro={t('vocabCustodyClosedNothingMore')}
-          noteLabel="ملاحظة التسوية — ماذا تم؟ *"
+          noteLabel={t('persSettlementNoteWhatDone')}
           options={[
             { mode: 'keep', label: 'تسوية وإبقاؤها' },
             { mode: 'archive', label: 'تسوية وأرشفة' },

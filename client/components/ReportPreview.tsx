@@ -124,7 +124,7 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
             {t.stored(label)}
           </button>
         ))}
-        {notice && <span className="text-[12px] font-bold text-danger">{notice}</span>}
+        {notice && <span className="text-[12px] font-bold text-danger">{t.message(notice)}</span>}
       </div>
       <iframe ref={frame} title={doc.title} srcDoc={html} className="min-h-0 w-full flex-1 border-0 bg-[#E9EEED]" />
     </div>

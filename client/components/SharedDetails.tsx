@@ -132,7 +132,7 @@ export function SharedDetails({
       )
       setDeciding(null)
     } catch (e) {
-      setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof SharedError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -155,7 +155,7 @@ export function SharedDetails({
   const renderMembers = () =>
     list.length > 0 && (
       <Block
-        title="الأعضاء"
+        title={t('shrMembers')}
         count={list.length}
         action={
           entry && isCircle ? (
@@ -232,9 +232,9 @@ export function SharedDetails({
       )}
       <Confirm
         open={!!deciding}
-        title={deciding?.approve ? 'موافقة' : 'رفض'}
+        title={deciding?.approve ? t('shrApproval') : t('delInReject')}
         message={`«${deciding?.label ?? ''}» — ${deciding?.kind === 'expense' ? (deciding?.approve ? t('vocabApproveExpense') : t('vocabRejectExpense')) : deciding?.approve ? t('vocabApproveExtraBudget') : t('vocabRejectExtraBudget')}`}
-        confirmLabel={deciding?.approve ? 'موافقة' : 'رفض'}
+        confirmLabel={deciding?.approve ? t('shrApproval') : t('delInReject')}
         danger={deciding?.approve === false}
         busy={busy}
         error={error}
@@ -243,9 +243,9 @@ export function SharedDetails({
       />
       <Confirm
         open={!!removingExpense}
-        title="حذف المصروف"
+        title={t('shrDeleteExpense')}
         message={`«${removingExpense?.label ?? ''}» — ${t('webDeletedBalancesChangeAccordingly')}`}
-        confirmLabel="حذف"
+        confirmLabel={t('commonDelete')}
         danger
         busy={busy}
         error={error}
@@ -259,7 +259,7 @@ export function SharedDetails({
             setRemovingExpense(null)
             onChanged?.('تم حذف المصروف')
           } catch (e) {
-            setError(e instanceof SharedError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+            setError(e instanceof SharedError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
           } finally {
             setBusy(false)
           }
@@ -343,7 +343,7 @@ export function SettleForm({
       onDone(fully ? 'تمت تسوية الحساب بالكامل — الحالة: مكتملة' : 'تم تسجيل التسوية')
     } catch (e) {
       setError(
-        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'),
       )
     } finally {
       setBusy(false)
@@ -421,11 +421,11 @@ export function SettleForm({
             })}
           </div>
           <div className="mt-4">
-            <ReceiptPicker file={file} onChange={setFile} label="فواتير تسديد الحساب إن وُجدت" />
+            <ReceiptPicker file={file} onChange={setFile} label={t('shrSettlementBillsIfAny')} />
           </div>
           {error && !confirming && (
             <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-              {t.stored(error)}
+              {t.message(error)}
             </p>
           )}
           <button
@@ -443,7 +443,7 @@ export function SettleForm({
       )}
       <Confirm
         open={confirming}
-        title="تأكيد"
+        title={t('commonConfirm')}
         message={t('vocabRecordSettlement2')}
         busy={busy}
         error={error}
@@ -509,7 +509,7 @@ function BudgetForm({
       onDone(status === 'معتمد' ? added : `${added} — ${t('vocabSentManagerApproval')}`)
     } catch (e) {
       setError(
-        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
+        e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'),
       )
     } finally {
       setBusy(false)
@@ -564,24 +564,24 @@ function BudgetForm({
           <ReceiptPicker
             file={file}
             onChange={setFile}
-            label={manager ? 'إرفاق صورة الإيصال' : 'إرفاق صورة الإيصال *'}
+            label={manager ? t('shrAttachReceiptPhoto') : t('shrAttachReceiptPhoto2')}
           />
         </div>
       </div>
       {error && !confirming && (
         <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       <button
         type="button"
         onClick={() => {
           if (amount <= 0) {
-            setError('اكتب مبلغ المساهمة')
+            setError(t('shrEnterContributionAmount'))
             return
           }
           if (!manager && !file) {
-            setError('أرفق صورة الإيصال أو الفاتورة لإثبات المبلغ')
+            setError(t('shrAttachPhotoReceiptInvoice'))
             return
           }
           setError('')
@@ -593,7 +593,7 @@ function BudgetForm({
       </button>
       <Confirm
         open={confirming}
-        title="تأكيد"
+        title={t('commonConfirm')}
         message={`${t('vocabRecord2')}: ${shown(member)} ${t('vocabAdded')} ${money(amount, cur)} ${t('vocabExtraBudget')}؟`}
         busy={busy}
         error={error}
@@ -659,7 +659,7 @@ function LedgerView({
 
   const renderExpenses = () =>
     all.length > 0 && (
-      <Block title="المصروفات" count={all.length}>
+      <Block title={t('astExpenses')} count={all.length}>
         {[...all].reverse().map((e) => (
           <div key={e.id} className="card-inner px-3 py-2 text-[12px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -682,7 +682,7 @@ function LedgerView({
                 </span>
               )}
             </p>
-            {e.receipt && <FileButton className="mt-1" file={{ localPath: e.receipt }} label="الفاتورة" />}
+            {e.receipt && <FileButton className="mt-1" file={{ localPath: e.receipt }} label={t('vocabInvoice')} />}
             {actions?.manager && e.status === PENDING && (
               <DecideButtons
                 onApprove={() => onDecide('expense', e.id, e.description || t('shrExpense'), true)}
@@ -706,11 +706,11 @@ function LedgerView({
   return (
     <>
       <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Stat label="إجمالي المصروفات" value={money(spent, cur)} />
-        {hasBudget(details) && <Stat label="الميزانية" value={money(budget(details), cur)} />}
+        <Stat label={t('vocabTotalExpenses2')} value={money(spent, cur)} />
+        {hasBudget(details) && <Stat label={t('shrBudget')} value={money(budget(details), cur)} />}
         {hasBudget(details) && (
           <Stat
-            label="المتبقي"
+            label={t('astRemaining')}
             value={money(remaining(details), cur)}
             color={remaining(details) < -0.01 ? '#C4392E' : '#0A5A50'}
           />
@@ -742,7 +742,7 @@ function LedgerView({
       )}
 
       {byCategory.length > 0 && (
-        <Block title="المصروفات حسب التصنيف">
+        <Block title={t('webExpensesCategory')}>
           {byCategory.map(([cat, v]) => (
             <div key={cat} className="card-inner flex items-center justify-between px-3 py-2 text-[12px]">
               <span className="font-bold text-ink">{t.stored(cat)}</span>
@@ -753,7 +753,7 @@ function LedgerView({
       )}
 
       {Object.keys(nets).length > 0 && (
-        <Block title="الأرصدة">
+        <Block title={t('shrBalances')}>
           {Object.entries(nets).map(([name, v]) => (
             <div key={name} className="card-inner flex items-center justify-between px-3 py-2 text-[12px]">
               <span dir="auto" className="font-bold text-ink">
@@ -772,7 +772,7 @@ function LedgerView({
       )}
 
       {transfers.length > 0 && (
-        <Block title="التسوية المقترحة" count={transfers.length}>
+        <Block title={t('webSuggestedSettlement')} count={transfers.length}>
           {transfers.map((tr, i) => (
             <div key={i} className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]">
               <span dir="auto" className="text-ink">
@@ -787,7 +787,7 @@ function LedgerView({
       {renderExpenses()}
 
       {contribs.length > 0 && (
-        <Block title="المساهمات" count={contribs.length}>
+        <Block title={t('vocabContributions')} count={contribs.length}>
           {[...contribs].reverse().map((c) => (
             <div
               key={c.id}
@@ -799,7 +799,7 @@ function LedgerView({
                 {money(c.amount, cur)}
                 {c.status !== 'معتمد' ? ` · ${t.stored(c.status)}` : ''}
               </span>
-              {c.receipt && <FileButton file={{ localPath: c.receipt }} label="الإيصال" />}
+              {c.receipt && <FileButton file={{ localPath: c.receipt }} label={t('shrReceipt')} />}
               {actions?.manager && c.status === PENDING && (
                 <span className="w-full">
                   <DecideButtons
@@ -818,7 +818,7 @@ function LedgerView({
       )}
 
       {settles.length > 0 && (
-        <Block title="التسويات" count={settles.length}>
+        <Block title={t('vocabSettlements')} count={settles.length}>
           {[...settles].reverse().map((s) => (
             <div
               key={s.id}
@@ -829,7 +829,7 @@ function LedgerView({
               </span>
               <span className="text-muted">{s.date}</span>
               <span className="font-bold text-brand">{money(s.amount, cur)}</span>
-              {s.receipt && <FileButton file={{ localPath: s.receipt }} label="الإيصال" />}
+              {s.receipt && <FileButton file={{ localPath: s.receipt }} label={t('shrReceipt')} />}
             </div>
           ))}
         </Block>

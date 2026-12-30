@@ -43,16 +43,14 @@ function Note({ text, error }: { text: string; error: boolean }) {
         error ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand',
       )}
     >
-      {text
-        .split('|')
-        .map((p) => t.stored(p))
-        .join('')}
+      {t.message(text)}
     </p>
   )
 }
 
 /** يجلب الموقع الحالي، ويعيد القيمة أو يعرض السبب. */
 export function useGeoFetch() {
+  const { t } = useI18n()
   const [note, setNote] = useState<{ text: string; error: boolean }>({ text: '', error: false })
   const [busy, setBusy] = useState(false)
   async function fetchNow(successNote = true): Promise<string | null> {
@@ -64,7 +62,7 @@ export function useGeoFetch() {
       setNote({ text: r.message, error: true })
       return null
     }
-    if (successNote) setNote({ text: `حُفظ الموقع:| ${r.value}`, error: false })
+    if (successNote) setNote({ text: `${t('vocabLocationSaved')}:| ${r.value}`, error: false })
     return r.value
   }
   return { note, setNote, busy, fetchNow }
@@ -146,9 +144,9 @@ export function PlaceModes({ onValue, personal = false }: { onValue: (value: str
       <Note text={geo.note.text} error={geo.note.error} />
       <Confirm
         open={noLink}
-        title="لا يوجد رابط منسوخ"
+        title={t('mapsNoLinkCopied')}
         message={t('mapsPasteHelp')}
-        confirmLabel="فتح خرائط جوجل"
+        confirmLabel={t('mapsOpenGoogle')}
         onConfirm={() => {
           setNoLink(false)
           openMaps()

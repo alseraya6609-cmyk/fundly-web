@@ -232,7 +232,7 @@ export default function Templates() {
     ) : records.error ? (
       <ErrorBox error={records.error} />
     ) : !list.length ? (
-      <Empty icon={FileText} text="لا توجد نماذج محفوظة بعد" />
+      <Empty icon={FileText} text={t('webNoSavedTemplates')} />
     ) : (
       <div className="flex flex-col gap-2">
         {list.map((r) => {
@@ -367,7 +367,7 @@ export default function Templates() {
     )
   return (
     <div>
-      <PageHeader icon={FileText} color="#0A5A50" title="نماذج المستندات والإيصالات" />
+      <PageHeader icon={FileText} color="#0A5A50" title={t('docDocumentReceiptTemplates')} />
       {notice && (
         <p
           className={cn(
@@ -375,7 +375,7 @@ export default function Templates() {
             notice.tone === 'ok' ? 'bg-brand-soft text-brand' : 'bg-danger-soft text-danger',
           )}
         >
-          {t.stored(notice.text)}
+          {t.message(notice.text)}
         </p>
       )}
       <div className="mb-5 flex items-center gap-3.5 rounded-card bg-gradient-to-r from-[#022E2A] to-[#0E7161] p-4 rtl:bg-gradient-to-l">
@@ -467,9 +467,9 @@ export default function Templates() {
       )}
       <Confirm
         open={!!deleting}
-        title="حذف المستند"
+        title={t('attachmentDelete')}
         message={t('docDocumentPermanentlyDeletedCant')}
-        confirmLabel="حذف"
+        confirmLabel={t('commonDelete')}
         danger
         busy={busy}
         onConfirm={async () => {
@@ -787,7 +787,9 @@ function TemplateForm({
         )}
       </div>
       {error && (
-        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{error}</p>
+        <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
+          {t.message(error)}
+        </p>
       )}
     </div>
   )

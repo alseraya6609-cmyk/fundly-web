@@ -79,7 +79,7 @@ export function AnnexesBox({
   const [error, setError] = useState('')
   const addTitle = vehicle ? 'إضافة إكسسوار' : 'إضافة أصل أو معدة'
   async function save() {
-    if (!name.trim()) return setError('اكتب الاسم')
+    if (!name.trim()) return setError(t('otherWriteName'))
     setBusy(true)
     setError('')
     try {
@@ -90,7 +90,7 @@ export function AnnexesBox({
       setCount('1')
       onDone('تم الحفظ')
     } catch (e) {
-      setError(e instanceof AssetError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
+      setError(e instanceof AssetError ? e.message : errorText(e) || t('shrCouldntSaveTryAgain'))
     } finally {
       setBusy(false)
     }
@@ -98,7 +98,7 @@ export function AnnexesBox({
   return (
     <div className="mt-5">
       <Title
-        text={vehicle ? 'إكسسوارات المركبات' : 'الأصول والمرافق'}
+        text={vehicle ? t('astVehicleAccessories') : t('astAssetsFacilities')}
         count={list.length}
         onAdd={editable ? () => (setError(''), setAdding(true)) : undefined}
         addLabel={addTitle}
@@ -143,7 +143,7 @@ export function AnnexesBox({
         </div>
         {error && (
           <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t.stored(error)}
+            {t.message(error)}
           </p>
         )}
         <button
@@ -213,10 +213,10 @@ export function AssetPeopleBox({
   return (
     <div className="mt-5">
       <Title
-        text="الأفراد والجهات"
+        text={t('commonPeople')}
         count={linked.length}
         onAdd={editable ? () => setAdding(true) : undefined}
-        addLabel="إضافة فرد أو جهة"
+        addLabel={t('astAddPersonEntity')}
       />
       {linked.length > 0 && (
         <select
@@ -344,6 +344,8 @@ export function TextShareSheet({
   onClose: () => void
 }) {
   const { t, dir } = useI18n()
+  // النص يُبنى بالعربية غالبًا (سطور «الاسم: القيمة»): يُعرض ويُشارك بلغة الواجهة.
+  const shown = t.stored(text)
   const [copied, setCopied] = useState(false)
   const [pdf, setPdf] = useState(false)
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
@@ -352,7 +354,7 @@ export function TextShareSheet({
     return (
       <HtmlPreview
         title={t.stored(title)}
-        html={textDocumentHtml(t.stored(title), text, dir)}
+        html={textDocumentHtml(t.stored(title), shown, dir)}
         onClose={() => setPdf(false)}
       />
     )
@@ -363,7 +365,7 @@ export function TextShareSheet({
         dir="auto"
         className="mt-3 max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-inner bg-surface p-3 font-[inherit] text-[13px] leading-[1.9] text-ink"
       >
-        {text}
+        {shown}
       </pre>
       {copied && <p className="mt-2 text-[12px] font-bold text-brand">{t('fndCopied')}</p>}
       <button
@@ -379,7 +381,7 @@ export function TextShareSheet({
         {canShare && (
           <button
             type="button"
-            onClick={() => void navigator.share({ title: t.stored(title), text }).catch(() => {})}
+            onClick={() => void navigator.share({ title: t.stored(title), text: shown }).catch(() => {})}
             className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand"
           >
             <Share2 className="size-4" />
@@ -390,7 +392,7 @@ export function TextShareSheet({
           type="button"
           onClick={() =>
             void navigator.clipboard
-              .writeText(text)
+              .writeText(shown)
               .then(() => setCopied(true))
               .catch(() => {})
           }
@@ -401,7 +403,7 @@ export function TextShareSheet({
         </button>
         <a
           data-testid="share-whatsapp"
-          href={`https://wa.me/${(phone ?? '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(text)}`}
+          href={`https://wa.me/${(phone ?? '').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(shown)}`}
           target="_blank"
           rel="noreferrer"
           className="flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[12.5px] font-extrabold text-brand"

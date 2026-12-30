@@ -184,7 +184,7 @@ export default function Notifications() {
         {tickets.isLoading ? (
           <Loading />
         ) : (tickets.data ?? []).length === 0 ? (
-          <Empty icon={LifeBuoy} text="لا توجد طلبات دعم" />
+          <Empty icon={LifeBuoy} text={t('notifNoTickets')} />
         ) : (
           (tickets.data ?? []).map((tk) => (
             <Link key={tk.id} to="/support" className="card flex items-center gap-3 p-3 hover:bg-line/70">
@@ -208,7 +208,7 @@ export default function Notifications() {
     ) : loading ? (
       <Loading />
     ) : shown.length === 0 ? (
-      <Empty icon={Bell} text="لا توجد بيانات حالياً" />
+      <Empty icon={Bell} text={t('commonNoDataNow')} />
     ) : (
       <div className="flex flex-col gap-2">
         {shown.map((i, n) => {
@@ -273,16 +273,12 @@ export default function Notifications() {
       <PageHeader
         icon={Bell}
         color="#0A5A50"
-        title="مركز التنبيهات"
-        subtitle={
-          alerts.length
-            ? `${t('vocabUnread2')}: ${unread} ${t('reqFrom')} ${alerts.length}`
-            : 'كل التنبيهات القادمة من الالتزامات والمستندات والمهام'
-        }
+        title={t('notifTitle')}
+        subtitle={alerts.length ? `${t('vocabUnread2')}: ${unread} ${t('reqFrom')} ${alerts.length}` : t('notifIntro')}
       />
       {error && (
         <p className="mb-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
-          {t.stored(error)}
+          {t.message(error)}
         </p>
       )}
       {!settings.enabled && (
@@ -293,35 +289,35 @@ export default function Notifications() {
       <div className="mb-3 flex flex-wrap gap-2">
         <Chip
           active={tab === 'all'}
-          label="الكل"
+          label={t('commonAll')}
           icon={LayoutGrid}
           count={alerts.length}
           onClick={() => setTab('all')}
         />
         <Chip
           active={tab === 'unread'}
-          label="غير المقروء"
+          label={t('notifFilterUnread')}
           icon={BellRing}
           count={unread}
           onClick={() => setTab('unread')}
         />
         <Chip
           active={tab === 'attention'}
-          label="يحتاج متابعة"
+          label={t('notifFilterFollowUp')}
           icon={TriangleAlert}
           count={alerts.filter(attention).length}
           onClick={() => setTab('attention')}
         />
         <Chip
           active={tab === 'updates'}
-          label="التحديثات"
+          label={t('notifFilterUpdates')}
           icon={RefreshCw}
           count={alerts.filter((i) => !attention(i)).length}
           onClick={() => setTab('updates')}
         />
         <Chip
           active={tab === 'support'}
-          label="طلبات الدعم"
+          label={t('notifSupportRequests')}
           icon={LifeBuoy}
           count={tickets.data?.length}
           onClick={() => setTab('support')}
