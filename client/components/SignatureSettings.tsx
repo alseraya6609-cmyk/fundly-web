@@ -77,9 +77,9 @@ export function SignatureSettings() {
     <div className="card mb-3 p-4">
       <p className="flex items-center gap-2 text-[15px] font-extrabold text-title">
         <Icon className="size-5 text-brand" />
-        {t(title)}
+        {t.stored(title)}
       </p>
-      <p className="mt-1 text-[12px] leading-relaxed text-sub">{t(hint)}</p>
+      <p className="mt-1 text-[12px] leading-relaxed text-sub">{t.stored(hint)}</p>
       <div className="mt-3">{children}</div>
     </div>
   )
@@ -114,7 +114,7 @@ export function SignatureSettings() {
             <span className="pointer-events-none absolute inset-0 grid place-items-center text-[13px] font-bold text-muted">
               <span className="flex items-center gap-2">
                 <PenLine className="size-4" />
-                {t('ارسم توقيعك هنا')}
+                {t('webDrawSignature')}
               </span>
             </span>
           )}
@@ -143,7 +143,7 @@ export function SignatureSettings() {
           className="mt-2 flex items-center gap-1.5 text-[12.5px] font-bold text-danger disabled:opacity-40"
         >
           <Eraser className="size-4" />
-          {t('مسح التوقيع')}
+          {t('docClearSignature')}
         </button>
       </>,
       PenLine,
@@ -167,7 +167,7 @@ export function SignatureSettings() {
             ) : (
               <span className="flex items-center gap-2 text-[13px] font-bold text-muted">
                 <Stamp className="size-5" />
-                {t('اضغط لإضافة أو رفع صورة الختم')}
+                {t('docTapAddUploadStamp')}
               </span>
             )}
           </button>
@@ -181,10 +181,10 @@ export function SignatureSettings() {
           {stampNow && (
             <div className="mt-2 flex gap-4 text-[12.5px] font-bold">
               <button type="button" onClick={() => stampRef.current?.click()} className="text-brand">
-                {t('استبدال صورة الختم')}
+                {t('docReplaceStampImage')}
               </button>
               <button type="button" onClick={() => setStamp('')} className="text-danger">
-                {t('حذف الختم')}
+                {t('docDeleteStamp')}
               </button>
             </div>
           )}
@@ -205,7 +205,7 @@ export function SignatureSettings() {
             ) : (
               <span className="flex items-center gap-2 text-[13px] font-bold text-muted">
                 <ImageIcon className="size-5" />
-                {t('اضغط لإضافة الشعار')}
+                {t('docTapAddLogo')}
               </span>
             )}
           </button>
@@ -218,7 +218,7 @@ export function SignatureSettings() {
           />
           {logoNow && (
             <button type="button" onClick={() => setLogo('')} className="mt-2 text-[12.5px] font-bold text-danger">
-              {t('حذف الشعار')}
+              {t('docDeleteLogo')}
             </button>
           )}
         </>,
@@ -231,12 +231,12 @@ export function SignatureSettings() {
         className="flex h-13 w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
       >
         {busy && <Loader2 className="size-4 animate-spin" />}
-        {t('حفظ التوقيع والختم')}
+        {t('docSaveSignatureStamp')}
       </button>
       <Confirm
         open={confirm}
         title="حفظ التوقيع والختم"
-        message={t('سيتم حفظ التوقيع والختم واستعمالهما في المستندات. تأكيد؟')}
+        message={t('docSignatureStampSavedUsed')}
         confirmLabel="تأكيد"
         busy={busy}
         onConfirm={async () => {

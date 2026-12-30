@@ -123,7 +123,7 @@ function AlarmBar() {
     >
       <AlarmClock className="size-6 shrink-0 animate-pulse text-gold-light" />
       <div className="min-w-0 flex-1">
-        <p className="text-[11.5px] font-bold text-white/70">{t('منبّه المتابعة والتخطيط')}</p>
+        <p className="text-[11.5px] font-bold text-white/70">{t('setFollowupAlarm')}</p>
         <p dir="auto" className="truncate text-[14px] font-extrabold">
           {title}
         </p>
@@ -134,7 +134,7 @@ function AlarmBar() {
         className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner bg-white px-3 text-[13px] font-extrabold text-brand-deep hover:bg-brand-soft"
       >
         <Square className="size-3.5 fill-current" />
-        {t('إيقاف')}
+        {t('webStop')}
       </button>
     </div>
   )
@@ -185,20 +185,18 @@ export function AlarmSettingsBox() {
   async function test() {
     setBlocked(false)
     if (value.tone === DEFAULT_TONE) return
-    const ok = await playAlarm(t('تجربة رنة المنبّه'), value)
+    const ok = await playAlarm(t('vocabAlarmToneTest'), value)
     if (!ok) setBlocked(true)
   }
   return (
     <div className="mt-3 rounded-inner bg-brand-soft p-3">
       <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-brand-dark">
         <AlarmClock className="size-4" />
-        {t('منبّه المتابعة والتخطيط')}
+        {t('setFollowupAlarm')}
       </p>
-      <p className="mt-1 text-[11.5px] leading-relaxed text-sub">
-        {t('رنة تصلك في موعد المهام والمواعيد والاجتماعات وتذكيرات التقويم — بدل الإشعار الخافت.')}
-      </p>
+      <p className="mt-1 text-[11.5px] leading-relaxed text-sub">{t('setFollowupAlarmHelp')}</p>
       <label className="mt-2 block">
-        <span className="mb-1 block text-[11.5px] font-bold text-sub">{t('رنة المنبّه')}</span>
+        <span className="mb-1 block text-[11.5px] font-bold text-sub">{t('setAlarmTone')}</span>
         <select
           value={value.tone}
           onChange={(e) => update({ ...value, tone: e.target.value })}
@@ -206,7 +204,7 @@ export function AlarmSettingsBox() {
         >
           {TONES.map((x) => (
             <option key={x.id} value={x.id}>
-              {t(x.label)}
+              {t.stored(x.label)}
             </option>
           ))}
         </select>
@@ -220,8 +218,8 @@ export function AlarmSettingsBox() {
           onChange={(e) => update({ ...value, insistent: e.target.checked })}
         />
         <span>
-          <span className="block font-bold text-ink">{t('إنذار مستمر حتى أوقفه')}</span>
-          <span className="block text-[11.5px] text-sub">{t('تتكرر الرنة حتى تضغط «إيقاف» أو الإشعار')}</span>
+          <span className="block font-bold text-ink">{t('setContinuousAlarm')}</span>
+          <span className="block text-[11.5px] text-sub">{t('webToneRepeatsUntilPress')}</span>
         </span>
       </label>
       <button
@@ -231,16 +229,10 @@ export function AlarmSettingsBox() {
         className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-inner border border-brand bg-white text-[13px] font-extrabold text-brand hover:bg-brand-soft disabled:opacity-50"
       >
         <Play className="size-4" />
-        {t('تجربة الرنة')}
+        {t('setTestTone')}
       </button>
-      {blocked && (
-        <p className="mt-1 text-[11.5px] font-bold text-danger">
-          {t('المتصفح منع تشغيل الصوت — اضغط في الصفحة ثم جرّب مرة أخرى.')}
-        </p>
-      )}
-      <p className="mt-2 text-[11px] text-muted">
-        {t('الرنة تعمل والموقع مفتوح في هذا المتصفح، والتطبيق يرنّ وهو مغلق.')}
-      </p>
+      {blocked && <p className="mt-1 text-[11.5px] font-bold text-danger">{t('webBrowserBlockedSoundClick')}</p>}
+      <p className="mt-2 text-[11px] text-muted">{t('webTonePlaysWhileWebsite')}</p>
     </div>
   )
 }
@@ -261,7 +253,7 @@ export function NotificationsCard() {
       window.dispatchEvent(new Event(PERMISSION_EVENT))
       if (notifyPermission() === 'granted') {
         setPush(await registerWebPush())
-        showNotice('fundly_test', t('فوندلي'), t('ستصلك الإشعارات في هذا المتصفح.'))
+        showNotice('fundly_test', t('authAppName'), t('webReceiveNotificationsBrowser'))
       }
     } finally {
       setBusy(false)
@@ -281,20 +273,10 @@ export function NotificationsCard() {
     <div className="card flex items-start gap-3 p-4">
       <BellRing className="mt-0.5 size-5 text-brand" />
       <div className="flex-1 text-[13px] leading-relaxed text-sub">
-        <p className="font-bold text-ink">{t(status)}</p>
-        <p className="mt-1">
-          {t(
-            webPushConfigured()
-              ? 'تصلك الطلبات الجديدة ولو كان الموقع مغلقًا، والتذكيرات والموقع مفتوح.'
-              : 'تصلك الطلبات الجديدة والتذكيرات والموقع مفتوح، والتطبيق ينبّهك وهو مغلق.',
-          )}
-        </p>
-        {!settings.enabled && (
-          <p className="mt-1 font-bold text-gold-dark">{t('تذكيرات المواعيد موقوفة من إعدادات التطبيق.')}</p>
-        )}
-        {push === 'error' && (
-          <p className="mt-1 font-bold text-danger">{t('تعذّر تفعيل الإشعارات والموقع مغلق — حاول لاحقًا.')}</p>
-        )}
+        <p className="font-bold text-ink">{t.stored(status)}</p>
+        <p className="mt-1">{webPushConfigured() ? t('webNewRequestsReachEven') : t('webNewRequestsRemindersReach')}</p>
+        {!settings.enabled && <p className="mt-1 font-bold text-gold-dark">{t('webAppointmentRemindersTurnedOff')}</p>}
+        {push === 'error' && <p className="mt-1 font-bold text-danger">{t('webCouldNotEnableNotifications')}</p>}
         <AlarmSettingsBox />
         {permission === 'default' && (
           <button
@@ -304,7 +286,7 @@ export function NotificationsCard() {
             className="mt-3 flex h-10 items-center gap-2 rounded-inner bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('تفعيل الإشعارات')}
+            {t('webEnableNotifications')}
           </button>
         )}
       </div>

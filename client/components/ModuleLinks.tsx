@@ -14,7 +14,7 @@ export function ModuleLinks({ modules = [], onAdd }: { modules?: string[]; onAdd
   const card = (to: string, icon: LucideIcon, label: string, id: string) => (
     <Link to={to} data-testid={id} className="card flex items-center gap-2 px-3 py-3 hover:bg-line/70">
       <IconBadge icon={icon} color="#0E7161" size={34} />
-      <span className="min-w-0 flex-1 truncate text-[13.5px] font-extrabold text-title">{t(label)}</span>
+      <span className="min-w-0 flex-1 truncate text-[13.5px] font-extrabold text-title">{t.stored(label)}</span>
       <Chevron />
     </Link>
   )
@@ -37,7 +37,7 @@ export function ModuleLinks({ modules = [], onAdd }: { modules?: string[]; onAdd
           className="flex items-center gap-1 rounded-card bg-brand px-3 text-[13px] font-extrabold text-white hover:bg-brand-dark"
         >
           <Plus className="size-4" />
-          {t('إضافة')}
+          {t('commonAdd')}
         </button>
       )}
     </div>

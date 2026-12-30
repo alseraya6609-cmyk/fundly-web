@@ -92,7 +92,7 @@ export function SignaturePad({
           className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-line text-[13.5px] font-extrabold text-ink"
         >
           <Eraser className="size-4" />
-          {t('مسح')}
+          {t('commonClear')}
         </button>
         <button
           type="button"
@@ -100,7 +100,7 @@ export function SignaturePad({
           onClick={() => onDone(strokes)}
           className="col-span-2 h-12 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
         >
-          {t('اعتماد التوقيع')}
+          {t('signatureApprove')}
         </button>
       </div>
     </Sheet>

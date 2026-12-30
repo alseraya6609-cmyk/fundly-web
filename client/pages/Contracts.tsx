@@ -77,7 +77,7 @@ export default function Contracts() {
       <SearchField value={query} onChange={setQuery} placeholder="رقم العقد أو المستأجر أو العقار" />
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1 text-[11.5px] font-bold text-sub">
-          {t('من')}
+          {t('reqFrom')}
           <input
             type="date"
             data-testid="contracts-from"
@@ -87,7 +87,7 @@ export default function Contracts() {
           />
         </label>
         <label className="flex flex-col gap-1 text-[11.5px] font-bold text-sub">
-          {t('إلى')}
+          {t('reqTo')}
           <input
             type="date"
             data-testid="contracts-to"
@@ -109,7 +109,7 @@ export default function Contracts() {
               state === s ? 'bg-brand text-white' : 'bg-surface text-body hover:bg-line',
             )}
           >
-            {t(s)}
+            {t.stored(s)}
           </button>
         ))}
       </div>
@@ -131,16 +131,16 @@ export default function Contracts() {
               >
                 <span className="flex items-center gap-2">
                   <b className="flex-1 text-[14px] font-black text-title">
-                    {r.number ? `${t('رقم العقد')}: ${r.number}` : t('عقد بلا رقم')}
+                    {r.number ? `${t('vocabContractNumber')}: ${r.number}` : t('astContractWithoutNumber')}
                   </b>
-                  <span className={cn('text-[11.5px] font-black', tone(r.state))}>{t(r.state)}</span>
+                  <span className={cn('text-[11.5px] font-black', tone(r.state))}>{t.stored(r.state)}</span>
                 </span>
                 <span dir="auto" className="mt-1 block text-[12px] font-extrabold text-body">
                   {[r.asset, r.units].filter(Boolean).join(' · ')}
                 </span>
                 {r.c.tenant_name && (
                   <span dir="auto" className="block text-[12px] font-bold text-body">
-                    {t('المستأجر')}: {r.c.tenant_name}
+                    {t('vocabTenant2')}: {r.c.tenant_name}
                   </span>
                 )}
                 <span className="block text-[11.5px] font-bold text-muted">

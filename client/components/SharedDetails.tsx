@@ -85,12 +85,12 @@ export function SharedDetails({
   const { t } = useI18n()
   const { profile } = useSession()
   const fnd = profile?.fnd_id ?? ''
-  const cur = t(String(details['العملة'] ?? '').trim() || currency)
+  const cur = t.stored(String(details['العملة'] ?? '').trim() || currency)
   const list = members(details)
   const names = memberNames(details)
   const replies = acceptances(details)
   const isCircle = entryType === 'جمعية مالية' || entryType === 'جمعية'
-  const shown = (name: string) => (name === POT ? t(POT) : withoutFnd(name) || name)
+  const shown = (name: string) => (name === POT ? t.stored(POT) : withoutFnd(name) || name)
 
   // الكتابة: الموافقة على الطلبات والميزانية الإضافية (للمسؤول).
   const store = useStore()
@@ -174,13 +174,13 @@ export function SharedDetails({
             <div key={i} className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2">
               <span dir="auto" className="text-[13px] font-bold text-ink">
                 {withoutFnd(m.name) || m.name}
-                {id && id === fnd ? <span className="ms-1 text-[11px] text-brand">({t('أنا')})</span> : null}
+                {id && id === fnd ? <span className="ms-1 text-[11px] text-brand">({t('commonMe')})</span> : null}
               </span>
               <span className="text-[11px] text-muted">
-                {t(m.role)}
-                {state ? ` · ${t(state)}` : ''}
-                {joinOf(details, m.name.trim()) ? ` · ${t('انضم')} ${joinOf(details, m.name.trim())}` : ''}
-                {leaveOf(details, m.name.trim()) ? ` · ${t('غادر')} ${leaveOf(details, m.name.trim())}` : ''}
+                {t.stored(m.role)}
+                {state ? ` · ${t.stored(state)}` : ''}
+                {joinOf(details, m.name.trim()) ? ` · ${t('webJoined')} ${joinOf(details, m.name.trim())}` : ''}
+                {leaveOf(details, m.name.trim()) ? ` · ${t('webLeft')} ${leaveOf(details, m.name.trim())}` : ''}
               </span>
             </div>
           )
@@ -194,7 +194,7 @@ export function SharedDetails({
           data-testid="shared-waiting"
           className="mb-3 rounded-inner bg-gold-soft px-4 py-3 text-[12.5px] font-bold text-gold-dark"
         >
-          {t('بانتظار موافقة')} ({waiting}) — {t('لا يمكن استخدام الالتزام حتى يوافق كل الأعضاء')}
+          {t('vocabAwaitingApproval4')} ({waiting}) — {t('shrCommitmentCannotUsedUntil')}
         </p>
       )}
       {renderMembers()}
@@ -233,15 +233,7 @@ export function SharedDetails({
       <Confirm
         open={!!deciding}
         title={deciding?.approve ? 'موافقة' : 'رفض'}
-        message={`«${deciding?.label ?? ''}» — ${t(
-          deciding?.kind === 'expense'
-            ? deciding?.approve
-              ? 'هل تريد الموافقة على المصروف؟'
-              : 'هل تريد رفض المصروف؟'
-            : deciding?.approve
-              ? 'هل تريد الموافقة على الميزانية الإضافية؟'
-              : 'هل تريد رفض الميزانية الإضافية؟',
-        )}`}
+        message={`«${deciding?.label ?? ''}» — ${deciding?.kind === 'expense' ? (deciding?.approve ? t('vocabApproveExpense') : t('vocabRejectExpense')) : deciding?.approve ? t('vocabApproveExtraBudget') : t('vocabRejectExtraBudget')}`}
         confirmLabel={deciding?.approve ? 'موافقة' : 'رفض'}
         danger={deciding?.approve === false}
         busy={busy}
@@ -252,7 +244,7 @@ export function SharedDetails({
       <Confirm
         open={!!removingExpense}
         title="حذف المصروف"
-        message={`«${removingExpense?.label ?? ''}» — ${t('سيُحذف وتتغيّر الأرصدة تبعًا له. هل تريد الحذف؟')}`}
+        message={`«${removingExpense?.label ?? ''}» — ${t('webDeletedBalancesChangeAccordingly')}`}
         confirmLabel="حذف"
         danger
         busy={busy}
@@ -375,12 +367,12 @@ export function SettleForm({
   return (
     <Sheet open onClose={onClose}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[18px] font-extrabold text-title">{t('تسوية الحساب')}</p>
+        <p className="text-[18px] font-extrabold text-title">{t('shrSettleAccount')}</p>
         <button
           type="button"
           onClick={sharePdf}
-          title={t('مشاركة كمستند PDF')}
-          aria-label={t('مشاركة كمستند PDF')}
+          title={t('pdfShareTitle')}
+          aria-label={t('pdfShareTitle')}
           className="grid size-9 place-items-center rounded-full bg-surface text-brand hover:bg-line"
         >
           <FileText className="size-4" />
@@ -389,7 +381,7 @@ export function SettleForm({
       {pdf.ui}
       {transfers.length === 0 ? (
         <p className="mt-4 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
-          {t('الحساب مسوّى — لا توجد مبالغ معلّقة بين الأعضاء')}
+          {t('shrAccountSettledNoPending')}
         </p>
       ) : (
         <>
@@ -400,13 +392,13 @@ export function SettleForm({
                 className={`card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px] ${selected.includes(tr) ? '' : 'opacity-50'}`}
               >
                 <span dir="auto" className="text-ink">
-                  <b>{shown(tr.from)}</b> {t('يدفع إلى')} <b>{shown(tr.to)}</b>
+                  <b>{shown(tr.from)}</b> {t('webPays')} <b>{shown(tr.to)}</b>
                 </span>
                 <span className="font-bold text-gold-dark">{money(tr.amount, cur)}</span>
               </div>
             ))}
           </div>
-          <p className="mb-1.5 mt-4 text-[12px] font-extrabold text-title">{t('الأعضاء')}</p>
+          <p className="mb-1.5 mt-4 text-[12px] font-extrabold text-title">{t('shrMembers')}</p>
           <div className="flex flex-wrap gap-2">
             {involved.map((n) => {
               const on = picked.has(n)
@@ -432,7 +424,9 @@ export function SettleForm({
             <ReceiptPicker file={file} onChange={setFile} label="فواتير تسديد الحساب إن وُجدت" />
           </div>
           {error && !confirming && (
-            <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+            <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+              {t.stored(error)}
+            </p>
           )}
           <button
             type="button"
@@ -443,14 +437,14 @@ export function SettleForm({
             }}
             className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
           >
-            {t('تسجيل التسوية')} ({selected.length})
+            {t('vocabRecordSettlement')} ({selected.length})
           </button>
         </>
       )}
       <Confirm
         open={confirming}
         title="تأكيد"
-        message={t('هل تريد تسجيل التسوية؟')}
+        message={t('vocabRecordSettlement2')}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -511,8 +505,8 @@ function BudgetForm({
       const status = await addContribution(entry, member, amount, dmy, note, fnd, myNames, publicName, receipt)
       await qc.invalidateQueries({ queryKey: ['shared'] })
       setConfirming(false)
-      const added = `${shown(member)} ${t('أضاف')} ${money(amount, cur)} ${t('كميزانية إضافية')}`
-      onDone(status === 'معتمد' ? added : `${added} — ${t('أُرسلت لموافقة المسؤول')}`)
+      const added = `${shown(member)} ${t('vocabAdded')} ${money(amount, cur)} ${t('vocabExtraBudget')}`
+      onDone(status === 'معتمد' ? added : `${added} — ${t('vocabSentManagerApproval')}`)
     } catch (e) {
       setError(
         e instanceof SharedError || e instanceof FileError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.',
@@ -524,9 +518,9 @@ function BudgetForm({
 
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t('ميزانية إضافية')}</p>
-      <p className="mt-0.5 text-[12px] text-muted">{t('دفعة فوق المساهمة الأساسية حين لا تكفي الميزانية')}</p>
-      <p className="mb-1.5 mt-4 text-[12px] font-extrabold text-title">{t('من دفع المساهمة؟ *')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('shrAdditionalBudget')}</p>
+      <p className="mt-0.5 text-[12px] text-muted">{t('shrPaymentTopBaseContribution')}</p>
+      <p className="mb-1.5 mt-4 text-[12px] font-extrabold text-title">{t('shrWhoPaidContribution')}</p>
       <div className="flex flex-wrap gap-2">
         {members.map((n) => (
           <button
@@ -542,7 +536,7 @@ function BudgetForm({
       <div className="mt-3 grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t('المبلغ')} * ({t(cur)})
+            {t('commonAmount')} * ({t.stored(cur)})
           </span>
           <input
             dir="ltr"
@@ -553,11 +547,11 @@ function BudgetForm({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('commonDate')}</span>
           <input type="date" value={dateValue} onChange={(e) => setDateValue(e.target.value)} className={fieldClass} />
         </label>
         <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('ملاحظة')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('astNote')}</span>
           <textarea
             rows={2}
             dir="auto"
@@ -575,7 +569,9 @@ function BudgetForm({
         </div>
       </div>
       {error && !confirming && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -593,12 +589,12 @@ function BudgetForm({
         }}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ المساهمة')}
+        {t('shrSaveContribution')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد"
-        message={`${t('هل تريد تسجيل')}: ${shown(member)} ${t('أضاف')} ${money(amount, cur)} ${t('كميزانية إضافية')}؟`}
+        message={`${t('vocabRecord2')}: ${shown(member)} ${t('vocabAdded')} ${money(amount, cur)} ${t('vocabExtraBudget')}؟`}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -618,7 +614,7 @@ function DecideButtons({ onApprove, onReject }: { onApprove: () => void; onRejec
         className="flex h-8 items-center gap-1 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white hover:bg-brand-dark"
       >
         <Check className="size-3.5" />
-        {t('موافقة')}
+        {t('shrApproval')}
       </button>
       <button
         type="button"
@@ -626,7 +622,7 @@ function DecideButtons({ onApprove, onReject }: { onApprove: () => void; onRejec
         className="flex h-8 items-center gap-1 rounded-inner bg-danger-soft px-3 text-[12px] font-extrabold text-danger hover:bg-danger/15"
       >
         <X className="size-3.5" />
-        {t('رفض')}
+        {t('delInReject')}
       </button>
     </span>
   )
@@ -668,39 +664,39 @@ function LedgerView({
           <div key={e.id} className="card-inner px-3 py-2 text-[12px]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span dir="auto" className="font-bold text-ink">
-                {e.description || t('مصروف')}
+                {e.description || t('shrExpense')}
               </span>
               <span className="font-bold text-ink">{money(e.amount, cur)}</span>
             </div>
             <p className="text-[11px] text-muted">
-              {t('دفع')}: {shown(e.payer)}
+              {t('vocabPaid4')}: {shown(e.payer)}
               {/* المسؤول: «(المسؤول)» بجانب اسمه. */}
               {e.payer !== POT && !!managerEntry(details) && shown(e.payer) === shown(managerEntry(details))
-                ? ` (${t('المسؤول')})`
+                ? ` (${t('shrResponsiblePerson')})`
                 : ''}{' '}
-              · {e.date} · {t(e.category)} · {t(e.method)}
+              · {e.date} · {t.stored(e.category)} · {t.stored(e.method)}
               {e.status !== 'معتمد' && (
                 <span className={e.status === PENDING ? 'font-bold text-gold-dark' : 'font-bold text-danger'}>
                   {' '}
-                  · {t(e.status)}
+                  · {t.stored(e.status)}
                 </span>
               )}
             </p>
             {e.receipt && <FileButton className="mt-1" file={{ localPath: e.receipt }} label="الفاتورة" />}
             {actions?.manager && e.status === PENDING && (
               <DecideButtons
-                onApprove={() => onDecide('expense', e.id, e.description || t('مصروف'), true)}
-                onReject={() => onDecide('expense', e.id, e.description || t('مصروف'), false)}
+                onApprove={() => onDecide('expense', e.id, e.description || t('shrExpense'), true)}
+                onReject={() => onDecide('expense', e.id, e.description || t('shrExpense'), false)}
               />
             )}
             {actions?.deleteExpense && actions.canDelete?.(e) && (
               <button
                 type="button"
-                onClick={() => actions.deleteExpense?.(e.id, e.description || t('مصروف'))}
+                onClick={() => actions.deleteExpense?.(e.id, e.description || t('shrExpense'))}
                 className="mt-1 flex items-center gap-1 text-[11.5px] font-extrabold text-danger"
               >
                 <Trash2 className="size-3.5" />
-                {t('حذف المصروف')}
+                {t('shrDeleteExpense')}
               </button>
             )}
           </div>
@@ -729,7 +725,7 @@ function LedgerView({
               className="flex h-10 items-center gap-1.5 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white hover:bg-brand-dark"
             >
               <Handshake className="size-4" />
-              {t('تسوية الحساب')}
+              {t('shrSettleAccount')}
             </button>
           )}
           {addBudget && (
@@ -739,7 +735,7 @@ function LedgerView({
               className="flex h-10 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
             >
               <PlusCircle className="size-4" />
-              {t('ميزانية إضافية')}
+              {t('shrAdditionalBudget')}
             </button>
           )}
         </div>
@@ -749,7 +745,7 @@ function LedgerView({
         <Block title="المصروفات حسب التصنيف">
           {byCategory.map(([cat, v]) => (
             <div key={cat} className="card-inner flex items-center justify-between px-3 py-2 text-[12px]">
-              <span className="font-bold text-ink">{t(cat)}</span>
+              <span className="font-bold text-ink">{t.stored(cat)}</span>
               <span className="text-sub">{money(v, cur)}</span>
             </div>
           ))}
@@ -764,7 +760,11 @@ function LedgerView({
                 {shown(name)}
               </span>
               <span className="font-bold" style={{ color: v > 0.01 ? '#0A5A50' : v < -0.01 ? '#C4392E' : '#8C9A97' }}>
-                {v > 0.01 ? `${t('له')} ${money(v, cur)}` : v < -0.01 ? `${t('عليه')} ${money(-v, cur)}` : t('متعادل')}
+                {v > 0.01
+                  ? `${t('vocabThem')} ${money(v, cur)}`
+                  : v < -0.01
+                    ? `${t('vocabTheyOwe')} ${money(-v, cur)}`
+                    : t('webSettled')}
               </span>
             </div>
           ))}
@@ -776,7 +776,7 @@ function LedgerView({
           {transfers.map((tr, i) => (
             <div key={i} className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]">
               <span dir="auto" className="text-ink">
-                <b>{shown(tr.from)}</b> {t('يدفع إلى')} <b>{shown(tr.to)}</b>
+                <b>{shown(tr.from)}</b> {t('webPays')} <b>{shown(tr.to)}</b>
               </span>
               <span className="font-bold text-gold-dark">{money(tr.amount, cur)}</span>
             </div>
@@ -797,7 +797,7 @@ function LedgerView({
               <span className="text-muted">{c.date}</span>
               <span className="font-bold text-brand">
                 {money(c.amount, cur)}
-                {c.status !== 'معتمد' ? ` · ${t(c.status)}` : ''}
+                {c.status !== 'معتمد' ? ` · ${t.stored(c.status)}` : ''}
               </span>
               {c.receipt && <FileButton file={{ localPath: c.receipt }} label="الإيصال" />}
               {actions?.manager && c.status === PENDING && (
@@ -825,7 +825,7 @@ function LedgerView({
               className="card-inner flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-[12px]"
             >
               <span dir="auto" className="text-ink">
-                <b>{shown(s.from)}</b> {t('دفع إلى')} <b>{shown(s.to)}</b>
+                <b>{shown(s.from)}</b> {t('webPaid')} <b>{shown(s.to)}</b>
               </span>
               <span className="text-muted">{s.date}</span>
               <span className="font-bold text-brand">{money(s.amount, cur)}</span>

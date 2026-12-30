@@ -194,7 +194,7 @@ export function VehicleLeaseBox({
   const heading = (
     <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
       <span className="h-4 w-1 rounded-full bg-gold" />
-      {t('إدارة التأجير')}
+      {t('vocabRentalManagement2')}
     </p>
   )
 
@@ -203,21 +203,19 @@ export function VehicleLeaseBox({
       <div className="mt-5">
         {heading}
         {error && (
-          <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <div className="flex items-center gap-2 rounded-inner bg-surface px-3 py-3">
           <p className="flex-1 text-[12.5px] text-sub">
-            {t(
-              all.length
-                ? 'المركبة شاغرة — آخر عقد منتهٍ. اضغط + لبدء عملية التأجير وإنشاء عقد.'
-                : 'المركبة غير مؤجرة — اضغط + لبدء عملية التأجير وإنشاء عقد.',
-            )}
+            {all.length ? t('webVehicleVacantLastContract') : t('astVehicleIsntRentedTap')}
           </p>
           {editable && canAdd && (
             <button
               type="button"
-              aria-label={t('عقد تأجير المركبة')}
-              title={t('عقد تأجير المركبة')}
+              aria-label={t('astVehicleRentalContract')}
+              title={t('astVehicleRentalContract')}
               onClick={() => (blocked ? setError(blockedMessage) : (setError(''), onLease()))}
               className="grid size-9 place-items-center rounded-full bg-brand text-white"
             >
@@ -256,10 +254,10 @@ export function VehicleLeaseBox({
 
   const renderLeaseTerm = () => (
     <div className="mt-3 rounded-inner border border-line p-3">
-      <p className="mb-2 text-[13px] font-extrabold text-title">{t('مدة العقد')}</p>
+      <p className="mb-2 text-[13px] font-extrabold text-title">{t('vocabContractTerm')}</p>
       {endedByDate && (
         <p className="mb-2 rounded-inner bg-gold/10 px-3 py-2 text-[11.5px] font-bold text-gold-dark">
-          {t('انتهت مدة العقد — يُرجى إلغاء العقد لتصبح المركبة شاغرة، أو تجديده.')}
+          {t('vocabContractTermEndedCancel2')}
         </p>
       )}
       <div className="grid grid-cols-2 gap-2">
@@ -268,7 +266,7 @@ export function VehicleLeaseBox({
           ['نهاية العقد', contract.end_date ? pretty(contract.end_date) : '—'],
           ['المستأجر', contract.tenant_name || '—'],
           lease
-            ? ['قيمة العقد', money(Number(contract.annual_rent) || 0, t(currency))]
+            ? ['قيمة العقد', money(Number(contract.annual_rent) || 0, t.stored(currency))]
             : (() => {
                 // العقد القديم: «المبلغ المتفق عليه» لكل شهر/يوم/ساعة.
                 const extra = equipContractExtra(contract.notes)
@@ -276,17 +274,17 @@ export function VehicleLeaseBox({
                 const basis = extra.basis ?? contract.payment_cycle
                 return [
                   'المبلغ المتفق عليه',
-                  rate > 0 ? `${money(rate, t(currency))} / ${t(equipRatePer(basis))}` : t(basis),
+                  rate > 0 ? `${money(rate, t.stored(currency))} / ${t.stored(equipRatePer(basis))}` : t.stored(basis),
                 ]
               })(),
           // عقد بالساعات أو يومي: إيجار الساعة / اليوم من قيمة العقد ومدته.
           ...(() => {
             const unit = lease ? unitRent(contract) : null
-            return unit ? [[unit[0], money(unit[1], t(currency))]] : []
+            return unit ? [[unit[0], money(unit[1], t.stored(currency))]] : []
           })(),
         ].map(([label, value]) => (
           <div key={label} className="rounded-inner bg-surface px-3 py-2">
-            <p className="text-[11px] font-bold text-muted">{t(label)}</p>
+            <p className="text-[11px] font-bold text-muted">{t.stored(label)}</p>
             <p dir="auto" className="text-[13.5px] font-extrabold text-title">
               {value}
             </p>
@@ -313,7 +311,9 @@ export function VehicleLeaseBox({
   )
   const renderStatusRow = () => (
     <div className="flex items-center gap-2">
-      <span className={cn('rounded-full px-3 py-1 text-[12px] font-extrabold', statusClass)}>{t(statusLabel)}</span>
+      <span className={cn('rounded-full px-3 py-1 text-[12px] font-extrabold', statusClass)}>
+        {t.stored(statusLabel)}
+      </span>
       <span className="flex-1" />
       {lease ? (
         <>
@@ -322,14 +322,14 @@ export function VehicleLeaseBox({
             onClick={() =>
               leasePrint.open({
                 lease: decodeLease(contract.notes),
-                title: `${t('عقد تأجير')} ${t(meta[EQ.vehicleClass] || VEHICLE_LAND)}`,
+                title: `${t('vocabRentalContract')} ${t.stored(meta[EQ.vehicleClass] || VEHICLE_LAND)}`,
                 assetMeta: meta,
                 assetId: contract.asset_id,
               })
             }
             className="rounded-inner border border-brand px-3 py-2 text-[12px] font-extrabold text-brand"
           >
-            {t('طباعة العقد')}
+            {t('astPrintContract')}
           </button>
           <button
             type="button"
@@ -337,7 +337,7 @@ export function VehicleLeaseBox({
             className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
           >
             <Maximize2 className="size-4" />
-            {t('العقد كامل')}
+            {t('astFullContract')}
           </button>
         </>
       ) : (
@@ -348,7 +348,7 @@ export function VehicleLeaseBox({
             className="flex items-center gap-1.5 rounded-inner bg-brand px-3.5 py-2 text-[12px] font-extrabold text-white"
           >
             <Maximize2 className="size-4" />
-            {t('تعديل عقد التأجير')}
+            {t('astEditRentalContract')}
           </button>
         )
       )}
@@ -358,10 +358,14 @@ export function VehicleLeaseBox({
     <div className="mt-5">
       {heading}
       {notice && (
-        <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">{t(notice)}</p>
+        <p className="mb-2 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-bold text-brand">
+          {t.stored(notice)}
+        </p>
       )}
       {error && (
-        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mb-2 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       {renderStatusRow()}
       {leasePrint.ui}
@@ -388,7 +392,7 @@ export function VehicleLeaseBox({
             icon={Icon}
             label={label}
             onClick={() => {
-              const text = vehicleDocumentText(asset, contract, payments, receipt, t(currency), t)
+              const text = vehicleDocumentText(asset, contract, payments, receipt, t.stored(currency), t)
               if (!text) return setError(receipt ? 'لا توجد مبالغ مسددة بعد' : 'لا توجد مبالغ مستحقة')
               setError('')
               setDoc({ title: label, text })
@@ -401,7 +405,7 @@ export function VehicleLeaseBox({
       {operator && (
         <div className="mt-3 rounded-inner bg-surface px-3 py-2">
           <p className="text-[11px] font-bold text-muted">
-            {t(meta[EQ.vehicleClass] === VEHICLE_MARINE ? 'القبطان والرخصة البحرية' : 'السائق / المشغّل')}
+            {meta[EQ.vehicleClass] === VEHICLE_MARINE ? t('astCaptainMarineLicense') : t('vocabDriverOperator')}
           </p>
           <p dir="auto" className="text-[13px] font-extrabold text-title">
             {operator}
@@ -429,7 +433,7 @@ export function VehicleLeaseBox({
           onDone={async (end) => {
             setExtending(false)
             await refresh()
-            flash(`${t('مُدِّد العقد حتى')} ${pretty(isoOf(end))}`)
+            flash(`${t('vocabContractExtendedUntil')} ${pretty(isoOf(end))}`)
           }}
         />
       )}
@@ -530,22 +534,22 @@ function LegacyVehicleForm({
       })
       onDone()
     } catch (e) {
-      setError(`${t('تعذّر حفظ عقد التأجير:')} ${errorText(e)}`)
+      setError(`${t('webCouldntSaveRentalContract')} ${errorText(e)}`)
     } finally {
       setBusy(false)
     }
   }
-  const label = (text: string) => <span className="text-[12px] font-bold text-sub">{t(text)}</span>
+  const label = (text: string) => <span className="text-[12px] font-bold text-sub">{t.stored(text)}</span>
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-center text-[16px] font-black text-title">{t('تعديل عقد التأجير')}</p>
+      <p className="text-center text-[16px] font-black text-title">{t('astEditRentalContract')}</p>
       <div className="mt-4 flex flex-col gap-3">
         <label className="flex flex-col gap-1">
           {label('المستأجر (فرد أو جهة)')}
           <input dir="auto" value={company} onChange={(e) => setCompany(e.target.value)} className={legacyInput} />
         </label>
         <select
-          aria-label={t('جلب من الأفراد والجهات')}
+          aria-label={t('astPickPeople')}
           value=""
           onChange={(e) => {
             const p = (people.data ?? []).find((x) => x.fullName === e.target.value)
@@ -557,7 +561,7 @@ function LegacyVehicleForm({
           }}
           className="h-10 rounded-inner border border-brand bg-white px-3 text-[12.5px] font-extrabold text-brand outline-none"
         >
-          <option value="">{t('جلب من الأفراد والجهات')}</option>
+          <option value="">{t('astPickPeople')}</option>
           {(people.data ?? []).map((p) => (
             <option key={p.fullName} value={p.fullName}>
               {p.fullName}
@@ -589,20 +593,20 @@ function LegacyVehicleForm({
           <select value={basis} onChange={(e) => setBasis(e.target.value)} className={legacyInput}>
             {EQUIP_RENT_BASES.map((o) => (
               <option key={o} value={o}>
-                {t(o)}
+                {t.stored(o)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t('المبلغ المتفق عليه لكل')} {t(per)}
+            {t('vocabAgreedAmountPer')} {t.stored(per)}
           </span>
           <input
             dir="ltr"
             inputMode="decimal"
             value={rate}
-            placeholder={t(currency)}
+            placeholder={t.stored(currency)}
             onChange={(e) => setRate(e.target.value)}
             className={legacyInput}
           />
@@ -615,7 +619,7 @@ function LegacyVehicleForm({
               onChange={(e) => setAutoPay(e.target.checked)}
               className="size-4 accent-brand"
             />
-            {t('توليد الدفعات الشهرية تلقائيًا من بداية العقد إلى نهايته')}
+            {t('astGenerateMonthlyPaymentsAutomatically')}
           </label>
         )}
         <label className="flex flex-col gap-1">
@@ -624,7 +628,9 @@ function LegacyVehicleForm({
         </label>
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -632,7 +638,7 @@ function LegacyVehicleForm({
         onClick={save}
         className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
       >
-        {t(busy ? 'جارٍ الحفظ…' : 'حفظ العقد')}
+        {busy ? t('webSaving') : t('astSaveContract')}
       </button>
     </Sheet>
   )

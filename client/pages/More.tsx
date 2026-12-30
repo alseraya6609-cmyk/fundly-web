@@ -48,7 +48,7 @@ export function LanguagePicker({ compact = false }: { compact?: boolean }) {
           value={lang}
           onChange={(e) => setLang(e.target.value as Lang)}
           className="bg-transparent outline-none"
-          aria-label={t('اللغة')}
+          aria-label={t('authLanguage')}
         >
           {LANGS.map((l) => (
             <option key={l.code} value={l.code}>
@@ -124,11 +124,11 @@ export default function More() {
     <div data-testid="more-nickname" className="card mt-2 flex items-center gap-3 p-4">
       <IconBadge icon={AtSign} color="#0A5A50" size={40} />
       <div className="min-w-0 flex-1">
-        <p className="text-[12px] font-bold text-sub">{t('اسم المستخدم (اختياري)')}</p>
+        <p className="text-[12px] font-bold text-sub">{t('setNicknameOptional')}</p>
         {nickname ? (
           <p className="ltr text-start text-[15px] font-extrabold text-title">@{nickname}</p>
         ) : (
-          <p className="text-[12px] font-bold text-body">{t('سجّل اسمًا يضيفك به الآخرون بدل الرقم التعريفي')}</p>
+          <p className="text-[12px] font-bold text-body">{t('moreNicknameHelp')}</p>
         )}
       </div>
       {nickname && (
@@ -136,7 +136,7 @@ export default function More() {
           type="button"
           data-testid="more-nickname-copy"
           onClick={copyNick}
-          aria-label={t('نسخ')}
+          aria-label={t('moreCopy')}
           className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface"
         >
           {nickCopied ? <Check className="size-4" /> : <Copy className="size-4" />}
@@ -147,7 +147,7 @@ export default function More() {
           type="button"
           data-testid="more-nickname-edit"
           onClick={() => setNickOpen(true)}
-          aria-label={t('تعديل')}
+          aria-label={t('commonEdit')}
           className="grid size-9 place-items-center rounded-full text-brand-mid hover:bg-surface"
         >
           <Pencil className="size-4" />
@@ -159,7 +159,7 @@ export default function More() {
           onClick={() => setNickOpen(true)}
           className="rounded-full bg-brand-soft px-3 py-1.5 text-[12.5px] font-extrabold text-brand"
         >
-          {t('تسجيل')}
+          {t('moreRegister')}
         </button>
       )}
     </div>
@@ -173,7 +173,7 @@ export default function More() {
           {/* بلا الاسم: الاسم في الملف الشخصي وحده (كما في التطبيق). */}
           <IconBadge icon={QrCode} color="#0A5A50" size={48} />
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-bold text-sub">{t('الرقم التعريفي')}</p>
+            <p className="text-[12px] font-bold text-sub">{t('syncFnd')}</p>
             {profile?.fnd_id && (
               <button
                 type="button"
@@ -192,7 +192,7 @@ export default function More() {
                 className="mt-1 flex items-center gap-1 text-[11.5px] font-extrabold text-brand-mid hover:underline"
               >
                 <Copy className="size-3" />
-                {t(copied ? 'نُسخ الرقم التعريفي' : 'انسخ رقمك التعريفي من هنا')}
+                {copied ? t('moreFndCopied') : t('moreCopyFndHere')}
               </button>
             )}
           </div>
@@ -201,7 +201,7 @@ export default function More() {
             className="flex shrink-0 items-center gap-1 rounded-inner bg-brand-soft px-3 py-2 text-[12.5px] font-extrabold text-brand hover:bg-brand/15"
           >
             <Settings className="size-4" />
-            {t('الإعدادات')}
+            {t('hubTitle')}
             <Chevron className="size-3.5" />
           </Link>
         </div>
@@ -238,24 +238,24 @@ export default function More() {
             className="card flex flex-col items-center gap-2 px-2 py-4 text-center hover:bg-line/70"
           >
             <Icon className="size-6 text-brand" />
-            <span className="text-[12px] font-bold text-ink">{t(label)}</span>
+            <span className="text-[12px] font-bold text-ink">{t.stored(label)}</span>
           </Link>
         ))}
       </div>
 
-      <SectionTitle>{t('اللغة')}</SectionTitle>
+      <SectionTitle>{t('authLanguage')}</SectionTitle>
       <LanguagePicker />
 
-      <SectionTitle>{t('الإشعارات')}</SectionTitle>
+      <SectionTitle>{t('vocabNotifications')}</SectionTitle>
       <NotificationsCard />
 
-      <SectionTitle>{t('روابط')}</SectionTitle>
+      <SectionTitle>{t('webLinks')}</SectionTitle>
       <div className="card divide-y divide-line overflow-hidden">
         {links.map((l) =>
           'to' in l && l.to ? (
             <Link key={l.label} to={l.to} className="flex items-center gap-3 px-4 py-4 hover:bg-line/60">
               <l.icon className="size-5 text-brand" />
-              <span className="flex-1 text-[14px] font-bold text-ink">{t(l.label)}</span>
+              <span className="flex-1 text-[14px] font-bold text-ink">{t.stored(l.label)}</span>
             </Link>
           ) : (
             <a
@@ -266,17 +266,17 @@ export default function More() {
               className="flex items-center gap-3 px-4 py-4 hover:bg-line/60"
             >
               <l.icon className="size-5 text-brand" />
-              <span className="flex-1 text-[14px] font-bold text-ink">{t(l.label)}</span>
+              <span className="flex-1 text-[14px] font-bold text-ink">{t.stored(l.label)}</span>
             </a>
           ),
         )}
       </div>
 
-      <SectionTitle>{t('التطبيق')}</SectionTitle>
+      <SectionTitle>{t('webApp')}</SectionTitle>
       <div className="card flex items-start gap-3 p-4">
         <Smartphone className="mt-0.5 size-5 text-brand" />
         <div className="flex-1 text-[13px] leading-relaxed text-sub">
-          {t('ما تفعله في الموقع يُحفظ في حسابك ويظهر في التطبيق.')}
+          {t('webWhatSiteSavedAccount')}
           <StoreLinks className="mt-3" />
         </div>
       </div>
@@ -287,10 +287,10 @@ export default function More() {
         className="mt-6 flex h-13 w-full items-center justify-center gap-2 rounded-field bg-danger-soft py-3.5 text-[15px] font-extrabold text-danger hover:bg-danger/15"
       >
         <LogOut className="size-5" />
-        {t('تسجيل الخروج')}
+        {t('accSignOut')}
       </button>
       <p className="mt-4 text-center text-[11px] text-muted">
-        {t('إصدار الموقع')} <span className="ltr">{WEB_VERSION}</span>
+        {t('webWebsiteVersion')} <span className="ltr">{WEB_VERSION}</span>
       </p>
     </div>
   )

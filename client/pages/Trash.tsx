@@ -89,9 +89,9 @@ export default function Trash() {
         key: `p${e.id}`,
         title: e.title,
         sub: [
-          t('الالتزامات الشخصية'),
-          t(PERSONAL_GROUPS.find((g) => g.key === personalGroup(e.entry_type, e.category))?.label ?? ''),
-          t(e.entry_type),
+          t('webMe'),
+          t.stored(PERSONAL_GROUPS.find((g) => g.key === personalGroup(e.entry_type, e.category))?.label ?? ''),
+          t.stored(e.entry_type),
         ]
           .filter(Boolean)
           .join(' - '),
@@ -105,7 +105,7 @@ export default function Trash() {
         kind: 'asset',
         key: `a${a.id}`,
         title: a.title,
-        sub: t(sourceOfAsset(a, meta)),
+        sub: t.stored(sourceOfAsset(a, meta)),
         at: meta[DELETED_AT_KEY] ?? '',
         asset: a,
       })
@@ -118,8 +118,8 @@ export default function Trash() {
         out.push({
           kind: 'unit',
           key: `u${a.id}-${i}`,
-          title: String(u['name'] ?? '') || t('وحدة'),
-          sub: `${t('وحدة في')} «${a.title}»`,
+          title: String(u['name'] ?? '') || t('vocabUnit3'),
+          sub: `${t('vocabUnit4')} «${a.title}»`,
           at: String(extras[DELETED_AT_KEY] ?? ''),
           asset: a,
           unitKey: rawUnitKey(u),
@@ -131,7 +131,7 @@ export default function Trash() {
         kind: 'shared',
         key: `s${e.id}`,
         title: e.title,
-        sub: [t('الالتزامات المشتركة'), t(e.entry_type)].join(' - '),
+        sub: [t('planModuleShared'), t.stored(e.entry_type)].join(' - '),
         at: '',
         entry: e,
         purgeable: !sharedWithOthers(e.details ?? {}, fnd),
@@ -166,18 +166,18 @@ export default function Trash() {
       flash(
         ask.restore
           ? ask.item.kind === 'unit'
-            ? `${t('استُعيدت')} «${name}» ${t('إلى أرشيف الوحدات')}`
-            : `${t('استُعيد')} «${name}» ${t('إلى مكانه')}`
+            ? `${t('vocabRestored3')} «${name}» ${t('vocabUnitsArchive')}`
+            : `${t('vocabRestored2')} «${name}» ${t('vocabPlace3')}`
           : ask.item.kind === 'unit'
-            ? `${t('حُذفت')} «${name}» ${t('نهائيًا')}`
-            : `${t('حُذف')} «${name}» ${t('نهائيًا')}`,
+            ? `${t('vocabDeleted9')} «${name}» ${t('vocabPermanently')}`
+            : `${t('vocabDeleted7')} «${name}» ${t('vocabPermanently')}`,
       )
       setAsk(null)
     } catch (e) {
       setError(
         e instanceof AssetError || e instanceof SharedError
           ? e.message
-          : `${t(ask.restore ? 'تعذّرت الاستعادة:' : 'تعذّر الحذف:')} ${errorText(e)}`,
+          : `${ask.restore ? t('webCouldntRestore') : t('webCouldntDelete')} ${errorText(e)}`,
       )
     } finally {
       setBusy(false)
@@ -207,18 +207,17 @@ export default function Trash() {
   const message = (item: Item, restore: boolean) => {
     if (restore) {
       if (item.kind === 'personal')
-        return `${t('سيعود')} «${item.title}» ${t('إلى')} ${item.sub}. ${t('هل تريد المتابعة؟')}`
+        return `${t('vocabReturn')} «${item.title}» ${t('reqTo')} ${item.sub}. ${t('vocabContinue')}`
       if (item.kind === 'asset')
-        return `${t('سيعود')} «${item.title}» ${t('إلى')} ${item.sub} ${t('بحالة «ملغي». هل تريد المتابعة؟')}`
+        return `${t('vocabReturn')} «${item.title}» ${t('reqTo')} ${item.sub} ${t('webStatusCancelledContinue')}`
       if (item.kind === 'unit')
-        return `${t('ستعود')} «${item.title}» ${t('إلى أرشيف وحدات')} «${item.asset.title}». ${t('هل تريد المتابعة؟')}`
-      return `${t('سيعود')} «${item.title}» ${t('إلى قائمة الالتزامات المشتركة. هل تريد المتابعة؟')}`
+        return `${t('vocabReturn3')} «${item.title}» ${t('vocabUnitsArchive2')} «${item.asset.title}». ${t('vocabContinue')}`
+      return `${t('vocabReturn')} «${item.title}» ${t('webSharedCommitmentsListContinue')}`
     }
-    if (item.kind === 'asset')
-      return `${t('سيُحذف')} «${item.title}» ${t('نهائيًا مع بياناته ولا يمكن استرجاعه بعدها. هل تريد الحذف؟')}`
+    if (item.kind === 'asset') return `${t('vocabDeleted3')} «${item.title}» ${t('webPermanentlyDataCannotRecovered')}`
     if (item.kind === 'unit')
-      return `${t('ستُحذف')} «${item.title}» ${t('نهائيًا من')} «${item.asset.title}» ${t('ولا يمكن استرجاعها بعدها. هل تريد الحذف؟')}`
-    return `${t('سيُحذف')} «${item.title}» ${t('نهائيًا ولا يمكن استرجاعه بعدها. هل تريد الحذف؟')}`
+      return `${t('vocabDeleted11')} «${item.title}» ${t('vocabPermanently2')} «${item.asset.title}» ${t('webCannotRecoveredDelete')}`
+    return `${t('vocabDeleted3')} «${item.title}» ${t('webPermanentlyCannotRecoveredDelete')}`
   }
 
   return (
@@ -227,11 +226,11 @@ export default function Trash() {
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(notice)}
+          {t.stored(notice)}
         </p>
       )}
       <div className="flex items-end justify-between gap-2">
-        <SectionTitle count={items.length}>{t('المحذوفات')}</SectionTitle>
+        <SectionTitle count={items.length}>{t('webDeletedItems')}</SectionTitle>
         {items.length > 0 && (
           <button
             type="button"
@@ -239,14 +238,14 @@ export default function Trash() {
             className="mb-3 flex h-10 items-center gap-2 rounded-inner border border-danger bg-white px-3 text-[12px] font-extrabold text-danger hover:bg-danger-soft"
           >
             <Trash2 className="size-4" />
-            {t('إفراغ السلة')}
+            {t('repEmptyTrash')}
           </button>
         )}
       </div>
       {loading ? (
         <Loading />
       ) : trashed.error ? (
-        <p className="py-6 text-center text-[12.5px] text-muted">{t('تعذّر تحميل البيانات.')}</p>
+        <p className="py-6 text-center text-[12.5px] text-muted">{t('webCouldNotLoadData')}</p>
       ) : items.length === 0 ? (
         <Empty icon={Trash2} text="السلة فارغة" />
       ) : (
@@ -266,7 +265,7 @@ export default function Trash() {
                   </p>
                   {item.at && (
                     <p className="text-[11px] text-muted">
-                      {t('تاريخ الحذف')}: <span dir="ltr">{item.at}</span>
+                      {t('vocabDeletionDate')}: <span dir="ltr">{item.at}</span>
                     </p>
                   )}
                 </div>
@@ -276,13 +275,13 @@ export default function Trash() {
                   className="flex h-10 shrink-0 items-center gap-1.5 rounded-inner border border-line bg-white px-3 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
                 >
                   <ArchiveRestore className="size-4" />
-                  <span className="hidden sm:inline">{t('استعادة')}</span>
+                  <span className="hidden sm:inline">{t('setRestore')}</span>
                 </button>
                 {canPurge && (
                   <button
                     type="button"
-                    aria-label={t('حذف نهائي')}
-                    title={t('حذف نهائي')}
+                    aria-label={t('repDeleteForever')}
+                    title={t('repDeleteForever')}
                     onClick={() => (setError(''), setAsk({ item, restore: false }))}
                     className="grid size-10 shrink-0 place-items-center rounded-inner border border-line bg-white text-danger hover:bg-danger-soft"
                   >
@@ -295,7 +294,7 @@ export default function Trash() {
         </div>
       )}
       <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-        {t('الالتزام المشترك مع أعضاء آخرين يُحذف من الخادم حين يحذفه كل الأعضاء.')}
+        {t('webSharedCommitmentOtherMembers')}
       </p>
       <Confirm
         open={!!ask}
@@ -311,7 +310,7 @@ export default function Trash() {
       <Confirm
         open={emptying}
         title="إفراغ السلة"
-        message={`${t('سيُحذف')} ${items.length} ${t('عنصرًا نهائيًا ولا يمكن استرجاعها. هل تريد المتابعة؟')}`}
+        message={`${t('vocabDeleted3')} ${items.length} ${t('webItemsPermanentlyTheyCannot')}`}
         confirmLabel="إفراغ"
         danger
         busy={busy}

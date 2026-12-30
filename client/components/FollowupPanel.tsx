@@ -67,7 +67,7 @@ function FollowupForm({
       })
       await qc.invalidateQueries({ queryKey: ['personal'] })
       setConfirming(false)
-      onDone(`${t('تم حفظ')} ${t(saved(type))} ${t('بنجاح')}`)
+      onDone(`${t('shrSaved2')} ${t.stored(saved(type))} ${t('vocabSuccessfully')}`)
     } catch (e) {
       setError(e instanceof EntryError ? e.message : errorText(e) || 'تعذّر الحفظ. حاول مرة أخرى.')
     } finally {
@@ -77,38 +77,40 @@ function FollowupForm({
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">
-        {t('إضافة')} {t(type)}
+        {t('commonAdd')} {t.stored(type)}
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <label className="col-span-2 flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t('العنوان')}
+            {t('delInFieldTitle')}
             <span className="text-danger"> *</span>
           </span>
           <input dir="auto" value={title} onChange={(e) => setTitle(e.target.value)} className={fieldClass} />
         </label>
         <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('التفاصيل')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('calDetails')}</span>
           <textarea
             rows={2}
             dir="auto"
             value={details}
-            placeholder={`${t('أوصف')} ${t(type)}`}
+            placeholder={`${t('vocabDescribe')} ${t.stored(type)}`}
             onChange={(e) => setDetails(e.target.value)}
             className={`${fieldClass} h-auto py-3`}
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('commonDate')}</span>
           <input type="date" value={dateValue} onChange={(e) => setDateValue(e.target.value)} className={fieldClass} />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('الوقت')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('calTime')}</span>
           <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={fieldClass} />
         </label>
       </div>
       {error && !confirming && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -122,12 +124,12 @@ function FollowupForm({
         }}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ')}
+        {t('commonSave')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد الحفظ"
-        message={`${t('هل تريد حفظ')} ${t(saved(type))}؟`}
+        message={`${t('vocabSave3')} ${t.stored(saved(type))}؟`}
         confirmLabel="تأكيد"
         busy={busy}
         error={error}
@@ -173,7 +175,7 @@ export function FollowupPanel({
   if (!canWrite && rows.length === 0) return null
   return (
     <div className="mt-5">
-      <p className="mb-2 text-[14px] font-extrabold text-title">{t('المتابعة والتخطيط')}</p>
+      <p className="mb-2 text-[14px] font-extrabold text-title">{t('catOrganization')}</p>
       {rows.length > 0 && (
         <div className="flex flex-col gap-2">
           {/* الأحدث أولًا: السجل يُلحق بآخره. */}
@@ -182,7 +184,7 @@ export function FollowupPanel({
               <div className="min-w-0">
                 <p className="text-[12.5px] font-extrabold text-ink">
                   <span className="me-1.5 rounded-full bg-brand-soft px-2 py-0.5 text-[10.5px] text-brand">
-                    {t(r['النوع'] || 'أخرى')}
+                    {t.stored(r['النوع'] || 'أخرى')}
                   </span>
                   <span dir="auto">{r['العنوان']}</span>
                 </p>
@@ -200,7 +202,7 @@ export function FollowupPanel({
               {canWrite && (
                 <button
                   type="button"
-                  aria-label={t('حذف من المتابعة')}
+                  aria-label={t('persRemoveFollowUp')}
                   onClick={() => (setError(''), setRemoving(r))}
                   className="grid size-8 shrink-0 place-items-center rounded-inner text-danger hover:bg-danger-soft"
                 >
@@ -221,12 +223,12 @@ export function FollowupPanel({
               className="flex h-9 items-center gap-1 rounded-inner border border-line bg-white px-3 text-[12.5px] font-bold text-ink hover:border-brand hover:text-brand"
             >
               <Plus className="size-3.5" />
-              {t(x)}
+              {t.stored(x)}
             </button>
           ))}
           <label className="flex h-9 cursor-pointer items-center gap-1 rounded-inner border border-line bg-white px-3 text-[12.5px] font-bold text-ink hover:border-brand hover:text-brand">
             <FileText className="size-3.5" />
-            {t('مستند')}
+            {t('shrDocument')}
             <input
               type="file"
               className="hidden"
@@ -253,7 +255,7 @@ export function FollowupPanel({
       <Confirm
         open={!!removing}
         title="حذف من المتابعة"
-        message={`${t('سيُحذف')} «${removing?.['العنوان'] ?? ''}» ${t('نهائيًا. هل تريد الحذف؟')}`}
+        message={`${t('vocabDeleted3')} «${removing?.['العنوان'] ?? ''}» ${t('webPermanentlyDelete')}`}
         confirmLabel="حذف"
         danger
         busy={busy}
@@ -264,11 +266,14 @@ export function FollowupPanel({
       <Confirm
         open={!!doc}
         title="تأكيد الحفظ"
-        message={`«${doc?.name ?? ''}» — ${t('هل تريد حفظ')} ${t('المستند')}؟`}
+        message={`«${doc?.name ?? ''}» — ${t('vocabSave3')} ${t('filterDocument')}؟`}
         confirmLabel="تأكيد"
         busy={busy}
         error={error}
-        onConfirm={() => doc && run(() => addDocument(entry, doc), `${t('تم حفظ')} ${t('المستند')} ${t('بنجاح')}`)}
+        onConfirm={() =>
+          doc &&
+          run(() => addDocument(entry, doc), `${t('shrSaved2')} ${t('filterDocument')} ${t('vocabSuccessfully')}`)
+        }
         onCancel={() => setDoc(null)}
       />
     </div>

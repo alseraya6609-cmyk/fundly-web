@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { jsonList, useStore } from './data'
 import { mutateStore } from './storeWrite'
 import type { PlannedNotice } from './notify'
+import type { Translate } from '@/lib/i18n'
 
 /*
   «المنبّه» في الرئيسية (AlarmStore في التطبيق): تنبيهات مستقلة عن «أنا»
@@ -150,12 +151,12 @@ export function alarmClock(d: Date, arabic: boolean) {
  * إشعارات المنبّه حول الآن (أمس واليوم وغدًا للمتكرر): الوقت نفسه،
  * والتذكير قبله، والغفوة بعده — dueReminders يختار ما حان منها.
  */
-export function planAlarms(items: AlarmItem[], now: Date, t: (s: string) => string): PlannedNotice[] {
+export function planAlarms(items: AlarmItem[], now: Date, t: Translate): PlannedNotice[] {
   const out: PlannedNotice[] = []
   const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`
   for (const a of items) {
     if (!a.enabled) continue
-    const title = a.title.trim() || t('منبّه')
+    const title = a.title.trim() || t('vocabAlarm')
     const times: Date[] = []
     if (!a.repeat) times.push(a.at)
     else {
@@ -169,20 +170,20 @@ export function planAlarms(items: AlarmItem[], now: Date, t: (s: string) => stri
     }
     for (const at of times) {
       const key = `alarm|${a.id}|${at.getTime()}`
-      out.push({ key: `${key}|at`, at, title, body: `${t('وقت التنبيه')} ${clock(at)}`, to: '/alarms', alarm: true })
+      out.push({ key: `${key}|at`, at, title, body: `${t('alarmTime')} ${clock(at)}`, to: '/alarms', alarm: true })
       if (a.leadMinutes > 0) {
         const m = a.leadMinutes
         const span =
           m % 1440 === 0
-            ? `${m / 1440} ${t(m / 1440 === 1 ? 'يوم' : 'أيام')}`
+            ? `${m / 1440} ${m / 1440 === 1 ? t('astDay') : t('vocabDays')}`
             : m % 60 === 0
-              ? `${m / 60} ${t('ساعة')}`
-              : `${m} ${t('دقيقة')}`
+              ? `${m / 60} ${t('vocabHour2')}`
+              : `${m} ${t('vocabMin')}`
         out.push({
           key: `${key}|lead`,
           at: new Date(at.getTime() - m * 60_000),
           title,
-          body: `${t('موعده بعد')} ${span} — ${clock(at)}`,
+          body: `${t('vocabDue6')} ${span} — ${clock(at)}`,
           to: '/alarms',
           alarm: true,
         })
@@ -192,7 +193,7 @@ export function planAlarms(items: AlarmItem[], now: Date, t: (s: string) => stri
           key: `${key}|snooze${k}`,
           at: new Date(at.getTime() + a.snoozeMinutes * k * 60_000),
           title,
-          body: `${t('غفوة')} — ${t('وقت التنبيه')} ${clock(at)}`,
+          body: `${t('alarmSnooze')} — ${t('alarmTime')} ${clock(at)}`,
           to: '/alarms',
           alarm: true,
         })

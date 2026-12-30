@@ -151,14 +151,14 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-extrabold text-title">{p.title}</span>
-            {p.subtitle && <span className="block truncate text-[12px] text-sub">{t(p.subtitle)}</span>}
+            {p.subtitle && <span className="block truncate text-[12px] text-sub">{t.stored(p.subtitle)}</span>}
           </span>
         </button>
         <button
           type="button"
           disabled={busy}
           onClick={() => toggle(p)}
-          aria-label={t(pinned ? 'إلغاء التثبيت' : 'تثبيت')}
+          aria-label={pinned ? t('homeUnpin') : t('pinPin')}
           className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-brand hover:bg-line disabled:opacity-50"
         >
           {pinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
@@ -176,14 +176,16 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
   return (
     <Sheet open={open} onClose={onClose}>
       <div data-testid="quick-access-sheet">
-        <p className="text-[20px] font-extrabold text-title">{t('الوصول السريع')}</p>
+        <p className="text-[20px] font-extrabold text-title">{t('homeQuickAccess')}</p>
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         {/* المثبّتات في أعلى النافذة بسطر واحد يُسحب يمينًا ويسارًا، وتحتها خيارات التثبيت. */}
         {pins.length === 0 ? (
           <p className="mt-3 rounded-inner bg-surface px-4 py-5 text-center text-[13px] text-sub">
-            {t('لا توجد عناصر مثبتة — ثبّت من الأسفل ما تستخدمه كثيرًا')}
+            {t('homeNoPinned')}
           </p>
         ) : (
           <div data-testid="quick-pinned-row" className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -199,15 +201,15 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
                   >
                     <IconBadge icon={Icon} color={color} size={36} />
                     <span className="line-clamp-2 text-[12.5px] font-extrabold leading-snug text-title">
-                      {t(p.title)}
+                      {t.stored(p.title)}
                     </span>
-                    {p.subtitle && <span className="line-clamp-1 text-[10.5px] text-sub">{t(p.subtitle)}</span>}
+                    {p.subtitle && <span className="line-clamp-1 text-[10.5px] text-sub">{t.stored(p.subtitle)}</span>}
                   </button>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => toggle(p)}
-                    aria-label={t('إلغاء التثبيت')}
+                    aria-label={t('homeUnpin')}
                     className="absolute end-1 top-1 grid size-6 place-items-center rounded-full bg-surface text-muted hover:text-danger disabled:opacity-50"
                   >
                     <PinOff className="size-3.5" />
@@ -217,7 +219,7 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
             })}
           </div>
         )}
-        <p className="mb-2 mt-5 text-[14px] font-extrabold text-title">{t('تثبيت')}</p>
+        <p className="mb-2 mt-5 text-[14px] font-extrabold text-title">{t('pinPin')}</p>
         <div className="flex flex-col gap-2">
           {modulePins.map((m) => {
             const pinned = pinnedIds.has(m.id)
@@ -235,7 +237,7 @@ export function QuickAccessSheet({ open, onClose }: { open: boolean; onClose: ()
               >
                 <Icon className="size-5" style={{ color }} />
                 <span className="flex-1 text-[12.5px] font-extrabold text-title">
-                  {t('تثبيت')} «{t(m.title)}» {t('كاملًا')}
+                  {t('pinPin')} «{t.stored(m.title)}» {t('vocabFull3')}
                 </span>
                 {pinned ? <PinOff className="size-4" style={{ color }} /> : <Pin className="size-4 text-muted" />}
               </button>

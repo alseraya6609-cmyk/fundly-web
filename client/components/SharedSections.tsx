@@ -126,10 +126,10 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
         className="flex h-8 items-center gap-1 rounded-inner bg-brand px-2.5 text-[12px] font-extrabold text-white hover:bg-brand-dark"
       >
         <UserPlus className="size-4" />
-        {t('الأعضاء')}
+        {t('shrMembers')}
       </button>
       <Sheet open={menu} onClose={() => setMenu(false)}>
-        <p className="text-[17px] font-extrabold text-title">{t('الأعضاء')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('shrMembers')}</p>
         <div className="mt-3 flex flex-col gap-2">
           <button
             type="button"
@@ -140,7 +140,7 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
             className="flex h-12 items-center gap-2 rounded-inner border border-line bg-white px-3 text-[13.5px] font-extrabold text-title hover:border-brand"
           >
             <UserPlus className="size-4 text-brand" />
-            {t('إضافة عضو جديد')}
+            {t('shrAddNewMember')}
           </button>
           <button
             type="button"
@@ -152,7 +152,7 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
             className="flex h-12 items-center gap-2 rounded-inner border border-line bg-white px-3 text-[13.5px] font-extrabold text-title hover:border-danger"
           >
             <UserMinus className="size-4 text-danger" />
-            {t('إلغاء عضو')}
+            {t('shrRemoveMember')}
           </button>
         </div>
       </Sheet>
@@ -168,10 +168,10 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
         }}
       />
       <Sheet open={removing} onClose={() => setRemoving(false)}>
-        <p className="text-[17px] font-extrabold text-title">{t('من تريد إلغاءه؟')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('shrWhoRemove')}</p>
         <div className="mt-3 flex flex-col gap-1.5">
           {candidates.length === 0 && (
-            <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد عضو يمكن إلغاؤه')}</p>
+            <p className="py-3 text-center text-[12px] text-muted">{t('shrNoMemberRemoved')}</p>
           )}
           {candidates.map((n) => {
             const blocked = roscaRemoveBlocked(details, n)
@@ -189,7 +189,9 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
               >
                 <span className="text-[13px] font-bold text-ink">{shown(n)}</span>
                 <span className="text-[11px] text-muted">
-                  {blocked ? t('سجّل دفعات أو استلم دوره') : `${t('الدورة رقم')}: ${roscaTurnOf(details, n) ?? '—'}`}
+                  {blocked
+                    ? t('webPaymentsReceivedTheirTurn')
+                    : `${t('vocabRoundNo')}: ${roscaTurnOf(details, n) ?? '—'}`}
                 </span>
               </button>
             )
@@ -201,8 +203,8 @@ export function RoscaMemberActions({ entry, onChanged }: { entry: Entry; onChang
         title={ask?.mode === 'add' ? 'إضافة عضو جديد' : 'إلغاء عضو'}
         message={
           ask?.mode === 'add'
-            ? `${t('هل تريد إضافة')} ${shown(ask?.name ?? '')} ${t('إلى الأعضاء؟')}`
-            : `${t('هل تريد إلغاء')} ${shown(ask?.name ?? '')} ${t('من الأعضاء؟ تُبنى الدورات من جديد بعدد الأعضاء الباقين.')}`
+            ? `${t('vocabAdd5')} ${shown(ask?.name ?? '')} ${t('vocabMembers3')}`
+            : `${t('vocabCancel3')} ${shown(ask?.name ?? '')} ${t('webMembersCyclesRebuiltRemaining')}`
         }
         confirmLabel="تأكيد"
         danger={ask?.mode === 'remove'}
@@ -288,14 +290,14 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
         <div key={s.key} className="mt-5">
           <p className="mb-2 flex items-center gap-2 text-[14px] font-extrabold text-title">
             <span className="h-4 w-1 rounded-full bg-gold" />
-            {t(s.title)}
+            {t.stored(s.title)}
             {rows.length > 0 && (
               <span className="rounded-full bg-surface px-2 text-[11px] text-sub">{rows.length}</span>
             )}
             {writable && (
               <button
                 type="button"
-                aria-label={t('إضافة')}
+                aria-label={t('commonAdd')}
                 onClick={() => {
                   setError('')
                   if (s.key === FOLLOW_KEY_SHARED) setKindPick(true)
@@ -309,11 +311,11 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
           </p>
           {s.key === DOCS_KEY_SHARED && docsManagerOnly && (
             <p className="mb-2 rounded-inner bg-gold-soft px-3 py-2 text-[11.5px] font-bold text-gold-dark">
-              {t('مستندات هذا الالتزام يشاهدها المسؤول فقط — تظهر لك هنا المستندات التي أضفتها أنت (مثل هويتك).')}
+              {t('shrOnlyManagerViewCommitment')}
             </p>
           )}
           <div className="flex flex-col gap-2 rounded-inner bg-surface p-2">
-            {rows.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t(s.empty)}</p>}
+            {rows.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t.stored(s.empty)}</p>}
             {rows.map(({ e, at }) => {
               const done = (e.extra['الحالة'] ?? '') === 'مكتملة'
               return (
@@ -323,9 +325,9 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                     <p dir="auto" className={`text-[13px] font-extrabold text-title ${done ? 'line-through' : ''}`}>
                       {e.title}
                     </p>
-                    {done && <p className="text-[10.5px] font-bold text-brand">{t('مكتملة')}</p>}
+                    {done && <p className="text-[10.5px] font-bold text-brand">{t('shrCompleted')}</p>}
                     <p dir="auto" className="truncate text-[11px] text-muted">
-                      {t(e.kind)}
+                      {t.stored(e.kind)}
                       {e.date ? ` · ${e.date}` : ''}
                       {e.note ? ` · ${e.note}` : ''}
                     </p>
@@ -336,8 +338,8 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                     <button
                       type="button"
                       data-testid="shared-place-view"
-                      title={t('عرض الموقع')}
-                      aria-label={t('عرض الموقع')}
+                      title={t('vocabViewLocation')}
+                      aria-label={t('vocabViewLocation')}
                       onClick={() => setViewing(e)}
                       className="p-1.5 text-brand"
                     >
@@ -348,7 +350,7 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                     <span className="flex shrink-0 items-center">
                       <button
                         type="button"
-                        title={t(done ? 'إلغاء الاكتمال' : 'اكتمال')}
+                        title={done ? t('vocabMarkNotDone') : t('vocabComplete2')}
                         onClick={() => (setError(''), setTask({ mode: 'done', at, e }))}
                         className="p-1.5 text-brand"
                       >
@@ -356,7 +358,7 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                       </button>
                       <button
                         type="button"
-                        title={t('تعديل')}
+                        title={t('commonEdit')}
                         onClick={() => (setError(''), setForm({ section: s.key, kind: e.kind, at, was: e }))}
                         className="p-1.5 text-brand"
                       >
@@ -364,7 +366,7 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                       </button>
                       <button
                         type="button"
-                        title={t('حذف')}
+                        title={t('commonDelete')}
                         onClick={() => (setError(''), setTask({ mode: 'delete', at, e }))}
                         className="p-1.5 text-danger"
                       >
@@ -384,7 +386,7 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
       {renderSections()}
 
       <Sheet open={kindPick} onClose={() => setKindPick(false)}>
-        <p className="text-[17px] font-extrabold text-title">{t('المتابعة والتخطيط')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('catOrganization')}</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {SHARED_FOLLOW_KINDS.map((k) => (
             <button
@@ -396,7 +398,7 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
               }}
               className="h-12 rounded-inner border border-line bg-white text-[13px] font-bold text-ink hover:border-brand hover:text-brand"
             >
-              {t(k)}
+              {t.stored(k)}
             </button>
           ))}
         </div>
@@ -430,14 +432,14 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
                   : []),
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-3 border-b border-line py-2 text-[12.5px]">
-                  <span className="text-sub">{t(k)}</span>
+                  <span className="text-sub">{t.stored(k)}</span>
                   <span dir="auto" className="text-end font-bold text-ink">
                     {/^https?:\/\//.test(v) ? (
                       <a href={v} target="_blank" rel="noreferrer" className="text-brand underline">
                         {v}
                       </a>
                     ) : (
-                      t(v)
+                      t.stored(v)
                     )}
                   </span>
                 </div>
@@ -458,10 +460,10 @@ export function SharedSimpleSections({ entry, onChanged }: { entry: Entry; onCha
         title={task?.mode === 'delete' ? 'حذف' : 'تأكيد'}
         message={
           task?.mode === 'delete'
-            ? `«${task?.e.title ?? ''}» — ${t('سيُحذف نهائيًا. هل تريد الحذف؟')}`
+            ? `«${task?.e.title ?? ''}» — ${t('webDeletedPermanentlyDelete')}`
             : (task?.e.extra['الحالة'] ?? '') === 'مكتملة'
-              ? `«${task?.e.title ?? ''}» — ${t('هل تريد إلغاء الاكتمال؟')}`
-              : `«${task?.e.title ?? ''}» — ${t('هل تريد تحديده كمكتمل؟')}`
+              ? `«${task?.e.title ?? ''}» — ${t('webMarkNotCompleted')}`
+              : `«${task?.e.title ?? ''}» — ${t('webMarkCompleted')}`
         }
         confirmLabel={task?.mode === 'delete' ? 'حذف' : 'تأكيد'}
         danger={task?.mode === 'delete'}
@@ -612,7 +614,7 @@ function SimpleForm({
         was
           ? 'تم حفظ التعديل'
           : isFollow
-            ? `${t('تم حفظ')} ${t(form.kind)}`
+            ? `${t('shrSaved2')} ${t.stored(form.kind)}`
             : isDoc
               ? 'تم حفظ المستند'
               : 'تم حفظ الموقع',
@@ -632,7 +634,7 @@ function SimpleForm({
   ) => (
     <label className={`flex flex-col gap-1 ${opts.wide === false ? '' : 'col-span-2'}`}>
       <span className="text-[12px] font-bold text-sub">
-        {t(title)}
+        {t.stored(title)}
         {opts.required && <span className="text-danger"> *</span>}
       </span>
       {opts.area ? (
@@ -658,7 +660,7 @@ function SimpleForm({
   const dateIn = (k: string, title: string, required = false) => (
     <label className="flex flex-col gap-1">
       <span className="text-[12px] font-bold text-sub">
-        {t(title)}
+        {t.stored(title)}
         {required && <span className="text-danger"> *</span>}
       </span>
       <input type="date" value={v[k]} onChange={(e) => set(k, e.target.value)} className={input} />
@@ -667,14 +669,14 @@ function SimpleForm({
   const select = (k: string, title: string, options: string[], required = false) => (
     <label className="flex flex-col gap-1">
       <span className="text-[12px] font-bold text-sub">
-        {t(title)}
+        {t.stored(title)}
         {required && <span className="text-danger"> *</span>}
       </span>
       <select value={v[k]} onChange={(e) => set(k, e.target.value)} className={input}>
-        <option value="">{t('اختر')}</option>
+        <option value="">{t('astChoose')}</option>
         {options.map((o) => (
           <option key={o} value={o}>
-            {t(o)}
+            {t.stored(o)}
           </option>
         ))}
       </select>
@@ -687,14 +689,14 @@ function SimpleForm({
       {isFollow && (
         <>
           {text('title', 'العنوان', { required: true })}
-          {text('desc', 'الوصف', { area: true, hint: `${t('أوصف')} ${t(label)}` })}
+          {text('desc', 'الوصف', { area: true, hint: `${t('vocabDescribe')} ${t.stored(label)}` })}
           {dateIn('date', 'التاريخ', true)}
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('الوقت')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('calTime')}</span>
             <input type="time" value={v.time} onChange={(e) => set('time', e.target.value)} className={input} />
           </label>
           <label className="col-span-2 flex h-12 items-center justify-between rounded-field bg-field px-3">
-            <span className="text-[13px] font-extrabold text-title">{t('تفعيل تذكير')}</span>
+            <span className="text-[13px] font-extrabold text-title">{t('shrEnableReminder')}</span>
             <input
               type="checkbox"
               checked={remind}
@@ -705,12 +707,12 @@ function SimpleForm({
           {remind && (
             <>
               <label className="flex flex-col gap-1">
-                <span className="text-[12px] font-bold text-sub">{t('وقت التذكير')}</span>
+                <span className="text-[12px] font-bold text-sub">{t('vocabReminderTime')}</span>
                 <select value={lead[0]} onChange={(e) => setLead([e.target.value, lead[1]])} className={input}>
-                  <option value="">{t('اختر')}</option>
+                  <option value="">{t('astChoose')}</option>
                   {LEADS.map((o) => (
                     <option key={o} value={o}>
-                      {t(o)}
+                      {t.stored(o)}
                     </option>
                   ))}
                 </select>
@@ -719,19 +721,19 @@ function SimpleForm({
                     inputMode="numeric"
                     dir="ltr"
                     value={lead[1]}
-                    placeholder={t(lead[0] === 'مخصص بالساعات' ? 'كم ساعة قبل الموعد؟' : 'كم يومًا قبل الموعد؟')}
+                    placeholder={lead[0] === 'مخصص بالساعات' ? t('shrHowManyHoursBefore') : t('setLeadDaysQuestion')}
                     onChange={(e) => setLead([lead[0], e.target.value.replace(/[^0-9]/g, '')])}
                     className={input}
                   />
                 )}
               </label>
               <label className="flex flex-col gap-1">
-                <span className="text-[12px] font-bold text-sub">{t('التكرار')}</span>
+                <span className="text-[12px] font-bold text-sub">{t('calRepeat')}</span>
                 <select value={repeat[0]} onChange={(e) => setRepeat([e.target.value, repeat[1]])} className={input}>
-                  <option value="">{t('اختر')}</option>
+                  <option value="">{t('astChoose')}</option>
                   {[...REPEATS, 'مخصص'].map((o) => (
                     <option key={o} value={o}>
-                      {t(o)}
+                      {t.stored(o)}
                     </option>
                   ))}
                 </select>
@@ -739,7 +741,7 @@ function SimpleForm({
                   <input
                     dir="auto"
                     value={repeat[1]}
-                    placeholder={t('مثال: كل 3 أيام')}
+                    placeholder={t('shrEvery3Days')}
                     onChange={(e) => setRepeat(['مخصص', e.target.value])}
                     className={input}
                   />
@@ -786,14 +788,14 @@ function SimpleForm({
                 {file.split(/[\\/]/).pop()}
               </span>
             </span>
-            <button type="button" aria-label={t('إزالة')} onClick={() => setFile('')} className="text-danger">
+            <button type="button" aria-label={t('homeRemove')} onClick={() => setFile('')} className="text-danger">
               <X className="size-4" />
             </button>
           </span>
         ) : (
           <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft">
             {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4" />}
-            {t('إرفاق مستند')}
+            {t('shrAttachDocument')}
             <input
               type="file"
               className="hidden"
@@ -822,20 +824,20 @@ function SimpleForm({
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">
-        {was ? `${t('تعديل')} — ${t(label)}` : `${t('إضافة')} ${t(label)}`}
+        {was ? `${t('commonEdit')} — ${t.stored(label)}` : `${t('commonAdd')} ${t.stored(label)}`}
       </p>
       <p className="mt-0.5 text-[12px] text-muted">
-        {t(
-          isFollow
-            ? 'متابعة وتخطيط ضمن هذا الالتزام'
-            : isDoc
-              ? 'وثيقة أو عقد أو ملف مهم'
-              : 'حفظ مكان مهم وبيانات الوصول إليه',
-        )}
+        {isFollow
+          ? t('shrFollowUpPlanningWithin')
+          : isDoc
+            ? t('vocabImportantDocumentContractFile')
+            : t('vocabSaveImportantPlaceHow')}
       </p>
       {renderFormFields()}
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -848,12 +850,12 @@ function SimpleForm({
         }}
         className="mt-5 flex w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
       >
-        {t('حفظ')}
+        {t('commonSave')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد الحفظ"
-        message={`«${typeof built === 'string' ? '' : built.title}» — ${t('هل تريد الحفظ؟')}`}
+        message={`«${typeof built === 'string' ? '' : built.title}» — ${t('webSave')}`}
         busy={busy}
         error={error}
         onConfirm={save}

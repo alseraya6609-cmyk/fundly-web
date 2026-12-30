@@ -69,8 +69,8 @@ export function DebtRequests({
     <div className="mt-5">
       <p className="mb-2 text-[14px] font-extrabold text-title">
         {pending.length
-          ? `${t(creditor ? 'سداد بانتظار موافقتك' : 'سداد بانتظار الموافقة')} (${pending.length})`
-          : t('طلبات السداد')}
+          ? `${creditor ? t('vocabPaymentsAwaitingApproval3') : t('vocabPaymentsAwaitingApproval2')} (${pending.length})`
+          : t('persPaymentRequests')}
       </p>
       <div className="flex flex-col gap-2">
         {shown.map((r) => {
@@ -82,7 +82,7 @@ export function DebtRequests({
               : isPending
                 ? 'border-gold/40 bg-gold-soft/50'
                 : 'border-brand/25 bg-brand-soft/60'
-          const amount = money(parseFloat(r['المبلغ']) || 0, t(r['العملة'] || currency))
+          const amount = money(parseFloat(r['المبلغ']) || 0, t.stored(r['العملة'] || currency))
           const decided = r['تاريخ ووقت الاعتماد'] || r['تاريخ ووقت الرفض'] || ''
           return (
             <div key={r.id} className={`rounded-inner border px-3 py-2.5 ${tone}`}>
@@ -90,18 +90,18 @@ export function DebtRequests({
                 <HandCoins className="mt-0.5 size-4 shrink-0 text-brand" />
                 <p dir="auto" className="min-w-0 flex-1 text-[13px] font-extrabold text-title">
                   {creditor
-                    ? `${t('أرسل')} ${r['الدافع'] ?? ''} ${t('إليك مبلغ')} ${amount}`
-                    : `${t('أرسلت إلى')} ${other} ${t('مبلغ')} ${amount}`}
+                    ? `${t('vocabSent')} ${r['الدافع'] ?? ''} ${t('vocabAmount3')} ${amount}`
+                    : `${t('vocabSent3')} ${other} ${t('vocabAmount7')} ${amount}`}
                 </p>
                 <span className="shrink-0 text-[11px] font-extrabold text-gold-dark">
-                  {t(isPending && creditor ? 'بانتظار موافقتك' : state)}
+                  {isPending && creditor ? t('persAwaitingApproval') : t.stored(state)}
                 </span>
               </div>
               <p className="mt-1 text-[11.5px] text-sub">
                 {[
                   `${r['التاريخ'] ?? ''} ${r['وقت التسجيل'] ?? ''}`.trim(),
                   (r['ملاحظات'] ?? '').trim(),
-                  !isPending && decided ? `${t(state)}: ${decided}` : '',
+                  !isPending && decided ? `${t.stored(state)}: ${decided}` : '',
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -121,7 +121,7 @@ export function DebtRequests({
                     className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
                   >
                     <Check className="size-4" />
-                    {t('موافق')}
+                    {t('shrOk')}
                   </button>
                   <button
                     type="button"
@@ -129,7 +129,7 @@ export function DebtRequests({
                     className="flex h-10 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15"
                   >
                     <X className="size-4" />
-                    {t('رفض')}
+                    {t('delInReject')}
                   </button>
                 </div>
               )}
@@ -143,8 +143,8 @@ export function DebtRequests({
         message={
           deciding
             ? deciding.approve
-              ? `${t('سيُخصم')} ${money(parseFloat(deciding.row['المبلغ']) || 0, t(deciding.row['العملة'] || currency))} ${t('من الدين ويُسجَّل في الدفعات باسم')} ${deciding.row['الدافع'] ?? ''}.`
-              : `${t('لن يُخصم هذا المبلغ، ويصل')} ${deciding.row['الدافع'] ?? ''} ${t('أنك رفضته.')}`
+              ? `${t('vocabDeduct')} ${money(parseFloat(deciding.row['المبلغ']) || 0, t.stored(deciding.row['العملة'] || currency))} ${t('vocabDebtRecordedPaymentsUnder')} ${deciding.row['الدافع'] ?? ''}.`
+              : `${t('vocabAmountNotDeducted')} ${deciding.row['الدافع'] ?? ''} ${t('vocabRejected')}`
             : ''
         }
         confirmLabel={deciding?.approve ? 'موافق' : 'رفض'}

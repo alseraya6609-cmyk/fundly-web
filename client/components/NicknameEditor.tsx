@@ -40,7 +40,7 @@ export function NicknameEditor({
   }
   return (
     <Sheet open={open} onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('اسم المستخدم (اختياري)')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('setNicknameOptional')}</p>
       <div
         className="mt-3 flex h-12 items-center rounded-field border border-line bg-field px-3 focus-within:border-brand"
         dir="ltr"
@@ -59,9 +59,11 @@ export function NicknameEditor({
           className="min-w-0 flex-1 bg-transparent px-1 text-[15px] text-title outline-none"
         />
       </div>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{t(NICK_RULES)}</p>
+      <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{t.stored(NICK_RULES)}</p>
       {error && (
-        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-2 rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <div className="mt-4 flex gap-2">
         <button
@@ -72,7 +74,7 @@ export function NicknameEditor({
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white disabled:opacity-60"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {t('حفظ')}
+          {t('commonSave')}
         </button>
         <button
           type="button"
@@ -80,7 +82,7 @@ export function NicknameEditor({
           onClick={onClose}
           className="h-11 flex-1 rounded-field bg-surface text-[14px] font-bold text-body"
         >
-          {t('إلغاء')}
+          {t('commonCancel')}
         </button>
       </div>
     </Sheet>

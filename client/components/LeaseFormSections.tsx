@@ -70,6 +70,7 @@ import {
 import { ContractDocsBox } from './ContractDocs'
 import { Sheet } from './ui'
 import { inputClass } from '@/components/LeaseFormParts'
+import type { Translate } from '@/lib/i18n'
 
 export type Scope = 'contract' | 'property' | 'lessor' | 'tenant' | 'rep' | 'license'
 
@@ -93,7 +94,7 @@ export type LeaseFormCtx = {
   lease: Lease
   vehicle: VehicleMode
   activity: { classOptions: string[]; prefill?: string; branch?: { parent: Asset; count: number } }
-  t: (text: string) => string
+  t: Translate
   update: (fn: (l: Lease) => void) => void
   oldLocked: boolean
   setPicker: React.Dispatch<React.SetStateAction<{ scope: Scope; nameKey: string }>>
@@ -144,7 +145,7 @@ export function fieldInput(ctx: LeaseFormCtx, scope: Scope, spec: FieldSpec) {
     : ((activity ? ACTIVITY_REQUIRED : CONTRACT_REQUIRED)[scope] ?? []).includes(spec.key)
   const label = (
     <span className="text-[12px] font-bold text-sub">
-      {t(spec.label)}
+      {t.stored(spec.label)}
       {required && <span className="text-danger"> *</span>}
     </span>
   )
@@ -191,7 +192,7 @@ export function fieldInput(ctx: LeaseFormCtx, scope: Scope, spec: FieldSpec) {
           {raw && (
             <button
               type="button"
-              aria-label={t('مسح')}
+              aria-label={t('commonClear')}
               onClick={() => update((l) => void delete storeOf(l, scope)[spec.key])}
               className="absolute top-1/2 left-9 -translate-y-1/2 text-muted hover:text-danger"
             >
@@ -239,7 +240,7 @@ export function meterBlock(ctx: LeaseFormCtx, spec: FieldSpec) {
   return (
     <div className="col-span-2 rounded-inner bg-surface p-3">
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t(spec.label)}</span>
+        <span className="text-[12px] font-bold text-sub">{t.stored(spec.label)}</span>
         <input
           inputMode="numeric"
           value={s[spec.key] ?? ''}
@@ -260,7 +261,7 @@ export function meterBlock(ctx: LeaseFormCtx, spec: FieldSpec) {
           <input
             dir="auto"
             value={value}
-            placeholder={`${t(numberLabel)}${count > 1 ? ` ${i + 1}` : ''}`}
+            placeholder={`${t.stored(numberLabel)}${count > 1 ? ` ${i + 1}` : ''}`}
             onChange={(e) =>
               update((l) => {
                 const lines = meterLines(l.property[numbersKey], meterCountOf(l.property, spec.key))
@@ -281,10 +282,10 @@ export function meterBlock(ctx: LeaseFormCtx, spec: FieldSpec) {
             }
             className={inputClass}
           >
-            <option value="">{t('على من')}</option>
+            <option value="">{t('vocabBorne')}</option>
             {UTILITY_PAYERS.map((o) => (
               <option key={o} value={o}>
-                {t(o)}
+                {t.stored(o)}
               </option>
             ))}
           </select>
@@ -299,7 +300,7 @@ export function reminderField(ctx: LeaseFormCtx, key: string, inContract = false
   const { t, lease, update } = ctx
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[12px] font-bold text-sub">{t('التذكير')}</span>
+      <span className="text-[12px] font-bold text-sub">{t('alarmReminder')}</span>
       <select
         data-testid={inContract ? 'lease-end-reminder' : undefined}
         value={
@@ -313,11 +314,11 @@ export function reminderField(ctx: LeaseFormCtx, key: string, inContract = false
         <option value="">—</option>
         {ACTIVITY_REMINDERS.map((o) => (
           <option key={o} value={o}>
-            {t(o)}
+            {t.stored(o)}
           </option>
         ))}
       </select>
-      <span className="text-[10.5px] font-semibold text-muted">{t('لا يظهر في العقد')}</span>
+      <span className="text-[10.5px] font-semibold text-muted">{t('astNotShownContract')}</span>
     </label>
   )
 }
@@ -329,7 +330,7 @@ export function card(ctx: LeaseFormCtx, title: string, Icon: typeof User, body: 
       <div className="mb-3 flex items-center gap-2">
         <span className="h-[18px] w-1 rounded-full bg-gold" />
         <Icon className="size-4 text-brand" />
-        <p className="min-w-0 flex-1 text-[14.5px] font-extrabold text-title">{t(title)}</p>
+        <p className="min-w-0 flex-1 text-[14.5px] font-extrabold text-title">{t.stored(title)}</p>
         {action}
       </div>
       {body}
@@ -395,7 +396,7 @@ export function section(
         className="flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1.5 text-[11.5px] font-extrabold text-brand"
       >
         <Users className="size-3.5" />
-        {t('جلب من الأفراد')}
+        {t('delFormFromPeople')}
       </button>
     ) : undefined,
   )
@@ -408,7 +409,7 @@ export function taxBox(ctx: LeaseFormCtx, fees: boolean) {
   const rateKey = fees ? K.adminFeesTaxRate : K.taxRate
   return (
     <div className="mb-3 flex items-center gap-3 rounded-inner bg-surface px-3 py-2">
-      <span className="text-[13px] font-extrabold text-title">{t('الضريبة')}</span>
+      <span className="text-[13px] font-extrabold text-title">{t('astTax')}</span>
       {enabled && (
         <span className="flex items-center gap-1">
           <input
@@ -426,7 +427,7 @@ export function taxBox(ctx: LeaseFormCtx, fees: boolean) {
         type="button"
         role="switch"
         aria-checked={enabled}
-        aria-label={t('الضريبة')}
+        aria-label={t('astTax')}
         onClick={() =>
           update((l) => void (l.contract[fees ? K.adminFeesTaxable : K.rentTaxable] = enabled ? 'لا' : 'نعم'))
         }
@@ -452,7 +453,7 @@ export function line(ctx: LeaseFormCtx, label: string, value: number, strong = f
         strong ? 'font-extrabold text-title' : 'font-bold text-sub',
       )}
     >
-      <span>{t(label)}</span>
+      <span>{t.stored(label)}</span>
       <span dir="ltr">{money(value)}</span>
     </div>
   )
@@ -494,7 +495,7 @@ export function rowsCard(
     o.Icon,
     <div>
       {o.header}
-      {rows.length === 0 && <p className="mb-2 text-[12px] text-muted">{t('لا توجد بيانات حالياً')}</p>}
+      {rows.length === 0 && <p className="mb-2 text-[12px] text-muted">{t('commonNoDataNow')}</p>}
       {rows.map((row, i) => (
         <div key={i} className="mb-2 flex items-start gap-2 rounded-inner bg-surface px-3 py-2">
           <div className="min-w-0 flex-1">
@@ -510,7 +511,7 @@ export function rowsCard(
           </div>
           <button
             type="button"
-            aria-label={t('تعديل')}
+            aria-label={t('commonEdit')}
             onClick={() => setRowEdit({ list: o.list, index: i })}
             className="text-brand"
           >
@@ -518,7 +519,7 @@ export function rowsCard(
           </button>
           <button
             type="button"
-            aria-label={t('حذف')}
+            aria-label={t('commonDelete')}
             onClick={() => update((l) => void l[o.list].splice(i, 1))}
             className="text-danger"
           >
@@ -536,7 +537,7 @@ export function rowsCard(
         className="flex h-11 w-full items-center justify-center gap-1.5 rounded-field border border-dashed border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
       >
         <Plus className="size-4" />
-        {t(o.addLabel)}
+        {t.stored(o.addLabel)}
       </button>
       {o.footer}
     </div>,
@@ -605,7 +606,7 @@ export function renderActivityCards(ctx: LeaseFormCtx) {
           {fieldInput(ctx, 'license', { key: K.chamber, label: 'عضوية الغرفة' })}
           {fieldInput(ctx, 'license', { key: K.licenseClass, label: 'فئة الرخصة', options: LICENSE_CLASSES })}
           <div className="col-span-2 flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('الأنشطة التجارية')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('planModuleActivity')}</span>
             <div className="flex flex-col gap-1.5 rounded-inner bg-surface p-2">
               {lines.map((value, i) => (
                 <div key={i} className="flex items-center gap-2">
@@ -624,7 +625,7 @@ export function renderActivityCards(ctx: LeaseFormCtx) {
                 className="flex items-center gap-1 self-start text-[12px] font-extrabold text-brand"
               >
                 <Plus className="size-4" />
-                {t('المزيد')}
+                {t('commonMore')}
               </button>
             </div>
           </div>
@@ -640,19 +641,19 @@ export function renderReviewSheet(ctx: LeaseFormCtx) {
   return (
     review && (
       <Sheet open onClose={() => (busy ? undefined : setReview(null))}>
-        <p className="text-[17px] font-extrabold text-title">{t('مراجعة العقد قبل الحفظ')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('astReviewContractBeforeSaving')}</p>
         {lease.payments.length > 0 && (
           <div className="mt-3 rounded-inner bg-brand-soft p-3">
             <p className="text-[12.5px] font-extrabold text-brand">
-              {t('الدفعات الإيجارية')} ({lease.payments.length})
+              {t('vocabRentPayments')} ({lease.payments.length})
             </p>
             {lease.payments.map((row, i) => (
               <p key={i} dir="auto" className="text-[12px] leading-relaxed text-ink">
                 {[
-                  row[K.paymentFee] || t('دفعة'),
+                  row[K.paymentFee] || t('vocabPayment4'),
                   row[K.paymentAmount] || '0',
                   (row[K.paymentDue] ?? '') && pretty(row[K.paymentDue]),
-                  (row[K.collectMethod] ?? '') && t(row[K.collectMethod]),
+                  (row[K.collectMethod] ?? '') && t.stored(row[K.collectMethod]),
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -663,10 +664,10 @@ export function renderReviewSheet(ctx: LeaseFormCtx) {
         {(missingRequired(lease).length > 0 || review.draft) && (
           <p className="mt-3 rounded-inner bg-gold/10 px-3 py-2 text-[12px] font-bold leading-relaxed text-gold-dark">
             {missingRequired(lease).length
-              ? `${t('سيُحفظ العقد كمسودة لوجود حقول إلزامية لم تُعبّأ:')} ${missingRequired(lease)
-                  .map((m) => t(m))
+              ? `${t('webContractSavedDraftBecause')} ${missingRequired(lease)
+                  .map((m) => t.stored(m))
                   .join('، ')}.`
-              : t('سيُحفظ العقد كمسودة كما اخترت.')}
+              : t('astContractSavedDraftChose')}
           </p>
         )}
         {/* عناوين الأقسام («— بيانات … —») أغمق وأثقل من سطورها. */}
@@ -697,7 +698,7 @@ export function renderReviewSheet(ctx: LeaseFormCtx) {
             onClick={() => setReview(null)}
             className="h-12 flex-1 rounded-field border border-line text-[13px] font-extrabold text-ink"
           >
-            {t('رجوع للتعديل')}
+            {t('astBackEdit')}
           </button>
           {(missingRequired(lease).length > 0 || review.draft) && (
             <button
@@ -707,7 +708,7 @@ export function renderReviewSheet(ctx: LeaseFormCtx) {
               className="flex h-12 flex-1 items-center justify-center gap-1 rounded-field border border-gold text-[13px] font-extrabold text-gold-dark"
             >
               {busy && <Loader2 className="size-4 animate-spin" />}
-              {t('احفظ كمسودة')}
+              {t('astSaveDraft')}
             </button>
           )}
           <button
@@ -717,7 +718,7 @@ export function renderReviewSheet(ctx: LeaseFormCtx) {
             className="flex h-12 flex-1 items-center justify-center gap-1 rounded-field bg-brand text-[13px] font-extrabold text-white disabled:bg-[#D5DBDA] disabled:text-[#8C9A97]"
           >
             {busy && !review.draft && <Loader2 className="size-4 animate-spin" />}
-            {t('تأكيد الحفظ')}
+            {t('pplConfirmSave')}
           </button>
         </div>
       </Sheet>
@@ -756,7 +757,7 @@ export function renderLeaseCards(ctx: LeaseFormCtx) {
         </div>,
         // بسائق أو بدون سائق بجانب العنوان (_driverPicker).
         <select
-          aria-label={t('بسائق أو بدون سائق')}
+          aria-label={t('astWithoutDriver')}
           value={lease.contract[DRIVER_KEY] ?? ''}
           onChange={(e) => update((l) => void (l.contract[DRIVER_KEY] = e.target.value))}
           className={cn(
@@ -764,10 +765,10 @@ export function renderLeaseCards(ctx: LeaseFormCtx) {
             (lease.contract[DRIVER_KEY] ?? '') ? 'border-brand bg-brand-soft text-brand' : 'border-danger text-danger',
           )}
         >
-          <option value="">{t('بسائق أو بدون سائق')} *</option>
+          <option value="">{t('astWithoutDriver')} *</option>
           {DRIVER_OPTIONS.map((o) => (
             <option key={o} value={o}>
-              {t(o)}
+              {t.stored(o)}
             </option>
           ))}
         </select>,
@@ -815,7 +816,7 @@ export function renderPaymentsCard(ctx: LeaseFormCtx) {
         className="flex items-center gap-1 text-[12px] font-extrabold text-brand"
       >
         <Wand2 className="size-4" />
-        {t('توزيع تلقائي')}
+        {t('astAutoDistribute')}
       </button>
     ),
     header: (
@@ -823,25 +824,23 @@ export function renderPaymentsCard(ctx: LeaseFormCtx) {
         {taxBox(ctx, false)}
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-inner bg-surface px-3 py-2">
-            <p className="text-[11px] font-bold text-muted">{t('قيمة عقد الإيجار')}</p>
+            <p className="text-[11px] font-bold text-muted">{t('vocabLeaseValue')}</p>
             <p className="text-[14px] font-extrabold text-title">{money(tot.paymentsTotal)}</p>
           </div>
           <div className="rounded-inner bg-surface px-3 py-2">
-            <p className="text-[11px] font-bold text-muted">{t('عدد الدفعات')}</p>
+            <p className="text-[11px] font-bold text-muted">{t('vocabNumberPayments')}</p>
             <p className="text-[14px] font-extrabold text-title">{lease.payments.length}</p>
           </div>
         </div>
-        <p className="mt-1.5 text-[11px] font-semibold text-muted">
-          {t('القيمة والعدد يُحسبان تلقائيًا من الدفعات التي تسجّلها.')}
-        </p>
+        <p className="mt-1.5 text-[11px] font-semibold text-muted">{t('astValueCountCalculatedAutomatically')}</p>
       </div>
     ),
     lines: (row) => {
       const amount = num(row[K.paymentAmount])
       const tax = paymentTaxOf(lease, row)
       return [
-        (row[K.paymentFee] ?? '').trim() || t('دفعة'),
-        `${t('المبلغ')} ${amount.toFixed(2)} + ${t('الضريبة')} ${tax.toFixed(2)} = ${t('الإجمالي')} ${(amount + tax).toFixed(2)}`,
+        (row[K.paymentFee] ?? '').trim() || t('vocabPayment4'),
+        `${t('commonAmount')} ${amount.toFixed(2)} + ${t('astTax')} ${tax.toFixed(2)} = ${t('commonTotal')} ${(amount + tax).toFixed(2)}`,
         payDue(row),
       ]
     },
@@ -851,7 +850,7 @@ export function renderPaymentsCard(ctx: LeaseFormCtx) {
         <textarea
           dir="auto"
           rows={1}
-          placeholder={t('ملاحظات')}
+          placeholder={t('calNotes')}
           value={lease.contract[K.paymentsNote] ?? ''}
           onChange={(e) => update((l) => void (l.contract[K.paymentsNote] = e.target.value))}
           className={cn(inputClass, 'mt-2 h-auto min-h-11 py-2.5')}
@@ -867,7 +866,7 @@ export function renderHeaderCard(ctx: LeaseFormCtx) {
   return doc ? (
     <div className="mb-3 rounded-card border border-line bg-white p-4">
       <label className="flex flex-col gap-1">
-        <span className="text-[12px] font-bold text-sub">{t('العملة')}</span>
+        <span className="text-[12px] font-bold text-sub">{t('commonCurrency')}</span>
         <select
           value={lease.contract[DOC_CURRENCY_KEY] ?? ''}
           onChange={(e) => update((l) => void (l.contract[DOC_CURRENCY_KEY] = e.target.value))}
@@ -876,7 +875,7 @@ export function renderHeaderCard(ctx: LeaseFormCtx) {
           <option value="">—</option>
           {doc.currencies.map((c) => (
             <option key={c} value={c}>
-              {t(c)}
+              {t.stored(c)}
             </option>
           ))}
         </select>
@@ -887,25 +886,25 @@ export function renderHeaderCard(ctx: LeaseFormCtx) {
       <FileText className="size-6 text-brand" />
       <div className="min-w-0">
         <p dir="auto" className="text-[14px] font-extrabold text-title">
-          {[propertyType && t(propertyType), propertyTitle].filter(Boolean).join(' / ')}
+          {[propertyType && t.stored(propertyType), propertyTitle].filter(Boolean).join(' / ')}
         </p>
         {isMulti ? (
           <p dir="auto" className="text-[12.5px] font-bold text-sub">
             {chosenList.length
-              ? `${t('الوحدات:')} ${chosenList.map((u) => u.name).join('، ')}`
-              : t('عقد متعدد الوحدات')}
+              ? `${t('webUnits')} ${chosenList.map((u) => u.name).join('، ')}`
+              : t('astMultiUnitContract')}
           </p>
         ) : unit ? (
           <p dir="auto" className="text-[12.5px] font-bold text-sub">
-            {unit.type ? `${t(unit.type)} / ${unit.name}` : `${t('الوحدة')}: ${unit.name}`}
+            {unit.type ? `${t.stored(unit.type)} / ${unit.name}` : `${t('docUnit')}: ${unit.name}`}
           </p>
         ) : activity && unitName ? (
           <p dir="auto" className="text-[12.5px] font-bold text-sub">
-            {t('النشاط')}: {unitName}
+            {t('docActivity')}: {unitName}
           </p>
         ) : vehicle && unitName ? (
           <p dir="auto" className="text-[12.5px] font-bold text-sub">
-            {t('المركبة')}: {unitName}
+            {t('docVehicle')}: {unitName}
           </p>
         ) : null}
       </div>
@@ -920,7 +919,7 @@ export function renderFinancialSummary(ctx: LeaseFormCtx) {
     'الملخص المالي للعقد *',
     Calculator,
     <div>
-      <p className="mb-2 text-[12.5px] font-extrabold text-title">{t('محتوى العقد *')}</p>
+      <p className="mb-2 text-[12.5px] font-extrabold text-title">{t('astContractContent')}</p>
       <div className="mb-3 grid grid-cols-2 gap-2">
         {[SCOPE_PAYMENTS_ONLY, SCOPE_WITH_FEES].map((option) => {
           const selected = (lease.contract[K.contractScope] ?? '').trim() === option
@@ -934,7 +933,7 @@ export function renderFinancialSummary(ctx: LeaseFormCtx) {
                 selected ? 'border-brand bg-brand/5 text-brand' : 'border-line text-ink',
               )}
             >
-              {t(option)}
+              {t.stored(option)}
             </button>
           )
         })}
@@ -947,12 +946,12 @@ export function renderFinancialSummary(ctx: LeaseFormCtx) {
             : []),
         ].map(([label, net, tax, netLabel]) => (
           <div key={String(label)} className="flex flex-col gap-1 rounded-inner bg-surface p-3 text-center">
-            <p className="text-[12px] font-extrabold text-brand">{t(String(label))}</p>
-            <p className="text-[11px] text-muted">{t(String(netLabel))}</p>
+            <p className="text-[12px] font-extrabold text-brand">{t.stored(String(label))}</p>
+            <p className="text-[11px] text-muted">{t.stored(String(netLabel))}</p>
             <p className="text-[13px] font-bold">{money(Number(net))}</p>
-            <p className="text-[11px] text-muted">{t('قيمة الضريبة')}</p>
+            <p className="text-[11px] text-muted">{t('vocabTaxAmount')}</p>
             <p className="text-[13px] font-bold">{money(Number(tax))}</p>
-            <p className="text-[11px] text-muted">{t('الإجمالي')}</p>
+            <p className="text-[11px] text-muted">{t('commonTotal')}</p>
             <p className="text-[14px] font-extrabold text-title">{money(Number(net) + Number(tax))}</p>
           </div>
         ))}
@@ -974,16 +973,16 @@ export function renderDepositsCard(ctx: LeaseFormCtx) {
     addLabel: 'تسجيل تأمين',
     lines: (row) => {
       const receipt = row['رقم الإيصال'] ?? ''
-      const first = `${row[K.depositAmount] ?? '0'} · ${t(row[K.collectMethod] ?? '')}`
+      const first = `${row[K.depositAmount] ?? '0'} · ${t.stored(row[K.collectMethod] ?? '')}`
       if ((row[K.collectMethod] ?? '') === 'شيك') {
         const no = (row[K.paymentCheque] ?? '').trim()
         const date = (row[K.paymentChequeDate] ?? '').trim()
         return [
           first,
           [
-            no && `${t('شيك رقم')} ${no}`,
-            date ? `${t('تاريخ الشيك:')} ${pretty(date)}` : t('بلا تاريخ'),
-            receipt && `${t('إيصال رقم')} ${receipt}`,
+            no && `${t('vocabChequeNumber2')} ${no}`,
+            date ? `${t('webChequeDate')} ${pretty(date)}` : t('docNoDate'),
+            receipt && `${t('vocabReceiptNumber')} ${receipt}`,
           ]
             .filter(Boolean)
             .join(' · '),
@@ -992,15 +991,13 @@ export function renderDepositsCard(ctx: LeaseFormCtx) {
       const date = row['تاريخ تحصيل التأمين'] ?? ''
       return [
         first,
-        `${t('تاريخ التحصيل:')} ${date ? pretty(date) : t('غير محدد')}${receipt ? ` · ${t('إيصال رقم')} ${receipt}` : ''}`,
+        `${t('webCollectionDate')} ${date ? pretty(date) : t('repUnspecified')}${receipt ? ` · ${t('vocabReceiptNumber')} ${receipt}` : ''}`,
       ]
     },
     footer: (
       <>
         <div className="mt-2">{line(ctx, 'مجموع التأمين', tot.depositsTotal, true)}</div>
-        <p className="mt-1 text-[11px] font-semibold leading-relaxed text-muted">
-          {t('مبلغ مُحتجز يُرد عند انتهاء العقد بعد خصم ما يستحق — لا ضريبة عليه ولا يدخل في قيمة العقد.')}
-        </p>
+        <p className="mt-1 text-[11px] font-semibold leading-relaxed text-muted">{t('astHeldAmountRefundedEnd')}</p>
       </>
     ),
   })
@@ -1035,11 +1032,7 @@ export function renderBody(ctx: LeaseFormCtx) {
                 )
               })}
             </div>
-            <p className="mt-2 text-[11.5px] font-semibold leading-relaxed text-muted">
-              {t(
-                'اختر وحدتين على الأقل. الدفعات والتأمين تُسجَّل على أول وحدة مختارة، والإيجار السنوي يُوزَّع على الوحدات بالتساوي.',
-              )}
-            </p>
+            <p className="mt-2 text-[11.5px] font-semibold leading-relaxed text-muted">{t('astChooseLeastTwoUnits')}</p>
           </div>,
           <span className="text-[13px] font-extrabold text-brand">{chosen.length}</span>,
         )}
@@ -1086,17 +1079,15 @@ export function renderBody(ctx: LeaseFormCtx) {
           const who = row['على من'] ?? ''
           const receipt = row['رقم الإيصال'] ?? ''
           return [
-            `${t(row[K.adminFeeType] ?? 'رسم')} · ${row[K.adminFeeAmount] ?? '0'}${tax > 0 ? ` + ${t('ضريبة')} ${tax.toFixed(2)}` : ''}`,
-            `${t('الاستحقاق:')} ${due ? pretty(due) : t('غير محدد')}${method ? ` · ${t(method)}` : ''}${who ? ` · ${t('يتحمّلها')} ${t(who)}` : ''}${receipt ? ` · ${t('إيصال')} ${receipt}` : ''}`,
+            `${t.stored(row[K.adminFeeType] ?? 'رسم')} · ${row[K.adminFeeAmount] ?? '0'}${tax > 0 ? ` + ${t('vocabTax2')} ${tax.toFixed(2)}` : ''}`,
+            `${t('webDue')} ${due ? pretty(due) : t('repUnspecified')}${method ? ` · ${t.stored(method)}` : ''}${who ? ` · ${t('vocabBorne2')} ${t.stored(who)}` : ''}${receipt ? ` · ${t('vocabReceipt')} ${receipt}` : ''}`,
           ]
         },
         footer: (
           <>
             {netAndGross(ctx, tot.adminFeesTotal, tot.adminFeesTax)}
             <p className="mt-1 text-[11px] font-semibold leading-relaxed text-muted">
-              {t(
-                'تُدفع مرة واحدة عند التوقيع، وخارج قيمة الإيجار — لأن الإيجار مبلغ متكرر يُقسَّط، والرسم حدث واحد لا يتكرر.',
-              )}
+              {t('astPaidOnceSigningOutside')}
             </p>
           </>
         ),
@@ -1104,7 +1095,7 @@ export function renderBody(ctx: LeaseFormCtx) {
       {renderFinancialSummary(ctx)}
       <div className="mb-3 rounded-card border border-line bg-white p-4">
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('ملاحظات على العقد')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabNotesContract')}</span>
           <textarea
             dir="auto"
             rows={3}

@@ -45,7 +45,7 @@ function Note({ text, error }: { text: string; error: boolean }) {
     >
       {text
         .split('|')
-        .map((p) => t(p))
+        .map((p) => t.stored(p))
         .join('')}
     </p>
   )
@@ -113,11 +113,11 @@ export function PlaceModes({ onValue, personal = false }: { onValue: (value: str
             )}
           >
             <Icon className="size-4" />
-            {t(label)}
+            {t.stored(label)}
           </button>
         ))}
       </div>
-      <p className="text-[11px] font-bold leading-relaxed text-sub">{t(HINTS[mode])}</p>
+      <p className="text-[11px] font-bold leading-relaxed text-sub">{t.stored(HINTS[mode])}</p>
       {personal && mode === 'link' && (
         <button
           type="button"
@@ -125,7 +125,7 @@ export function PlaceModes({ onValue, personal = false }: { onValue: (value: str
           className="flex h-11 items-center justify-center gap-2 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
         >
           <Link2 className="size-4" />
-          {t('لصق الرابط المنسوخ')}
+          {t('shrPasteCopiedLink')}
         </button>
       )}
       {personal && mode === 'current' && (
@@ -137,17 +137,17 @@ export function PlaceModes({ onValue, personal = false }: { onValue: (value: str
         >
           <LocateFixed className="size-5 text-brand" />
           <span className="flex-1 text-[13px] font-extrabold text-title">
-            {t(geo.busy ? 'جارٍ جلب الموقع…' : 'جلب موقعي الآن مرة أخرى')}
+            {geo.busy ? t('webGettingLocation') : t('shrGetMyLocationAgain')}
           </span>
           <Chevron className="size-4 text-muted" />
         </button>
       )}
-      {!personal && geo.busy && <p className="text-[11px] font-bold text-muted">{t('جارٍ جلب الموقع…')}</p>}
+      {!personal && geo.busy && <p className="text-[11px] font-bold text-muted">{t('webGettingLocation')}</p>}
       <Note text={geo.note.text} error={geo.note.error} />
       <Confirm
         open={noLink}
         title="لا يوجد رابط منسوخ"
-        message={t('افتح المكان في خرائط جوجل ← مشاركة ← نسخ الرابط، ثم ارجع واضغط «لصق رابط خرائط جوجل» مرة أخرى.')}
+        message={t('mapsPasteHelp')}
         confirmLabel="فتح خرائط جوجل"
         onConfirm={() => {
           setNoLink(false)
@@ -167,8 +167,8 @@ export function GeoFieldButton({ filled, onValue }: { filled: boolean; onValue: 
     <>
       <button
         type="button"
-        title={t('جلب الموقع الحالي')}
-        aria-label={t('جلب الموقع الحالي')}
+        title={t('persGetCurrentLocation')}
+        aria-label={t('persGetCurrentLocation')}
         disabled={geo.busy}
         onClick={async () => {
           const value = await geo.fetchNow(true)
@@ -196,8 +196,8 @@ export function PersonPlaceButton({ value, onValue }: { value: string; onValue: 
     <>
       <button
         type="button"
-        title={t('تحديد من الخريطة')}
-        aria-label={t('تحديد من الخريطة')}
+        title={t('pplPickMap')}
+        aria-label={t('pplPickMap')}
         onClick={() => setOpen(true)}
         className="absolute end-0 top-0 grid h-11 w-11 place-items-center text-brand"
       >
@@ -214,7 +214,7 @@ export function PersonPlaceButton({ value, onValue }: { value: string; onValue: 
           onClick={() => setOpen(false)}
         >
           <div className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <p className="text-[15px] font-black text-title">{t('موقعك ومكانك')}</p>
+            <p className="text-[15px] font-black text-title">{t('pplLocationPlace')}</p>
             <button
               type="button"
               onClick={async () => {
@@ -225,7 +225,7 @@ export function PersonPlaceButton({ value, onValue }: { value: string; onValue: 
               className="mt-2 flex w-full items-center gap-3 rounded-inner px-1 py-3 text-start hover:bg-brand-soft"
             >
               <LocateFixed className="size-5 text-brand" />
-              <span className="text-[13.5px] font-bold text-title">{t('استخدام موقعي الحالي')}</span>
+              <span className="text-[13.5px] font-bold text-title">{t('pplUseMyCurrentLocation')}</span>
             </button>
             <button
               type="button"
@@ -237,10 +237,8 @@ export function PersonPlaceButton({ value, onValue }: { value: string; onValue: 
             >
               <MapPinned className="mt-0.5 size-5 text-brand" />
               <span className="flex flex-col">
-                <span className="text-[13.5px] font-bold text-title">{t('اختيار من الخريطة')}</span>
-                <span className="text-[11px] text-muted">
-                  {t('تُفتح الخريطة: حدّد المكان ثم انسخ رابطه والصقه في الحقل')}
-                </span>
+                <span className="text-[13.5px] font-bold text-title">{t('pplChooseMap')}</span>
+                <span className="text-[11px] text-muted">{t('pplMapOpensPickPlace')}</span>
               </span>
             </button>
           </div>

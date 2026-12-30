@@ -8,7 +8,7 @@ import { useSession } from '@/lib/session'
 import { useStore } from '@/lib/data'
 import { cn } from '@/lib/format'
 import { currentEmail, sendPhoneChangeCode, verifyPhoneChangeCode } from '@/lib/account'
-import { NICK_RULES, cleanNickname, filterNickInput, myNickname, nicknameProblem, setNickname } from '@/lib/nickname'
+import { cleanNickname, filterNickInput, myNickname, nicknameProblem, setNickname } from '@/lib/nickname'
 
 import {
   changePassword,
@@ -105,7 +105,7 @@ export function ProfileSettings() {
         <input
           dir="auto"
           value={form.given}
-          placeholder={t('مثل: عبدالعزيز حمود سالم')}
+          placeholder={t('profFullNameHint')}
           onChange={(e) => set({ given: e.target.value })}
           className={inputClass}
         />
@@ -114,7 +114,7 @@ export function ProfileSettings() {
         <input
           dir="auto"
           value={form.family}
-          placeholder={t('اسم القبيلة أو العائلة')}
+          placeholder={t('profFamilyHint')}
           onChange={(e) => set({ family: e.target.value })}
           className={inputClass}
         />
@@ -135,9 +135,7 @@ export function ProfileSettings() {
             className={cn(inputClass, 'pe-9')}
           />
         </div>
-        <span className="text-[11px] leading-relaxed text-muted">
-          {t(`يضيفك به الآخرون بدل الرقم التعريفي. ${NICK_RULES}`)}
-        </span>
+        <span className="text-[11px] leading-relaxed text-muted">{t('setNicknameHelp')}</span>
       </Field>
       {/* «اسمي الظاهر للآخرين» حُذف كما في التطبيق: مرسل الطلب يحدد الاسم. */}
       <Field label="البريد الإلكتروني">
@@ -155,13 +153,13 @@ export function ProfileSettings() {
           <input
             dir="ltr"
             value={form.birthday}
-            placeholder={t('يوم/شهر/سنة — مثل 17/9/1984')}
+            placeholder={t('setBirthdayHint')}
             onChange={(e) => set({ birthday: e.target.value })}
             className={inputClass}
           />
           <input
             type="date"
-            aria-label={t('اختيار من التقويم')}
+            aria-label={t('setPickFromCalendar')}
             max={new Date().toISOString().slice(0, 10)}
             onChange={(e) => {
               const [y, m, d] = e.target.value.split('-').map((x) => parseInt(x, 10))
@@ -176,7 +174,7 @@ export function ProfileSettings() {
           dir="ltr"
           type="tel"
           value={form.phone}
-          placeholder={t('أدخل رقم الهاتف')}
+          placeholder={t('profPhoneHint')}
           onChange={(e) => set({ phone: e.target.value })}
           className={inputClass}
         />
@@ -185,7 +183,7 @@ export function ProfileSettings() {
         <input
           dir="auto"
           value={form.city}
-          placeholder={t('أدخل المدينة')}
+          placeholder={t('profCityHint')}
           onChange={(e) => set({ city: e.target.value })}
           className={inputClass}
         />
@@ -194,7 +192,7 @@ export function ProfileSettings() {
         <input
           dir="auto"
           value={form.social}
-          placeholder={t('أضف اسم المستخدم أو رابط الحساب')}
+          placeholder={t('profSocialHint')}
           onChange={(e) => set({ social: e.target.value })}
           className={inputClass}
         />
@@ -211,9 +209,9 @@ export function ProfileSettings() {
           aria-modal="true"
         >
           <div className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl">
-            <p className="text-[16px] font-extrabold text-title">{t('تأكيد رقم الهاتف')}</p>
+            <p className="text-[16px] font-extrabold text-title">{t('setConfirmPhoneTitle')}</p>
             <p className="mt-2 text-[12.5px] leading-relaxed text-body">
-              {t('أرسلنا رمز تحقق إلى بريدك')} — {t('أدخله لتأكيد تغيير الرقم (ابحث في Spam إن لم يصل).')}
+              {t('vocabWeSentVerificationCode')} — {t('vocabEnterConfirmNumberCheck')}
             </p>
             <input
               dir="ltr"
@@ -221,17 +219,17 @@ export function ProfileSettings() {
               data-testid="phone-change-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder={t('رمز التحقق')}
+              placeholder={t('setVerifyCode')}
               className={cn(inputClass, 'mt-3')}
             />
-            {codeError && <p className="mt-2 text-[12px] font-bold text-danger">{t(codeError)}</p>}
+            {codeError && <p className="mt-2 text-[12px] font-bold text-danger">{t.stored(codeError)}</p>}
             <div className="mt-4 flex gap-2">
               <button
                 type="button"
                 onClick={() => setCodeAsk(false)}
                 className="h-11 flex-1 rounded-field bg-surface text-[13px] font-extrabold text-body"
               >
-                {t('إلغاء')}
+                {t('commonCancel')}
               </button>
               <button
                 type="button"
@@ -248,7 +246,7 @@ export function ProfileSettings() {
                 }}
                 className="h-11 flex-[2] rounded-field bg-brand text-[13px] font-extrabold text-white disabled:opacity-60"
               >
-                {t('تأكيد')}
+                {t('commonConfirm')}
               </button>
             </div>
           </div>
@@ -271,7 +269,7 @@ export function ProfileSettings() {
             )}
             <button
               type="button"
-              aria-label={t('تغيير الصورة الشخصية')}
+              aria-label={t('setChangePhoto')}
               onClick={() => fileRef.current?.click()}
               className="absolute bottom-1 end-0 grid size-10 place-items-center rounded-full bg-brand text-white hover:bg-brand-dark"
             >
@@ -296,7 +294,7 @@ export function ProfileSettings() {
           </div>
           {form.photo && (
             <button type="button" onClick={() => set({ photo: '' })} className="text-[12px] font-bold text-danger">
-              {t('حذف الصورة')}
+              {t('setDeletePhoto')}
             </button>
           )}
         </div>
@@ -308,7 +306,7 @@ export function ProfileSettings() {
           className="mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {t(busy ? 'جارٍ الحفظ...' : 'حفظ التعديلات')}
+          {busy ? t('profSaving') : t('profSaveChanges')}
         </button>
         <button
           type="button"
@@ -316,7 +314,7 @@ export function ProfileSettings() {
           className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-field border border-line text-[14px] font-extrabold text-brand hover:bg-brand-soft"
         >
           <KeyRound className="size-4" />
-          {t('تغيير كلمة المرور')}
+          {t('accChangePassword')}
         </button>
       </div>
       {password && (
@@ -325,7 +323,7 @@ export function ProfileSettings() {
           onDone={() => (setPassword(false), setNotice({ text: 'تم تغيير كلمة المرور', tone: 'ok' }))}
         />
       )}
-      <p className="mt-3 text-[11.5px] text-muted">{t('الاسم الكامل يبقى عندك، والآخرون يرون الاسم الظاهر فقط.')}</p>
+      <p className="mt-3 text-[11.5px] text-muted">{t('webFullNameStaysOthers')}</p>
     </div>
   )
 }
@@ -339,7 +337,7 @@ export function ChangePassword({ onClose, onDone }: { onClose: () => void; onDon
   const [error, setError] = useState('')
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('تغيير كلمة المرور')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('accChangePassword')}</p>
       <div className="mt-3 flex flex-col gap-3">
         <Field label="كلمة المرور الحالية">
           <input
@@ -370,7 +368,9 @@ export function ChangePassword({ onClose, onDone }: { onClose: () => void; onDon
         </Field>
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -392,7 +392,7 @@ export function ChangePassword({ onClose, onDone }: { onClose: () => void; onDon
         className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
       >
         {busy && <Loader2 className="size-4 animate-spin" />}
-        {t('حفظ')}
+        {t('commonSave')}
       </button>
     </Sheet>
   )

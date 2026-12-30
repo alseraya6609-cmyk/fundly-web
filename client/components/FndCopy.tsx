@@ -32,12 +32,12 @@ export function FndCopy({ fnd }: { fnd: string }) {
     <button
       type="button"
       onClick={copy}
-      title={t('نسخ الرقم')}
+      title={t('noticeCopyId')}
       className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-white px-2 text-[11px] font-extrabold text-brand ring-1 ring-line hover:bg-brand-soft"
     >
       <bdi dir="ltr">{fnd}</bdi>
       {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-      <span>{t(copied ? 'تم النسخ' : 'نسخ الرقم')}</span>
+      <span>{copied ? t('fndCopied') : t('noticeCopyId')}</span>
     </button>
   )
 }

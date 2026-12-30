@@ -148,7 +148,7 @@ export default function People() {
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-[14px] font-extrabold text-title">
-              {t('البنود المرتبطة')} {linked.length > 0 && <span className="text-muted">({linked.length})</span>}
+              {t('webLinkedItems')} {linked.length > 0 && <span className="text-muted">({linked.length})</span>}
             </p>
             {!isFrozen(open) && (
               <button
@@ -157,16 +157,12 @@ export default function People() {
                 className="flex h-9 items-center gap-1 rounded-inner bg-brand px-3 text-[12.5px] font-extrabold text-white hover:bg-brand-dark"
               >
                 <Plus className="size-4" />
-                {t('إضافة')}
+                {t('commonAdd')}
               </button>
             )}
           </div>
           {linked.length === 0 ? (
-            <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-muted">
-              {t(
-                'لا توجد بنود مرتبطة بعد — أضف من «+» هنا، أو سجّل في «أنا» أو الالتزامات المشتركة أو العقارات أو الأنشطة التجارية والمركبات لكي تظهر هنا',
-              )}
-            </p>
+            <p className="rounded-inner bg-surface px-3 py-2 text-[12px] text-muted">{t('webNoLinkedItemsAdd')}</p>
           ) : (
             <div className="flex flex-col gap-2">
               {linked.map((e) => (
@@ -180,12 +176,12 @@ export default function People() {
                       {e.title}
                     </span>
                     <span className="text-[11px] text-muted">
-                      {t(e.entry_type)}
+                      {t.stored(e.entry_type)}
                       {e.due_date ? ` · ${date(e.due_date)}` : ''}
                     </span>
                   </span>
                   {num(e.amount) > 0 && (
-                    <span className="shrink-0 font-bold text-brand">{money(e.amount, t(currency))}</span>
+                    <span className="shrink-0 font-bold text-brand">{money(e.amount, t.stored(currency))}</span>
                   )}
                 </Link>
               ))}
@@ -199,8 +195,8 @@ export default function People() {
       {open && (
         <div>
           <p className="text-[12px] font-bold" style={{ color: MODULE_COLORS.people }}>
-            {t(isEntity(open) ? 'جهة' : 'فرد')}
-            {open.categoryName ? ` · ${t(open.categoryName)}` : ''}
+            {isEntity(open) ? t('vocabEntity2') : t('vocabIndividual')}
+            {open.categoryName ? ` · ${t.stored(open.categoryName)}` : ''}
           </p>
           <h2 className="mt-1 text-[20px] font-extrabold text-title">{open.fullName}</h2>
           <div className="mt-4 grid grid-cols-3 gap-2">
@@ -212,7 +208,7 @@ export default function People() {
               className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
             >
               <Pencil className="size-4" />
-              {t('تعديل')}
+              {t('commonEdit')}
             </button>
             <button
               type="button"
@@ -223,7 +219,7 @@ export default function People() {
               className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-surface text-[13px] font-extrabold text-body hover:bg-line"
             >
               <Archive className="size-4" />
-              {t('أرشفة')}
+              {t('noticeArchive')}
             </button>
             <button
               type="button"
@@ -234,14 +230,17 @@ export default function People() {
               className="flex h-11 items-center justify-center gap-1.5 rounded-inner bg-danger-soft text-[13px] font-extrabold text-danger hover:bg-danger/15"
             >
               <Trash2 className="size-4" />
-              {t('حذف')}
+              {t('commonDelete')}
             </button>
           </div>
           <div className="mt-4">
             <InfoRow label="اللقب" value={open.nickName} />
-            <InfoRow label="الصفة" value={open.roleTitle ? t(open.roleTitle) : ''} />
-            <InfoRow label="مستحق لك" value={num(open.dueToYou) > 0 ? money(open.dueToYou, t(currency)) : ''} />
-            <InfoRow label="مستحق عليك" value={num(open.dueOnYou) > 0 ? money(open.dueOnYou, t(currency)) : ''} />
+            <InfoRow label="الصفة" value={open.roleTitle ? t.stored(open.roleTitle) : ''} />
+            <InfoRow label="مستحق لك" value={num(open.dueToYou) > 0 ? money(open.dueToYou, t.stored(currency)) : ''} />
+            <InfoRow
+              label="مستحق عليك"
+              value={num(open.dueOnYou) > 0 ? money(open.dueOnYou, t.stored(currency)) : ''}
+            />
             <InfoRow label="مهام مفتوحة" value={num(open.openTasks) > 0 ? String(open.openTasks) : ''} />
             <InfoRow label="المستندات" value={num(open.documentsCount) > 0 ? String(open.documentsCount) : ''} />
             {Object.entries(open.details ?? {})
@@ -266,7 +265,7 @@ export default function People() {
                 ...String(d['مرفقات أخرى'] ?? '')
                   .split('|')
                   .filter((x) => x.trim())
-                  .map((x) => [t('مرفقات أخرى'), x] as const),
+                  .map((x) => [t('vocabOtherAttachments'), x] as const),
               ]
               return files.length ? (
                 <div className="mt-3 flex flex-col gap-2">
@@ -286,7 +285,7 @@ export default function People() {
               className="mt-4 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft"
             >
               <ReceiptText className="size-4" />
-              {t('سندات القبض والرواتب')}
+              {t('salaryReceiptsTitle')}
             </Link>
           )}
           <Link
@@ -294,7 +293,7 @@ export default function People() {
             className="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-inner border border-line text-[13px] font-extrabold text-ink hover:bg-surface"
           >
             <ShieldCheck className="size-4" />
-            {t('تفويض آخرين')}
+            {t('persDelegateOthers')}
           </Link>
 
           <Confirm
@@ -302,8 +301,8 @@ export default function People() {
             title={action === 'archive' ? 'أرشفة' : 'حذف الشخص'}
             message={
               action === 'archive'
-                ? `«${open.fullName}» — ${t('سيُنقل إلى الأرشيف ويمكنك إخراجه لاحقًا. هل تريد الأرشفة؟')}`
-                : `${t('هل تريد حذف')} «${open.fullName}»؟ ${t('الحذف نهائي ولا يمكن التراجع عنه.')}`
+                ? `«${open.fullName}» — ${t('webMoveArchiveRestoreLater')}`
+                : `${t('vocabDelete3')} «${open.fullName}»؟ ${t('webDeletionPermanentCannotUndone')}`
             }
             confirmLabel={action === 'archive' ? 'أرشفة' : 'حذف'}
             danger={action === 'delete'}
@@ -330,11 +329,11 @@ export default function People() {
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(notice)}
+          {t.stored(notice)}
         </p>
       )}
 
-      <SectionTitle>{t('الفئات')}</SectionTitle>
+      <SectionTitle>{t('pplCategories')}</SectionTitle>
       <div className="flex flex-wrap gap-2">
         <Chip
           active={filter === 'all'}
@@ -360,7 +359,7 @@ export default function People() {
         <SearchField value={search} onChange={setSearch} placeholder="ابحث عن الأشخاص" />
       </div>
 
-      <SectionTitle count={list.length}>{t('الأفراد والجهات')}</SectionTitle>
+      <SectionTitle count={list.length}>{t('commonPeople')}</SectionTitle>
       {people.isLoading ? (
         <Loading />
       ) : people.error ? (
@@ -375,10 +374,10 @@ export default function People() {
               icon={isEntity(p) ? Building : UserRound}
               color={MODULE_COLORS.people}
               title={p.fullName}
-              type={t(p.roleTitle || p.categoryName || '')}
+              type={t.stored(p.roleTitle || p.categoryName || '')}
               badge={p.badge || undefined}
-              amount={num(p.dueToYou) > 0 ? `${t('مستحق لك')}: ${money(p.dueToYou, t(currency))}` : undefined}
-              meta={num(p.dueOnYou) > 0 ? `${t('مستحق عليك')}: ${money(p.dueOnYou, t(currency))}` : undefined}
+              amount={num(p.dueToYou) > 0 ? `${t('webOwed')}: ${money(p.dueToYou, t.stored(currency))}` : undefined}
+              meta={num(p.dueOnYou) > 0 ? `${t('webOwe')}: ${money(p.dueOnYou, t.stored(currency))}` : undefined}
               onClick={() => setParams({ open: String(index) })}
             />
           ))}
@@ -390,12 +389,12 @@ export default function People() {
         {open && (
           <div>
             <p className="text-[18px] font-extrabold text-title">
-              {t('إضافة')} — {open.fullName}
+              {t('commonAdd')} — {open.fullName}
             </p>
             <div className="mt-4 flex flex-col gap-4">
               {linkedAdds(open).map((g) => (
                 <div key={g.group}>
-                  <p className="text-[13px] font-extrabold text-title">{t(g.group)}</p>
+                  <p className="text-[13px] font-extrabold text-title">{t.stored(g.group)}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {g.items.map((x) => (
                       <button
@@ -410,7 +409,7 @@ export default function People() {
                         <Plus className="size-4" />
                         {x.label
                           .split(' — ')
-                          .map((part) => t(part))
+                          .map((part) => t.stored(part))
                           .join(' — ')}
                       </button>
                     ))}
@@ -419,9 +418,7 @@ export default function People() {
               ))}
             </div>
             <p className="mt-5 rounded-inner bg-surface px-4 py-3 text-[12px] text-sub">
-              {t(
-                'العهدة المالية تُسجَّل من «الالتزامات الشخصية» ← «عهدة مالية»، وعند إسنادها لهذا الشخص برقمه التعريفي تظهر هنا تلقائيًا.',
-              )}
+              {t('webFinancialCustodyRecordedMe')}
             </p>
           </div>
         )}

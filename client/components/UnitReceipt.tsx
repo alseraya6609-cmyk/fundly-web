@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ReceiptText } from 'lucide-react'
 import { cn, money } from '@/lib/format'
-import { useI18n } from '@/lib/i18n'
+import { useI18n, type Translate } from '@/lib/i18n'
 import type { UnitContract, UnitPayment } from '@/lib/data'
 import { payExtra } from '@/lib/assetWrite'
 import { PAY } from '@/lib/lease'
@@ -55,19 +55,19 @@ export function financialClaimText(
   unitName: string,
   contract: UnitContract,
   payments: UnitPayment[],
-  t: (s: string) => string,
+  t: Translate,
 ) {
   const due = payments.reduce((s, p) => s + (Number(p.amount_due) || 0), 0)
   const paid = payments.reduce((s, p) => s + (Number(p.amount_paid) || 0), 0)
   return [
-    t('مطالبة مالية'),
-    `${t('العقار')}: ${assetTitle}`,
-    `${t('الوحدة')}: ${unitName}`,
-    `${t('المستأجر')}: ${contract.tenant_name || '—'}`,
-    `${t('الإيجار السنوي')}: ${(Number(contract.annual_rent) || 0).toFixed(0)}`,
-    `${t('إجمالي المستحق')}: ${due.toFixed(0)}`,
-    `${t('إجمالي المسدد')}: ${paid.toFixed(0)}`,
-    `${t('المتبقي')}: ${(due - paid).toFixed(0)}`,
+    t('astFinancialClaim'),
+    `${t('vocabProperty')}: ${assetTitle}`,
+    `${t('docUnit')}: ${unitName}`,
+    `${t('vocabTenant2')}: ${contract.tenant_name || '—'}`,
+    `${t('vocabAnnualRent')}: ${(Number(contract.annual_rent) || 0).toFixed(0)}`,
+    `${t('vocabTotalDue')}: ${due.toFixed(0)}`,
+    `${t('vocabTotalPaid')}: ${paid.toFixed(0)}`,
+    `${t('astRemaining')}: ${(due - paid).toFixed(0)}`,
   ].join('\n')
 }
 
@@ -87,9 +87,9 @@ export function ReceiptPicker({
   const anyPaid = payments.some((p) => Number(p.amount_paid) > 0)
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('سند قبض')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('salaryReceiptGeneral')}</p>
       <p className={cn('mt-1 text-[12px] font-bold', anyPaid ? 'text-sub' : 'text-danger')}>
-        {t(anyPaid ? 'اختر دفعة مسددة لإصدار سند القبض' : 'لا توجد دفعات مسددة بعد — يصدر سند القبض للدفعة بعد سدادها')}
+        {anyPaid ? t('astChoosePaidPaymentIssue') : t('astNoPaidPaymentsReceipt')}
       </p>
       <div className="mt-3 flex flex-col gap-2">
         {payments.map((p) => {
@@ -109,13 +109,13 @@ export function ReceiptPicker({
             >
               <div className="min-w-0 flex-1">
                 <p dir="auto" className="text-[13px] font-extrabold text-title">
-                  {t(payNameOf(p))}
+                  {t.stored(payNameOf(p))}
                 </p>
                 <p className="mt-0.5 text-[11px] font-bold text-sub">
                   {[
-                    kind && t(kind),
-                    `${t('المستحق')}: ${money(p.amount_due, currency)}`,
-                    `${t('المسدد')}: ${money(p.amount_paid, currency)}`,
+                    kind && t.stored(kind),
+                    `${t('vocabDue2')}: ${money(p.amount_due, currency)}`,
+                    `${t('astPaid')}: ${money(p.amount_paid, currency)}`,
                     p.due_date ? slashDate(p.due_date.slice(0, 10)) : '',
                   ]
                     .filter(Boolean)
@@ -123,7 +123,7 @@ export function ReceiptPicker({
                 </p>
               </div>
               <span className="text-[11px] font-extrabold" style={{ color: STATUS_COLOR[label] ?? '#A6691A' }}>
-                {t(label)}
+                {t.stored(label)}
               </span>
               {paid && <ReceiptText className="size-4 text-brand" />}
             </button>
@@ -157,7 +157,7 @@ export function ReceiptForm({
   const [date, setDate] = useState(payment.paid_at ? payment.paid_at.slice(0, 10) : isoOf(new Date()))
   const [from, setFrom] = useState(contract.tenant_name ?? '')
   const [amount, setAmount] = useState(received.toFixed(2))
-  const [about, setAbout] = useState(`${t(payNameOf(payment))} — ${unitName}`)
+  const [about, setAbout] = useState(`${t.stored(payNameOf(payment))} — ${unitName}`)
   const methods = ['كاش', 'شيك', 'تحويل بنكي', 'بطاقة']
   const [method, setMethod] = useState(
     extra[PAY.method] && methods.includes(extra[PAY.method]) ? extra[PAY.method] : 'كاش',
@@ -167,18 +167,18 @@ export function ReceiptForm({
   const [note, setNote] = useState('')
   const [sharing, setSharing] = useState(false)
   const text = [
-    t('سند قبض'),
-    no.trim() ? `${t('رقم السند')}: ${no.trim()}` : '',
-    `${t('التاريخ')}: ${slashDate(date)}`,
-    `${t('استلمنا من')}: ${from.trim()}`,
-    `${t('مبلغًا وقدره')}: ${amount.trim()} ${t(currency)}`,
-    `${t('وذلك عن')}: ${about.trim()}`,
-    `${t('العقار')}: ${assetTitle}`,
-    `${t('طريقة التحصيل')}: ${t(method)}${cheque.trim() ? ` — ${t('شيك رقم')} ${cheque.trim()}` : ''}`,
-    beneficiary.trim() ? `${t('المستفيد')}: ${beneficiary.trim()}` : '',
-    note.trim() ? `${t('ملاحظات')}: ${note.trim()}` : '',
+    t('salaryReceiptGeneral'),
+    no.trim() ? `${t('salaryReceiptNo')}: ${no.trim()}` : '',
+    `${t('commonDate')}: ${slashDate(date)}`,
+    `${t('vocabWeReceived')}: ${from.trim()}`,
+    `${t('vocabAmount8')}: ${amount.trim()} ${t.stored(currency)}`,
+    `${t('vocabFor')}: ${about.trim()}`,
+    `${t('vocabProperty')}: ${assetTitle}`,
+    `${t('vocabCollectionMethod')}: ${t.stored(method)}${cheque.trim() ? ` — ${t('vocabChequeNumber2')} ${cheque.trim()}` : ''}`,
+    beneficiary.trim() ? `${t('vocabBeneficiary2')}: ${beneficiary.trim()}` : '',
+    note.trim() ? `${t('calNotes')}: ${note.trim()}` : '',
     '',
-    `${t('توقيع المستلم')}: ..............................`,
+    `${t('salaryRecipientSignature')}: ..............................`,
   ]
     .filter((l, i, all) => l !== '' || i === all.length - 2)
     .join('\n')
@@ -189,7 +189,7 @@ export function ReceiptForm({
     opts: { numeric?: boolean; area?: boolean } = {},
   ) => (
     <label className="flex flex-col gap-1">
-      <span className="text-[12px] font-bold text-sub">{t(label)}</span>
+      <span className="text-[12px] font-bold text-sub">{t.stored(label)}</span>
       {opts.area ? (
         <textarea
           rows={2}
@@ -220,22 +220,22 @@ export function ReceiptForm({
     )
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('سند قبض')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('salaryReceiptGeneral')}</p>
       <div className="mt-3 flex flex-col gap-2.5">
         {field('رقم السند', no, setNo)}
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('تاريخ السند')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('salaryReceiptDate')}</span>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
         </label>
         {field('استلمنا من (المستأجر)', from, setFrom)}
         {field('المبلغ المستلم', amount, setAmount, { numeric: true })}
         {field('وذلك عن', about, setAbout, { area: true })}
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('طريقة التحصيل')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabCollectionMethod')}</span>
           <select value={method} onChange={(e) => setMethod(e.target.value)} className={inputClass}>
             {methods.map((m) => (
               <option key={m} value={m}>
-                {t(m)}
+                {t.stored(m)}
               </option>
             ))}
           </select>
@@ -245,7 +245,7 @@ export function ReceiptForm({
         {field('ملاحظات', note, setNote, { area: true })}
       </div>
       <div className="mt-4 rounded-inner border border-line bg-surface p-3">
-        <p className="text-[12px] font-extrabold text-title">{t('معاينة السند')}</p>
+        <p className="text-[12px] font-extrabold text-title">{t('astVoucherPreview')}</p>
         <pre dir="auto" className="mt-2 whitespace-pre-wrap font-[inherit] text-[12px] leading-[1.8] text-ink">
           {text}
         </pre>
@@ -255,7 +255,7 @@ export function ReceiptForm({
         onClick={() => setSharing(true)}
         className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('إرسال / مشاركة')}
+        {t('docSendShare')}
       </button>
     </Sheet>
   )

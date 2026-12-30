@@ -48,9 +48,9 @@ export function FileButton({
         className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-soft px-3 text-[12px] font-bold text-brand hover:bg-brand-tint disabled:opacity-70"
       >
         {busy ? <Loader2 className="size-3.5 animate-spin" /> : <ExternalLink className="size-3.5" />}
-        {t(label)}
+        {t.stored(label)}
       </button>
-      {error && <span className="text-[11px] text-danger">{t('الملف غير متاح — افتحه من التطبيق')}</span>}
+      {error && <span className="text-[11px] text-danger">{t('webFileNotAvailableOpen')}</span>}
     </span>
   )
 }

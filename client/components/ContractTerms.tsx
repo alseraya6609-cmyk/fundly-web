@@ -79,16 +79,16 @@ export function ContractTermsPage() {
               kind === k ? 'bg-brand text-white' : 'bg-surface text-body hover:bg-line',
             )}
           >
-            {t(label)}
+            {t.stored(label)}
           </button>
         ))}
       </div>
       <div className="mt-4 rounded-field bg-surface p-4">
-        <p className="text-[15px] font-black text-title">{t(title)}</p>
+        <p className="text-[15px] font-black text-title">{t.stored(title)}</p>
         <p data-testid="terms-current" className="mt-1 text-[12px] font-extrabold text-brand-mid">
           {current
-            ? `${t('آخر تحديث')}: ${dmyOf(current.date)} · ${t('الإصدار')} ${current.version} (${t('معتمد حاليًا')})`
-            : t('لم تُضف شروط وأحكام لهذا العقد بعد.')}
+            ? `${t('persLastUpdated')}: ${dmyOf(current.date)} · ${t('vocabVersion')} ${current.version} (${t('astCurrentlyApproved')})`
+            : t('astNoTermsConditionsAdded')}
         </p>
         {current?.text.trim() && (
           <div className="mt-3 rounded-inner bg-white p-3">
@@ -105,15 +105,13 @@ export function ContractTermsPage() {
           className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
         >
           <Pencil className="size-4" />
-          {t('إضافة وتعديل')}
+          {t('astAddEdit')}
         </button>
-        <p className="mt-2 text-[11px] font-semibold leading-5 text-muted">
-          {t('يُطبع الإصدار المعتمد حاليًا في العقود الجديدة، وتبقى العقود السابقة على إصدارها.')}
-        </p>
+        <p className="mt-2 text-[11px] font-semibold leading-5 text-muted">{t('astCurrentlyApprovedVersionPrinted')}</p>
       </div>
       {versions.length > 0 && (
         <div className="mt-5">
-          <p className="mb-2 text-[14px] font-black text-title">{t('سجل الإصدارات')}</p>
+          <p className="mb-2 text-[14px] font-black text-title">{t('astVersionHistory')}</p>
           {[...versions].reverse().map((v) => (
             <div
               key={v.version}
@@ -122,19 +120,19 @@ export function ContractTermsPage() {
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-black text-title">
-                  {t('الإصدار')} {v.version}
+                  {t('vocabVersion')} {v.version}
                 </span>
                 <span className="block text-[11.5px] font-bold text-body">{dmyOf(v.date)}</span>
               </span>
               <span className={cn('text-[11.5px] font-black', v === current ? 'text-brand-mid' : 'text-muted')}>
-                {t(v === current ? 'معتمد حاليًا' : 'سابق')}
+                {v === current ? t('astCurrentlyApproved') : t('astPrevious')}
               </span>
               <button
                 type="button"
                 onClick={() => setViewing(v)}
                 className="px-2 text-[12.5px] font-extrabold text-brand"
               >
-                {t('عرض')}
+                {t('astView')}
               </button>
             </div>
           ))}
@@ -144,10 +142,10 @@ export function ContractTermsPage() {
         {viewing && (
           <div>
             <p className="text-[16px] font-black text-title">
-              {t('الإصدار')} {viewing.version} · {dmyOf(viewing.date)}
+              {t('vocabVersion')} {viewing.version} · {dmyOf(viewing.date)}
             </p>
             <p className={cn('mt-1 text-[12px] font-extrabold', viewing === current ? 'text-brand-mid' : 'text-muted')}>
-              {t(viewing === current ? 'معتمد حاليًا' : 'سابق')}
+              {viewing === current ? t('astCurrentlyApproved') : t('astPrevious')}
             </p>
             <div className="mt-3">
               <TermsText text={viewing.text} />
@@ -165,7 +163,7 @@ export function ContractTermsPage() {
             current={current}
             onSaved={(v) => {
               setEditing(false)
-              setNotice(`${t('تم حفظ التعديلات — الإصدار')} ${v.version} ${t('معتمد حاليًا')}`)
+              setNotice(`${t('vocabChangesSavedVersion')} ${v.version} ${t('astCurrentlyApproved')}`)
               window.setTimeout(() => setNotice(''), 4000)
             }}
           />
@@ -267,8 +265,8 @@ function TermsEditor({
     // mousedown بلا أثر: يبقى المؤشر والتحديد في خانة الكتابة.
     <button
       type="button"
-      title={t(label)}
-      aria-label={t(label)}
+      title={t.stored(label)}
+      aria-label={t.stored(label)}
       data-testid={testid}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
@@ -280,7 +278,7 @@ function TermsEditor({
 
   return (
     <div>
-      <p className="text-[18px] font-extrabold text-title">{t(TERMS_KINDS.find(([k]) => k === kind)![1])}</p>
+      <p className="text-[18px] font-extrabold text-title">{t.stored(TERMS_KINDS.find(([k]) => k === kind)![1])}</p>
       <div className="mt-3 flex items-center gap-1 rounded-inner bg-surface p-1">
         {tool('غامق', Bold, bold, 'terms-bold')}
         {tool('عنوان', Heading, () => prefix(() => '# '))}
@@ -296,22 +294,24 @@ function TermsEditor({
         data-testid="terms-text"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={t('اكتب الشروط والأحكام هنا…')}
+        placeholder={t('astWriteTermsConditions')}
         className="mt-2 min-h-72 w-full rounded-field bg-field p-3 text-[14px] leading-7 text-title outline-none focus:ring-1 focus:ring-gold"
       />
       {(file || uploading) && (
         <div className="mt-2 flex items-center gap-2 text-[12.5px] font-extrabold text-title">
           {uploading ? <Loader2 className="size-4 animate-spin" /> : <Paperclip className="size-4 text-brand" />}
-          <span className="min-w-0 flex-1 truncate">{uploading ? t('جارٍ الرفع…') : docDisplayName(file)}</span>
+          <span className="min-w-0 flex-1 truncate">{uploading ? t('vocabUploading') : docDisplayName(file)}</span>
           {!uploading && (
-            <button type="button" aria-label={t('حذف')} onClick={() => setFile('')} className="text-danger">
+            <button type="button" aria-label={t('commonDelete')} onClick={() => setFile('')} className="text-danger">
               <X className="size-4" />
             </button>
           )}
         </div>
       )}
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -324,12 +324,12 @@ function TermsEditor({
         }}
         className="mt-4 flex h-12 w-full items-center justify-center rounded-field bg-brand text-[15px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
       >
-        {t('حفظ التعديلات')}
+        {t('profSaveChanges')}
       </button>
       <Confirm
         open={confirming}
         title="حفظ التعديلات"
-        message={`${t('سيُحفظ الإصدار')} ${next} ${t('ويصير معتمدًا حاليًا، ويبقى السابق في سجل الإصدارات.')}`}
+        message={`${t('vocabVersion2')} ${next} ${t('vocabSavedBecomeCurrentlyApproved')}`}
         confirmLabel="حفظ التعديلات"
         busy={busy}
         error={error}

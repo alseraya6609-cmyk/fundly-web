@@ -22,6 +22,7 @@ import {
   parseDay,
   startOfToday,
 } from './metrics'
+import type { Translate } from '@/lib/i18n'
 
 /*
   التقارير والأرشيف كما في التطبيق:
@@ -889,7 +890,7 @@ function typeRank(scope: string, type: string) {
 }
 
 export type HtmlOptions = {
-  t: (s: string) => string
+  t: Translate
   lang: string
   dir: 'rtl' | 'ltr'
   currency: string
@@ -904,7 +905,7 @@ export type HtmlOptions = {
 
 /** buildReportHtml — نفس الصفحة ونفس التنسيق (A4) في التطبيق. */
 export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
-  const T = (s: string) => esc(o.t(s))
+  const T = (s: string) => esc(o.t.stored(s))
   const amount = (value: number) => {
     const negative = value < 0
     const digits = String(Math.round(Math.abs(value)))
@@ -916,7 +917,7 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
     return o.hideAmounts ? '••••' : `${negative ? '-' : ''}${buffer}`
   }
   const items = doc.items
-  const currency = esc(o.t(o.currency))
+  const currency = esc(o.t.stored(o.currency))
   const total = items.reduce((s, i) => s + i.amount, 0)
   const states = items.map(reportStateOf)
   const overdue = states.filter((s) => s === 'overdue').length
@@ -1038,12 +1039,14 @@ export function buildReportHtml(doc: ReportDocument, o: HtmlOptions): string {
         item.type.trim() && item.type.trim() !== item.scope ? item.type.trim() : '',
       ]
         .filter(Boolean)
-        .map((s) => esc(o.t(s)))
+        .map((s) => esc(o.t.stored(s)))
         .join(' › ')
       const d = item.date ?? item.createdAt
       h.push(
         `<tr><td class="idx">${n}</td><td><b>${esc(item.title || '—')}</b>`,
-        !item.subtitle.trim() || item.subtitle === item.type ? '' : `<div class="sub">${esc(o.t(item.subtitle))}</div>`,
+        !item.subtitle.trim() || item.subtitle === item.type
+          ? ''
+          : `<div class="sub">${esc(o.t.stored(item.subtitle))}</div>`,
         `</td><td>${category || '—'}</td><td>${item.person.trim() ? esc(item.person) : '—'}</td>`,
         `<td class="d">${d ? reportDate(d) : '—'}</td><td class="s"><span class="badge ${badgeClass}">${T(badgeLabel)}</span>`,
         !rawStatus || rawStatus === badgeLabel ? '' : `<div class="sub">${T(rawStatus)}</div>`,

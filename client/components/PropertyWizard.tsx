@@ -122,7 +122,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
     const missing = REQUIRED_META.filter((k) => !(meta[k] ?? '').trim())
     if (missing.length) {
       setEntry(DATA)
-      setError(`${t('أكمل الحقول الإلزامية:')} ${missing.map((k) => t(k)).join('، ')}`)
+      setError(`${t('webCompleteRequiredFields')} ${missing.map((k) => t.stored(k)).join('، ')}`)
       return false
     }
     return true
@@ -145,7 +145,9 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
       return next
     })
     setEntry(DATA)
-    say(`${t('أُضيف')} ${pending.units.length} × ${t(pending.type)} — ${t('المجموع')} ${all.length} ${t('وحدة')}`)
+    say(
+      `${t('vocabAdded2')} ${pending.units.length} × ${t.stored(pending.type)} — ${t('salaryTotal')} ${all.length} ${t('vocabUnit3')}`,
+    )
     setPending(null)
   }
 
@@ -162,7 +164,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
       return next
     })
     setEntry(DATA)
-    say(`${t('أُضيف المرفق:')} ${t(facility)}`)
+    say(`${t('webFacilityAdded')} ${t.stored(facility)}`)
   }
 
   /** مرفق كُتب عدده ولم يُضغط «إضافة»: يُضاف تلقائيًا. */
@@ -206,7 +208,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
       if (unitTypes.length) setEntry(unitTypes[0])
       setError(
         unitTypes.length
-          ? `${t('أضف وحدة واحدة على الأقل — فُتح نموذج')} «${t(unitTypes[0])}» ${t('لك')}`
+          ? `${t('webAddLeastOneUnit')} «${t.stored(unitTypes[0])}» ${t('vocabToYou')}`
           : 'لا توجد أنواع وحدات لهذا النوع من العقارات',
       )
       return
@@ -242,12 +244,12 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
   if (step === 'ownership') {
     return (
       <Sheet open onClose={onClose}>
-        <p className="text-[19px] font-extrabold text-title">{t('إضافة عقار')}</p>
-        <p className="mt-1 text-[12.5px] font-semibold text-sub">{t('نوع الملكية')}</p>
+        <p className="text-[19px] font-extrabold text-title">{t('astAddProperty')}</p>
+        <p className="mt-1 text-[12.5px] font-semibold text-sub">{t('vocabOwnershipType2')}</p>
         <div className="mt-4 flex items-center gap-3 rounded-inner border-[1.6px] border-brand bg-brand/5 px-4 py-3.5">
           <div className="min-w-0 flex-1">
-            <p className="text-[14.5px] font-extrabold text-title">{t('عقار')}</p>
-            <p className="mt-0.5 text-[12px] font-semibold text-sub">{t('عقار للتأجير سواء مالك أو مستثمر')}</p>
+            <p className="text-[14.5px] font-extrabold text-title">{t('homeAddProperty')}</p>
+            <p className="mt-0.5 text-[12px] font-semibold text-sub">{t('astPropertyRentWhetherOwner')}</p>
           </div>
           <CheckCircle2 className="size-5 text-brand" />
         </div>
@@ -256,7 +258,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
           onClick={() => setStep('type')}
           className="mt-5 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
         >
-          {t('التالي')}
+          {t('delPickNext')}
         </button>
       </Sheet>
     )
@@ -266,8 +268,8 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
     const types = PROPERTY_TYPES.filter((x) => !hidden.has(`item:assets:${REAL_ESTATE_TITLE}:${x}`))
     return (
       <Sheet open onClose={onClose}>
-        <p className="text-[19px] font-extrabold text-title">{t('نوع العقار')}</p>
-        <p className="mt-1 text-[12.5px] font-semibold text-sub">{t('إضافة عقار')}</p>
+        <p className="text-[19px] font-extrabold text-title">{t('astPropertyType')}</p>
+        <p className="mt-1 text-[12.5px] font-semibold text-sub">{t('astAddProperty')}</p>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {types.map((x) => {
             const Icon = unitIcon(unitTypesFor(x).length === 1 ? unitTypesFor(x)[0] : '')
@@ -282,13 +284,13 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
                 className="flex h-20 flex-col items-center justify-center gap-1.5 rounded-inner border border-line bg-white px-2 text-[13px] font-bold text-ink hover:border-brand hover:text-brand"
               >
                 <Icon className="size-5 text-brand" />
-                {t(x)}
+                {t.stored(x)}
               </button>
             )
           })}
         </div>
         <button type="button" onClick={() => setStep('ownership')} className="mt-3 text-[12.5px] font-bold text-brand">
-          {t('رجوع')}
+          {t('commonBack')}
         </button>
       </Sheet>
     )
@@ -299,7 +301,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
     const address = draftAddress(officialMeta)
     const row = (k: string, v: string) => (
       <div key={k} className="flex gap-2 text-[12.5px] leading-relaxed">
-        <span className="shrink-0 text-sub">{t(k)}:</span>
+        <span className="shrink-0 text-sub">{t.stored(k)}:</span>
         <span dir="auto" className="whitespace-pre-line font-bold text-ink">
           {v}
         </span>
@@ -307,27 +309,27 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
     )
     return (
       <Panel title="مراجعة البيانات" onClose={() => setStep('main')}>
-        <p className="mb-3 text-[13px] font-bold text-sub">{t('مراجعة تفاصيل العقار قبل الإرسال')}</p>
+        <p className="mb-3 text-[13px] font-bold text-sub">{t('astReviewPropertyDetailsBefore')}</p>
         <div className="flex flex-col gap-1.5 rounded-inner border border-line p-4">
           <p className="mb-1 flex items-center gap-2 text-[16px] font-extrabold text-title">
             <Apartment className="size-5 text-brand" />
-            <span dir="auto">{d.name || d.description || t('بدون اسم')}</span>
+            <span dir="auto">{d.name || d.description || t('astUnnamed')}</span>
           </p>
-          {row('نوع العقار', t(propertyType))}
+          {row('نوع العقار', t.stored(propertyType))}
           {address && row('الموقع', address)}
           {Object.entries(officialMeta)
             .filter(([k]) => k !== AREA_UNIT_KEY)
             .map(([k, v]) =>
               row(
                 k === 'رقم العقار' ? 'رقم الوحدة الرسمية' : metaLabel(k),
-                k === 'مساحة العين' ? `${v} ${officialMeta[AREA_UNIT_KEY] ?? 'م²'}` : t(v),
+                k === 'مساحة العين' ? `${v} ${officialMeta[AREA_UNIT_KEY] ?? 'م²'}` : t.stored(v),
               ),
             )}
           {d.description && row('الملاحظات', d.description)}
           {[...new Set(units.map((u) => u.type))].map((type) => (
             <div key={type} className="mt-2">
               <p className="text-[13px] font-extrabold text-brand">
-                {t(type)} ({units.filter((u) => u.type === type).length})
+                {t.stored(type)} ({units.filter((u) => u.type === type).length})
               </p>
               {units
                 .filter((u) => u.type === type)
@@ -342,15 +344,17 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
             row(
               'المرافق العامة',
               Object.entries(d.facilities)
-                .map(([k, v]) => `${t(k)} (${v})`)
+                .map(([k, v]) => `${t.stored(k)} (${v})`)
                 .join('، '),
             )}
         </div>
         <p className="mt-3 rounded-inner bg-gold/10 px-3 py-2 text-[12px] font-bold text-sub">
-          {t('تأكد من جميع البيانات قبل الإرسال، يمكنك العودة للتعديل من (⋮) إذا لزم الأمر')}
+          {t('astCheckAllDetailsBefore')}
         </p>
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <div className="mt-4 flex gap-2">
           <button
@@ -359,7 +363,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
             onClick={() => setStep('main')}
             className="h-12 flex-1 rounded-field border border-line text-[14px] font-extrabold text-ink"
           >
-            {t('رجوع')}
+            {t('commonBack')}
           </button>
           <button
             type="button"
@@ -368,7 +372,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
             className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
-            {t('حفظ')}
+            {t('commonSave')}
           </button>
         </div>
       </Panel>
@@ -379,13 +383,13 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
   const subOptions = subTypeOptions(propertyType)
   const side = (
     <>
-      <SideEntry label={t('بيانات العقار')} icon={Edit3} active={entry === DATA} onClick={() => select(DATA)} />
+      <SideEntry label={t('astPropertyDetails')} icon={Edit3} active={entry === DATA} onClick={() => select(DATA)} />
       <div className={dataDone ? '' : 'opacity-60'}>
-        <SideHeader>{t('الوحدات')}</SideHeader>
+        <SideHeader>{t('astUnits')}</SideHeader>
         {unitTypes.map((type) => (
           <SideEntry
             key={type}
-            label={t(type)}
+            label={t.stored(type)}
             icon={unitIcon(type)}
             active={entry === type}
             locked={!dataDone}
@@ -393,11 +397,11 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
             onClick={() => select(type)}
           />
         ))}
-        <SideHeader>{t('المرافق العامة')}</SideHeader>
+        <SideHeader>{t('astPublicFacilities')}</SideHeader>
         {COMMON_FACILITIES.map((f) => (
           <SideEntry
             key={f}
-            label={t(f)}
+            label={t.stored(f)}
             icon={Circle}
             active={entry === FAC + f}
             locked={!dataDone}
@@ -413,26 +417,26 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
     entry === DATA ? (
       <div>
         <Field
-          label={t('اسم العقار')}
+          label={t('vocabPropertyName')}
           required
           value={name}
           onChange={setName}
-          hint={`${t('مثال:')} ${t(propertyType)} ${t('الياسمين')}`}
+          hint={`${t('vocabExample2')} ${t.stored(propertyType)} ${t('vocabAlYasmin')}`}
         />
         {subOptions.length > 0 && (
           <SelectField
-            label={t('النوع')}
+            label={t('calType')}
             value={meta[PROPERTY_SUBTYPE_KEY] ?? ''}
             options={subOptions}
             onChange={(v) => setM({ [PROPERTY_SUBTYPE_KEY]: v })}
           />
         )}
-        <p className="mt-1 mb-2 text-[13px] font-extrabold text-title">{t('بيانات العقار')}</p>
+        <p className="mt-1 mb-2 text-[13px] font-extrabold text-title">{t('astPropertyDetails')}</p>
         {OFFICIAL_FIELDS.map((f) => (
           <div key={f.key}>
             {f.options ? (
               <SelectField
-                label={t(f.label)}
+                label={t.stored(f.label)}
                 value={meta[f.key] ?? ''}
                 options={f.options}
                 required={REQUIRED_META.includes(f.key)}
@@ -440,7 +444,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
               />
             ) : f.key === 'مساحة العين' ? (
               <AreaField
-                label={t(f.label)}
+                label={t.stored(f.label)}
                 value={meta[f.key] ?? ''}
                 unit={meta[AREA_UNIT_KEY] ?? ''}
                 onChange={(v) => setM({ [f.key]: v })}
@@ -448,7 +452,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
               />
             ) : (
               <Field
-                label={t(f.label)}
+                label={t.stored(f.label)}
                 value={meta[f.key] ?? ''}
                 required={REQUIRED_META.includes(f.key)}
                 numeric={f.numeric}
@@ -458,14 +462,14 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
             {f.key === 'المنطقة' && (
               <>
                 <Field
-                  label={t(PLACE_DESC_KEY)}
+                  label={t.stored(PLACE_DESC_KEY)}
                   value={meta[PLACE_DESC_KEY] ?? ''}
                   onChange={(v) => setM({ [PLACE_DESC_KEY]: v })}
                   multiline
                 />
                 {single && (
                   <Field
-                    label={t(INNER_FACILITIES_KEY)}
+                    label={t.stored(INNER_FACILITIES_KEY)}
                     value={meta[INNER_FACILITIES_KEY] ?? ''}
                     onChange={(v) => setM({ [INNER_FACILITIES_KEY]: v })}
                     multiline
@@ -476,10 +480,10 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
           </div>
         ))}
         <MeterFields values={meta} onChange={setM} />
-        <Field label={t('الملاحظات')} value={description} onChange={setDescription} multiline />
+        <Field label={t('astNotes')} value={description} onChange={setDescription} multiline />
         {error && (
           <p className="mb-3 whitespace-pre-line rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
-            {t(error)}
+            {t.stored(error)}
           </p>
         )}
         <button
@@ -487,7 +491,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
           onClick={dataNext}
           className="h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
         >
-          {t('التالي')}
+          {t('delPickNext')}
         </button>
       </div>
     ) : facilityKey ? (
@@ -497,10 +501,10 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         notes={facForms[facilityKey]?.notes ?? ''}
         added={
           (facilityCounts[facilityKey] ?? 0) > 0
-            ? `${t('مضاف حاليًا:')} ${facilityCounts[facilityKey]}${facilityNotes[facilityKey] ? ` — ${facilityNotes[facilityKey]}` : ''}`
+            ? `${t('webCurrentlyAdded')} ${facilityCounts[facilityKey]}${facilityNotes[facilityKey] ? ` — ${facilityNotes[facilityKey]}` : ''}`
             : undefined
         }
-        error={error ? t(error) : undefined}
+        error={error ? t.stored(error) : undefined}
         onChange={(count, notes) => setFacForms((x) => ({ ...x, [facilityKey]: { count, notes } }))}
         onCommit={() => commitFacility(facilityKey)}
       />
@@ -513,7 +517,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         wizard
         singleUnit={single}
         areaFeet={areaFeet}
-        error={error ? t(error) : undefined}
+        error={error ? t.stored(error) : undefined}
         onCommit={() => commitUnit()}
       />
     )
@@ -524,8 +528,8 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
         onClose={onClose}
         top={
           <div className="border-b border-line bg-surface/60 px-4 py-2 text-center">
-            <p className="text-[11px] font-bold text-muted">{t('نوع العقار')}</p>
-            <p className="text-[14px] font-extrabold text-brand">{t(propertyType)}</p>
+            <p className="text-[11px] font-bold text-muted">{t('astPropertyType')}</p>
+            <p className="text-[14px] font-extrabold text-brand">{t.stored(propertyType)}</p>
           </div>
         }
         side={side}
@@ -535,7 +539,8 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
             <div>
               {units.length > 0 && (
                 <p className="mb-1.5 text-[12px] font-bold text-sub">
-                  {t('المضاف:')} {units.length} {t('وحدة')} · {Object.keys(facilityCounts).length} {t('مرفق')}
+                  {t('webAdded')} {units.length} {t('vocabUnit3')} · {Object.keys(facilityCounts).length}{' '}
+                  {t('attachmentDefaultName')}
                 </p>
               )}
               <button
@@ -543,7 +548,7 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
                 onClick={goNext}
                 className={`h-12 w-full rounded-field text-[14px] font-extrabold text-white ${units.length ? 'bg-brand hover:bg-brand-dark' : 'bg-[#9BA8A5]'}`}
               >
-                {t('التالي')}
+                {t('delPickNext')}
               </button>
             </div>
           ) : undefined
@@ -564,9 +569,9 @@ export function PropertyWizard({ onClose, onDone }: { onClose: () => void; onDon
       )}
       <Confirm
         open={!!unfinished}
-        title={`${t('لم تُضف')} ${t(unfinished ?? '')} ${t('بعد')}`}
-        message={`${t('اضغط')} «${t('إضافة')} ${t(unfinished ?? '')}» ${t('أولًا ليتسنى لك إضافة وحدة أخرى، وتستطيع التعديل في أي وقت.')}`}
-        confirmLabel={`${t('إضافة')} ${t(unfinished ?? '')} ${t('الآن')}`}
+        title={`${t('vocabNotAdded')} ${t.stored(unfinished ?? '')} ${t('vocabAfter')}`}
+        message={`${t('vocabTap')} «${t('commonAdd')} ${t.stored(unfinished ?? '')}» ${t('webFirstSoAddAnother')}`}
+        confirmLabel={`${t('commonAdd')} ${t.stored(unfinished ?? '')} ${t('vocabNow')}`}
         onCancel={() => setUnfinished(null)}
         onConfirm={() => {
           const type = unfinished!

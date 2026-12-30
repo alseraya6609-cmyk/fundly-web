@@ -19,8 +19,8 @@ function LetterheadAsk({ onPick, onClose }: { onPick: (letterhead: boolean) => v
     >
       <FileText className="mt-0.5 size-5 shrink-0 text-brand" />
       <span className="flex flex-col">
-        <span className="text-[13.5px] font-extrabold text-title">{t(title)}</span>
-        <span className="text-[11.5px] text-muted">{t(sub)}</span>
+        <span className="text-[13.5px] font-extrabold text-title">{t.stored(title)}</span>
+        <span className="text-[11.5px] text-muted">{t.stored(sub)}</span>
       </span>
     </button>
   )
@@ -32,7 +32,7 @@ function LetterheadAsk({ onPick, onClose }: { onPick: (letterhead: boolean) => v
         className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="mb-1 text-[16px] font-extrabold text-title">{t('مشاركة كمستند PDF')}</p>
+        <p className="mb-1 text-[16px] font-extrabold text-title">{t('pdfShareTitle')}</p>
         {option(true, 'بترويسة Fundly', 'الشعار والاسم ورقم المستند والتاريخ')}
         {option(false, 'بدون ترويسة', 'مستند أبيض بالبيانات فقط')}
       </div>
@@ -71,7 +71,7 @@ export function HtmlPreview({ title, html, onClose }: { title: string; html: str
           type="button"
           onClick={onClose}
           className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-body hover:bg-line"
-          aria-label={t('إغلاق')}
+          aria-label={t('commonClose')}
         >
           <X className="size-5" />
         </button>
@@ -89,7 +89,7 @@ export function HtmlPreview({ title, html, onClose }: { title: string; html: str
           className="flex h-11 shrink-0 items-center gap-2 rounded-field bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark"
         >
           <Printer className="size-4" />
-          <span>{t('طباعة / حفظ PDF')}</span>
+          <span>{t('webPrintSavePdf')}</span>
         </button>
       </div>
       <iframe ref={frame} title={title} srcDoc={html} className="min-h-0 w-full flex-1 border-0 bg-[#E9EEED]" />

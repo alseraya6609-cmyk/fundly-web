@@ -92,31 +92,31 @@ export function BirthdaySheet({
   const [sign, symbol] = info ? zodiac(info.birth) : ['', '']
   const rows: [typeof Cake, string, string][] = info
     ? [
-        [CalendarDays, 'تاريخ الميلاد', `${t(WEEKDAYS[info.birth.getDay()])} · ${fmt(info.birth)}`],
-        [Cake, 'عمرك الآن', `${info.age} ${t('سنة')}`],
-        [PartyPopper, 'العمر القادم', `${info.age + 1} ${t('سنة')}`],
-        [Hourglass, 'العدّ التنازلي', t(countdown(info.daysLeft))],
-        [Star, 'البرج', `${symbol} ${t(sign)}`],
-        [Diamond, 'حجر الميلاد', t(STONES[info.birth.getMonth()])],
-        [Sun, 'الفصل', t(seasonOf(info.birth.getMonth() + 1))],
-        [Gift, 'ميلادك القادم', `${t(WEEKDAYS[info.next.getDay()])} · ${fmt(info.next)}`],
+        [CalendarDays, 'تاريخ الميلاد', `${t.stored(WEEKDAYS[info.birth.getDay()])} · ${fmt(info.birth)}`],
+        [Cake, 'عمرك الآن', `${info.age} ${t('delFormYear')}`],
+        [PartyPopper, 'العمر القادم', `${info.age + 1} ${t('delFormYear')}`],
+        [Hourglass, 'العدّ التنازلي', t.stored(countdown(info.daysLeft))],
+        [Star, 'البرج', `${symbol} ${t.stored(sign)}`],
+        [Diamond, 'حجر الميلاد', t.stored(STONES[info.birth.getMonth()])],
+        [Sun, 'الفصل', t.stored(seasonOf(info.birth.getMonth() + 1))],
+        [Gift, 'ميلادك القادم', `${t.stored(WEEKDAYS[info.next.getDay()])} · ${fmt(info.next)}`],
       ]
     : []
   return (
     <Sheet open={open} onClose={onClose}>
       <div data-testid="birthday-sheet">
         {!info ? (
-          <p className="py-6 text-center text-[14px] font-bold text-sub">{t('لم تسجّل تاريخ ميلادك بعد')}</p>
+          <p className="py-6 text-center text-[14px] font-bold text-sub">{t('bdayNotSet')}</p>
         ) : (
           <>
             <p className="text-center text-[19px] font-extrabold text-title">
-              {info.daysLeft === 0 ? `${t('كل عام وأنت بخير')}${name ? ` ${name}` : ''}` : t('تاريخ الميلاد')}
+              {info.daysLeft === 0 ? `${t('vocabHappyBirthday')}${name ? ` ${name}` : ''}` : t('profBirthday')}
             </p>
             <div className="mt-4 flex flex-col gap-2">
               {rows.map(([Icon, label, value]) => (
                 <div key={label} className="card-inner flex items-center gap-3 px-3 py-2.5">
                   <Icon className="size-5 shrink-0 text-brand" />
-                  <span className="flex-1 text-[13px] font-bold text-sub">{t(label)}</span>
+                  <span className="flex-1 text-[13px] font-bold text-sub">{t.stored(label)}</span>
                   <span className="text-[14px] font-extrabold text-title">{value}</span>
                 </div>
               ))}

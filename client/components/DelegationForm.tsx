@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AtSign, BadgeCheck, ChevronDown, ChevronUp, UserPlus } from 'lucide-react'
-import { useI18n } from '@/lib/i18n'
+import { useI18n, type Translate } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { usePeople, useStore } from '@/lib/data'
 import { cn } from '@/lib/format'
@@ -74,18 +74,18 @@ export const SCOPE_ORDER = [
 ]
 
 /** اسم النطاق في القائمة كما في التطبيق. */
-export function scopeShown(s: string, t: (x: string) => string) {
-  if (s === 'كل الأقسام') return t('الكل')
-  if (s === 'الالتزامات الشخصية') return `${t('الأشخاص')} — ${t('أنا')}`
-  if (s === 'الأفراد والجهات') return `${t('الأشخاص')} — ${t('أشخاص')}`
-  if (s === 'التنبيهات والكلندر ومراكز المتابعة') return t('التقويم والتنبيهات')
-  return t(s)
+export function scopeShown(s: string, t: Translate) {
+  if (s === 'كل الأقسام') return t('commonAll')
+  if (s === 'الالتزامات الشخصية') return `${t('commonPeople')} — ${t('commonMe')}`
+  if (s === 'الأفراد والجهات') return `${t('commonPeople')} — ${t('filterPersons')}`
+  if (s === 'التنبيهات والكلندر ومراكز المتابعة') return t('delScopeCalendarAlerts')
+  return t.stored(s)
 }
 
 /** ما تحتاجه أجزاء DelegationForm المرسومة خارجه من حالته وقيمه. */
 type DelegationOptionsCtx = {
   perms: Set<string>
-  t: (text: string) => string
+  t: Translate
   level: string
   toggle: (p: string) => void
   setDurationPreset: React.Dispatch<React.SetStateAction<string>>
@@ -108,7 +108,7 @@ function renderPermissions(ctx: DelegationOptionsCtx) {
             perms.has(p) ? 'bg-brand text-white' : 'bg-surface text-muted',
           )}
         >
-          {t(p)}
+          {t.stored(p)}
         </span>
       ))}
       {EXTRAS.map((p) => {
@@ -124,7 +124,7 @@ function renderPermissions(ctx: DelegationOptionsCtx) {
               perms.has(p) ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
             )}
           >
-            {t(p)}
+            {t.stored(p)}
           </button>
         )
       })}
@@ -152,7 +152,7 @@ function renderDurations(ctx: DelegationOptionsCtx) {
             durationPreset === label ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
           )}
         >
-          {t(label)}
+          {t.stored(label)}
         </button>
       ))}
     </div>
@@ -178,7 +178,7 @@ function renderDirection(ctx: DelegationOptionsCtx) {
             received === value ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
           )}
         >
-          {t(label)}
+          {t.stored(label)}
         </button>
       ))}
     </div>
@@ -196,13 +196,9 @@ function renderApproval(ctx: DelegationOptionsCtx) {
         className="mt-1 size-5 accent-brand"
       />
       <span>
-        <span className="block text-[13px] font-extrabold text-title">{t('يتطلب موافقة المالك')}</span>
+        <span className="block text-[13px] font-extrabold text-title">{t('delFormNeedsApproval')}</span>
         <span className="block text-[11.5px] text-sub">
-          {t(
-            perms.has(NEEDS_APPROVAL)
-              ? 'ما يدخله المفوَّض يُرسل للمالك ولا يُعتمد إلا بعد موافقته.'
-              : 'المفوَّض يكتب ويعتمد مباشرة بلا موافقة المالك.',
-          )}
+          {perms.has(NEEDS_APPROVAL) ? t('delFormApprovalOn') : t('delFormApprovalOff')}
         </span>
       </span>
     </label>
@@ -422,7 +418,7 @@ export function DelegationForm({
       return next
     })
   const peopleList = (people.data ?? []).filter((p) => p.fullName?.trim() && p.fullName.trim() !== 'أنا')
-  const section = (n: string) => <p className="mt-5 mb-2 text-[14px] font-extrabold text-title">{t(n)}</p>
+  const section = (n: string) => <p className="mt-5 mb-2 text-[14px] font-extrabold text-title">{t.stored(n)}</p>
 
   const renderSubScopes = () =>
     (SUB_SCOPES[main] ?? []).length > 0 && (
@@ -434,12 +430,10 @@ export function DelegationForm({
           onClick={() => setSubsOpen((o) => !o)}
           className="mt-2 flex w-full items-center gap-2 text-start"
         >
-          <span className="flex-1 text-[11.5px] text-muted">
-            {t('أقسام فرعية داخل النطاق (اتركها فارغة = النطاق كاملًا)')}
-          </span>
+          <span className="flex-1 text-[11.5px] text-muted">{t('delFormSubScopesHint')}</span>
           {!subsOpen && (
             <span data-testid="delegation-subs-count" className="text-[11.5px] font-extrabold text-brand">
-              {(SUB_SCOPES[main] ?? []).length} {t('عناصر')}
+              {(SUB_SCOPES[main] ?? []).length} {t('vocabItems4')}
             </span>
           )}
           {subsOpen ? <ChevronUp className="size-4 text-brand" /> : <ChevronDown className="size-4 text-brand" />}
@@ -462,7 +456,7 @@ export function DelegationForm({
                       on ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
                     )}
                   >
-                    {t(s)}
+                    {t.stored(s)}
                   </button>
                   {on && supportsTargets(main, s) && (
                     <button
@@ -470,7 +464,7 @@ export function DelegationForm({
                       onClick={() => setTargetsFor(s)}
                       className="h-10 shrink-0 rounded-inner border border-line bg-white px-3 text-[11.5px] font-extrabold text-brand"
                     >
-                      {count ? `${count} ${t('عنصر محدد')}` : t('عناصر محددة')}
+                      {count ? `${count} ${t('vocabSelectedItems')}` : t('delInSelectedItems')}
                     </button>
                   )}
                 </div>
@@ -492,7 +486,7 @@ export function DelegationForm({
             <BadgeCheck className="size-5 shrink-0 text-brand" />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] font-extrabold text-brand">
-                {looking ? t('جارٍ التحقق من صاحب الرقم...') : owner || normalizeFnd(fnd)}
+                {looking ? t('delFormCheckingFnd') : owner || normalizeFnd(fnd)}
               </span>
               <span className="block text-[11.5px] font-bold text-muted" dir="ltr">
                 {normalizeFnd(fnd)}
@@ -503,7 +497,7 @@ export function DelegationForm({
               onClick={() => setAskingFnd(true)}
               className="h-9 shrink-0 rounded-inner border border-brand bg-white px-3 text-[12px] font-extrabold text-brand"
             >
-              {t('تغيير')}
+              {t('delFormChange')}
             </button>
           </div>
         ) : (
@@ -514,28 +508,26 @@ export function DelegationForm({
             className="flex h-12 items-center justify-center gap-2 rounded-field border border-dashed border-brand text-[12.5px] font-extrabold text-brand"
           >
             <AtSign className="size-4" />
-            {t('أضف الرقم التعريفي أو اسم المستخدم (به يصله التفويض)')}
+            {t('delFormAddFnd')}
           </button>
         )}
         {!looking && checked && owner === null && (
-          <span className="text-[11.5px] font-bold text-danger">{t('لم يُعثر على صاحب هذا الرقم — تأكد منه')}</span>
+          <span className="text-[11.5px] font-bold text-danger">{t('delFormFndNotFound')}</span>
         )}
         {answerLabel && (
           <span className="text-[11.5px] font-bold text-sub">
-            {t(
-              answerLabel === 'accepted'
-                ? 'قبِل المفوَّض هذا التفويض'
-                : answerLabel === 'rejected'
-                  ? 'رفض المفوَّض هذا التفويض'
-                  : 'بانتظار قبول المفوَّض',
-            )}
+            {answerLabel === 'accepted'
+              ? t('delFormAccepted')
+              : answerLabel === 'rejected'
+                ? t('delFormRejected')
+                : t('webAwaitingAcceptance2')}
           </span>
         )}
       </div>
     )
   const renderPeopleSheet = () => (
     <Sheet open={picking} onClose={() => setPicking(false)}>
-      <p className="text-[17px] font-extrabold text-title">{t('جلب من الأفراد')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('delFormFromPeople')}</p>
       {!received && (
         <button
           type="button"
@@ -547,13 +539,11 @@ export function DelegationForm({
           className="mt-3 flex w-full items-center gap-2 rounded-inner border border-brand px-3 py-2.5 text-start text-[13px] font-extrabold text-brand"
         >
           <UserPlus className="size-4" />
-          {t('شخص جديد — بالرقم التعريفي أو اسم المستخدم')}
+          {t('delPickNewPersonTitle')}
         </button>
       )}
       <div className="mt-3 flex max-h-96 flex-col gap-1 overflow-y-auto">
-        {peopleList.length === 0 && (
-          <p className="py-3 text-center text-[12px] text-muted">{t('لا يوجد أفراد بعد في «الأفراد والجهات»')}</p>
-        )}
+        {peopleList.length === 0 && <p className="py-3 text-center text-[12px] text-muted">{t('salaryNoPeople')}</p>}
         {peopleList.map((p) => {
           const id = String(p.details?.['الرقم التعريفي'] ?? '').trim()
           return (
@@ -569,7 +559,7 @@ export function DelegationForm({
             >
               <span className="text-[13px] font-bold text-ink">{p.fullName}</span>
               <span className="text-[11px] text-muted">
-                {t(String(p.categoryName ?? ''))}
+                {t.stored(String(p.categoryName ?? ''))}
                 {id ? ` · ${id}` : ''}
               </span>
             </button>
@@ -612,15 +602,13 @@ export function DelegationForm({
   }
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t(existing ? 'تعديل التفويض' : 'إنشاء تفويض')}</p>
-      <p className="mt-0.5 text-[12px] text-muted">
-        {t('امنح وصولًا محددًا ولمدة واضحة. يمكنك إيقاف التفويض في أي وقت.')}
-      </p>
+      <p className="text-[18px] font-extrabold text-title">{existing ? t('delEdit') : t('delFormCreate')}</p>
+      <p className="mt-0.5 text-[12px] text-muted">{t('delFormIntro')}</p>
       {renderDirection(ctx)}
 
       {!received && (
         <label className="mt-3 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('مقدم الطلب (اسمي كما يظهر للطرف الآخر)')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('delFormRequester')}</span>
           <input
             dir="auto"
             data-testid="delegation-requester"
@@ -635,7 +623,7 @@ export function DelegationForm({
         <input
           dir="auto"
           value={name}
-          placeholder={t('الاسم')}
+          placeholder={t('uiName')}
           onChange={(e) => setName(e.target.value)}
           className={input}
         />
@@ -644,7 +632,7 @@ export function DelegationForm({
           onClick={() => setPicking(true)}
           className="h-12 shrink-0 rounded-field border border-brand px-3 text-[12.5px] font-extrabold text-brand"
         >
-          {t('جلب من الأفراد')}
+          {t('delFormFromPeople')}
         </button>
       </div>
       {renderDelegatePicker()}
@@ -657,22 +645,22 @@ export function DelegationForm({
       <select value={level} onChange={(e) => setPerms((x) => applyLevel(x, e.target.value))} className={input}>
         {Object.keys(LEVELS).map((l) => (
           <option key={l} value={l}>
-            {t(l)}
+            {t.stored(l)}
           </option>
         ))}
       </select>
       <p className="mt-2 text-[11.5px] text-muted">
-        {t('الإجراءات')}: {t('تتحدد حسب')} «{t(level)}» — {t('الرمادي غير مسموح به في هذا المستوى.')}
+        {t('delFormActions')}: {t('vocabDetermined')} «{t.stored(level)}» — {t('webGreyedOutOnesNot')}
       </p>
       {renderPermissions(ctx)}
       {perms.has('تنفيذ المدفوعات والتحويلات') && (
         <label className="mt-3 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('سقف المبلغ للعملية الواحدة (اختياري)')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('delFormLimitLabel')}</span>
           <input
             dir="ltr"
             inputMode="numeric"
             value={limit}
-            placeholder={t('اتركه فارغًا بلا سقف')}
+            placeholder={t('delFormLimitHelper')}
             onChange={(e) => setLimit(e.target.value.replace(/[^0-9]/g, ''))}
             className={input}
           />
@@ -684,7 +672,7 @@ export function DelegationForm({
       {renderDurations(ctx)}
       <div className="mt-3 grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('تاريخ البداية')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('delFormStartDate')}</span>
           <input
             type="date"
             value={start}
@@ -693,7 +681,7 @@ export function DelegationForm({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('تاريخ النهاية')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('delFormEndDate')}</span>
           <input type="date" value={end} onChange={(e) => e.target.value && setEnd(e.target.value)} className={input} />
         </label>
       </div>
@@ -703,13 +691,15 @@ export function DelegationForm({
         dir="auto"
         rows={2}
         value={notes}
-        placeholder={t('مثال: متابعة تحصيل الإيجار أثناء سفري (اختياري)')}
+        placeholder={t('delFormPurposeHint')}
         onChange={(e) => setNotes(e.target.value)}
         className={`${input} h-auto py-2.5`}
       />
 
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -721,12 +711,12 @@ export function DelegationForm({
         }}
         className="mt-5 flex w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t(existing ? 'حفظ التعديل' : 'حفظ التفويض')}
+        {existing ? t('delFormSaveEdit') : t('delFormSave')}
       </button>
       <Confirm
         open={confirming}
         title={existing ? 'حفظ التعديل' : 'حفظ التفويض'}
-        message={`«${name.trim()}» — ${t(existing ? 'هل تريد حفظ تعديل هذا التفويض؟' : 'هل تريد حفظ هذا التفويض؟')}`}
+        message={`«${name.trim()}» — ${existing ? t('webSaveChangesDelegation') : t('webSaveDelegation')}`}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -789,9 +779,9 @@ export function TargetsPicker({
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[17px] font-extrabold text-title">
-        {t('عناصر محددة')} — {t(sub)}
+        {t('delInSelectedItems')} — {t.stored(sub)}
       </p>
-      <p className="mt-0.5 text-[11.5px] text-muted">{t('اتركها فارغة ليشمل التفويض القسم كاملًا.')}</p>
+      <p className="mt-0.5 text-[11.5px] text-muted">{t('webLeaveEmptyCoverWhole')}</p>
       <div className="mt-3">
         <SearchField value={search} onChange={setSearch} placeholder="بحث" />
       </div>
@@ -799,7 +789,7 @@ export function TargetsPicker({
         {q.isLoading ? (
           <Loading />
         ) : list.length === 0 ? (
-          <p className="py-3 text-center text-[12px] text-muted">{t('لا توجد عناصر')}</p>
+          <p className="py-3 text-center text-[12px] text-muted">{t('shrNoItems')}</p>
         ) : (
           list.map((x) => {
             const on = picked.has(targetKey(x))
@@ -841,7 +831,7 @@ export function TargetsPicker({
         onClick={() => onDone([...picked.values()])}
         className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white"
       >
-        {t('اعتماد')} ({picked.size})
+        {t('persApprove')} ({picked.size})
       </button>
     </Sheet>
   )

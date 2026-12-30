@@ -10,7 +10,7 @@ export default function NotFound() {
       <Empty icon={SearchX} text="الصفحة غير موجودة" />
       <div className="mt-4 text-center">
         <Link to="/" className="text-[14px] font-bold text-brand underline">
-          {t('الرئيسية')}
+          {t('navHome')}
         </Link>
       </div>
     </div>

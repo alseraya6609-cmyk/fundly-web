@@ -135,19 +135,19 @@ export function CircleView({
     <details key={c.index} className="card-inner px-3 py-2" open={plan.current?.index === c.index}>
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2">
         <span className="text-[13px] font-extrabold text-title">
-          {t('الدورة رقم')} {c.index}
+          {t('vocabRoundNo')} {c.index}
           {c.receiver ? <span className="font-bold text-sub"> — {shown(c.receiver)}</span> : null}
         </span>
         <span className="flex items-center gap-2 text-[11px]">
           <span className="text-muted">{c.dueDate ? date(c.dueDate) : '—'}</span>
           <span className="rounded-full px-2 py-0.5 font-bold text-white" style={{ background: STATUS_COLOR[status] }}>
-            {t(status)}
+            {t.stored(status)}
           </span>
         </span>
       </summary>
       <p className="mt-1 text-[11px] text-sub">
-        {t('المحصّل')}: {money(cycleCollected(c), cur)} / {money(cycleTarget(c), cur)}
-        {c.payoutDate ? ` · ${t('سُلّم المبلغ')}: ${c.payoutDate}` : ''}
+        {t('vocabCollected')}: {money(cycleCollected(c), cur)} / {money(cycleTarget(c), cur)}
+        {c.payoutDate ? ` · ${t('webAmountHandedOver')}: ${c.payoutDate}` : ''}
       </p>
       {c.payments.length > 0 && (
         <div className="mt-1 flex flex-col gap-0.5 border-t border-line pt-1">
@@ -160,7 +160,7 @@ export function CircleView({
               {rosca?.manager && (
                 <button
                   type="button"
-                  aria-label={t('حذف المساهمة')}
+                  aria-label={t('shrDeleteContribution')}
                   onClick={() => {
                     setError('')
                     setTask({
@@ -187,7 +187,7 @@ export function CircleView({
                 {shown(n)}
                 {c.receiver === n && (
                   <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-extrabold text-gold-dark">
-                    {t('صاحب الدور')}
+                    {t('vocabTurnHolder')}
                   </span>
                 )}
               </span>
@@ -199,7 +199,7 @@ export function CircleView({
                   onClick={() => setForm({ index: c.index, member: n, pickCycle: false })}
                   className="h-7 rounded-inner px-2 text-[12px] font-extrabold text-brand hover:bg-brand-soft"
                 >
-                  {t('تسجيل دفع')}
+                  {t('vocabRecordPayment3')}
                 </button>
               )}
             </div>
@@ -211,7 +211,7 @@ export function CircleView({
               className={`${smallButton} bg-brand text-white hover:bg-brand-dark`}
             >
               <PlusCircle className="size-4" />
-              {t('تسجيل مساهمة')}
+              {t('shrRecordContribution')}
             </button>
             <button
               type="button"
@@ -227,7 +227,7 @@ export function CircleView({
               className={`${smallButton} border border-hairline bg-white text-title hover:bg-surface`}
             >
               <CheckCheck className="size-4" />
-              {t('سدّد الجميع')}
+              {t('shrEveryonePaid')}
             </button>
           </div>
           {rosca.manager &&
@@ -241,7 +241,7 @@ export function CircleView({
                 className={`${wideButton} mt-1 border border-hairline bg-white text-danger hover:bg-danger-soft`}
               >
                 <Undo2 className="size-4" />
-                {t('إلغاء التسليم')}
+                {t('shrCancelHandover')}
               </button>
             ) : (
               <>
@@ -251,7 +251,7 @@ export function CircleView({
                   className={`${wideButton} mt-1 bg-brand-mid text-white hover:bg-brand`}
                 >
                   <Gift className="size-4" />
-                  {t('تسليم المبلغ لصاحب الدور')}
+                  {t('vocabHandAmountTurnHolder')}
                 </button>
                 <button
                   type="button"
@@ -259,7 +259,7 @@ export function CircleView({
                   className={`${wideButton} border border-hairline bg-white text-title hover:bg-surface`}
                 >
                   <Repeat className="size-4" />
-                  {t('تغيير الدور')}
+                  {t('shrChangeTurn')}
                 </button>
               </>
             ))}
@@ -284,12 +284,14 @@ export function CircleView({
       return (
         <div data-testid="rosca-pending" className="mt-3 rounded-field border border-gold/40 bg-gold-soft p-3">
           <p className="text-[13px] font-extrabold text-gold-dark">
-            {rosca.manager ? `${t('مساهمات بانتظار موافقتك')} (${rows.length})` : t('مساهماتك بانتظار موافقة المسؤول')}
+            {rosca.manager
+              ? `${t('vocabContributionsAwaitingApproval')} (${rows.length})`
+              : t('shrContributionsAwaitingManagerApproval')}
           </p>
           {rows.map(({ c, p }) => (
             <div key={`${c.index}-${p.id}`} className="mt-2 flex flex-wrap items-center gap-2 text-[12px]">
               <span className="min-w-0 flex-1 font-bold text-title">
-                {shown(p.member)} — {money(p.amount, cur)} — {t('الدورة')} {c.index}
+                {shown(p.member)} — {money(p.amount, cur)} — {t('vocabRound')} {c.index}
                 {p.date ? ` · ${p.date}` : ''}
               </span>
               {p.receipt && <FileButton file={{ localPath: p.receipt }} label="المرفق" />}
@@ -313,7 +315,7 @@ export function CircleView({
                     }}
                     className="h-8 rounded-inner bg-brand px-3 text-[12px] font-extrabold text-white"
                   >
-                    {t('موافقة')}
+                    {t('shrApproval')}
                   </button>
                   <button
                     type="button"
@@ -333,7 +335,7 @@ export function CircleView({
                     }}
                     className="h-8 rounded-inner border border-danger px-3 text-[12px] font-extrabold text-danger"
                   >
-                    {t('رفض')}
+                    {t('delInReject')}
                   </button>
                 </>
               )}
@@ -346,10 +348,10 @@ export function CircleView({
     <>
       <div className="mt-5 grid grid-cols-2 gap-2">
         <Stat label="المساهمة على الشخص" value={money(plan.share, cur)} />
-        <Stat label="تكرار المساهمة" value={t(plan.frequency)} />
+        <Stat label="تكرار المساهمة" value={t.stored(plan.frequency)} />
         <Stat
           label="الدورة الجارية"
-          value={plan.current ? `${plan.current.index} / ${plan.cycles.length}` : t('مكتملة')}
+          value={plan.current ? `${plan.current.index} / ${plan.cycles.length}` : t('shrCompleted')}
         />
         <Stat label="المستلم الحالي" value={plan.current ? shown(plan.current.receiver) || '—' : '—'} />
       </div>
@@ -360,7 +362,7 @@ export function CircleView({
           className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
         >
           <PlusCircle className="size-4" />
-          {t('تسجيل مساهمة')}
+          {t('shrRecordContribution')}
         </button>
       )}
       {/* مساهمات الأعضاء بانتظار موافقة المسؤول (ملف المالك). */}
@@ -406,7 +408,7 @@ export function CircleView({
       <Sheet open={receiverFor !== null} onClose={() => setReceiverFor(null)}>
         {receiverFor !== null && (
           <div>
-            <p className="text-[17px] font-extrabold text-title">{t('تغيير الدور: اختر صاحب الدور الجديد')}</p>
+            <p className="text-[17px] font-extrabold text-title">{t('shrChangeTurnChooseNew')}</p>
             <div className="mt-3 flex flex-col gap-2">
               {names.map((n) => {
                 const turn = plan.cycles.find((c) => c.receiver === n)
@@ -431,7 +433,7 @@ export function CircleView({
                   >
                     <span>{shown(n)}</span>
                     <span className="text-[11px] text-muted">
-                      {t('الدورة رقم')}: {turn?.index ?? '—'}
+                      {t('vocabRoundNo')}: {turn?.index ?? '—'}
                     </span>
                   </button>
                 )
@@ -453,14 +455,14 @@ export function CircleView({
         }
         message={
           task?.kind === 'markAll'
-            ? `${t('سيُسجَّل')} ${task.count} ${t('عضوًا كمن سدّدوا حصتهم في الدورة')} ${task.index}.`
+            ? `${t('vocabRecorded')} ${task.count} ${t('vocabMembersHavingPaidTheir')} ${task.index}.`
             : task?.kind === 'delete'
-              ? `${t('سيُحذف سداد')} ${task.label} ${t('من الدورة')} ${task.index}.`
+              ? `${t('vocabPaymentDeleted')} ${task.label} ${t('vocabRound2')} ${task.index}.`
               : task?.kind === 'receiver'
                 ? task.other !== null && task.old
-                  ? `${shown(task.picked)} ← ${t('صاحب الدورة')} ${task.index}، ${shown(task.old)} ← ${t('صاحب الدورة')} ${task.other}`
-                  : `${shown(task.picked)} ← ${t('صاحب الدورة')} ${task.index}`
-                : `${t('سيُلغى تسجيل تسليم مبلغ الدورة')} ${task?.index ?? ''}.`
+                  ? `${shown(task.picked)} ← ${t('vocabReceiverCycle')} ${task.index}، ${shown(task.old)} ← ${t('vocabReceiverCycle')} ${task.other}`
+                  : `${shown(task.picked)} ← ${t('vocabReceiverCycle')} ${task.index}`
+                : `${t('vocabRoundAmountHandoverRecord')} ${task?.index ?? ''}.`
         }
         confirmLabel={
           task?.kind === 'markAll'
@@ -564,11 +566,11 @@ export function RoscaPaymentForm({
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[18px] font-extrabold text-title">
-        {t('تسجيل مساهمة')} — {t('الدورة')} {index}
+        {t('shrRecordContribution')} — {t('vocabRound')} {index}
       </p>
       {pickCycle && (
         <>
-          <p className="mb-1.5 mt-4 text-[12px] font-extrabold text-title">{t('لأي دورة هذا الدفع؟ *')}</p>
+          <p className="mb-1.5 mt-4 text-[12px] font-extrabold text-title">{t('shrWhichRoundPayment')}</p>
           <div className="flex flex-wrap gap-2">
             {plan.cycles.map((c) => (
               <button
@@ -580,7 +582,7 @@ export function RoscaPaymentForm({
                 }}
                 className={chip(index === c.index)}
               >
-                {t('الدورة')} {c.index}
+                {t('vocabRound')} {c.index}
                 {c.receiver.trim() ? ` — ${shown(c.receiver)}` : ''}
                 {c.payoutDate || cycleComplete(c) ? ' ✓' : ''}
               </button>
@@ -588,7 +590,7 @@ export function RoscaPaymentForm({
           </div>
         </>
       )}
-      <p className="mb-1.5 mt-4 text-[12px] font-extrabold text-title">{t('من العضو؟')}</p>
+      <p className="mb-1.5 mt-4 text-[12px] font-extrabold text-title">{t('shrWhichMember')}</p>
       <div className="flex flex-wrap gap-2">
         {names.map((n) => (
           <button
@@ -608,7 +610,7 @@ export function RoscaPaymentForm({
       <div className="mt-3 grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t('المبلغ')} * ({t(cur)})
+            {t('commonAmount')} * ({t.stored(cur)})
           </span>
           <input
             dir="ltr"
@@ -619,11 +621,11 @@ export function RoscaPaymentForm({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('التاريخ')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('commonDate')}</span>
           <input type="date" value={dateValue} onChange={(e) => setDateValue(e.target.value)} className={fieldClass} />
         </label>
         <label className="col-span-2 flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('ملاحظة')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('astNote')}</span>
           <textarea
             rows={2}
             dir="auto"
@@ -637,7 +639,9 @@ export function RoscaPaymentForm({
         </div>
       </div>
       {error && !confirming && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -651,12 +655,12 @@ export function RoscaPaymentForm({
         }}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ المساهمة')}
+        {t('shrSaveContribution')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد"
-        message={`${shown(payer)} · ${money(amount, cur)} · ${t('الدورة')} ${index} — ${t('هل تريد تسجيل المساهمة؟')}`}
+        message={`${shown(payer)} · ${money(amount, cur)} · ${t('vocabRound')} ${index} — ${t('vocabRecordContribution2')}`}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -739,23 +743,23 @@ export function PayoutDialog({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm rounded-card bg-white p-5 shadow-2xl"
       >
-        <p className="text-[17px] font-extrabold text-title">{t('تسليم المبلغ')}</p>
+        <p className="text-[17px] font-extrabold text-title">{t('shrHandOverAmount')}</p>
         {noReceiver ? (
-          <p className="mt-2 text-[13px] text-sub">{t('حدّد صاحب الدور أولًا')}</p>
+          <p className="mt-2 text-[13px] text-sub">{t('shrSetTurnHolderFirst')}</p>
         ) : (
           <div dir="auto" className="mt-2 text-[13px] leading-relaxed text-sub">
             <p>
-              {t('سيتم تسجيل استلام')} {money(totalAmount, cur)} {t('إلى')} {shown(cycle?.receiver ?? '')}
+              {t('vocabRecordReceipt')} {money(totalAmount, cur)} {t('reqTo')} {shown(cycle?.receiver ?? '')}
             </p>
             <p>
-              {t('الدورة رقم')}: {index}
+              {t('vocabRoundNo')}: {index}
             </p>
             <p>
-              {t('تاريخ استلام المبلغ')}: {`${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`}
+              {t('vocabAmountReceiptDate')}: {`${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`}
             </p>
             {unpaid.length > 0 && (
               <>
-                <p className="mt-3 font-extrabold text-title">{t('لم تُسجَّل مساهمة هؤلاء في هذه الدورة:')}</p>
+                <p className="mt-3 font-extrabold text-title">{t('shrTheseMembersContributionsCycle')}</p>
                 {unpaid.map((u) => (
                   <p key={u.member}>
                     • {shown(u.member)}: {money(u.rest, cur)}
@@ -766,7 +770,9 @@ export function PayoutDialog({
           </div>
         )}
         {error && (
-          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+            {t.stored(error)}
+          </p>
         )}
         <div className="mt-5 flex flex-col gap-2">
           {!noReceiver &&
@@ -777,7 +783,7 @@ export function PayoutDialog({
                 onClick={() => go(false)}
                 className={`${button} bg-brand text-white hover:bg-brand-dark`}
               >
-                {t('تأكيد التسليم')}
+                {t('shrConfirmHandover')}
               </button>
             ) : (
               <>
@@ -787,7 +793,7 @@ export function PayoutDialog({
                   onClick={() => go(true)}
                   className={`${button} bg-brand text-white hover:bg-brand-dark`}
                 >
-                  {t('تسجيل مساهماتهم والتسليم')}
+                  {t('shrRecordTheirContributionsHand')}
                 </button>
                 <button
                   type="button"
@@ -795,7 +801,7 @@ export function PayoutDialog({
                   onClick={() => go(false)}
                   className={`${button} border border-brand text-brand hover:bg-brand-soft`}
                 >
-                  {t('تسليم مع بقاء ما عليهم')}
+                  {t('shrHandOverKeepWhat')}
                 </button>
               </>
             ))}
@@ -805,7 +811,7 @@ export function PayoutDialog({
             onClick={onClose}
             className={`${button} bg-surface font-bold text-body hover:bg-line`}
           >
-            {t('إلغاء')}
+            {t('commonCancel')}
           </button>
         </div>
       </div>

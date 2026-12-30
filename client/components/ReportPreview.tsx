@@ -70,7 +70,7 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
           type="button"
           onClick={onClose}
           className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-body hover:bg-line"
-          aria-label={t('إغلاق')}
+          aria-label={t('commonClose')}
         >
           <X className="size-5" />
         </button>
@@ -79,7 +79,8 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
             {doc.title}
           </p>
           <p className="text-[11px] text-muted">
-            {t(doc.archive ? 'أرشيف' : 'تقرير')} · {doc.reference} · {doc.items.length} {t('عنصر')}
+            {doc.archive ? t('menuArchiveLabel') : t('vocabReport')} · {doc.reference} · {doc.items.length}{' '}
+            {t('vocabItems3')}
           </p>
         </div>
         <button
@@ -88,7 +89,7 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
           className="flex h-11 shrink-0 items-center gap-2 rounded-field bg-brand px-4 text-[13px] font-extrabold text-white hover:bg-brand-dark"
         >
           <Printer className="size-4" />
-          <span>{t('طباعة / حفظ PDF')}</span>
+          <span>{t('webPrintSavePdf')}</span>
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-white px-4 py-2">
@@ -101,8 +102,7 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
               PenLine,
               signed,
               () => {
-                if (!signed && !mySignature)
-                  return setNotice(t('لا يوجد توقيع محفوظ. أضفه من الإعدادات ← التوقيع والختم.'))
+                if (!signed && !mySignature) return setNotice(t('repNoSignature'))
                 setNotice('')
                 setSigned((v) => !v)
               },
@@ -121,7 +121,7 @@ export function ReportPreview({ doc, onClose }: { doc: ReportDocument | null; on
             )}
           >
             <Icon className="size-4" />
-            {t(label)}
+            {t.stored(label)}
           </button>
         ))}
         {notice && <span className="text-[12px] font-bold text-danger">{notice}</span>}

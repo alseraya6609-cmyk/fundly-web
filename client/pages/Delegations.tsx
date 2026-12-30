@@ -15,7 +15,7 @@ import {
   UserCheck,
   UserPlus,
 } from 'lucide-react'
-import { useI18n } from '@/lib/i18n'
+import { useI18n, type Translate } from '@/lib/i18n'
 import { useSession } from '@/lib/session'
 import { cn } from '@/lib/format'
 import { fetchDelegateEdits } from '@/lib/delegations'
@@ -74,11 +74,11 @@ const FILTERS = [
   ['ended', 'المنتهية'],
 ] as const
 
-function periodSummary(d: Delegation, t: (s: string) => string) {
-  if (isEnded(d)) return `${t('منتهي في')} ${fmtDay(endOf(d))}`
-  if (isScheduled(d)) return `${t('يبدأ في')} ${fmtDay(startOf(d))}`
+function periodSummary(d: Delegation, t: Translate) {
+  if (isEnded(d)) return `${t('vocabEnded3')} ${fmtDay(endOf(d))}`
+  if (isScheduled(d)) return `${t('delStartsAt')} ${fmtDay(startOf(d))}`
   const days = Math.floor((endOf(d).getTime() - Date.now()) / 86400000) + 1
-  return `${t('متبقي')} ${days} ${t('يوم')}`
+  return `${t('vocabRemaining4')} ${days} ${t('astDay')}`
 }
 
 /** التفويضات: ما منحتُه، وما مُنح لي. */
@@ -194,8 +194,8 @@ export default function Delegations() {
                     {inc && owner ? owner : d.delegate_name}
                   </p>
                   <p className="mt-0.5 text-[11.5px] font-bold text-sub">
-                    {t(d.scope)}
-                    {count ? ` • ${count} ${t('عنصر محدد')}` : ''}
+                    {t.stored(d.scope)}
+                    {count ? ` • ${count} ${t('vocabSelectedItems')}` : ''}
                   </p>
                   <p className="mt-1 text-[11.5px] text-muted">
                     {fmtDay(startOf(d))} — {fmtDay(endOf(d))} · {periodSummary(d, t)}
@@ -206,12 +206,14 @@ export default function Delegations() {
                       TONE[st.tone],
                     )}
                   >
-                    {st.label === 'بانتظار القبول' ? `${t('بانتظار قبول')} ${d.delegate_name}` : t(st.label)}
+                    {st.label === 'بانتظار القبول'
+                      ? `${t('vocabAwaitingAcceptance2')} ${d.delegate_name}`
+                      : t.stored(st.label)}
                   </span>
                 </button>
                 <button
                   type="button"
-                  aria-label={t('خيارات التفويض')}
+                  aria-label={t('delOptions')}
                   onClick={() => (inc ? setIncoming(d) : setMenu(d))}
                   className="grid size-9 place-items-center rounded-full bg-surface text-sub"
                 >
@@ -228,7 +230,7 @@ export default function Delegations() {
     <Sheet open={!!menu} onClose={() => setMenu(null)}>
       {menu && (
         <div className="flex flex-col gap-2">
-          <p className="text-[17px] font-extrabold text-title">{t('خيارات التفويض')}</p>
+          <p className="text-[17px] font-extrabold text-title">{t('delOptions')}</p>
           {(
             [
               ['view', 'عرض التفاصيل'],
@@ -254,7 +256,7 @@ export default function Delegations() {
                 key === 'revoke' || key === 'delete' ? 'text-danger' : 'text-ink',
               )}
             >
-              {t(label)}
+              {t.stored(label)}
             </button>
           ))}
         </div>
@@ -272,7 +274,7 @@ export default function Delegations() {
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(notice)}
+          {t.stored(notice)}
         </p>
       )}
       <button
@@ -281,7 +283,7 @@ export default function Delegations() {
         className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
       >
         <Plus className="size-5" />
-        {t('إنشاء تفويض جديد')}
+        {t('delCreateNew')}
       </button>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {(
@@ -303,7 +305,7 @@ export default function Delegations() {
             )}
           >
             <Icon className="size-5" />
-            {t(label)}
+            {t.stored(label)}
             <span className="rounded-full bg-white px-2 text-[11px]">{count}</span>
           </button>
         ))}
@@ -331,12 +333,12 @@ export default function Delegations() {
         }
         message={
           ask?.action === 'delete'
-            ? t('سيُحذف التفويض نهائيًا ولا يمكن التراجع. هل تريد الحذف؟')
+            ? t('delDeleteMessage')
             : ask?.action === 'revoke'
-              ? `«${ask.d.delegate_name}» — ${t('سينتهي التفويض اليوم ويُنقل إلى المنتهية مع بقاء سجله. هل تريد الإلغاء؟')}`
+              ? `«${ask.d.delegate_name}» — ${t('webDelegationEndsTodayMoves')}`
               : ask?.action === 'extend'
-                ? t('ستُضاف 30 يومًا إلى تاريخ نهاية التفويض.')
-                : t('هل تريد تنفيذ هذا الإجراء على التفويض؟')
+                ? t('delExtendMessage')
+                : t('delActionMessage')
         }
         confirmLabel={ask?.action === 'delete' ? 'حذف' : ask?.action === 'revoke' ? 'إلغاء التفويض' : 'تأكيد'}
         danger={ask?.action === 'delete' || ask?.action === 'revoke'}
@@ -387,7 +389,7 @@ function Row({ label, value }: { label: string; value: string }) {
   const { t } = useI18n()
   return (
     <div className="flex justify-between gap-3 border-b border-line py-2 text-[12.5px]">
-      <span className="shrink-0 text-muted">{t(label)}</span>
+      <span className="shrink-0 text-muted">{t.stored(label)}</span>
       <span dir="auto" className="text-end font-bold text-ink">
         {value || '—'}
       </span>
@@ -420,9 +422,9 @@ function DelegateEditsLog({ fnd, since }: { fnd: string; since: string | null })
         out.push({
           at: new Date(row.created_at),
           text: [
-            t(what || 'عدّل السجل'),
+            t.stored(what || 'عدّل السجل'),
             row.title ? `«${row.title}»` : '',
-            row.entry_type ? `(${t(row.entry_type)})` : '',
+            row.entry_type ? `(${t.stored(row.entry_type)})` : '',
           ]
             .filter(Boolean)
             .join(' '),
@@ -434,11 +436,11 @@ function DelegateEditsLog({ fnd, since }: { fnd: string; since: string | null })
   const two = (n: number) => String(n).padStart(2, '0')
   return (
     <>
-      <p className="mt-4 text-[13px] font-extrabold text-title">{t('سجل تعديلات المفوَّض')}</p>
+      <p className="mt-4 text-[13px] font-extrabold text-title">{t('delEditsLog')}</p>
       {q.isLoading ? (
         <p className="mt-1 text-[12px] text-muted">…</p>
       ) : (q.data ?? []).length === 0 ? (
-        <p className="mt-1 text-[12px] text-muted">{t(q.error ? 'تعذّر تحميل السجل' : 'لم يعدّل المفوَّض شيئًا بعد')}</p>
+        <p className="mt-1 text-[12px] text-muted">{q.error ? t('delLogLoadFailed') : t('delNoEditsYet')}</p>
       ) : (
         (q.data ?? []).map((x, i) => (
           <p key={i} className="mt-1 flex items-start gap-1.5 text-[12px] text-ink">
@@ -463,18 +465,18 @@ function DelegateVisitsLog({ delegationId }: { delegationId: string }) {
     `${at.getDate()}/${at.getMonth() + 1}/${at.getFullYear()} ${two(at.getHours())}:${two(at.getMinutes())}`
   const duration = (ms: number) => {
     const minutes = Math.floor(ms / 60000)
-    if (minutes < 1) return t('أقل من دقيقة')
+    if (minutes < 1) return t('delLessThanMinute')
     const h = Math.floor(minutes / 60)
     const m = minutes % 60
-    return [h > 0 ? `${h} ${t('ساعة')}` : '', m > 0 ? `${m} ${t('دقيقة')}` : ''].filter(Boolean).join(' ')
+    return [h > 0 ? `${h} ${t('vocabHour2')}` : '', m > 0 ? `${m} ${t('vocabMin')}` : ''].filter(Boolean).join(' ')
   }
   return (
     <>
-      <p className="mt-4 text-[13px] font-extrabold text-title">{t('سجل دخول المفوَّض')}</p>
+      <p className="mt-4 text-[13px] font-extrabold text-title">{t('delVisitsLog')}</p>
       {q.isLoading ? (
         <p className="mt-1 text-[12px] text-muted">…</p>
       ) : (q.data ?? []).length === 0 ? (
-        <p className="mt-1 text-[12px] text-muted">{t(q.error ? 'تعذّر تحميل السجل' : 'لم يدخل المفوَّض بعد')}</p>
+        <p className="mt-1 text-[12px] text-muted">{q.error ? t('delLogLoadFailed') : t('delNoVisitsYet')}</p>
       ) : (
         (q.data ?? []).map((x, i) => {
           const sameDay = !!x.leftAt && x.leftAt.toDateString() === x.enteredAt.toDateString()
@@ -486,10 +488,10 @@ function DelegateVisitsLog({ delegationId }: { delegationId: string }) {
                 <LogIn className="mt-0.5 size-3.5 shrink-0 text-brand" />
               )}
               <span dir="auto">
-                {t('دخول')} {stamp(x.enteredAt)} —{' '}
+                {t('vocabEntered')} {stamp(x.enteredAt)} —{' '}
                 {x.leftAt
-                  ? `${t('خروج')} ${sameDay ? `${two(x.leftAt.getHours())}:${two(x.leftAt.getMinutes())}` : stamp(x.leftAt)} (${duration(x.leftAt.getTime() - x.enteredAt.getTime())})`
-                  : t('لم يُسجَّل الخروج')}
+                  ? `${t('docLeave')} ${sameDay ? `${two(x.leftAt.getHours())}:${two(x.leftAt.getMinutes())}` : stamp(x.leftAt)} (${duration(x.leftAt.getTime() - x.enteredAt.getTime())})`
+                  : t('delNoExit')}
               </span>
             </p>
           )
@@ -511,16 +513,16 @@ function DelegationDetails({ d }: { d: Delegation }) {
       <p className="text-[18px] font-extrabold text-title">{d.delegate_name}</p>
       {fndOf(d.permissions) && <p className="ltr text-[12px] font-bold text-gold-dark">{fndOf(d.permissions)}</p>}
       <div className="mt-3">
-        <Row label="الحالة" value={t(statusOf(d, user?.id ?? '').label)} />
-        <Row label="النطاق" value={t(mainScopeOf(d.scope))} />
+        <Row label="الحالة" value={t.stored(statusOf(d, user?.id ?? '').label)} />
+        <Row label="النطاق" value={t.stored(mainScopeOf(d.scope))} />
         {subScopesOf(d.scope).length > 0 && (
-          <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t).join('، ')} />
+          <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t.stored).join('، ')} />
         )}
-        <Row label="المستوى" value={t(levelOf(plainPermissions(d.permissions)))} />
-        <Row label="الصلاحيات" value={perms.map(t).join('، ')} />
+        <Row label="المستوى" value={t.stored(levelOf(plainPermissions(d.permissions)))} />
+        <Row label="الصلاحيات" value={perms.map(t.stored).join('، ')} />
         <Row
           label="موافقة المالك"
-          value={t(d.permissions.includes(NEEDS_APPROVAL) ? 'ما يُدخله يحتاج موافقة المالك' : 'لا يحتاج موافقة')}
+          value={d.permissions.includes(NEEDS_APPROVAL) ? t('webWhatTheyEnterNeeds') : t('delInNoApproval')}
         />
         <Row label="المدة" value={`${fmtDay(startOf(d))} — ${fmtDay(endOf(d))}`} />
         {limit !== null && <Row label="سقف المبلغ للعملية الواحدة" value={String(limit)} />}
@@ -528,24 +530,24 @@ function DelegationDetails({ d }: { d: Delegation }) {
       </div>
       {targetsOf(d.permissions).length > 0 && (
         <>
-          <p className="mt-4 text-[13px] font-extrabold text-title">{t('العناصر المحددة')}</p>
+          <p className="mt-4 text-[13px] font-extrabold text-title">{t('delSelectedItems')}</p>
           {targetsOf(d.permissions).map((x) => (
             <p key={targetKey(x)} className="mt-1 flex items-center gap-1.5 text-[12.5px] text-ink">
               <Pin className="size-3.5 text-brand" />
-              {x.label} — {t(x.sub)}
+              {x.label} — {t.stored(x.sub)}
             </p>
           ))}
         </>
       )}
-      <p className="mt-4 text-[13px] font-extrabold text-title">{t('سجل التفويض')}</p>
+      <p className="mt-4 text-[13px] font-extrabold text-title">{t('delLog')}</p>
       {log.length === 0 ? (
-        <p className="mt-1 text-[12px] text-muted">{t('لا توجد أحداث مسجلة بعد')}</p>
+        <p className="mt-1 text-[12px] text-muted">{t('delLogEmpty')}</p>
       ) : (
         log.map(([at, what], i) => (
           <p key={i} className="mt-1 flex items-start gap-1.5 text-[12px] text-ink">
             <History className="mt-0.5 size-3.5 shrink-0 text-brand" />
             <span dir="auto">
-              {t(what)} — {two(at.getDate())}/{two(at.getMonth() + 1)}/{at.getFullYear()} {two(at.getHours())}:
+              {t.stored(what)} — {two(at.getDate())}/{two(at.getMonth() + 1)}/{at.getFullYear()} {two(at.getHours())}:
               {two(at.getMinutes())}
             </span>
           </p>
@@ -609,19 +611,19 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
           <ShieldCheck className="size-5" />
         </span>
         <div className="flex-1">
-          <p className="text-[17px] font-extrabold text-title">{t('تفويض وصلك')}</p>
+          <p className="text-[17px] font-extrabold text-title">{t('delInTitle')}</p>
           <p className="text-[12.5px] text-sub">
-            {t('من')}: {owner || '—'}
+            {t('reqFrom')}: {owner || '—'}
           </p>
         </div>
         <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-extrabold', TONE[status.tone])}>
-          {t(status.label)}
+          {t.stored(status.label)}
         </span>
       </div>
       <div className="mt-4">
-        <Row label="النطاق" value={t(mainScopeOf(d.scope))} />
+        <Row label="النطاق" value={t.stored(mainScopeOf(d.scope))} />
         {subScopesOf(d.scope).length > 0 && (
-          <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t).join('، ')} />
+          <Row label="الأقسام الفرعية" value={subScopesOf(d.scope).map(t.stored).join('، ')} />
         )}
         {targetsOf(d.permissions).length > 0 && (
           <Row
@@ -631,17 +633,19 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
               .join('، ')}
           />
         )}
-        <Row label="الصلاحيات" value={perms.map(t).join('، ')} />
+        <Row label="الصلاحيات" value={perms.map(t.stored).join('، ')} />
         {limit !== null && <Row label="سقف المبلغ" value={String(limit)} />}
         <Row
           label="موافقة المالك"
-          value={t(d.permissions.includes(NEEDS_APPROVAL) ? 'ما تُدخله يحتاج موافقة المالك' : 'لا يحتاج موافقة')}
+          value={d.permissions.includes(NEEDS_APPROVAL) ? t('delInNeedsApproval') : t('delInNoApproval')}
         />
         <Row label="المدة" value={`${fmtDay(startOf(d))} — ${fmtDay(endOf(d))}`} />
         {(d.notes ?? '').trim() && <Row label="الغرض" value={d.notes!.trim()} />}
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <div className="mt-4 flex flex-col gap-2">
         {answer !== 'accepted' && answer !== 'rejected' && answer !== 'withdrawn' && (
@@ -651,14 +655,14 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
               onClick={() => (setError(''), setAsk('rejected'))}
               className="h-12 rounded-field border border-danger text-[14px] font-extrabold text-danger"
             >
-              {t('رفض')}
+              {t('delInReject')}
             </button>
             <button
               type="button"
               onClick={() => (setError(''), setAsk('accepted'))}
               className="h-12 rounded-field bg-brand text-[14px] font-extrabold text-white"
             >
-              {t('قبول')}
+              {t('delInAccept')}
             </button>
           </div>
         )}
@@ -669,11 +673,11 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
             className="flex h-12 items-center justify-center gap-1.5 rounded-field border border-brand text-[14px] font-extrabold text-brand"
           >
             <Undo2 className="size-4" />
-            {t('العودة للتفويض')}
+            {t('delInRejoin')}
           </button>
         )}
         {answer === 'withdrawn' && isEnded(d) && (
-          <p className="text-center text-[12px] text-muted">{t('انتهى التفويض — لا يمكن العودة إليه.')}</p>
+          <p className="text-center text-[12px] text-muted">{t('delInEndedNoRejoin')}</p>
         )}
         {canView && (
           <button
@@ -682,13 +686,11 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
             className="flex h-12 items-center justify-center gap-1.5 rounded-field bg-brand text-[14px] font-extrabold text-white"
           >
             <Eye className="size-4" />
-            {t('عرض البيانات المفوَّضة')}
+            {t('delInViewData')}
           </button>
         )}
         {answer === 'accepted' && !canView && (
-          <p className="text-center text-[12px] text-muted">
-            {t('عرض البيانات متاح أثناء مدة التفويض وما دام غير موقوف.')}
-          </p>
+          <p className="text-center text-[12px] text-muted">{t('delInViewDataHint')}</p>
         )}
         {answer === 'accepted' && !isEnded(d) && (
           <button
@@ -697,7 +699,7 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
             className="flex h-11 items-center justify-center gap-1.5 rounded-field border border-line text-[13px] font-extrabold text-danger"
           >
             <LogOut className="size-4" />
-            {t('إلغاء التفويض من عندي')}
+            {t('webCancelDelegationMySide')}
           </button>
         )}
       </div>
@@ -712,15 +714,15 @@ function IncomingSheet({ d, onClose, onDone }: { d: Delegation; onClose: () => v
                 ? 'العودة للتفويض'
                 : 'إلغاء التفويض'
         }
-        message={t(
+        message={
           ask === 'accepted'
-            ? 'بقبولك تستطيع الاطلاع على البيانات المفوَّضة خلال مدة التفويض، ويصل للمالك إشعار بقبولك. هل تريد المتابعة؟'
+            ? t('delInAcceptMessage')
             : ask === 'rejected'
-              ? 'سيصل للمالك إشعار برفضك. هل تريد المتابعة؟'
+              ? t('delInRejectMessage')
               : ask === 'rejoin'
-                ? 'ستعود لإدارة ما فُوِّضتَ به بنفس الصلاحيات والمدة، ويصل لصاحبه إشعار بعودتك. هل تريد المتابعة؟'
-                : 'ستتوقف عن إدارة ما فُوِّضتَ به فورًا، ويصل لصاحبه إشعار بإلغائك للتفويض. تستطيع العودة إليه ما دام صاحبه لم يُنهِه. هل تريد المتابعة؟',
-        )}
+                ? t('delInRejoinMessage')
+                : t('webStopManagingWhatWere')
+        }
         confirmLabel={
           ask === 'accepted' ? 'قبول' : ask === 'rejected' ? 'رفض' : ask === 'rejoin' ? 'عودة' : 'إلغاء التفويض'
         }
@@ -777,25 +779,23 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
   }, [d.id])
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t('البيانات المفوَّضة')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('delInDataTitle')}</p>
       {owner && <p className="text-[12.5px] text-sub">{owner}</p>}
       <p className="mt-3 rounded-inner bg-surface px-3 py-2 text-[12px] text-sub">
-        {t(
-          manages
-            ? 'اضغط على السجل لإدارته حسب صلاحياتك — وكل ما تفعله يصل إشعاره للمالك. العقارات والأنشطة والمركبات المفوَّضة تديرها من صفحة «الأصول».'
-            : 'للاطلاع فقط — تظهر هنا سجلات المالك في نطاق التفويض وأثناء مدته.',
-        )}
+        {manages ? t('webTapRecordManageWithin') : t('delInDataViewOnlyHint')}
       </p>
       {notice && (
-        <p className="mt-2 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">{t(notice)}</p>
+        <p className="mt-2 rounded-inner bg-brand-soft px-3 py-2 text-[12px] font-bold text-brand">
+          {t.stored(notice)}
+        </p>
       )}
       <div className="mt-3 flex flex-col gap-2">
         {rows.isLoading ? (
           <Loading />
         ) : rows.error ? (
-          <p className="py-6 text-center text-[12.5px] text-muted">{t('تعذّر تحميل البيانات.')}</p>
+          <p className="py-6 text-center text-[12.5px] text-muted">{t('webCouldNotLoadData')}</p>
         ) : (rows.data ?? []).length === 0 ? (
-          <p className="py-6 text-center text-[12.5px] text-muted">{t('لا توجد سجلات في نطاق هذا التفويض.')}</p>
+          <p className="py-6 text-center text-[12.5px] text-muted">{t('delInDataEmpty')}</p>
         ) : (
           (rows.data ?? []).map((r) => {
             const clickable = manages && (r.source === 'personal_entries' || r.source === 'shared_entries')
@@ -809,10 +809,12 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
               >
                 <span className="min-w-0">
                   <span dir="auto" className="block truncate text-[13.5px] font-extrabold text-title">
-                    {r.title.trim() || t(r.kind)}
+                    {r.title.trim() || t.stored(r.kind)}
                   </span>
                   <span className="block text-[11px] text-muted">
-                    {[t(SOURCE_LABEL[r.source] ?? r.source), t(r.kind), t(r.status), r.due].filter(Boolean).join(' · ')}
+                    {[t.stored(SOURCE_LABEL[r.source] ?? r.source), t.stored(r.kind), t.stored(r.status), r.due]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
                 {r.amount !== 0 && (
@@ -834,7 +836,7 @@ function DelegatedData({ d, onClose }: { d: Delegation; onClose: () => void }) {
           onDone={() => {
             setOpen(null)
             rows.refetch()
-            setNotice(`${t('تم الحفظ وإشعار')} ${owner} ${t('بما قمت به')}`)
+            setNotice(`${t('vocabSavedNotified')} ${owner} ${t('vocabWhatDid')}`)
           }}
         />
       )}
@@ -902,16 +904,16 @@ function DelegatedEntry({
   return (
     <Sheet open onClose={onClose}>
       <p className="text-[13px] font-extrabold text-[#6A4C93]">
-        {t('مفوَّض')} — {t(row.kind)}
+        {t('pplDelegate')} — {t.stored(row.kind)}
       </p>
       {canEdit ? (
         <div className="mt-3 flex flex-col gap-3">
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('العنوان')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('delInFieldTitle')}</span>
             <input dir="auto" value={title} onChange={(e) => setTitle(e.target.value)} className={input} />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('المبلغ')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('commonAmount')}</span>
             <input
               dir="ltr"
               inputMode="decimal"
@@ -921,7 +923,7 @@ function DelegatedEntry({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('تاريخ الاستحقاق')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('delInDueDate')}</span>
             <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={input} />
           </label>
         </div>
@@ -932,7 +934,7 @@ function DelegatedEntry({
       )}
       {canAct && (
         <>
-          <p className="mt-4 text-[12px] font-bold text-sub">{t('الحالة')}</p>
+          <p className="mt-4 text-[12px] font-bold text-sub">{t('commonStatus')}</p>
           <div className="mt-1 flex flex-wrap gap-2">
             {[...statuses, ...(status && !statuses.includes(status) ? [status] : [])].map((s) => (
               <button
@@ -944,12 +946,12 @@ function DelegatedEntry({
                   status === s ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-white text-sub',
                 )}
               >
-                {t(s)}
+                {t.stored(s)}
               </button>
             ))}
           </div>
           <label className="mt-3 flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('ملاحظة للمالك')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('delInFieldNote')}</span>
             <textarea
               dir="auto"
               rows={2}
@@ -963,7 +965,7 @@ function DelegatedEntry({
             onClick={() => (setError(''), setAsk('save'))}
             className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white"
           >
-            {t('حفظ')}
+            {t('commonSave')}
           </button>
         </>
       )}
@@ -973,17 +975,13 @@ function DelegatedEntry({
           onClick={() => (setError(''), setAsk('trash'))}
           className="mt-2 h-12 w-full rounded-field border border-danger text-[14px] font-extrabold text-danger"
         >
-          {t('نقل إلى سلة المالك')}
+          {t('delInTrash')}
         </button>
       )}
       <Confirm
         open={!!ask}
         title={ask === 'trash' ? 'نقل إلى سلة المالك' : 'حفظ التغيير'}
-        message={t(
-          ask === 'trash'
-            ? 'سيُنقل السجل إلى سلة المهملات عند المالك (يستطيع استعادته)، ويصله إشعار بذلك. هل تريد المتابعة؟'
-            : 'سيُحفظ التغيير في سجل المالك ويصله إشعار به. هل تريد المتابعة؟',
-        )}
+        message={ask === 'trash' ? t('delInTrashMessage') : t('delInSaveChangeMessage')}
         confirmLabel={ask === 'trash' ? 'نقل' : 'تأكيد'}
         danger={ask === 'trash'}
         busy={busy}

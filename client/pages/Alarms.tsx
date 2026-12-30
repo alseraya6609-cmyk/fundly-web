@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { AlarmClock, AlarmClockOff, CheckCircle2, Loader2, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useI18n } from '@/lib/i18n'
+import { useI18n, type Translate } from '@/lib/i18n'
 import { cn } from '@/lib/format'
 import {
   WEEKDAYS,
@@ -26,11 +26,11 @@ import { Confirm } from '@/components/Confirm'
 const pad = (n: number) => String(n).padStart(2, '0')
 const latin = (s: string) => s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
 
-function leadText(m: number, t: (s: string) => string) {
+function leadText(m: number, t: Translate) {
   if (m <= 0) return ''
-  if (m % 1440 === 0) return `${t('قبل')} ${m / 1440} ${t('يوم')}`
-  if (m % 60 === 0) return `${t('قبل')} ${m / 60} ${t('ساعة')}`
-  return `${t('قبل')} ${m} ${t('دقيقة')}`
+  if (m % 1440 === 0) return `${t('vocabBefore')} ${m / 1440} ${t('astDay')}`
+  if (m % 60 === 0) return `${t('vocabBefore')} ${m / 60} ${t('vocabHour2')}`
+  return `${t('vocabBefore')} ${m} ${t('vocabMin')}`
 }
 
 type Draft = {
@@ -127,17 +127,17 @@ function AlarmForm({
     }
   }
 
-  const label = (text: string) => <span className="mb-1 block text-[12.5px] font-bold text-sub">{t(text)}</span>
+  const label = (text: string) => <span className="mb-1 block text-[12.5px] font-bold text-sub">{t.stored(text)}</span>
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[17px] font-extrabold text-title">{t(existing ? 'تعديل التنبيه' : 'إضافة تنبيه')}</p>
+      <p className="text-[17px] font-extrabold text-title">{existing ? t('alarmEdit') : t('alarmAdd')}</p>
       <label>
         {label('الموضوع *')}
         <input
           data-testid="alarm-title"
           value={d.title}
           onChange={(e) => set({ title: e.target.value })}
-          placeholder={t('مثال: موعد الطبيب')}
+          placeholder={t('alarmSubjectHint')}
           className={field}
         />
       </label>
@@ -149,11 +149,11 @@ function AlarmForm({
           onChange={(e) => set({ repeat: e.target.value })}
           className={field}
         >
-          <option value="">{t('بدون تكرار')}</option>
-          <option value="daily">{t('كل يوم')}</option>
+          <option value="">{t('alarmNoRepeat')}</option>
+          <option value="daily">{t('alarmEveryDay')}</option>
           {WEEKDAYS.map(([n, name]) => (
             <option key={n} value={String(n)}>
-              {t('كل')} {t(name)}
+              {t('vocabAll2')} {t.stored(name)}
             </option>
           ))}
         </select>
@@ -189,10 +189,10 @@ function AlarmForm({
             onChange={(e) => set({ leadUnit: e.target.value })}
             className={field}
           >
-            <option value="">{t('بدون')}</option>
-            <option value="m">{t('مخصص بالدقائق')}</option>
-            <option value="h">{t('مخصص بالساعات')}</option>
-            <option value="d">{t('مخصص بالأيام')}</option>
+            <option value="">{t('alarmNone')}</option>
+            <option value="m">{t('alarmCustomMinutes')}</option>
+            <option value="h">{t('alarmCustomHours')}</option>
+            <option value="d">{t('alarmCustomDays')}</option>
           </select>
         </label>
         {d.leadUnit && (
@@ -210,8 +210,8 @@ function AlarmForm({
       </div>
       <label className="flex cursor-pointer items-center justify-between gap-3 rounded-inner bg-surface px-3 py-3">
         <span>
-          <span className="block text-[14px] font-extrabold text-title">{t('غفوة')}</span>
-          <span className="block text-[12px] text-sub">{t('يعود التنبيه بعد وقته عدة مرات')}</span>
+          <span className="block text-[14px] font-extrabold text-title">{t('alarmSnooze')}</span>
+          <span className="block text-[12px] text-sub">{t('alarmSnoozeHelp')}</span>
         </span>
         <input
           data-testid="alarm-snooze"
@@ -234,7 +234,7 @@ function AlarmForm({
         </label>
       )}
       {error && (
-        <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t(error)}</p>
+        <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12.5px] font-bold text-danger">{t.stored(error)}</p>
       )}
       <div className="mt-1 flex gap-2">
         <button
@@ -245,7 +245,7 @@ function AlarmForm({
           className="flex h-12 flex-1 items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-60"
         >
           {busy && <Loader2 className="size-4 animate-spin" />}
-          {t('حفظ')}
+          {t('commonSave')}
         </button>
         <button
           type="button"
@@ -253,7 +253,7 @@ function AlarmForm({
           onClick={onClose}
           className="h-12 flex-1 rounded-field bg-surface text-[14px] font-bold text-body hover:bg-line"
         >
-          {t('إلغاء')}
+          {t('commonCancel')}
         </button>
       </div>
     </div>
@@ -284,8 +284,8 @@ export default function Alarms() {
   })
   const when = (a: AlarmItem) => {
     const time = alarmClock(a.at, lang === 'ar')
-    if (a.repeat === 'daily') return `${t('كل يوم')} · ${time}`
-    if (a.repeat === 'weekly') return `${t('كل')} ${t(weekdayName(a.weekday))} · ${time}`
+    if (a.repeat === 'daily') return `${t('alarmEveryDay')} · ${time}`
+    if (a.repeat === 'weekly') return `${t('vocabAll2')} ${t.stored(weekdayName(a.weekday))} · ${time}`
     return `${a.at.getDate()}/${a.at.getMonth() + 1}/${a.at.getFullYear()} · ${time}`
   }
 
@@ -295,7 +295,7 @@ export default function Alarms() {
       {notice && (
         <p className="mb-3 flex items-center gap-2 rounded-inner bg-brand-soft px-4 py-3 text-[13px] font-bold text-brand">
           <CheckCircle2 className="size-4" />
-          {t(notice)}
+          {t.stored(notice)}
         </p>
       )}
       <button
@@ -305,22 +305,22 @@ export default function Alarms() {
         className="mb-4 flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
       >
         <Plus className="size-5" />
-        {t('إضافة تنبيه')}
+        {t('alarmAdd')}
       </button>
       {alarms.isPending ? (
         <Loading />
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-10 text-center text-muted">
           <AlarmClockOff className="size-11" />
-          <p className="text-[13px] font-bold">{t('لا توجد تنبيهات — اضغط «إضافة تنبيه»')}</p>
+          <p className="text-[13px] font-bold">{t('alarmEmpty')}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-3">
           {items.map((a) => {
             const past = !nextAfter(a, now)
             const chips = [
-              a.leadMinutes > 0 ? `${t('التذكير')}: ${leadText(a.leadMinutes, t)}` : '',
-              a.snoozeMinutes > 0 ? `${t('غفوة')}: ${t('كل')} ${a.snoozeMinutes} ${t('دقيقة')}` : '',
+              a.leadMinutes > 0 ? `${t('alarmReminder')}: ${leadText(a.leadMinutes, t)}` : '',
+              a.snoozeMinutes > 0 ? `${t('alarmSnooze')}: ${t('vocabAll2')} ${a.snoozeMinutes} ${t('vocabMin')}` : '',
             ].filter(Boolean)
             return (
               <div
@@ -345,7 +345,7 @@ export default function Alarms() {
                   </p>
                   <p className={cn('text-[13px] font-extrabold', past ? 'text-muted' : 'text-brand')}>
                     {when(a)}
-                    {past && ` · ${t('مضى')}`}
+                    {past && ` · ${t('vocabPassed2')}`}
                   </p>
                   {chips.length > 0 && (
                     <p className="mt-0.5 text-[11.5px] font-bold text-body">{chips.join('  ·  ')}</p>
@@ -355,7 +355,7 @@ export default function Alarms() {
                   type="button"
                   data-testid={`alarm-more-${a.id}`}
                   onClick={() => setMenu(a)}
-                  aria-label={t('خيارات')}
+                  aria-label={t('repOptions')}
                   className="grid size-10 place-items-center rounded-full text-body hover:bg-line"
                 >
                   <MoreHorizontal className="size-5" />
@@ -365,9 +365,7 @@ export default function Alarms() {
           })}
         </div>
       )}
-      <p className="mt-4 text-center text-[11px] leading-relaxed text-muted">
-        {t('نوع الرنة من «الملف الشخصي ← التنبيهات والتذكير». تنبيهات المنبّه هنا وحدها، ولا تظهر في الأقسام الأخرى.')}
-      </p>
+      <p className="mt-4 text-center text-[11px] leading-relaxed text-muted">{t('alarmToneNote')}</p>
 
       <Sheet open={!!menu} onClose={() => setMenu(null)}>
         <div className="flex flex-col gap-2">
@@ -381,7 +379,7 @@ export default function Alarms() {
             className="flex h-12 items-center gap-3 rounded-inner px-3 text-[14px] font-bold text-title hover:bg-surface"
           >
             <Pencil className="size-5" />
-            {t('تعديل')}
+            {t('commonEdit')}
           </button>
           <button
             type="button"
@@ -393,7 +391,7 @@ export default function Alarms() {
             className="flex h-12 items-center gap-3 rounded-inner px-3 text-[14px] font-bold text-danger hover:bg-danger-soft"
           >
             <Trash2 className="size-5" />
-            {t('حذف')}
+            {t('commonDelete')}
           </button>
         </div>
       </Sheet>
@@ -413,7 +411,7 @@ export default function Alarms() {
       <Confirm
         open={!!deleting}
         title="حذف التنبيه"
-        message={deleting ? `«${deleting.title}» — ${t('هل تريد حذف هذا التنبيه؟')}` : ''}
+        message={deleting ? `«${deleting.title}» — ${t('vocabDeleteAlarm')}` : ''}
         confirmLabel="حذف"
         danger
         busy={busy}

@@ -52,23 +52,19 @@ export default function Landing() {
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-20">
         <div>
           <p className="mb-3 inline-block rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-bold text-white/85">
-            {t('التطبيق مجاني بالكامل')}
+            {t('setAppFree')}
           </p>
           <h1 className="text-[30px] font-extrabold leading-snug text-white sm:text-[40px]">
-            {t('أموالك، أصولك، التزاماتك وعلاقاتك في لوحة واحدة')}
+            {t('vocabMoneyAssetsCommitmentsRelationships')}
           </h1>
-          <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/80">
-            {t(
-              'تطبيق لتسجيل وتنظيم ومتابعة التزاماتك الشخصية والمشتركة، والأفراد والجهات، والعقارات والمركبات والأنشطة التجارية، والمستندات.',
-            )}
-          </p>
+          <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-white/80">{t('webAppRecordOrganizeFollow')}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             {user ? (
               <Link
                 to="/"
                 className="rounded-field bg-white px-6 py-3.5 text-[15px] font-extrabold text-brand hover:bg-brand-soft"
               >
-                {t('الدخول إلى حسابي')}
+                {t('webGoMyAccount')}
               </Link>
             ) : (
               <>
@@ -76,19 +72,19 @@ export default function Landing() {
                   to="/login?mode=signup"
                   className="rounded-field bg-white px-6 py-3.5 text-[15px] font-extrabold text-brand hover:bg-brand-soft"
                 >
-                  {t('أنشئ حسابك مجانًا')}
+                  {t('webCreateFreeAccount')}
                 </Link>
                 <Link
                   to="/login"
                   className="rounded-field border border-white/60 px-6 py-3.5 text-[15px] font-extrabold text-white hover:bg-white/10"
                 >
-                  {t('تسجيل الدخول')}
+                  {t('authSignIn')}
                 </Link>
               </>
             )}
           </div>
           <div className="mt-7">
-            <p className="mb-2 text-[13px] font-bold text-white/70">{t('حمّل التطبيق')}</p>
+            <p className="mb-2 text-[13px] font-bold text-white/70">{t('webDownloadApp')}</p>
             <StoreLinks />
           </div>
         </div>
@@ -105,17 +101,17 @@ export default function Landing() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
         <Link to="/welcome" className="flex items-center gap-2">
           <img src="/img/logo.png" alt="" className="h-10 w-auto" />
-          <span className="text-[20px] font-extrabold text-title">{t('فوندلي')}</span>
+          <span className="text-[20px] font-extrabold text-title">{t('authAppName')}</span>
         </Link>
         <nav className="hidden items-center gap-5 text-[14px] font-bold text-body md:flex">
           <a href="#features" className="hover:text-brand">
-            {t('المزايا')}
+            {t('webFeatures')}
           </a>
           <a href="#company" className="hover:text-brand">
-            {t('عن الشركة')}
+            {t('webAboutCompany')}
           </a>
           <a href={`${SITE}/privacy.html${q}`} className="hover:text-brand">
-            {t('سياسة الخصوصية')}
+            {t('policyPrivacy')}
           </a>
         </nav>
         <div className="ms-auto flex flex-wrap items-center gap-2">
@@ -125,7 +121,7 @@ export default function Landing() {
               to="/"
               className="rounded-field bg-brand px-4 py-2.5 text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
             >
-              {t('الدخول إلى حسابي')}
+              {t('webGoMyAccount')}
             </Link>
           ) : (
             <>
@@ -133,13 +129,13 @@ export default function Landing() {
                 to="/login"
                 className="rounded-field border border-brand px-4 py-2.5 text-[13.5px] font-extrabold text-brand hover:bg-brand-soft"
               >
-                {t('تسجيل الدخول')}
+                {t('authSignIn')}
               </Link>
               <Link
                 to="/login?mode=signup"
                 className="rounded-field bg-brand px-4 py-2.5 text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
               >
-                {t('إنشاء حساب')}
+                {t('webCreateAccount')}
               </Link>
             </>
           )}
@@ -157,9 +153,9 @@ export default function Landing() {
 
       {/* المزايا */}
       <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
-        <h2 className="text-center text-[26px] font-extrabold text-title">{t('كل ما تديره في مكان واحد')}</h2>
+        <h2 className="text-center text-[26px] font-extrabold text-title">{t('webEverythingManageOnePlace')}</h2>
         <p className="mx-auto mt-2 max-w-2xl text-center text-[14.5px] leading-relaxed text-sub">
-          {t('حساب واحد تدخل به من الجوال أو من المتصفح، وبياناتك نفسها في الاثنين.')}
+          {t('webOneAccountPhoneBrowser')}
         </p>
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(([Icon, title, text]) => (
@@ -167,8 +163,8 @@ export default function Landing() {
               <div className="mb-3 grid size-11 place-items-center rounded-icon bg-brand-soft text-brand">
                 <Icon className="size-5" />
               </div>
-              <h3 className="text-[16px] font-extrabold text-title">{t(title)}</h3>
-              <p className="mt-1.5 text-[13.5px] leading-relaxed text-sub">{t(text)}</p>
+              <h3 className="text-[16px] font-extrabold text-title">{t.stored(title)}</h3>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-sub">{t.stored(text)}</p>
             </div>
           ))}
         </div>
@@ -181,19 +177,17 @@ export default function Landing() {
             <ShieldCheck className="size-7" />
           </div>
           <div>
-            <h2 className="text-[20px] font-extrabold text-title">{t('بياناتك ملكك')}</h2>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-sub">
-              {t('تحذف حسابك وكل بياناته متى شئت، وسياسة الخصوصية توضّح ما يعالجه التطبيق ولماذا.')}
-            </p>
+            <h2 className="text-[20px] font-extrabold text-title">{t('webDataYours')}</h2>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-sub">{t('webDeleteAccountAllData')}</p>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-bold">
               <a href={`${SITE}/privacy.html${q}`} className="text-brand underline">
-                {t('سياسة الخصوصية')}
+                {t('policyPrivacy')}
               </a>
               <a href={`${SITE}/terms.html${q}`} className="text-brand underline">
-                {t('شروط الاستخدام')}
+                {t('setTerms')}
               </a>
               <a href={`${SITE}/delete-account.html${q}`} className="text-brand underline">
-                {t('حذف الحساب والبيانات')}
+                {t('webDeleteAccountData')}
               </a>
             </div>
           </div>
@@ -203,8 +197,8 @@ export default function Landing() {
       {/* الجهة المشغّلة */}
       <section id="company" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6">
         <div className="rounded-card border border-line bg-white p-6 sm:p-8">
-          <h2 className="text-[22px] font-extrabold text-title">{t('عن الشركة')}</h2>
-          <p className="mt-2 text-[14px] leading-relaxed text-sub">{t('فوندلي تطبيق وموقع تملكهما وتشغّلهما:')}</p>
+          <h2 className="text-[22px] font-extrabold text-title">{t('webAboutCompany')}</h2>
+          <p className="mt-2 text-[14px] leading-relaxed text-sub">{t('webFundlyAppWebsiteOwned')}</p>
           <p className="mt-3 text-[17px] font-extrabold text-title" dir="rtl">
             {COMPANY_AR}
           </p>
@@ -214,7 +208,7 @@ export default function Landing() {
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="flex items-center gap-3 rounded-inner bg-surface px-4 py-3">
               <MapPin className="size-5 shrink-0 text-brand" />
-              <span className="text-[14px] font-bold text-ink">{t('أبوظبي، الإمارات العربية المتحدة')}</span>
+              <span className="text-[14px] font-bold text-ink">{t('webAbuDhabiUnitedArab')}</span>
             </div>
             <a
               href={`mailto:${EMAIL}`}
@@ -240,13 +234,13 @@ export default function Landing() {
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-bold text-body">
             <a href={`${SITE}/privacy.html${q}`} className="hover:text-brand">
-              {t('سياسة الخصوصية')}
+              {t('policyPrivacy')}
             </a>
             <a href={`${SITE}/terms.html${q}`} className="hover:text-brand">
-              {t('شروط الاستخدام')}
+              {t('setTerms')}
             </a>
             <a href={`${SITE}/delete-account.html${q}`} className="hover:text-brand">
-              {t('حذف الحساب والبيانات')}
+              {t('webDeleteAccountData')}
             </a>
             <a href={`mailto:${EMAIL}`} className="hover:text-brand" dir="ltr">
               {EMAIL}

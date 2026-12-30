@@ -95,6 +95,6 @@ export function useLeasePrint(): { open: (job: Job) => void; ui: ReactNode } {
   }, [job, store.data, profile, currency, t, lang, dir, attachments])
   return {
     open: setJob,
-    ui: job ? <HtmlPreview title={t(job.title)} html={html} onClose={() => setJob(null)} /> : null,
+    ui: job ? <HtmlPreview title={t.stored(job.title)} html={html} onClose={() => setJob(null)} /> : null,
   }
 }

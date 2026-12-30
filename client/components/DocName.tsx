@@ -83,17 +83,15 @@ export function DocNameHost() {
       >
         <p id="doc-name-title" className="flex items-center gap-2 text-[17px] font-extrabold text-title">
           <FileText className="size-5 text-brand" />
-          {t('اسم المستند')}
+          {t('astDocumentName')}
         </p>
-        <p className="mt-2 text-[12px] leading-relaxed text-sub">
-          {t('اكتب اسمًا تعرف به المستند دون فتحه — يظهر به في «المستندات» وداخل السجل.')}
-        </p>
+        <p className="mt-2 text-[12px] leading-relaxed text-sub">{t('vocabTypeNameTellsWhat')}</p>
         <input
           ref={input}
           dir="auto"
           value={name}
           maxLength={120}
-          placeholder={t('مثال: فاتورة الكهرباء — نوفمبر')}
+          placeholder={t('docExampleElectricityBillNovember')}
           onChange={(e) => {
             setName(e.target.value)
             setError(false)
@@ -107,21 +105,21 @@ export function DocNameHost() {
           }}
           className="mt-3 h-11 w-full rounded-field bg-field px-3 text-[13.5px] text-title outline-none ring-1 ring-line focus:ring-2 focus:ring-gold"
         />
-        {error && <p className="mt-1 text-[11.5px] font-bold text-danger">{t('اكتب اسم المستند')}</p>}
+        {error && <p className="mt-1 text-[11.5px] font-bold text-danger">{t('filterDocumentHint')}</p>}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => close(null)}
             className="h-11 rounded-field border border-line text-[13.5px] font-extrabold text-sub hover:bg-surface"
           >
-            {t('إلغاء')}
+            {t('commonCancel')}
           </button>
           <button
             type="button"
             onClick={save}
             className="h-11 rounded-field bg-brand text-[13.5px] font-extrabold text-white hover:bg-brand-dark"
           >
-            {t('حفظ')}
+            {t('commonSave')}
           </button>
         </div>
       </div>
@@ -152,7 +150,7 @@ export function AttachmentPreview({
   const base = ext ? file.name.slice(0, -ext.length) : file.name
   return (
     <div data-testid="attachment-preview" className="col-span-2 rounded-field border border-hairline bg-white p-3">
-      <p className="text-[12px] font-extrabold text-muted">{t('مرفق')}</p>
+      <p className="text-[12px] font-extrabold text-muted">{t('attachmentDefaultName')}</p>
       <div className="relative mt-2 inline-block">
         {url ? (
           <img src={url} alt="" className="h-[72px] w-24 rounded-inner object-cover" />
@@ -164,7 +162,7 @@ export function AttachmentPreview({
         <button
           type="button"
           data-testid="attachment-remove"
-          aria-label={t('إزالة')}
+          aria-label={t('homeRemove')}
           onClick={onRemove}
           className="absolute -start-2 -top-2 grid size-6 place-items-center rounded-full bg-danger text-[14px] font-extrabold text-white"
         >
@@ -172,7 +170,7 @@ export function AttachmentPreview({
         </button>
       </div>
       <label className="mt-2 flex flex-col gap-1">
-        <span className="text-[11.5px] font-bold text-sub">{t('اسم المرفق')}</span>
+        <span className="text-[11.5px] font-bold text-sub">{t('attachmentNameLabel')}</span>
         <input
           dir="auto"
           data-testid="attachment-name"

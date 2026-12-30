@@ -46,7 +46,7 @@ export function EntryCard({
             <span
               className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${badgeDanger ? 'bg-danger-soft text-danger' : 'bg-brand-soft text-brand'}`}
             >
-              {t(badge)}
+              {t.stored(badge)}
             </span>
           )}
         </div>

@@ -62,7 +62,7 @@ export function UnitMaintList({ units, onOpenUnit }: { units: PropertyUnit[]; on
   if (!rows.length) return null
   return (
     <div data-testid="unit-maint-list">
-      <p className="mb-1.5 text-[12.5px] font-extrabold text-gold-dark">{t('صيانة الوحدات')}</p>
+      <p className="mb-1.5 text-[12.5px] font-extrabold text-gold-dark">{t('astUnitsMaintenance')}</p>
       <div className="flex flex-col gap-2">
         {rows.map(({ u, e }, i) => (
           <button
@@ -75,12 +75,18 @@ export function UnitMaintList({ units, onOpenUnit }: { units: PropertyUnit[]; on
             <Wrench className={`size-4 shrink-0 ${maintIsOpen(e) ? 'text-gold-dark' : 'text-brand'}`} />
             <span className="min-w-0 flex-1">
               <span dir="auto" className="block text-[12.5px] font-extrabold text-title">
-                {[unitLabel(u), e['الوصف'] || t('صيانة'), e['المبلغ'] ? `${e['المبلغ']} ${t(currency)}` : '']
+                {[
+                  unitLabel(u),
+                  e['الوصف'] || t('astMaintenance'),
+                  e['المبلغ'] ? `${e['المبلغ']} ${t.stored(currency)}` : '',
+                ]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
               <span dir="auto" className="block text-[11px] text-muted">
-                {[maintIsOpen(e) ? t(MAINT_OPEN) : '', e['التاريخ'], e['الشركة المنفذة']].filter(Boolean).join(' · ')}
+                {[maintIsOpen(e) ? t.stored(MAINT_OPEN) : '', e['التاريخ'], e['الشركة المنفذة']]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             </span>
             <ChevronLeft className="size-4 shrink-0 text-muted ltr:rotate-180" />
@@ -142,7 +148,7 @@ export function MultiUnitCard({ group, onOpen }: { group: UnitGroup; onOpen: () 
       <Building2 className="size-4 shrink-0 text-brand" />
       <span className="min-w-0 flex-1">
         <span className="block text-[13px] font-extrabold text-title">
-          {t('عقد متعدد الوحدات')} · {group.units.length} {t('وحدات')}
+          {t('astMultiUnitContract')} · {group.units.length} {t('vocabUnits2')}
         </span>
         <span dir="auto" className="block truncate text-[11px] text-muted">
           {[c.tenant_name ?? '', group.units.map(unitLabel).join('، ')].filter(Boolean).join(' · ')}
@@ -191,17 +197,19 @@ export function MultiUnitSheet({
   const total = list.reduce((s, p) => s + (Number(p.amount_due) || 0), 0)
   const paid = list.reduce((s, p) => s + (Number(p.amount_paid) || 0), 0)
   const yearly = group.contracts.reduce((s, c) => s + (Number(c.annual_rent) || 0), 0)
-  const head = (text: string) => <p className="mt-4 mb-1.5 text-[13px] font-extrabold text-gold-dark">{t(text)}</p>
+  const head = (text: string) => (
+    <p className="mt-4 mb-1.5 text-[13px] font-extrabold text-gold-dark">{t.stored(text)}</p>
+  )
   const tile = (label: string, value: number) => (
     <div className="rounded-inner bg-surface px-3 py-2">
-      <p className="text-[11px] font-bold text-muted">{t(label)}</p>
-      <p className="text-[13.5px] font-extrabold text-title">{money(value, t(currency))}</p>
+      <p className="text-[11px] font-bold text-muted">{t.stored(label)}</p>
+      <p className="text-[13.5px] font-extrabold text-title">{money(value, t.stored(currency))}</p>
     </div>
   )
   return (
     <Sheet open onClose={onClose}>
       <div data-testid="multi-unit-sheet">
-        <p className="text-[12px] font-bold text-brand">{t('عقد متعدد الوحدات')}</p>
+        <p className="text-[12px] font-bold text-brand">{t('astMultiUnitContract')}</p>
         <h2 dir="auto" className="text-[19px] font-extrabold text-title">
           {title}
         </h2>
@@ -212,10 +220,10 @@ export function MultiUnitSheet({
           <InfoRow label="رقم المستأجر" value={mainContract.tenant_phone} ltr />
           <InfoRow label="بداية العقد" value={date(mainContract.start_date)} />
           <InfoRow label="نهاية العقد" value={date(mainContract.end_date)} />
-          <InfoRow label="دورة الدفع" value={mainContract.payment_cycle ? t(mainContract.payment_cycle) : ''} />
-          <InfoRow label="الحالة" value={t(STATUS_TEXT[mainContract.status] ?? mainContract.status)} />
+          <InfoRow label="دورة الدفع" value={mainContract.payment_cycle ? t.stored(mainContract.payment_cycle) : ''} />
+          <InfoRow label="الحالة" value={t.stored(STATUS_TEXT[mainContract.status] ?? mainContract.status)} />
           <InfoRow label="عدد الوحدات" value={String(group.units.length)} />
-          <InfoRow label="الإيجار السنوي (كل الوحدات)" value={yearly > 0 ? money(yearly, t(currency)) : ''} />
+          <InfoRow label="الإيجار السنوي (كل الوحدات)" value={yearly > 0 ? money(yearly, t.stored(currency)) : ''} />
         </div>
         {head('الوحدات')}
         <div className="flex flex-col gap-2">
@@ -231,19 +239,19 @@ export function MultiUnitSheet({
               >
                 <span className="min-w-0 flex-1">
                   <span dir="auto" className="block text-[13px] font-extrabold text-title">
-                    {unitLabel(u) || t('وحدة')}
+                    {unitLabel(u) || t('vocabUnit3')}
                     {u === main && (
                       <span className="ms-2 rounded-full bg-brand-soft px-2 py-0.5 text-[10.5px] text-brand">
-                        {t('الوحدة الرئيسية للعقد')}
+                        {t('astMainUnitContract')}
                       </span>
                     )}
                   </span>
                   <span className="block text-[11px] text-muted">
                     {[
-                      u.type ? t(u.type) : '',
-                      u.status ? t(u.status) : '',
+                      u.type ? t.stored(u.type) : '',
+                      u.status ? t.stored(u.status) : '',
                       Number(c?.annual_rent) > 0
-                        ? `${t('الإيجار السنوي لهذه الوحدة')}: ${money(c.annual_rent, t(currency))}`
+                        ? `${t('vocabAnnualRentUnit')}: ${money(c.annual_rent, t.stored(currency))}`
                         : '',
                     ]
                       .filter(Boolean)
@@ -262,26 +270,26 @@ export function MultiUnitSheet({
           {tile('المتبقي', Math.max(0, total - paid))}
         </div>
         {list.length === 0 ? (
-          <p className="mt-2 rounded-inner bg-surface px-3 py-3 text-[12.5px] text-sub">{t('لا توجد بيانات حالياً')}</p>
+          <p className="mt-2 rounded-inner bg-surface px-3 py-3 text-[12.5px] text-sub">{t('commonNoDataNow')}</p>
         ) : (
           <div className="mt-2 flex flex-col gap-1.5" data-testid="multi-unit-payments">
             {list.map((p) => (
               <div key={p.id} className="card-inner flex items-center justify-between gap-2 px-3 py-2">
                 <span className="min-w-0">
                   <span dir="auto" className="block text-[12.5px] font-extrabold text-title">
-                    {t(payNameOf(p))}
+                    {t.stored(payNameOf(p))}
                   </span>
                   <span className="block text-[11px] text-muted">
-                    {[date(p.due_date), t(payStatusLabel(p))].filter(Boolean).join(' · ')}
+                    {[date(p.due_date), t.stored(payStatusLabel(p))].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <span className="text-end">
                   <span className="block text-[12.5px] font-extrabold text-title">
-                    {money(p.amount_due, t(currency))}
+                    {money(p.amount_due, t.stored(currency))}
                   </span>
                   {remainingOf(p) > 0.009 && Number(p.amount_paid) > 0 && (
                     <span className="block text-[10.5px] text-gold-dark">
-                      {t('المتبقي')}: {money(remainingOf(p), t(currency))}
+                      {t('astRemaining')}: {money(remainingOf(p), t.stored(currency))}
                     </span>
                   )}
                 </span>
@@ -297,7 +305,7 @@ export function MultiUnitSheet({
             className="flex h-11 items-center justify-center gap-1.5 rounded-field bg-brand text-[13px] font-extrabold text-white hover:bg-brand-dark"
           >
             <ClipboardList className="size-4" />
-            {t('إدارة الإيجار')}
+            {t('astLeaseManagement')}
           </button>
           <button
             type="button"
@@ -309,7 +317,7 @@ export function MultiUnitSheet({
             className="flex h-11 items-center justify-center gap-1.5 rounded-field border border-brand text-[13px] font-extrabold text-brand hover:bg-brand-soft disabled:opacity-40"
           >
             <Printer className="size-4" />
-            {t('طباعة / مشاركة العقد')}
+            {t('astPrintShareContract')}
           </button>
         </div>
       </div>
@@ -347,7 +355,7 @@ export function PropertyFollowUp({
   const go = (fn: () => void) => () => (setOpen(false), fn())
   const head = (text: string, n: number) => (
     <p className="mt-4 mb-1.5 text-[12.5px] font-extrabold text-gold-dark">
-      {t(text)} ({n})
+      {t.stored(text)} ({n})
     </p>
   )
   const row = (text: string, onClick: () => void, testid: string) => (
@@ -363,7 +371,7 @@ export function PropertyFollowUp({
       <ChevronLeft className="size-4 shrink-0 text-muted ltr:rotate-180" />
     </button>
   )
-  const empty = (text: string) => <p className="text-[11.5px] text-muted">{t(text)}</p>
+  const empty = (text: string) => <p className="text-[11.5px] text-muted">{t.stored(text)}</p>
   return (
     <>
       <button
@@ -373,7 +381,7 @@ export function PropertyFollowUp({
         className={`mb-3 flex w-full items-center gap-2 rounded-inner px-3 py-2.5 text-start ${count ? 'bg-gold/15 text-gold-dark' : 'bg-surface text-sub'}`}
       >
         <ClipboardList className="size-4 shrink-0" />
-        <span className="flex-1 text-[13px] font-extrabold">{t('ما يحتاج متابعة')}</span>
+        <span className="flex-1 text-[13px] font-extrabold">{t('astNeedsFollowUp')}</span>
         <span
           className={`rounded-full px-2 text-[12px] font-extrabold ${count ? 'bg-danger text-white' : 'bg-white text-sub'}`}
         >
@@ -383,7 +391,7 @@ export function PropertyFollowUp({
       </button>
       <Sheet open={open} onClose={() => setOpen(false)}>
         <div data-testid="property-follow-sheet">
-          <p className="text-[17px] font-extrabold text-title">{t('ما يحتاج متابعة')}</p>
+          <p className="text-[17px] font-extrabold text-title">{t('astNeedsFollowUp')}</p>
           {head('مستحقات', data.dues.length)}
           {data.dues.length === 0
             ? empty('لا توجد مستحقات قريبة.')
@@ -392,10 +400,10 @@ export function PropertyFollowUp({
                   {row(
                     [
                       d.unit,
-                      t(payNameOf(d.payment)),
-                      money(d.payment.amount_due, t(currency)),
-                      t(payStatusLabel(d.payment)),
-                      `${t('استحقاق')} ${date(d.payment.due_date)}`,
+                      t.stored(payNameOf(d.payment)),
+                      money(d.payment.amount_due, t.stored(currency)),
+                      t.stored(payStatusLabel(d.payment)),
+                      `${t('vocabDue')} ${date(d.payment.due_date)}`,
                     ]
                       .filter(Boolean)
                       .join(' · '),
@@ -410,7 +418,7 @@ export function PropertyFollowUp({
             : data.docs.map((d, i) => (
                 <div key={i}>
                   {row(
-                    `${d.name || t('مستند')} · ${t('ينتهي')} ${d.expiry}`,
+                    `${d.name || t('shrDocument')} · ${t('vocabExpires')} ${d.expiry}`,
                     () => onOpenRecords('document'),
                     'follow-doc',
                   )}
@@ -425,8 +433,8 @@ export function PropertyFollowUp({
                     [
                       c.unit_name ?? '',
                       c.tenant_name ?? '',
-                      t(state),
-                      c.end_date ? `${t('ينتهي')} ${date(c.end_date)}` : '',
+                      t.stored(state),
+                      c.end_date ? `${t('vocabExpires')} ${date(c.end_date)}` : '',
                     ]
                       .filter((x) => x.trim())
                       .join(' · '),
@@ -442,7 +450,7 @@ export function PropertyFollowUp({
               {head('صيانة', data.maint.length)}
               {data.maint.map((u) => (
                 <div key={unitKey(u)}>
-                  {row(`${unitLabel(u)} · ${t('تحت صيانة')}`, () => onOpenUnit(u), 'follow-maint')}
+                  {row(`${unitLabel(u)} · ${t('vocabUnderMaintenance')}`, () => onOpenUnit(u), 'follow-maint')}
                 </div>
               ))}
             </>

@@ -54,15 +54,15 @@ export function DirectoryPicker({
   )
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('اختر من الأفراد والجهات')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('astChoosePeople')}</p>
       {people.isSuccess && !all.length ? (
-        <p className="mt-3 text-[13px] text-muted">{t('لا يوجد أفراد أو جهات مسجّلة بعد')}</p>
+        <p className="mt-3 text-[13px] text-muted">{t('astNoPeopleEntitiesRegistered')}</p>
       ) : (
         <>
           <input
             dir="auto"
             value={query}
-            placeholder={t('ابحث بالاسم أو التصنيف')}
+            placeholder={t('salarySearchPeople')}
             onChange={(e) => setQuery(e.target.value)}
             className={cn(inputClass, 'mt-3')}
           />
@@ -81,7 +81,9 @@ export function DirectoryPicker({
                   <span dir="auto" className="text-[13.5px] font-extrabold text-title">
                     {p.fullName}
                   </span>
-                  <span className="text-[11.5px] text-muted">{phone ? `${t(category)} · ${phone}` : t(category)}</span>
+                  <span className="text-[11.5px] text-muted">
+                    {phone ? `${t.stored(category)} · ${phone}` : t.stored(category)}
+                  </span>
                 </button>
               )
             })}
@@ -138,11 +140,11 @@ export function RowEditor({
   }
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{initial ? t(addLabel) : t(seq.title)}</p>
-      {!initial && seq.note && <p className="mt-1 text-[12px] font-bold text-brand">{t(seq.note)}</p>}
+      <p className="text-[17px] font-extrabold text-title">{initial ? t.stored(addLabel) : t.stored(seq.title)}</p>
+      {!initial && seq.note && <p className="mt-1 text-[12px] font-bold text-brand">{t.stored(seq.note)}</p>}
       <div className="mt-3 flex flex-col gap-2.5">
         {shown.map((f) => {
-          const label = f.key === K.collectMethod && list === 'deposits' ? `${t(f.label)} *` : t(f.label)
+          const label = f.key === K.collectMethod && list === 'deposits' ? `${t.stored(f.label)} *` : t.stored(f.label)
           return (
             <label key={f.key} className="flex flex-col gap-1">
               <span className="text-[12px] font-bold text-sub">{label}</span>
@@ -183,7 +185,9 @@ export function RowEditor({
         })}
       </div>
       {error && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       {list === 'payments' && !initial && (
         <button
@@ -191,7 +195,7 @@ export function RowEditor({
           onClick={() => submit(true)}
           className="mt-4 h-12 w-full rounded-field border border-brand text-[13.5px] font-extrabold text-brand"
         >
-          {t('حفظ وإضافة دفعة أخرى')}
+          {t('astSaveAddAnotherPayment')}
         </button>
       )}
       <button
@@ -199,7 +203,7 @@ export function RowEditor({
         onClick={() => submit(false)}
         className="mt-2 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ')}
+        {t('commonSave')}
       </button>
     </Sheet>
   )
@@ -231,18 +235,16 @@ export function DistributeSheet({
   const n = parseInt(count.trim(), 10) || 0
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('توزيع الدفعات تلقائيًا')}</p>
-      <p className="mt-1 text-[12px] leading-relaxed text-sub">
-        {t('اكتب الإجمالي وعدد الدفعات، ويوزّعها النظام بالتساوي على التواريخ. بعدها راجعها وعدّل أيّ دفعة كما تريد.')}
-      </p>
+      <p className="text-[17px] font-extrabold text-title">{t('astDistributePaymentsAutomatically')}</p>
+      <p className="mt-1 text-[12px] leading-relaxed text-sub">{t('astEnterTotalNumberPayments')}</p>
       <div className="mt-3 flex flex-col gap-2.5">
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('إجمالي مبلغ الإيجار')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabTotalRentAmount')}</span>
           <input inputMode="decimal" value={total} onChange={(e) => setTotal(e.target.value)} className={inputClass} />
         </label>
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('عدد الدفعات')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('vocabNumberPayments')}</span>
             <input
               inputMode="numeric"
               value={count}
@@ -251,11 +253,11 @@ export function DistributeSheet({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('كل دفعة')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('vocabEachPayment')}</span>
             <select value={period} onChange={(e) => setPeriod(e.target.value)} className={inputClass}>
               {Object.keys(DISTRIBUTE_PERIODS).map((o) => (
                 <option key={o} value={o}>
-                  {t(o)}
+                  {t.stored(o)}
                 </option>
               ))}
             </select>
@@ -263,7 +265,7 @@ export function DistributeSheet({
         </div>
         {DISTRIBUTE_PERIODS[period] === 0 && (
           <label className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('كل كم سنة')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('vocabEveryHowManyYears')}</span>
             <input
               inputMode="numeric"
               data-testid="auto-years"
@@ -274,7 +276,7 @@ export function DistributeSheet({
           </label>
         )}
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('تاريخ أول دفعة')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('astFirstPaymentDate')}</span>
           <input
             type="date"
             value={first}
@@ -283,30 +285,32 @@ export function DistributeSheet({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('طريقة التحصيل')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabCollectionMethod')}</span>
           <select value={method} onChange={(e) => setMethod(e.target.value)} className={inputClass}>
             {COLLECT_METHODS.map((o) => (
               <option key={o} value={o}>
-                {t(o)}
+                {t.stored(o)}
               </option>
             ))}
           </select>
         </label>
         {n > 0 && sum > 0 && (
           <p className="text-[12.5px] font-extrabold text-brand">
-            {n} {t('دفعات')} × {(sum / n).toFixed(2)} —{' '}
+            {n} {t('vocabPayments3')} × {(sum / n).toFixed(2)} —{' '}
             {DISTRIBUTE_PERIODS[period] === 0
-              ? `${t('كل')} ${years.trim()} ${t('سنة')}`
-              : t(period === 'شهري' ? 'كل شهر' : period)}
+              ? `${t('vocabAll2')} ${years.trim()} ${t('delFormYear')}`
+              : period === 'شهري'
+                ? t('astEveryMonth')
+                : t.stored(period)}
           </p>
         )}
         {existing > 0 && (
           <p className="text-[12px] font-bold text-gold-dark">
-            {t('تنبيه: سيحلّ التوزيع محلّ الدفعات المسجلة')} ({existing}).
+            {t('webNoteDistributionReplaceRecorded')} ({existing}).
           </p>
         )}
         {error && (
-          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+          <p className="rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t.stored(error)}</p>
         )}
         <button
           type="button"
@@ -319,7 +323,7 @@ export function DistributeSheet({
           }}
           className="h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark"
         >
-          {t('توزيع الدفعات')}
+          {t('astDistributePayments')}
         </button>
       </div>
     </Sheet>
@@ -357,8 +361,8 @@ export function SignatureChoice({
       )}
     >
       {value ? <CheckSquare className="size-5" /> : <Square className="size-5 text-muted" />}
-      {t(title)}
-      {note && <span className="text-[11px] font-semibold text-muted">({t(note)})</span>}
+      {t.stored(title)}
+      {note && <span className="text-[11px] font-semibold text-muted">({t.stored(note)})</span>}
     </button>
   )
   const xs = strokes.flat().map((p) => p[0])
@@ -373,7 +377,7 @@ export function SignatureChoice({
     : [0, 0, 1, 1]
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[17px] font-extrabold text-title">{t('كيف تريد حفظ العقد؟')}</p>
+      <p className="text-[17px] font-extrabold text-title">{t('astHowSaveContract')}</p>
       <div className="mt-3 flex flex-col gap-2">
         {option(
           'بتوقيع إلكتروني',
@@ -411,7 +415,7 @@ export function SignatureChoice({
           {stamp && hasStamp && (
             <img
               src={`data:image/png;base64,${stampRaw}`}
-              alt={t('بختم إلكتروني')}
+              alt={t('astStamp')}
               className="h-full flex-1 object-contain"
             />
           )}
@@ -423,7 +427,7 @@ export function SignatureChoice({
         onClick={() => onPick(sign, stamp)}
         className="mt-4 h-12 w-full rounded-field bg-brand text-[14px] font-extrabold text-white hover:bg-brand-dark disabled:opacity-50"
       >
-        {t('متابعة')}
+        {t('authContinue')}
       </button>
     </Sheet>
   )

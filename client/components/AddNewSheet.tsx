@@ -126,7 +126,7 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
       className="flex w-full items-center gap-3 border-b border-line py-3 text-start last:border-b-0 hover:bg-surface/60"
     >
       <IconBadge icon={Icon} color={color} size={36} />
-      <span className="flex-1 text-[14.5px] font-extrabold text-title">{t(label)}</span>
+      <span className="flex-1 text-[14.5px] font-extrabold text-title">{t.stored(label)}</span>
       <Arrow className="size-5 text-muted" />
     </button>
   )
@@ -141,8 +141,8 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
       style={{ borderColor: `${color}4d`, background: `${color}14` }}
     >
       <IconBadge icon={Icon} color={color} size={44} />
-      <span className="text-[12.5px] font-extrabold leading-snug text-title">{t(label)}</span>
-      {sub && <span className="-mt-1 text-[10.5px] font-bold text-muted">{t(sub)}</span>}
+      <span className="text-[12.5px] font-extrabold leading-snug text-title">{t.stored(label)}</span>
+      {sub && <span className="-mt-1 text-[10.5px] font-bold text-muted">{t.stored(sub)}</span>}
     </button>
   )
   // من صفحة قسم: فئاته مباشرة، بلا رجوع إلى الأقسام الثلاثة.
@@ -167,19 +167,19 @@ export function AddNewSheet({ open, onClose, section }: { open: boolean; onClose
             <button
               type="button"
               data-testid="add-back"
-              aria-label={t('رجوع')}
+              aria-label={t('commonBack')}
               onClick={() => (step === 'personal' ? setStep('main') : setGroup(null))}
               className="grid size-8 place-items-center rounded-full bg-surface text-body"
             >
               {dir === 'rtl' ? <ChevronRight className="size-4" /> : <ChevronLeft className="size-4" />}
             </button>
           )}
-          <p className="text-[19px] font-extrabold text-title">{t(title)}</p>
+          <p className="text-[19px] font-extrabold text-title">{t.stored(title)}</p>
         </div>
         {step === 'personal' ? (
           personalMenu.map((c) => (
             <div key={c.group} className="mt-4">
-              <p className="text-[12.5px] font-extrabold text-muted">{t(c.title)}</p>
+              <p className="text-[12.5px] font-extrabold text-muted">{t.stored(c.title)}</p>
               <div>
                 {c.types.map((type) =>
                   row(

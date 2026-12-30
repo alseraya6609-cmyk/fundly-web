@@ -71,7 +71,7 @@ export function PaymentForm({
       // دين مربوط يتطلب الموافقة: أُرسل للدائن ولم يُخصم بعد.
       onDone(
         result === 'pending'
-          ? `${t('أُرسلت الدفعة إلى')} ${debtOtherParty(entry.details ?? {}, me.fnd)} ${t('للموافقة — تُخصم من الدين بعد موافقته')}`
+          ? `${t('vocabPaymentSent')} ${debtOtherParty(entry.details ?? {}, me.fnd)} ${t('vocabApprovalDeductedDebtOnce')}`
           : 'تم حفظ الدفعة بنجاح',
       )
     } catch (e) {
@@ -87,20 +87,22 @@ export function PaymentForm({
 
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t(isDebt ? 'سداد / سداد جزئي' : 'إضافة دفعة')}</p>
+      <p className="text-[18px] font-extrabold text-title">
+        {isDebt ? t('persRepayPartialRepayment') : t('persAddPayment')}
+      </p>
       <p className="mt-0.5 text-[12px] text-muted">
-        {t('المتبقي')} {money(remainingOf(entry), t(currency))}
+        {t('astRemaining')} {money(remainingOf(entry), t.stored(currency))}
       </p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         {!isDebt && (
           <label className="col-span-2 flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('اسم الشخص الذي دفع')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('vocabNamePersonWhoPaid')}</span>
             <input dir="auto" value={payer} onChange={(e) => setPayer(e.target.value)} className={fieldClass} />
           </label>
         )}
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t('مبلغ الدفعة')} ({t(currency)})
+            {t('vocabPaymentAmount')} ({t.stored(currency)})
           </span>
           <input
             dir="ltr"
@@ -111,7 +113,7 @@ export function PaymentForm({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('تاريخ الدفع')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('vocabPaymentDate')}</span>
           <input
             type="date"
             max={today()}
@@ -123,7 +125,7 @@ export function PaymentForm({
         </label>
         {isDebt && (
           <label className="col-span-2 flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-sub">{t('ملاحظات')}</span>
+            <span className="text-[12px] font-bold text-sub">{t('calNotes')}</span>
             <textarea
               rows={2}
               dir="auto"
@@ -142,7 +144,9 @@ export function PaymentForm({
         </div>
       </div>
       {error && !confirming && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -153,12 +157,12 @@ export function PaymentForm({
         }}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ الدفعة')}
+        {t('persSavePayment')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد"
-        message={`${money(parseFloat(amount) || 0, t(currency))} · ${toDmy(dateValue)} — ${t('هل تريد حفظ الدفعة؟')}`}
+        message={`${money(parseFloat(amount) || 0, t.stored(currency))} · ${toDmy(dateValue)} — ${t('webSavePayment')}`}
         busy={busy}
         error={error}
         onConfirm={save}
@@ -196,7 +200,7 @@ export function IncreaseForm({
       const total = await increaseDebt(entry, amount, note, currency, me)
       await qc.invalidateQueries({ queryKey: ['personal'] })
       setConfirming(false)
-      onDone(`${t('تم حفظ الزيادة — الإجمالي الآن')} ${total} ${t(currency)}`)
+      onDone(`${t('webIncreaseSavedTotalNow')} ${total} ${t.stored(currency)}`)
     } catch (e) {
       setError(e instanceof EntryError ? e.message : errorText(e) || 'تعذر الحفظ. حاول مرة أخرى.')
     } finally {
@@ -206,11 +210,11 @@ export function IncreaseForm({
 
   return (
     <Sheet open onClose={onClose}>
-      <p className="text-[18px] font-extrabold text-title">{t('زيادة على الدين السابق')}</p>
+      <p className="text-[18px] font-extrabold text-title">{t('persAdditionPreviousDebt')}</p>
       <div className="mt-4 flex flex-col gap-3">
         <label className="flex flex-col gap-1">
           <span className="text-[12px] font-bold text-sub">
-            {t('مبلغ الزيادة')} ({t(currency)})
+            {t('persIncreaseAmount')} ({t.stored(currency)})
           </span>
           <input
             dir="ltr"
@@ -221,12 +225,14 @@ export function IncreaseForm({
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-bold text-sub">{t('سبب الزيادة')}</span>
+          <span className="text-[12px] font-bold text-sub">{t('persIncreaseReason')}</span>
           <input dir="auto" value={note} onChange={(e) => setNote(e.target.value)} className={fieldClass} />
         </label>
       </div>
       {error && !confirming && (
-        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">{t(error)}</p>
+        <p className="mt-3 rounded-inner bg-danger-soft px-3 py-2 text-[12px] font-bold text-danger">
+          {t.stored(error)}
+        </p>
       )}
       <button
         type="button"
@@ -241,12 +247,12 @@ export function IncreaseForm({
         }}
         className="mt-5 flex h-13 w-full items-center justify-center rounded-field bg-brand py-3.5 text-[15px] font-extrabold text-white hover:bg-brand-dark"
       >
-        {t('حفظ')}
+        {t('commonSave')}
       </button>
       <Confirm
         open={confirming}
         title="تأكيد"
-        message={`${t('مبلغ الزيادة')}: ${money(parseFloat(amount) || 0, t(currency))} — ${t('هل تريد حفظ الزيادة؟')}`}
+        message={`${t('persIncreaseAmount')}: ${money(parseFloat(amount) || 0, t.stored(currency))} — ${t('webSaveIncrease')}`}
         busy={busy}
         error={error}
         onConfirm={save}

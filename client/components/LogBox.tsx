@@ -21,7 +21,7 @@ function Lines({ lines }: { lines: { text: string; when?: string }[] }) {
     <div className="mt-5">
       <p className="mb-2 flex items-center gap-1.5 text-[14px] font-extrabold text-title">
         <History className="size-4 text-brand" />
-        {t('السجل')} <span className="text-[12px] font-bold text-muted">({lines.length})</span>
+        {t('shrHistory')} <span className="text-[12px] font-bold text-muted">({lines.length})</span>
       </p>
       <div className="card-inner divide-y divide-line px-3">
         {shown.map((l, i) => (
@@ -39,7 +39,7 @@ function Lines({ lines }: { lines: { text: string; when?: string }[] }) {
           onClick={() => setAll(!all)}
           className="mt-2 text-[12px] font-extrabold text-brand underline"
         >
-          {t(all ? 'عرض أقل' : 'عرض الكل')}
+          {all ? t('vocabShowLess') : t('vocabShowAll2')}
         </button>
       )}
     </div>
@@ -71,10 +71,10 @@ export function UnitLogBox({ unit }: { unit: PropertyUnit }) {
     const at = new Date(String(row.at ?? ''))
     const when = Number.isNaN(at.getTime())
       ? ''
-      : `${two(at.getDate())}/${two(at.getMonth() + 1)}/${at.getFullYear()} · ${t('الساعة')} ${two(at.getHours())}:${two(at.getMinutes())}`
+      : `${two(at.getDate())}/${two(at.getMonth() + 1)}/${at.getFullYear()} · ${t('vocabHour')} ${two(at.getHours())}:${two(at.getMinutes())}`
     const text =
       row.type === 'rename'
-        ? `${t('تم تعديل الاسم من')} «${String(row.from ?? '')}» ${t('إلى')} «${String(row.to ?? '')}»`
+        ? `${t('vocabNameChanged')} «${String(row.from ?? '')}» ${t('reqTo')} «${String(row.to ?? '')}»`
         : String(row.text ?? '')
     return { text, when }
   })

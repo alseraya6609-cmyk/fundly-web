@@ -1,4 +1,5 @@
 import { REPORT_CSS } from './reports'
+import type { Translate } from '@/lib/i18n'
 
 /*
   buildRecordPdf (template_print.dart) على الويب: مستند A4 بأقسام —
@@ -18,7 +19,7 @@ export type RecordDoc = {
   meta?: [string, string][]
 }
 
-export type RecordOptions = { t: (s: string) => string; lang: string; dir: 'rtl' | 'ltr'; origin: string }
+export type RecordOptions = { t: Translate; lang: string; dir: 'rtl' | 'ltr'; origin: string }
 
 const esc = (input: string) =>
   String(input ?? '')
@@ -65,7 +66,7 @@ const RECORD_CSS = `
 `
 
 export function buildRecordHtml(doc: RecordDoc, o: RecordOptions): string {
-  const T = (s: string) => esc(o.t(s))
+  const T = (s: string) => esc(o.t.stored(s))
   const font = (file: string, weight: number) =>
     `@font-face{font-family:'ReportCairo';font-weight:${weight};src:url(${o.origin}/fonts/${file}) format('woff2');}`
   const now = new Date()
@@ -80,8 +81,8 @@ export function buildRecordHtml(doc: RecordDoc, o: RecordOptions): string {
     '</style></head><body>',
   ]
   const meta: [string, string][] = [
-    ['التاريخ', `${dmy(now)} ${o.t('م')}`],
-    ...(hijri(now) ? ([['الموافق', `${hijri(now)} ${o.t('هـ')}`]] as [string, string][]) : []),
+    ['التاريخ', `${dmy(now)} ${o.t('vocabPm')}`],
+    ...(hijri(now) ? ([['الموافق', `${hijri(now)} ${o.t('vocabAh')}`]] as [string, string][]) : []),
     ...(doc.meta ?? []).filter((m) => m[1].trim()),
   ]
   if (doc.letterhead) {
